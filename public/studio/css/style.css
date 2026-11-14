@@ -196,3 +196,56 @@ form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .card{padding:22px}
 }
 @media (prefers-reduced-motion:reduce){.scrollcue i::after{animation:none}}
+
+/* ===== Studio v2: change hotspots, close-up popup, colour code, exhaust tips ===== */
+.hots{position:fixed;inset:0;z-index:12;pointer-events:none}
+.hot{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:0;padding:0;background:var(--signal);color:var(--ink);font:500 12px var(--mono);pointer-events:auto;cursor:pointer;box-shadow:0 0 0 4px rgba(207,224,255,.18),0 6px 20px rgba(0,0,0,.5);transition:opacity .3s,box-shadow .3s,background .3s;will-change:transform}
+.hot span{position:relative;z-index:1}
+.hot::before,.hot::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--signal);animation:hring 2.4s ease-out infinite;pointer-events:none}
+.hot::after{animation-delay:1.2s}
+@keyframes hring{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.4);opacity:0}}
+.hot.new{background:var(--red);color:#fff;box-shadow:0 0 0 6px rgba(220,58,38,.3),0 0 30px rgba(220,58,38,.7)}
+.hot.new::before,.hot.new::after{border-color:var(--red);animation-duration:1.2s}
+.hot.sel{background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.25)}
+.hot.back{opacity:.35}
+.hot.back::before,.hot.back::after{display:none}
+.hot:hover{opacity:1}
+.hpop{position:fixed;left:0;top:0;z-index:14;width:268px;padding:16px;background:rgba(10,11,14,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line2);border-top:2px solid var(--signal);opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.hpop.on{opacity:1;pointer-events:auto}
+.hp-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hp-head .mono{color:var(--signal)}
+.hp-x{background:none;border:0;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:0 2px}
+.hp-x:hover{color:var(--text)}
+.hp-d{margin:10px 0 12px;font-size:15px;line-height:1.45}
+.hp-p{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:12px}
+.hp-p b{font-weight:500}
+.hp-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hp-btn{min-height:38px;border:1px solid var(--line2);background:transparent;font-size:13px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.hp-btn:hover{border-color:var(--text)}
+.hp-btn.ice{background:var(--signal);color:var(--ink);border-color:var(--signal);font-weight:500}
+.hp-btn.down{background:var(--red);border-color:var(--red);color:#fff}
+.hp-btn.ghost{grid-column:1/-1;color:var(--muted)}
+.hback{position:fixed;left:24px;bottom:132px;z-index:13;display:none;min-height:40px;padding:0 16px;background:rgba(5,5,6,.75);backdrop-filter:blur(8px);border:1px solid var(--signal);color:var(--signal);font-size:13px;cursor:pointer}
+body.app.zoomed .hback{display:block}
+body.compare .hots,body:not(.app) .hots{display:none}
+.code{display:flex;align-items:center;gap:8px;margin-top:4px}
+.code .cprev{flex:none;width:38px;height:38px;border:1px solid var(--line2);background:var(--c);background-image:linear-gradient(45deg,transparent 46%,rgba(255,255,255,.08) 50%,transparent 54%)}
+.code input{flex:1;min-width:0;height:38px;padding:0 12px;background:transparent;border:1px solid var(--line2);color:var(--text);font:13px var(--mono);letter-spacing:.04em}
+.code input:focus{outline:none;border-color:var(--signal)}
+.code input.bad{border-color:var(--red)}
+.code .btn{min-height:38px;padding:0 14px}
+.grp .hint{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--dim)}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.tip{display:grid;justify-items:center;gap:4px;padding:12px 6px 10px;border:1px solid var(--line2);background:transparent;cursor:pointer;text-align:center;transition:border-color .2s,background .2s}
+.tip svg{width:44px;height:30px;color:var(--muted)}
+.tip svg circle,.tip svg ellipse{fill:rgba(207,224,255,.08)}
+.tip b{font-weight:500;font-size:12px}
+.tip small{font-size:11px;color:var(--dim)}
+.tip:hover{border-color:var(--muted)}
+.tip[aria-pressed="true"]{border-color:var(--signal);background:rgba(207,224,255,.06)}
+.tip[aria-pressed="true"] svg{color:var(--signal)}
+@media (max-width:900px){
+  .hpop{width:min(300px,calc(100vw - 24px))}
+  .hback{bottom:auto;top:70px;left:auto;right:12px}
+  .hot{width:28px;height:28px;left:-14px;top:-14px}
+}

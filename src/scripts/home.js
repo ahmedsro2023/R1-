@@ -19,7 +19,6 @@ $$('[data-count]').forEach(el => cio.observe(el));
 
 /* ---------- hero parallax ---------- */
 if (!reduce) {
-  gsap.to('.hero-media picture', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   gsap.to('.hero-in', { y: -60, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 }
 

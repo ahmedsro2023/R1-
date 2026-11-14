@@ -388,6 +388,7 @@ async function loadCar(id, { silent = false } = {}){
   CAR = { def, model, parts, build, front, dims, swapList, buildMats:[...map.values()] };
   setMaterials('build');
   setupShadow(dims.x + 2.2, dims.z + 2.4);
+  hotSig = {}; computeAnchors();
   applyBuild();
   return CAR;
 }
@@ -441,6 +442,7 @@ function applyBuild(){
   for (const m of B.caliper){ const st = m.userData.stock; if (!cal[1]){ if (st.color) m.color.copy(st.color); m.roughness = st.r; } else { m.color.set(cal[1]); m.roughness = .28; m.metalness = .15; } }
   // chrome delete
   for (const m of B.chrome){ const st = m.userData.stock; if (S.chromeDelete){ m.color.set('#0b0b0c'); m.metalness = .55; m.roughness = .22; } else { if (st.color) m.color.copy(st.color); m.metalness = st.m; m.roughness = st.r; } }
+  placeTips(); markChanges();
   updateTotals();
   saveHash();
 }
@@ -567,6 +569,7 @@ function enterApp(){
   renderAll();
 }
 function exitApp(){
+  closePop(); zoomed = false; document.body.classList.remove('zoomed');
   inApp = false; stopEngine(); document.body.classList.remove('app', 'compare'); compare = false;
   controls.enabled = false; if (points) points.visible = streaks.visible = true;
   scrollTo(0, 0); introT = introP = 0; fitCamera();
@@ -685,7 +688,7 @@ async function startEngine(){
 }
 function configureSound(){
   if (!AUD.ctx) return;
-  const eng = carDef().engine, x = eng.electric ? EXH.stock : EXH[S.exhaust];
+  const eng = carDef().engine, x = eng.electric || AUD.forceStock ? EXH.stock : EXH[S.exhaust];
   AUD.node.port.postMessage({ cyl:eng.cyl || 8, unev:eng.unev || 0, electric:!!eng.electric, popGain:x.pop });
   AUD.shaper.curve = makeCurve(eng.electric ? 1 : x.drive);
   AUD.lp.frequency.value = eng.electric ? 9000 : x.lp; AUD.pk.gain.value = eng.electric ? 0 : x.pk;
@@ -752,6 +755,7 @@ function renderPane(){
         ${PALETTE.map(([n, hex]) => `<button type="button" style="--c:${hex}" data-color="${hex}" data-name="${n}" aria-pressed="${S.color === hex}" aria-label="${n}" title="${n}"></button>`).join('')}
         <label class="custom" title="Any colour"><span class="sr">Custom colour</span><input type="color" id="customColor" value="${S.color || '#888888'}"></label>
       </div></div>
+      ${colourCodeHTML()}
       <div class="grp"><div class="mono">Finish <em>${FIN[S.method === 'wrap' && S.finish === 'factory' ? 'gloss' : S.finish].label}</em></div><div class="opts">${fins.map(f => opt('finish', f, FIN[f].label)).join('')}</div></div>
       ${!P.paint.length ? '<p class="na">Colour isn\'t mapped on this model yet.</p>' : ''}`;
   }
@@ -792,7 +796,8 @@ function renderPane(){
   if (step === 'exhaust'){
     const e = c.engine;
     h = `<h2>Exhaust</h2><p class="lede">${e.electric ? 'This car is electric, so there\'s no exhaust to change. You can still hear the motors.' : `Hear the ${e.label} on each system. Turn your sound up, start the engine and hold to rev.`}</p>
-      ${e.electric ? '' : `<div class="grp"><div class="opts">${Object.entries(EXH).map(([k, x]) => wide('exhaust', k, x.label, x.sub, priceTag(PRICES.exhaust[k]), k === 'race' ? 'warn' : '')).join('')}</div></div>`}
+      ${e.electric ? '' : `<div class="grp"><div class="mono">Sound</div><div class="opts">${Object.entries(EXH).map(([k, x]) => wide('exhaust', k, x.label, x.sub, priceTag(PRICES.exhaust[k]), k === 'race' ? 'warn' : '')).join('')}</div></div>`}
+      ${tipsHTML()}
       <div class="tach"><svg viewBox="0 0 120 72" aria-hidden="true"><path d="M14 62 A48 48 0 1 1 106 62" fill="none" stroke="#2c2f35" stroke-width="2"/><path d="M84 18 A48 48 0 0 1 106 62" fill="none" stroke="#E4262C" stroke-width="2"/><line id="tachNeedle" x1="60" y1="62" x2="60" y2="20" stroke="#F2F2EF" stroke-width="1.5" transform="rotate(-120 60 62)"/></svg>
         <div class="rpm"><span class="mono">${e.electric ? 'Motor rpm' : 'rpm'}</span><b id="tachVal">0</b><span class="mono">Redline ${e.red.toLocaleString('en-US')}</span></div></div>
       ${AUD.on ? `<button class="rev" id="revBtn" type="button">Hold to rev · or hold space</button><div class="nextrow"><button class="btn" type="button" id="stopBtn">Stop engine</button><span></span></div>`
@@ -818,6 +823,7 @@ function bindPane(){
   pane.querySelectorAll('[data-car]').forEach(b => b.onclick = () => switchCar(b.dataset.car));
   pane.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { step = b.dataset.go; visited.add(step); renderSteps(); renderPane(); onStepCamera(); $('#pane').scrollTop = 0; });
   pane.querySelectorAll('[data-calc]').forEach(b => b.onclick = openEstimate);
+  bindColourCode();
   const se = $('#startEng'); if (se) se.onclick = startEngine;
   const sb = $('#stopBtn'); if (sb) sb.onclick = stopEngine;
   const rv = $('#revBtn');
@@ -880,6 +886,7 @@ function estimate(){
   if (S.caliper) L.push({ k:'Caliper paint', d:CALIPERS[S.caliper][0], v:PRICES.caliper });
   if (S.chromeDelete) L.push({ k:'Chrome delete', d:'Gloss black trim', v:PRICES.chromeDelete });
   if (!c.engine.electric && S.exhaust !== 'stock') L.push({ k:'Exhaust', d:EXH[S.exhaust].label + (S.exhaust === 'race' ? ', track use only' : ''), v:PRICES.exhaust[S.exhaust] });
+  if (!c.engine.electric && S.tip && S.tip !== 'stock') L.push({ k:'Exhaust tips', d:`${TIPS[S.tip].label}, ${TIP_FIN[S.tipFin].toLowerCase()}`, v:PRICES.tips[S.tip] + PRICES.tipFinish[S.tipFin] });
   L.forEach(l => l.v = Math.round(l.v * mult / 50) * 50);
   const sub = L.reduce((a, l) => a + l.v, 0), vat = Math.round(sub * VAT);
   return { L, sub, vat, total:sub + vat, mult, c };
@@ -960,6 +967,279 @@ function openBooking(){
   };
 }
 
+
+/* =====================================================================
+   10b. STUDIO v2 — exhaust tips, change hotspots, close-up popup, colour code
+   ===================================================================== */
+const TIPS = {
+  stock:  { label:'Factory', sub:'Keep the original outlets' },
+  dual:   { label:'Dual round', sub:'One large tip each side' },
+  quad:   { label:'Quad round', sub:'Two tips each side' },
+  oval:   { label:'Dual oval', sub:'Wide flat-oval tips' },
+  center: { label:'Centre exit', sub:'Twin tips in the middle' },
+};
+const TIP_FIN = { chrome:'Polished chrome', black:'Gloss black', titanium:'Burnt titanium', carbon:'Carbon sleeve' };
+// tip height above the ground and outward spread (fraction of half-width), per car; others use the category default
+const TIP_POS = {
+  'ferrari-f8':{ y:.48, x:.42 }, 'ferrari-roma':{ y:.34, x:.45 }, 'lamborghini-revuelto':{ y:.68, x:.12 },
+  'mclaren-570s':{ y:.46, x:.22 }, 'audi-r8':{ y:.33, x:.55 }, 'mercedes-benz-mersedes-g63':{ y:.48, x:.6 },
+  'bmw-x5':{ y:.42, x:.6 }, 'bmw-m3':{ y:.34, x:.55 }, 'nissan-gt-r':{ y:.36, x:.55 }, 'rolls-royce-phantom':{ y:.32, x:.5 },
+};
+if (!('tip' in S)) S.tip = 'stock';
+if (!('tipFin' in S)) S.tipFin = 'chrome';
+
+function canvasTex(w, h, draw, repeat){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (repeat){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); } return t; }
+const TIP_MATS = {
+  chrome:   new THREE.MeshPhysicalMaterial({ color:0xf4f4f4, metalness:1, roughness:.07, clearcoat:.5 }),
+  black:    new THREE.MeshPhysicalMaterial({ color:0x0e0e10, metalness:.6, roughness:.28, clearcoat:1, clearcoatRoughness:.05 }),
+  titanium: new THREE.MeshPhysicalMaterial({ metalness:.95, roughness:.22, map:canvasTex(16, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#c9b07a'); g.addColorStop(.35, '#a3678f'); g.addColorStop(.6, '#4b5fb4'); g.addColorStop(.85, '#2c3f86'); g.addColorStop(1, '#8c8f99'); x.fillStyle = g; x.fillRect(0, 0, w, h); }) }),
+  carbon:   new THREE.MeshPhysicalMaterial({ metalness:.25, roughness:.35, clearcoat:1, clearcoatRoughness:.04, map:canvasTex(64, 64, (x) => { x.fillStyle = '#0c0d0f'; x.fillRect(0, 0, 64, 64); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++){ x.fillStyle = (i + j) % 2 ? '#2a2c31' : '#17181b'; x.fillRect(i * 16, j * 16, 16, 16); x.fillStyle = 'rgba(255,255,255,.06)'; x.fillRect(i * 16, j * 16, (i + j) % 2 ? 16 : 4, (i + j) % 2 ? 4 : 16); } }, [6, 2]) }),
+};
+const TIP_HOLE = new THREE.MeshBasicMaterial({ color:0x020203 });
+const tipsGroup = new THREE.Group(); tipsGroup.name = 'tips'; carRoot.add(tipsGroup);
+let TIP_ANCHOR = null;
+
+function tipMesh(r, sx){
+  const len = .13, wall = .006;
+  const prof = [new THREE.Vector2(r - wall, -len), new THREE.Vector2(r, -len), new THREE.Vector2(r, 0), new THREE.Vector2(r + .004, .004), new THREE.Vector2(r - wall, .006), new THREE.Vector2(r - wall, -len)];
+  const g = new THREE.LatheGeometry(prof, 40); g.rotateX(Math.PI / 2);
+  const m = new THREE.Mesh(g, TIP_MATS[S.tipFin]);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(r - wall, 32), TIP_HOLE); hole.position.z = -.03;
+  const grp = new THREE.Group(); grp.add(m, hole); grp.scale.set(sx, 1, 1); grp.userData.tip = m;
+  return grp;
+}
+const rc = new THREE.Raycaster();
+function hitDist(origin, dir){ rc.set(origin, dir); rc.far = 20; const h = rc.intersectObject(CAR.model, true)[0]; return h ? h : null; }
+function rearSurfaceZ(x, y){
+  const f = CAR.front, L = CAR.dims.z;
+  const back = -f * L / 2;
+  for (const dy of [0, .03, -.03, .06, .1]){
+    const h = hitDist(new THREE.Vector3(x, y + dy, -f * (L / 2 + 2)), new THREE.Vector3(0, 0, f));
+    if (h && Math.abs(h.point.z - back) < .45) return h.point.z;
+  }
+  return back + f * .12;
+}
+function placeTips(){
+  tipsGroup.clear(); TIP_ANCHOR = null;
+  if (!CAR || carDef().engine.electric || S.tip === 'stock') return;
+  const f = CAR.front, W = CAR.dims.x, pos = TIP_POS[S.car] || { y:.32, x:.6 };
+  const cfg = {
+    dual:   [[pos.x, .052, 1]],
+    quad:   [[pos.x - .05 / (W / 2), .042, 1], [pos.x + .05 / (W / 2), .042, 1]],
+    oval:   [[pos.x, .046, 1.6]],
+    center: [[.06 / (W / 2), .05, 1]],
+  }[S.tip];
+  let zSum = 0, n = 0;
+  for (const side of [1, -1]) for (const [fx, r, sx] of cfg){
+    const x = side * fx * W / 2, y = pos.y + (S.tip === 'center' ? .04 : 0);
+    const z = rearSurfaceZ(x, y);
+    const t = tipMesh(r, sx); t.position.set(x, y, z - f * .015);
+    if (f < 0) t.rotation.y = Math.PI;
+    t.rotation.y += Math.PI; // open end faces the rear
+    tipsGroup.add(t); zSum += z; n++;
+  }
+  TIP_ANCHOR = new THREE.Vector3(pos.x * W / 2, pos.y, zSum / n - f * .05);
+  if (ANCHORS.exhaust) ANCHORS.exhaust.p.copy(TIP_ANCHOR);
+}
+function updateTipFinish(){ tipsGroup.traverse(o => { if (o.userData.tip) o.userData.tip.material = TIP_MATS[S.tipFin]; }); }
+
+/* ---------- anchors for each part, found on the car's surface ---------- */
+let ANCHORS = {};
+function boxOf(list){ const b = new THREE.Box3(); list.forEach(e => b.expandByObject(e.mesh || e)); return b; }
+function computeAnchors(){
+  ANCHORS = {}; if (!CAR) return;
+  const f = CAR.front, W = CAR.dims.x, H = CAR.dims.y, L = CAR.dims.z, P = CAR.parts;
+  const ray = (o, d, fallback) => { const h = hitDist(o, d); return h ? h.point.clone() : fallback; };
+  const side = new THREE.Vector3(1, 0, 0), front = new THREE.Vector3(0, 0, f), rear = new THREE.Vector3(0, 0, -f), up = new THREE.Vector3(0, 1, 0);
+  ANCHORS.paint = { p:ray(new THREE.Vector3(W + 2, H * .42, -f * L * .06), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(W / 2, H * .42, 0)), n:side };
+  const hood = ray(new THREE.Vector3(W * .16, H + 2, f * L * .33), new THREE.Vector3(0, -1, 0), new THREE.Vector3(W * .16, H * .6, f * L * .33));
+  ANCHORS.protect = { p:hood, n:up.clone().add(front).normalize() };
+  ANCHORS.glass = { p:ray(new THREE.Vector3(W + 2, H * .8, -f * L * .02), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(W / 2 - .1, H * .8, 0)), n:side };
+  const lights = P.light.map(e => ({ e, c:new THREE.Box3().setFromObject(e.mesh).getCenter(new THREE.Vector3()) }));
+  const fr = lights.filter(l => l.c.z * f > L * .25 && l.c.x > 0), bk = lights.filter(l => l.c.z * f < -L * .25 && l.c.x > 0);
+  const avg = arr => arr.reduce((a, l) => a.add(l.c), new THREE.Vector3()).multiplyScalar(1 / arr.length);
+  ANCHORS.head = { p:fr.length ? avg(fr) : ray(new THREE.Vector3(W * .33, H * .45, f * (L / 2 + 2)), rear, new THREE.Vector3(W * .33, H * .45, f * L / 2)), n:front.clone().add(side.clone().multiplyScalar(.4)).normalize() };
+  ANCHORS.tail = { p:bk.length ? avg(bk) : ray(new THREE.Vector3(W * .33, H * .55, -f * (L / 2 + 2)), front, new THREE.Vector3(W * .33, H * .55, -f * L / 2)), n:rear.clone().add(side.clone().multiplyScalar(.4)).normalize() };
+  const rims = [...P.rim, ...P.caliper].map(e => new THREE.Box3().setFromObject(e.mesh)).filter(b => b.getCenter(new THREE.Vector3()).x > 0 && b.getCenter(new THREE.Vector3()).z * f > 0);
+  if (rims.length){ const b = new THREE.Box3(); rims.forEach(x => b.union(x)); const c = b.getCenter(new THREE.Vector3()); ANCHORS.wheels = { p:new THREE.Vector3(b.max.x, c.y, c.z), n:side }; }
+  else ANCHORS.wheels = { p:new THREE.Vector3(W / 2, .36, f * L * .31), n:side };
+  if (P.chrome.length){ const c = boxOf(P.chrome).getCenter(new THREE.Vector3()); ANCHORS.chrome = { p:ray(new THREE.Vector3(W + 2, c.y, c.z), new THREE.Vector3(-1, 0, 0), c), n:side }; }
+  ANCHORS.exhaust = { p:ray(new THREE.Vector3(W * .3, (TIP_POS[S.car] || { y:.32 }).y, -f * (L / 2 + 2)), front, new THREE.Vector3(W * .3, .35, -f * L / 2)), n:rear.clone().add(side.clone().multiplyScalar(.25)).normalize() };
+}
+
+/* ---------- what changed, and where ---------- */
+const HOT = [
+  { k:'paint',   step:'colour',  title:'Colour', changed:() => !!(S.color || S.finish !== 'factory' || S.method === 'wrap'), mats:B => B.paint },
+  { k:'protect', step:'protect', title:'Protection', changed:() => S.ppf !== 'none' || S.ceramic !== 'none', mats:B => B.paint },
+  { k:'glass',   step:'glass',   title:'Window tint', changed:() => S.tint !== 'factory', mats:B => B.glass },
+  { k:'head',    step:'lights',  title:'Headlights', changed:() => S.headSmoke || S.drl !== 'white', mats:B => B.light },
+  { k:'tail',    step:'lights',  title:'Taillights', changed:() => S.tailSmoke, mats:B => B.light },
+  { k:'wheels',  step:'wheels',  title:'Wheels & calipers', changed:() => !!(S.rim || S.caliper), mats:B => [...B.rim, ...B.rimTex, ...B.caliper] },
+  { k:'chrome',  step:'wheels',  title:'Chrome delete', changed:() => S.chromeDelete, mats:B => B.chrome },
+  { k:'exhaust', step:'exhaust', title:'Exhaust', changed:() => !carDef().engine.electric && (S.exhaust !== 'stock' || S.tip !== 'stock'), mats:() => [] },
+];
+const ZOOM = { paint:3.2, protect:2.6, glass:2.4, head:1.7, tail:1.7, wheels:1.6, chrome:2.2, exhaust:1.5 };
+function hotDetail(k){
+  const t = TINT.find(x => x.k === S.tint), fin = S.method === 'wrap' && S.finish === 'factory' ? 'gloss' : S.finish;
+  switch (k){
+    case 'paint': return `${S.method === 'wrap' ? 'Wrap' : 'Respray'} · ${S.color ? (S.colorName || S.color) : 'Factory colour'} · ${FIN[fin].label}`;
+    case 'protect': return [S.ppf !== 'none' && { front:'PPF front end', full:'PPF full body, gloss', matte:'PPF full body, matte' }[S.ppf], S.ceramic !== 'none' && (S.ceramic === 'two' ? '2-year ceramic' : '5-year ceramic')].filter(Boolean).join(' + ');
+    case 'glass': return `${t.label} ceramic tint${t.preview ? ' · preview only, above UAE limit' : ''}`;
+    case 'head': return [S.headSmoke && 'Smoked lenses', S.drl !== 'white' && DRL.find(d => d[1] === S.drl)[0] + ' daytime lights'].filter(Boolean).join(' + ');
+    case 'tail': return 'Smoked taillights';
+    case 'wheels': return [S.rim && RIMS[S.rim][0] + ' rims', S.caliper && CALIPERS[S.caliper][0] + ' calipers'].filter(Boolean).join(' + ');
+    case 'chrome': return 'Chrome trim wrapped gloss black';
+    case 'exhaust': return [S.exhaust !== 'stock' && EXH[S.exhaust].label, S.tip !== 'stock' && `${TIPS[S.tip].label} tips, ${TIP_FIN[S.tipFin].toLowerCase()}`].filter(Boolean).join(' + ');
+  }
+}
+const hotWrap = document.createElement('div'); hotWrap.className = 'hots'; hotWrap.setAttribute('aria-label', 'Changes on the car'); document.body.appendChild(hotWrap);
+const pop = document.createElement('div'); pop.className = 'hpop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Change details'); document.body.appendChild(pop);
+const backBtn = document.createElement('button'); backBtn.type = 'button'; backBtn.className = 'hback'; backBtn.textContent = '← Full view'; document.body.appendChild(backBtn);
+let hotSig = {}, flashes = [], popK = null, zoomed = false;
+const _v = new THREE.Vector3(), _c = new THREE.Vector3();
+
+function renderHots(){
+  const list = HOT.filter(h => ANCHORS[h.k] && h.changed());
+  hotWrap.innerHTML = list.map((h, i) => `<button type="button" class="hot" data-k="${h.k}" aria-label="${h.title}: ${hotDetail(h.k)}"><span>${i + 1}</span></button>`).join('');
+  hotWrap.querySelectorAll('.hot').forEach(b => b.onclick = e => { e.stopPropagation(); openPop(b.dataset.k); });
+  if (popK && !list.some(h => h.k === popK)) closePop();
+}
+function markChanges(){
+  if (!CAR) return;
+  const next = {};
+  for (const h of HOT) next[h.k] = h.changed() ? hotDetail(h.k) : '';
+  for (const h of HOT) if (next[h.k] && next[h.k] !== hotSig[h.k] && Object.keys(hotSig).length) flash(h);
+  const changedKeys = HOT.filter(h => next[h.k] !== (hotSig[h.k] || '')).map(h => h.k);
+  hotSig = next; renderHots();
+  changedKeys.filter(k => next[k]).forEach(k => { const b = hotWrap.querySelector(`[data-k="${k}"]`); if (b){ b.classList.add('new'); setTimeout(() => b.classList.remove('new'), 2600); } });
+  if (popK && next[popK]) openPop(popK, true);
+}
+function flash(h){
+  const mats = h.k === 'exhaust' ? Object.values(TIP_MATS) : h.mats(CAR.build).filter(m => m.emissive && h.k !== 'head' && h.k !== 'tail');
+  mats.forEach(m => flashes.push({ m, t0:performance.now() }));
+}
+function flashTick(){
+  if (!flashes.length) return;
+  const now = performance.now();
+  flashes = flashes.filter(f => { const k = (now - f.t0) / 1300; if (k >= 1){ f.m.emissive.setRGB(0, 0, 0); f.m.emissiveIntensity = 1; return false; } const a = Math.sin(Math.min(k * 2.2, 1) * Math.PI) * (1 - k); f.m.emissive.setRGB(.55, .68, .9); f.m.emissiveIntensity = a * .55; return true; });
+}
+function hotsTick(){
+  const show = inApp && !compare && !sheet.classList.contains('on');
+  hotWrap.style.display = show ? '' : 'none';
+  if (!show) { if (pop.classList.contains('on')) closePop(); return; }
+  const w = innerWidth, h = innerHeight;
+  hotWrap.querySelectorAll('.hot').forEach(b => {
+    const a = ANCHORS[b.dataset.k]; if (!a) return;
+    _v.copy(a.p).project(camera);
+    _c.copy(camera.position).sub(a.p).normalize();
+    const facing = _c.dot(a.n), off = _v.z > 1 || Math.abs(_v.x) > 1.05 || Math.abs(_v.y) > 1.05;
+    b.style.transform = `translate(${(_v.x * .5 + .5) * w}px, ${(-_v.y * .5 + .5) * h}px)`;
+    b.classList.toggle('back', facing < .05); b.style.visibility = off ? 'hidden' : '';
+    if (popK === b.dataset.k) placePop(b);
+  });
+  flashTick();
+}
+function placePop(b){
+  const r = b.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  const desk = innerWidth > 900, maxX = desk ? innerWidth - 420 - 12 : innerWidth - 12, maxY = desk ? innerHeight - 12 : innerHeight * .48 - 8;
+  let x = r.left + 26, y = r.top - ph / 2;
+  if (x + pw > maxX) x = r.left - pw - 14;
+  x = Math.max(12, Math.min(x, maxX - pw)); y = Math.max(72, Math.min(y, maxY - ph));
+  pop.style.transform = `translate(${x}px, ${y}px)`;
+}
+function partPrice(k){
+  const e = estimate(), map = { paint:['Full respray', 'Full wrap'], protect:['Paint protection film', 'Ceramic coating'], glass:['Window tint'], head:['Smoked headlights', 'Daytime light colour'], tail:['Smoked taillights'], wheels:['Rim refinish', 'Caliper paint'], chrome:['Chrome delete'], exhaust:['Exhaust', 'Exhaust tips'] }[k];
+  const v = e.L.filter(l => map.includes(l.k)).reduce((a, l) => a + l.v, 0);
+  return v ? '+ ' + fmt(Math.round(v / 50) * 50) + ' ex. VAT' : 'Included';
+}
+function openPop(k, keep){
+  const h = HOT.find(x => x.k === k); if (!h) return;
+  popK = k; const n = [...hotWrap.querySelectorAll('.hot')].findIndex(b => b.dataset.k === k) + 1;
+  pop.innerHTML = `<div class="hp-head"><span class="mono">${String(n).padStart(2, '0')} · ${h.title}</span><button type="button" class="hp-x" aria-label="Close">×</button></div>
+    <p class="hp-d">${hotDetail(k)}</p>
+    <div class="hp-p"><span class="mono">Estimate</span><b>${partPrice(k)}</b></div>
+    <div class="hp-acts">
+      <button type="button" class="hp-btn ice" data-a="zoom">${zoomed && popK === k ? 'Zoomed in' : 'Zoom in'}</button>
+      <button type="button" class="hp-btn" data-a="hold">Hold: before</button>
+      <button type="button" class="hp-btn ghost" data-a="edit">Edit</button>
+    </div>`;
+  pop.classList.add('on');
+  pop.querySelector('.hp-x').onclick = closePop;
+  pop.querySelector('[data-a=zoom]').onclick = () => zoomTo(k);
+  pop.querySelector('[data-a=edit]').onclick = () => { step = h.step; visited.add(step); renderSteps(); renderPane(); onStepCamera(); zoomed = false; document.body.classList.remove('zoomed'); closePop(); };
+  const hb = pop.querySelector('[data-a=hold]');
+  const on = v => { partStock(k, v); hb.classList.toggle('down', v); hb.textContent = v ? 'Showing before' : 'Hold: before'; };
+  hb.onpointerdown = e => { e.preventDefault(); hb.setPointerCapture(e.pointerId); on(true); };
+  hb.onpointerup = hb.onpointercancel = hb.onlostpointercapture = () => on(false);
+  hb.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); on(true); } };
+  hb.onkeyup = e => { if (e.key === ' ' || e.key === 'Enter') on(false); };
+  hotWrap.querySelectorAll('.hot').forEach(b => b.classList.toggle('sel', b.dataset.k === k));
+  if (!keep) setTimeout(() => pop.querySelector('[data-a=zoom]')?.focus({ preventScroll:true }), 30);
+}
+function closePop(){ popK = null; pop.classList.remove('on'); hotWrap.querySelectorAll('.hot').forEach(b => b.classList.remove('sel')); }
+function partStock(k, on){
+  if (k === 'exhaust'){ tipsGroup.visible = !on; if (S.exhaust !== 'stock' && AUD.on){ AUD.forceStock = on; configureSound(); } return; }
+  const set = new Set(HOT.find(h => h.k === k).mats(CAR.build).map(m => m.uuid));
+  for (const o of CAR.swapList){
+    const mats = Array.isArray(o.userData.build) ? o.userData.build : [o.userData.build];
+    if (mats.some(m => set.has(m.uuid))) o.material = on ? o.userData.stock : o.userData.build;
+  }
+}
+function zoomTo(k){
+  const a = ANCHORS[k]; if (!a) return;
+  const d = ZOOM[k] || 2, p = a.p.clone().add(a.n.clone().multiplyScalar(d)).add(new THREE.Vector3(0, .28, 0));
+  if (k === 'paint' || k === 'glass') p.z += CAR.front * d * .35;
+  viewAnim = { p0:camera.position.clone(), t0:controls.target.clone(), p, t:a.p.clone(), s:performance.now(), d:1100 };
+  zoomed = true; document.body.classList.add('zoomed'); curView = null; renderTools();
+  const zb = pop.querySelector('[data-a=zoom]'); if (zb) zb.textContent = 'Zoomed in';
+}
+backBtn.onclick = () => { zoomed = false; document.body.classList.remove('zoomed'); closePop(); goView('front'); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && popK) closePop(); });
+canvas.addEventListener('pointerdown', () => { if (popK) closePop(); });
+
+/* ---------- colour code ---------- */
+function parseColour(v){
+  v = (v || '').trim();
+  let m = v.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (m){ let x = m[1]; if (x.length === 3) x = x.split('').map(c => c + c).join(''); return '#' + x.toUpperCase(); }
+  m = v.match(/^(?:rgb\s*\()?\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*\)?$/i);
+  if (m && [m[1], m[2], m[3]].every(n => +n <= 255)) return '#' + [m[1], m[2], m[3]].map(n => (+n).toString(16).padStart(2, '0')).join('').toUpperCase();
+  return null;
+}
+const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+function colourCodeHTML(){
+  const cur = S.color || '#888888';
+  return `<div class="grp"><div class="mono">Colour code <em>${S.color ? `${S.color} · RGB ${rgbOf(S.color)}` : 'Type any HEX or RGB'}</em></div>
+    <form class="code" id="codeForm" novalidate><span class="cprev" id="codePrev" style="--c:${cur}"></span>
+      <input id="codeIn" aria-label="Colour code, HEX or RGB" placeholder="#1D3F86  or  29, 63, 134" value="${S.color || ''}" autocomplete="off" spellcheck="false">
+      <button class="btn solid" type="submit">Apply</button></form>
+    <p class="hint" id="codeHint">Have a factory paint code (for example BMW 475 or Porsche M7Z)? Add it to your booking notes and we match it in the booth.</p></div>`;
+}
+function bindColourCode(){
+  const f = $('#codeForm'); if (!f) return;
+  const inp = $('#codeIn'), prev = $('#codePrev'), hint = $('#codeHint');
+  inp.oninput = () => { const c = parseColour(inp.value); prev.style.setProperty('--c', c || 'transparent'); inp.classList.toggle('bad', !!inp.value && !c); };
+  f.onsubmit = e => { e.preventDefault(); const c = parseColour(inp.value);
+    if (!c){ inp.classList.add('bad'); hint.textContent = 'Use a HEX code like #1D3F86 or RGB like 29, 63, 134.'; inp.focus(); return; }
+    S.color = c; S.colorName = 'Code ' + c; if (S.finish === 'factory' && S.method === 'paint') S.finish = 'gloss'; applyBuild(); renderPane(); };
+}
+
+/* ---------- exhaust tips pane ---------- */
+const TIP_ICON = {
+  stock:'<circle cx="20" cy="14" r="6" fill="none" stroke="currentColor" stroke-dasharray="2 2"/>',
+  dual:'<circle cx="11" cy="14" r="5"/><circle cx="29" cy="14" r="5"/>',
+  quad:'<circle cx="6" cy="14" r="3.6"/><circle cx="14" cy="14" r="3.6"/><circle cx="26" cy="14" r="3.6"/><circle cx="34" cy="14" r="3.6"/>',
+  oval:'<ellipse cx="10" cy="14" rx="7" ry="4"/><ellipse cx="30" cy="14" rx="7" ry="4"/>',
+  center:'<circle cx="16" cy="13" r="4"/><circle cx="24" cy="13" r="4"/>',
+};
+function tipsHTML(){
+  if (carDef().engine.electric) return '';
+  return `<div class="grp"><div class="mono">Tip shape <em>${TIPS[S.tip].label}</em></div><div class="tips">
+      ${Object.entries(TIPS).map(([k, t]) => `<button class="tip" type="button" data-k="tip" data-v="${k}" aria-pressed="${S.tip === k}"><svg viewBox="0 0 40 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">${TIP_ICON[k]}</svg><b>${t.label}</b><small>${k === 'stock' ? 'Included' : priceTag(PRICES.tips[k])}</small></button>`).join('')}
+    </div></div>
+    ${S.tip !== 'stock' ? `<div class="grp"><div class="mono">Tip finish <em>${TIP_FIN[S.tipFin]}</em></div><div class="opts">${Object.entries(TIP_FIN).map(([k, l]) => opt('tipFin', k, l, PRICES.tipFinish[k] ? priceTag(PRICES.tipFinish[k]) : '')).join('')}</div></div>` : ''}`;
+}
+
 /* =====================================================================
    11. RENDER LOOP
    ===================================================================== */
@@ -981,6 +1261,7 @@ function frame(){
     if (viewAnim){ const k = Math.min((performance.now() - viewAnim.s) / viewAnim.d, 1), e = 1 - Math.pow(1 - k, 3);
       camera.position.lerpVectors(viewAnim.p0, viewAnim.p, e); controls.target.lerpVectors(viewAnim.t0, viewAnim.t, e); if (k >= 1) viewAnim = null; }
     controls.update();
+    hotsTick();
   }
   engineTick(dt);
   render();
@@ -1024,4 +1305,4 @@ addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); fi
     if (DEEP_STEP && STEPS.some(x => x[0] === DEEP_STEP)){ step = DEEP_STEP; visited.add(step); renderSteps(); renderPane(); onStepCamera(); }
     else if (S.color){ step = 'colour'; visited.add(step); renderSteps(); renderPane(); } }
 })();
-window.__dbg = { get S(){ return S; }, get CAR(){ return CAR; }, enterApp:() => enterApp(), goView, setEnv, bakeShadow, setStep:s => { step = s; visited.add(s); renderSteps(); renderPane(); }, applyBuild, estimate, switchCar, openEstimate, openBooking };
+window.__dbg = { probe:(fx) => { const f = CAR.front, W = CAR.dims.x, L = CAR.dims.z, out = []; for (let y = .14; y < .9; y += .04){ const h = hitDist(new THREE.Vector3(fx * W / 2, y, -f * (L / 2 + 2)), new THREE.Vector3(0, 0, f)); out.push(y.toFixed(2) + ':' + (h ? (f * (h.point.z + f * L / 2)).toFixed(2) : '-')); } return out.join(' '); }, get S(){ return S; }, get CAR(){ return CAR; }, enterApp:() => enterApp(), goView, setEnv, bakeShadow, setStep:s => { step = s; visited.add(s); renderSteps(); renderPane(); }, applyBuild, estimate, switchCar, openEstimate, openBooking };

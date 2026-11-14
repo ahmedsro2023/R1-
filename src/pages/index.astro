@@ -25,15 +25,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   announce>
 
   <!-- ============ HERO ============ -->
-  <section class="hero" aria-labelledby="h1">
-    <div class="hero-media" aria-hidden="true">
-      <picture>
-        <source media="(max-width: 760px)" srcset="/img/hero-studio-1200.webp">
-        <img src="/img/hero-studio.webp" alt="" width="2400" height="1300" fetchpriority="high" decoding="async">
-      </picture>
-      <i class="hero-sweep"></i>
-    </div>
-    <div class="strips scan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <section class="hero" aria-labelledby="h1" data-fx="car">
     <div class="wrap hero-in">
       <span class="eyebrow rv"><b>R one Performance</b> Umm Ramool · Dubai</span>
       <p class="display lines hero-title" aria-hidden="true"><span class="ln"><span>Precision,</span></span><span class="ln"><span><em>not noise.</em></span></span></p>
@@ -55,7 +47,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ DISCIPLINES ============ -->
-  <section class="disc" id="disciplines" aria-labelledby="disc-h">
+  <section class="disc" id="disciplines" aria-labelledby="disc-h" data-fx="strips">
     <div class="wrap disc-head">
       <span class="idx">01 — What we do</span>
       <h2 class="h2 lines" id="disc-h"><span class="ln"><span>Three disciplines.</span></span><span class="ln"><span><em>One standard.</em></span></span></h2>
@@ -78,7 +70,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ STUDIO TEASER ============ -->
-  <section class="studio" id="studio" aria-labelledby="studio-h">
+  <section class="studio" id="studio" aria-labelledby="studio-h" data-fx="grid" data-fx-i=".75">
     <div class="studio-grid-bg" aria-hidden="true"></div>
     <div class="wrap studio-in">
       <div class="studio-copy">
@@ -120,7 +112,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ TUNING ============ -->
-  <section class="sec tune" aria-labelledby="tune-h">
+  <section class="sec tune" aria-labelledby="tune-h" data-fx="curve" data-fx-i=".8">
     <div class="wrap">
       <div class="sec-head">
         <div>
@@ -159,7 +151,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ PROCESS ============ -->
-  <section class="sec proc" aria-labelledby="proc-h">
+  <section class="sec proc" aria-labelledby="proc-h" data-fx="flow" data-fx-i=".55">
     <div class="wrap">
       <div class="sec-head">
         <div>
@@ -183,7 +175,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ BRANDS ============ -->
-  <section class="brands" aria-labelledby="brands-h">
+  <section class="brands" aria-labelledby="brands-h" data-fx="speed" data-fx-i=".7">
     <div class="wrap brands-head">
       <span class="idx">05 — Specialised in</span>
       <h2 class="h3" id="brands-h">{BRANDS.length} marques, one workshop.</h2>
@@ -196,7 +188,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ TRUST ============ -->
-  <section class="sec trust" aria-labelledby="trust-h">
+  <section class="sec trust" aria-labelledby="trust-h" data-fx="drift">
     <div class="wrap trust-in">
       <div class="trust-stat rv">
         <b data-count="9000" data-suffix="+">9,000+</b>
@@ -215,7 +207,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ VISIT / BOOK ============ -->
-  <section class="sec visit" id="book" aria-labelledby="visit-h">
+  <section class="sec visit" id="book" aria-labelledby="visit-h" data-fx="drift">
     <div class="wrap visit-in">
       <div class="visit-l">
         <span class="idx">06 — Visit</span>
@@ -243,13 +235,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
 <style>
   /* ---------- hero ---------- */
   .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--hdr) + 80px) 0 0;overflow:hidden;isolation:isolate}
-  .hero-media{position:absolute;inset:0;z-index:-1}
-  .hero-media img{width:100%;height:100%;object-fit:cover;object-position:85% 50%;transform-origin:70% 60%;animation:lightson 2.6s var(--ease) .3s both}
-  @keyframes lightson{0%{filter:brightness(.05) saturate(.4);transform:scale(1.06)}45%{filter:brightness(.55) saturate(.8)}100%{filter:none;transform:scale(1)}}
-  .hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.92) 0%,rgba(5,5,6,.55) 38%,rgba(5,5,6,0) 62%),linear-gradient(0deg,var(--ink) 0%,rgba(5,5,6,0) 32%),linear-gradient(180deg,rgba(5,5,6,.7),rgba(5,5,6,0) 22%)}
-  .hero-sweep{position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(207,224,255,.16) 48%,transparent 56%);mix-blend-mode:screen;transform:translateX(-60%);animation:sweepx 3.2s var(--ease-io) 1.2s both;z-index:1}
-  @keyframes sweepx{to{transform:translateX(70%)}}
-  .hero .strips{z-index:0;opacity:.6}
+  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.85) 0%,rgba(5,5,6,.4) 35%,rgba(5,5,6,0) 52%);pointer-events:none;z-index:1}
   .hero-in{position:relative;z-index:2;padding-bottom:clamp(36px,6vh,72px)}
   .hero-title{margin:22px 0 26px}
   .hero-h1{font-size:clamp(17px,1.35vw,20px);font-weight:400;line-height:1.55;color:var(--fog);max-width:50ch;margin:0}
@@ -284,14 +270,14 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   .dc-list a:hover{color:var(--paper)}.dc-list a:hover i{opacity:1;transform:none}
 
   /* ---------- studio teaser ---------- */
-  .studio{position:relative;padding:clamp(88px,11vw,160px) 0;background:radial-gradient(70% 60% at 70% 55%,#0e1118,var(--ink) 70%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+  .studio{position:relative;padding:clamp(88px,11vw,160px) 0;background:radial-gradient(70% 60% at 70% 55%,rgba(14,17,24,.75),rgba(5,5,6,0) 70%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
   .studio-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(207,224,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(207,224,255,.045) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(60% 60% at 65% 55%,#000,transparent)}
   .studio-in{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,4vw,72px);align-items:center}
   .studio-copy .h2{margin:22px 0 24px;font-size:clamp(34px,4.2vw,66px)}
   .studio-steps{list-style:none;margin:30px 0 34px;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
   .studio-steps li{display:flex;gap:18px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line);color:var(--fog)}
   .studio-steps .mono{color:var(--ice)}
-  .viewer{position:relative;aspect-ratio:16/11;border-radius:24px;border:1px solid rgba(207,224,255,.14);background:radial-gradient(80% 70% at 50% 62%,#14161b,#050506 75%);overflow:hidden;touch-action:pan-y}
+  .viewer{position:relative;aspect-ratio:16/11;border-radius:24px;border:1px solid rgba(207,224,255,.14);background:radial-gradient(80% 70% at 50% 62%,#14161b,#050506 75%);box-shadow:0 40px 120px rgba(0,0,0,.6);overflow:hidden;touch-action:pan-y}
   .viewer canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;opacity:0;transition:opacity 1s}
   .viewer canvas:active{cursor:grabbing}
   .viewer[data-state="ready"] canvas{opacity:1}
@@ -386,10 +372,8 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
     .proc-list li{padding:0 0 30px 40px}
   }
   @media (max-width: 760px){
-    .hero{min-height:auto;padding-top:calc(var(--hdr) + 38px + 46vw)}
-    .hero-media{bottom:auto;height:calc(var(--hdr) + 38px + 70vw)}
-    .hero-media img{object-position:72% 50%}
-    .hero-media::after{background:linear-gradient(0deg,var(--ink) 4%,rgba(5,5,6,0) 45%),linear-gradient(180deg,rgba(5,5,6,.8),rgba(5,5,6,0) 30%)}
+    .hero{min-height:100svh;padding-top:calc(var(--hdr) + 38px + 30vh)}
+    .hero::before{background:linear-gradient(0deg,rgba(5,5,6,.8) 0%,rgba(5,5,6,0) 55%)}
     .hero-spec{grid-template-columns:1fr 1fr}
     .hero-spec div{padding:16px 0 18px 16px;border-bottom:1px solid var(--line)}
     .hero-spec div:nth-child(odd){padding-left:0}

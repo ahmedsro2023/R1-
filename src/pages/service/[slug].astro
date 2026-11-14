@@ -86,7 +86,7 @@ const studioHref = s?.studio ? `/studio/?step=${s.studio}` : b?.car ? `/studio/?
   )}
 
   {studioHref && (
-    <section class="band">
+    <section class="band" data-fx="grid" data-fx-i=".7">
       <div class="wrap band-in">
         <div class="band-img rv"><img src={`/img/studio-${s?.studio ? STEP_IMG[s.studio] : 'cfe0ff'}.webp`} alt="" loading="lazy" width="960" height="600"></div>
         <div class="rv rv-d1">
@@ -166,7 +166,7 @@ const studioHref = s?.studio ? `/studio/?step=${s.studio}` : b?.car ? `/studio/?
   .svc p{margin:0;color:var(--steel);font-size:15px}
   .svc i{font-style:normal;color:var(--ice);margin-top:auto;opacity:.4;transition:opacity .3s,transform .3s var(--ease)}
   .svc:hover i{opacity:1;transform:translateX(4px)}
-  .band{position:relative;padding:clamp(56px,7vw,100px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:radial-gradient(60% 80% at 30% 50%,#0f121a,var(--ink) 70%)}
+  .band{position:relative;padding:clamp(56px,7vw,100px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:radial-gradient(60% 80% at 30% 50%,rgba(15,18,26,.7),rgba(5,5,6,0) 70%)}
   .band-in{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,80px);align-items:center}
   .band-img{border-radius:22px;overflow:hidden;border:1px solid rgba(207,224,255,.14)}
   .band-img img{width:100%;height:auto}

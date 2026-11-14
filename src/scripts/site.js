@@ -16,6 +16,9 @@ if (!reduce) {
   window.__lenis = lenis;
 }
 
+/* ---------- pointer light ---------- */
+if (matchMedia('(hover:hover) and (pointer:fine)').matches) addEventListener('pointermove', e => { document.body.style.setProperty('--mx', e.clientX + 'px'); document.body.style.setProperty('--my', e.clientY + 'px'); }, { passive: true });
+
 /* ---------- header: scrolled / hide on scroll down ---------- */
 let lastY = scrollY;
 function onScroll() {
