@@ -30,8 +30,7 @@ input,select,textarea{font:inherit;color:inherit}
 .skip{position:fixed;left:12px;top:-60px;z-index:200;background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:500;transition:top .2s}
 .skip:focus{top:12px}
 
-/* ---------- living background (scripts/bgfx.js) ---------- */
-.bgfx{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+/* ---------- layers ---------- */
 main,.ft{position:relative;z-index:1}
 .sec,.phero{background:transparent}
 /* soft light that follows the pointer on desktop */

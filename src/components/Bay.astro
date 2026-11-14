@@ -1,0 +1,145 @@
+---
+// "The Bay": one scroll-driven film of a real 3D render. The lights come on, then the camera walks
+// round the car and stops at the part each discipline works on. Frames: /img/bay/{d,m}/NNN.webp
+import { SITE } from '../data/site';
+import { CATS, byCat } from '../data/services';
+import { BRANDS } from '../data/brands';
+import anchorsD from '../data/bay-anchors-d.json';
+import anchorsM from '../data/bay-anchors-m.json';
+const chapters = [
+  { cat: 'repair', from: 46, to: 76, anchor: 'wheel', part: 'Wheel, brakes, suspension' },
+  { cat: 'body', from: 80, to: 108, anchor: 'door', part: 'Paint, panels, glass' },
+  { cat: 'performance', from: 112, to: 138, anchor: 'exhaust', part: 'Engine, gearbox, exhaust' },
+] as const;
+---
+<section class="bay" id="bay" aria-labelledby="h1">
+  <div class="bay-stick">
+    <canvas class="bay-cv" id="bayCanvas" aria-hidden="true"></canvas>
+    <img class="bay-poster" src="/img/bay/d/036.webp" style="object-position:30% 50%" alt="" aria-hidden="true" width="1600" height="900" fetchpriority="high">
+    <svg class="bay-lead" id="bayLead" aria-hidden="true"><line id="bayLine" x1="0" y1="0" x2="0" y2="0"/></svg>
+    <span class="bay-dot" id="bayDot" aria-hidden="true"></span>
+    <div class="bay-hud mono" aria-hidden="true"><span>R one · Bay 01</span><span id="hudLights">Lights 0/7</span><span id="hudCam">Cam 054°</span></div>
+
+    <div class="wrap bay-ch ch-hero" data-from="0" data-to="46">
+      <span class="eyebrow"><b>R one Performance</b> Umm Ramool · Dubai</span>
+      <p class="display" aria-hidden="true">Precision,<br><em>not noise.</em></p>
+      <h1 id="h1" class="hero-h1">Luxury car repair, body work and performance tuning in Dubai. Built and checked in our own bay in Umm Ramool.</h1>
+      <div class="hero-acts">
+        <a class="btn ice" href="/studio/">Build your car in 3D</a>
+        <a class="btn solid" href="/contact/">Book a visit <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      <dl class="hero-spec">
+        <div><dt class="mono">Clients served</dt><dd>{SITE.clients}</dd></div>
+        <div><dt class="mono">Marques</dt><dd>{BRANDS.length}</dd></div>
+        <div><dt class="mono">ECU tuning</dt><dd>Stage 1–3</dd></div>
+        <div><dt class="mono">Open</dt><dd>{SITE.hours.open}–{SITE.hours.close}</dd></div>
+      </dl>
+      <span class="bay-cue mono" aria-hidden="true">Scroll to switch on the bay</span>
+    </div>
+
+    {chapters.map((c, i) => (
+      <article class="wrap bay-ch ch-part" data-from={c.from} data-to={c.to} data-anchor={c.anchor} id={`cat-${c.cat}`}>
+        <div class="panel">
+          <span class="mono part"><i></i>{c.part}</span>
+          <h2 class="h2">{CATS[c.cat].name}</h2>
+          <p>{CATS[c.cat].long}</p>
+          <ul>{byCat(c.cat).map(s => <li><a href={`/service/${s.slug}/`}>{s.name}</a></li>)}</ul>
+          <a class="link" href={`/services/#${c.cat}`}>All {CATS[c.cat].name.toLowerCase()} →</a>
+        </div>
+      </article>
+    ))}
+
+    <div class="wrap bay-ch ch-end" data-from="141" data-to="151">
+      <span class="eyebrow"><b>Next</b> Your car</span>
+      <p class="h2">Now build yours.</p>
+      <a class="btn ice" href="#studio">See it in the Build Studio ↓</a>
+    </div>
+
+    <ol class="bay-prog" aria-hidden="true">
+      <li data-at="0">Arrival</li><li data-at="46">Repair</li><li data-at="80">Body</li><li data-at="112">Performance</li><li data-at="141">Studio</li>
+      <i id="bayBar"></i>
+    </ol>
+  </div>
+</section>
+<script is:inline define:vars={{ anchorsD, anchorsM }}>window.__BAY = { d: anchorsD, m: anchorsM };</script>
+
+<style>
+  .bay{position:relative;height:720vh;background:#050506}
+  .bay-stick{position:sticky;top:0;height:100svh;overflow:hidden}
+  .bay-cv,.bay-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .bay-poster{transition:opacity .6s}
+  :global(html.bay-live) .bay-poster{opacity:0}
+  .bay-stick::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,6,.55),rgba(5,5,6,0) 22%,rgba(5,5,6,0) 70%,rgba(5,5,6,.75))}
+  .bay-lead{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+  .bay-lead line{stroke:var(--ice);stroke-width:1;stroke-dasharray:3 4;opacity:var(--lo,0);transition:opacity .3s}
+  .bay-dot{position:absolute;left:0;top:0;z-index:3;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ice);opacity:var(--lo,0);box-shadow:0 0 0 4px rgba(207,224,255,.18);transition:opacity .3s;pointer-events:none}
+  .bay-dot::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--ice);animation:bring 2.2s ease-out infinite}
+  @keyframes bring{from{transform:scale(1);opacity:.9}to{transform:scale(3);opacity:0}}
+  .bay-hud{position:absolute;z-index:3;right:var(--pad);top:calc(var(--hdr) + 54px);display:grid;gap:6px;justify-items:end;color:var(--steel);font-size:10px}
+  .bay-hud span:first-child{color:var(--ice)}
+
+  .bay-ch{position:absolute;left:0;right:0;z-index:4;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .6s var(--ease),transform .8s var(--ease),visibility 0s .6s;pointer-events:none}
+  .bay-ch.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s var(--ease),transform .8s var(--ease);pointer-events:auto}
+  .ch-hero{bottom:0;padding-bottom:clamp(20px,4vh,40px)}
+  .ch-hero .display{margin:20px 0 22px}
+  .hero-h1{font-size:clamp(16px,1.3vw,19px);font-weight:400;line-height:1.55;color:var(--fog);max-width:48ch;margin:0}
+  .hero-acts{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 28px}
+  .hero-spec{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-top:1px solid var(--line)}
+  .hero-spec div{padding:16px 0 4px 20px;border-right:1px solid var(--line)}
+  .hero-spec div:first-child{padding-left:0}.hero-spec div:last-child{border-right:0}
+  .hero-spec dt{color:var(--steel);font-size:10px}
+  .hero-spec dd{margin:6px 0 0;font-size:clamp(20px,2vw,28px);font-weight:300;letter-spacing:-.02em}
+  .bay-cue{position:absolute;right:var(--pad);bottom:clamp(110px,15vh,140px);color:var(--steel);font-size:10px;display:flex;align-items:center;gap:10px}
+  .bay-cue::after{content:"";width:1px;height:36px;background:linear-gradient(var(--ice),transparent);animation:cue2 2s ease-in-out infinite}
+  @keyframes cue2{0%,100%{transform:scaleY(.3);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}}
+
+  .ch-part{top:50%;transform:translateY(calc(-50% + 24px))}
+  .ch-part.on{transform:translateY(-50%)}
+  .panel{width:min(400px,100%);padding:26px 28px 24px;background:rgba(8,9,12,.62);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(207,224,255,.14);border-left:2px solid var(--ice);border-radius:4px 18px 18px 4px}
+  .panel .part{display:flex;align-items:center;gap:10px;color:var(--ice);font-size:10px}
+  .panel .part i{width:8px;height:8px;border-radius:50%;background:var(--ice)}
+  .panel .h2{font-size:clamp(30px,3.2vw,48px);margin:14px 0 10px}
+  .panel p{margin:0 0 16px;color:var(--fog);font-size:15px;line-height:1.5}
+  .panel ul{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .panel ul a{display:inline-flex;height:30px;align-items:center;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;font-size:13px;color:var(--fog);transition:border-color .25s,color .25s,background .25s}
+  .panel ul a:hover{border-color:var(--ice);color:var(--ink);background:var(--ice)}
+  .ch-end{bottom:clamp(40px,9vh,96px);transform:translateY(24px);text-align:center;display:grid;justify-items:center;gap:16px}
+  .ch-end.on{transform:none}
+  .ch-end .h2{font-size:clamp(44px,6vw,96px)}
+
+  .bay-prog{position:absolute;z-index:4;left:var(--pad);top:calc(var(--hdr) + 54px);margin:0;padding:0 0 0 14px;list-style:none;display:grid;gap:8px;font:10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
+  .bay-prog li{transition:color .3s}
+  .bay-prog li.cur{color:var(--paper)}
+  .bay-prog::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--line-2)}
+  .bay-prog i{position:absolute;left:0;top:0;width:1px;height:100%;background:var(--ice);transform-origin:top;transform:scaleY(var(--bp,0))}
+
+  @media (max-width: 760px){
+    .bay{height:640vh}
+    .bay-hud{display:none}
+    .bay-prog{top:auto;bottom:16px;left:var(--pad);right:var(--pad);padding:12px 0 0;display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:.08em}
+    .bay-prog::before{left:0;right:0;top:0;bottom:auto;width:auto;height:1px}
+    .bay-prog i{width:100%;height:1px;transform-origin:left;transform:scaleX(var(--bp,0))}
+    .ch-hero{padding-bottom:58px}
+    .ch-hero .display{font-size:clamp(46px,13vw,64px);margin:14px 0 14px}
+    .hero-acts{margin:18px 0 18px}
+    .hero-spec{grid-template-columns:repeat(4,auto);gap:0}
+    .hero-spec div{padding:12px 10px 0 0;border-right:0}
+    .hero-spec dd{font-size:16px}
+    .hero-spec dt{font-size:8px;letter-spacing:.08em}
+    .bay-cue{display:none}
+    .ch-part{top:auto;bottom:52px;transform:translateY(24px)}
+    .ch-part.on{transform:none}
+    .panel{width:100%;padding:18px 18px 16px;border-radius:4px 16px 16px 4px}
+    .panel .h2{font-size:28px;margin:10px 0 6px}
+    .panel p{font-size:14px;margin-bottom:12px}
+    .panel ul{max-height:96px;overflow:hidden}
+    .panel ul a{height:28px;font-size:12px;padding:0 10px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bay{height:auto}
+    .bay-stick{position:relative;height:auto;min-height:100svh;overflow:visible;padding-bottom:40px}
+    .bay-cv,.bay-lead,.bay-dot,.bay-prog,.bay-hud,.bay-cue{display:none}
+    .bay-poster{position:relative;height:56vh;opacity:1!important}
+    .bay-ch{position:relative;opacity:1;visibility:visible;transform:none!important;top:auto;bottom:auto;margin:28px auto 0;pointer-events:auto}
+  }
+</style>

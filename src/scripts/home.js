@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import './bay.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,23 +17,6 @@ const cio = new IntersectionObserver(es => es.forEach(e => {
   (function f(t) { const k = Math.min((t - t0) / d, 1), v = Math.round(to * (1 - Math.pow(1 - k, 4))); el.textContent = v.toLocaleString('en-US') + suf; if (k < 1) requestAnimationFrame(f); })(t0);
 }), { threshold: .4 });
 $$('[data-count]').forEach(el => cio.observe(el));
-
-/* ---------- hero parallax ---------- */
-if (!reduce) {
-  gsap.to('.hero-in', { y: -60, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-}
-
-/* ---------- disciplines: horizontal track pinned on desktop ---------- */
-ScrollTrigger.matchMedia({
-  '(min-width: 761px)': () => {
-    if (reduce) return;
-    const track = $('#discTrack');
-    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    const tw = gsap.to(track, { x: () => -dist(), ease: 'none',
-      scrollTrigger: { trigger: '.disc', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .6, invalidateOnRefresh: true, anticipatePin: 1 } });
-    return () => tw.kill();
-  },
-});
 
 /* ---------- process line ---------- */
 const procList = $('#procList');

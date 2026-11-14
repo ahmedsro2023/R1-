@@ -86,7 +86,7 @@ const studioHref = s?.studio ? `/studio/?step=${s.studio}` : b?.car ? `/studio/?
   )}
 
   {studioHref && (
-    <section class="band" data-fx="grid" data-fx-i=".7">
+    <section class="band">
       <div class="wrap band-in">
         <div class="band-img rv"><img src={`/img/studio-${s?.studio ? STEP_IMG[s.studio] : 'cfe0ff'}.webp`} alt="" loading="lazy" width="960" height="600"></div>
         <div class="rv rv-d1">

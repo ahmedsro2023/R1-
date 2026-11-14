@@ -3,7 +3,8 @@
 interface Props { crumbs: [string, string?][]; idx?: string; title: string; em?: string; lede?: string; }
 const { crumbs, idx, title, em, lede } = Astro.props;
 ---
-<section class="phero" data-fx="speed" data-fx-i=".5">
+<section class="phero">
+  <div class="strips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <img class="mark" src="/brand/mark.svg" alt="" aria-hidden="true" width="495" height="167">
   <div class="wrap">
     <nav class="crumbs mono" aria-label="Breadcrumb">

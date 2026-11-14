@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import LeadForm from '../components/LeadForm.astro';
+import Bay from '../components/Bay.astro';
 import { SITE, PHOTO } from '../data/site';
 import { CATS, byCat } from '../data/services';
 import { BRANDS } from '../data/brands';
@@ -24,53 +25,10 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   description="R one Performance: luxury car repair, body work, detailing and ECU tuning in Umm Ramool, Dubai. Build your car in our 3D Studio, see the price, then book."
   announce>
 
-  <!-- ============ HERO ============ -->
-  <section class="hero" aria-labelledby="h1" data-fx="car">
-    <div class="wrap hero-in">
-      <span class="eyebrow rv"><b>R one Performance</b> Umm Ramool · Dubai</span>
-      <p class="display lines hero-title" aria-hidden="true"><span class="ln"><span>Precision,</span></span><span class="ln"><span><em>not noise.</em></span></span></p>
-      <h1 id="h1" class="hero-h1 rv rv-d2">Luxury car repair, body work and performance tuning in Dubai. Built and checked in our own bay in Umm Ramool.</h1>
-      <div class="hero-acts rv rv-d3">
-        <a class="btn ice" href="/studio/">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
-          Build your car in 3D</a>
-        <a class="btn solid" href="/contact/">Book a visit <span class="arr" aria-hidden="true">→</span></a>
-      </div>
-    </div>
-    <dl class="wrap hero-spec">
-      <div><dt class="mono">Clients served</dt><dd data-count="9000" data-suffix="+">9,000+</dd></div>
-      <div><dt class="mono">Marques</dt><dd data-count={BRANDS.length}>{BRANDS.length}</dd></div>
-      <div><dt class="mono">ECU tuning</dt><dd>Stage 1–3</dd></div>
-      <div><dt class="mono">Open daily</dt><dd>{SITE.hours.open}–{SITE.hours.close}</dd></div>
-    </dl>
-    <a class="scroll-cue mono" href="#disciplines"><span>Scroll</span><i></i></a>
-  </section>
-
-  <!-- ============ DISCIPLINES ============ -->
-  <section class="disc" id="disciplines" aria-labelledby="disc-h" data-fx="strips">
-    <div class="wrap disc-head">
-      <span class="idx">01 — What we do</span>
-      <h2 class="h2 lines" id="disc-h"><span class="ln"><span>Three disciplines.</span></span><span class="ln"><span><em>One standard.</em></span></span></h2>
-    </div>
-    <div class="disc-track" id="discTrack">
-      {Object.entries(CATS).map(([c, v]) => (
-        <article class="disc-card" id={`cat-${c}`}>
-          <div class="dc-img"><img src={catPhoto[c]} alt="" loading="lazy" width="1170" height="800" onerror="this.remove()"></div>
-          <div class="dc-body">
-            <span class="dc-n mono">{v.n} / 03</span>
-            <h3 class="dc-t">{v.name}</h3>
-            <p class="dc-l">{v.long}</p>
-            <ul class="dc-list">
-              {byCat(c as any).map(s => <li><a href={`/service/${s.slug}/`}><span>{s.name}</span><i aria-hidden="true">→</i></a></li>)}
-            </ul>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
+  <Bay />
 
   <!-- ============ STUDIO TEASER ============ -->
-  <section class="studio" id="studio" aria-labelledby="studio-h" data-fx="grid" data-fx-i=".75">
+  <section class="studio" id="studio" aria-labelledby="studio-h">
     <div class="studio-grid-bg" aria-hidden="true"></div>
     <div class="wrap studio-in">
       <div class="studio-copy">
@@ -112,7 +70,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ TUNING ============ -->
-  <section class="sec tune" aria-labelledby="tune-h" data-fx="curve" data-fx-i=".8">
+  <section class="sec tune" aria-labelledby="tune-h">
     <div class="wrap">
       <div class="sec-head">
         <div>
@@ -151,7 +109,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ PROCESS ============ -->
-  <section class="sec proc" aria-labelledby="proc-h" data-fx="flow" data-fx-i=".55">
+  <section class="sec proc" aria-labelledby="proc-h">
     <div class="wrap">
       <div class="sec-head">
         <div>
@@ -175,7 +133,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ BRANDS ============ -->
-  <section class="brands" aria-labelledby="brands-h" data-fx="speed" data-fx-i=".7">
+  <section class="brands" aria-labelledby="brands-h">
     <div class="wrap brands-head">
       <span class="idx">05 — Specialised in</span>
       <h2 class="h3" id="brands-h">{BRANDS.length} marques, one workshop.</h2>
@@ -188,7 +146,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ TRUST ============ -->
-  <section class="sec trust" aria-labelledby="trust-h" data-fx="drift">
+  <section class="sec trust" aria-labelledby="trust-h">
     <div class="wrap trust-in">
       <div class="trust-stat rv">
         <b data-count="9000" data-suffix="+">9,000+</b>
@@ -207,7 +165,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   </section>
 
   <!-- ============ VISIT / BOOK ============ -->
-  <section class="sec visit" id="book" aria-labelledby="visit-h" data-fx="drift">
+  <section class="sec visit" id="book" aria-labelledby="visit-h">
     <div class="wrap visit-in">
       <div class="visit-l">
         <span class="idx">06 — Visit</span>
@@ -233,42 +191,6 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
 </script>
 
 <style>
-  /* ---------- hero ---------- */
-  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--hdr) + 80px) 0 0;overflow:hidden;isolation:isolate}
-  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.85) 0%,rgba(5,5,6,.4) 35%,rgba(5,5,6,0) 52%);pointer-events:none;z-index:1}
-  .hero-in{position:relative;z-index:2;padding-bottom:clamp(36px,6vh,72px)}
-  .hero-title{margin:22px 0 26px}
-  .hero-h1{font-size:clamp(17px,1.35vw,20px);font-weight:400;line-height:1.55;color:var(--fog);max-width:50ch;margin:0}
-  .hero-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-  .hero-spec{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);margin:0 auto;border-top:1px solid var(--line)}
-  .hero-spec div{padding:20px 0 28px;border-right:1px solid var(--line);padding-left:20px}
-  .hero-spec div:first-child{padding-left:0}
-  .hero-spec div:last-child{border-right:0}
-  .hero-spec dt{color:var(--steel);font-size:10px}
-  .hero-spec dd{margin:6px 0 0;font-size:clamp(22px,2.2vw,32px);font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .scroll-cue{position:absolute;right:var(--pad);bottom:110px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--steel);font-size:10px;writing-mode:vertical-rl}
-  .scroll-cue i{width:1px;height:56px;background:linear-gradient(var(--ice),transparent);animation:cue 2.2s var(--ease-io) infinite;transform-origin:top}
-  @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-
-  /* ---------- disciplines ---------- */
-  .disc{position:relative;overflow:hidden;padding:clamp(88px,11vw,160px) 0 clamp(60px,8vw,120px)}
-  .disc-head{display:flex;flex-direction:column;gap:20px;margin-bottom:clamp(40px,5vw,72px)}
-  .disc-track{display:flex;gap:clamp(16px,2vw,28px);padding:0 var(--pad);width:max-content}
-  .disc-card{position:relative;width:min(78vw,620px);flex:none;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--graphite);display:grid;grid-template-rows:260px 1fr}
-  .dc-img{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 70% 30%,#24262c,#0b0b0d)}
-  .dc-img::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--graphite),rgba(17,18,21,0) 70%)}
-  .dc-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(.35) contrast(1.05);transition:transform 1.2s var(--ease),filter .6s}
-  .disc-card:hover .dc-img img{transform:scale(1.05);filter:none}
-  .dc-body{padding:0 clamp(22px,2.6vw,36px) clamp(24px,2.6vw,36px);margin-top:-40px;position:relative}
-  .dc-n{color:var(--red)}
-  .dc-t{font-size:clamp(28px,3vw,44px);font-weight:300;letter-spacing:-.025em;line-height:1.05;margin:12px 0 10px}
-  .dc-l{color:var(--steel);margin:0 0 20px;max-width:44ch;font-size:15px}
-  .dc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:24px}
-  .dc-list li{break-inside:avoid;border-top:1px solid var(--line)}
-  .dc-list a{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:15px;color:var(--fog);transition:color .25s}
-  .dc-list a i{font-style:normal;opacity:0;transform:translateX(-6px);transition:.3s var(--ease);color:var(--ice)}
-  .dc-list a:hover{color:var(--paper)}.dc-list a:hover i{opacity:1;transform:none}
-
   /* ---------- studio teaser ---------- */
   .studio{position:relative;padding:clamp(88px,11vw,160px) 0;background:radial-gradient(70% 60% at 70% 55%,rgba(14,17,24,.75),rgba(5,5,6,0) 70%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
   .studio-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(207,224,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(207,224,255,.045) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(60% 60% at 65% 55%,#000,transparent)}
@@ -372,16 +294,6 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
     .proc-list li{padding:0 0 30px 40px}
   }
   @media (max-width: 760px){
-    .hero{min-height:100svh;padding-top:calc(var(--hdr) + 38px + 30vh)}
-    .hero::before{background:linear-gradient(0deg,rgba(5,5,6,.8) 0%,rgba(5,5,6,0) 55%)}
-    .hero-spec{grid-template-columns:1fr 1fr}
-    .hero-spec div{padding:16px 0 18px 16px;border-bottom:1px solid var(--line)}
-    .hero-spec div:nth-child(odd){padding-left:0}
-    .hero-spec div:nth-child(2){border-right:0}
-    .scroll-cue{display:none}
-    .disc-track{flex-direction:column;width:auto}
-    .disc-card{width:100%;grid-template-rows:200px 1fr}
-    .dc-list{columns:1}
     .v-bot{gap:10px}
     .v-name{display:none}
     .dyno-tabs{display:flex;width:100%}
