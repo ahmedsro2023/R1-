@@ -1,5 +1,4 @@
 import { gsap } from 'gsap';
-import './bay.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 

@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import LeadForm from '../components/LeadForm.astro';
-import Bay from '../components/Bay.astro';
+import Hero from '../components/Hero.astro';
+import Disciplines from '../components/Disciplines.astro';
 import { SITE, PHOTO } from '../data/site';
 import { CATS, byCat } from '../data/services';
 import { BRANDS } from '../data/brands';
@@ -25,7 +26,8 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   description="R one Performance: luxury car repair, body work, detailing and ECU tuning in Umm Ramool, Dubai. Build your car in our 3D Studio, see the price, then book."
   announce>
 
-  <Bay />
+  <Hero />
+  <Disciplines />
 
   <!-- ============ STUDIO TEASER ============ -->
   <section class="studio" id="studio" aria-labelledby="studio-h">

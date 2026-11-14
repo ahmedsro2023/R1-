@@ -9,6 +9,14 @@ export const TEASER_CARS = {
   'ferrari-f8': { label: 'Ferrari F8 Tributo', len: 4.61, paint: ['Ferrari_F8TributoRewardRecycled_2020Paint_Material'] },
   'mclaren-570s': { label: 'McLaren 570S', len: 4.53, paint: ['carpaint'] },
   'audi-r8': { label: 'Audi R8', len: 4.43, paint: ['body'] },
+  'ferrari-roma': { label: 'Ferrari Roma', len: 4.66, paint: ['Ferrari_RomaRewardRecycled_2020Paint_Material'] },
+  'lamborghini-revuelto': { label: 'Lamborghini Revuelto', len: 4.95, paint: ['Body'] },
+  'porsche-taycan': { label: 'Porsche Taycan', len: 4.96, paint: ['por_taycan_paint'] },
+  'mercedes-benz-mersedes-g63': { label: 'Mercedes-AMG G 63', len: 4.87, paint: ['bodypaint'] },
+  'bmw-x5': { label: 'BMW X5', len: 4.94, paint: ['Marina_Bay_Blue_Metallic'] },
+  'bmw-m3': { label: 'BMW M3', len: 4.79, paint: ['m3g81law'] },
+  'nissan-gt-r': { label: 'Nissan GT-R', len: 4.60, paint: ['Material.001'] },
+  'rolls-royce-phantom': { label: 'Rolls-Royce Phantom', len: 5.76, paint: ['car_body_in'] },
 };
 export const FINISHES = {
   gloss: { m: .35, r: .28, cc: 1, ccr: .03 },
