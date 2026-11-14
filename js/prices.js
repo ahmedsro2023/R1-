@@ -1,0 +1,33 @@
+/* =====================================================================
+   R one Build Studio — prices & contact
+   Edit this file to change what the estimate shows. Amounts are AED
+   before VAT, for a "Sports & sedan" car. Supercars, SUVs and
+   ultra-luxury cars are multiplied automatically (see CAT in app.js).
+
+   ⚠ These are PLACEHOLDER numbers. Replace them with R one's real prices.
+   ===================================================================== */
+
+// WhatsApp number bookings are sent to (country code, no + or spaces)
+export const WA = '971569549997';
+
+export const VAT = .05;   // UAE VAT 5%
+
+export const PRICES = {
+  // full respray, by finish
+  paint: { factory:9500, gloss:9500, metallic:11000, pearl:13500, satin:12500, matte:13000 },
+  // full wrap, by finish
+  wrap:  { gloss:6500, metallic:7000, satin:7500, matte:7500, chrome:14000, shift:11000 },
+  // paint protection film
+  ppf:   { none:0, front:3500, full:9000, matte:10500 },
+  // ceramic coating
+  ceramic:{ none:0, two:1800, five:3200 },
+  // window tint (30% and 15% are preview-only, never charged)
+  tint:  { factory:0, t70:900, t50:900, t30:0, t15:0 },
+  headSmoke:1200,                          // smoked headlights
+  drl:{ white:0, ice:950, amber:950 },     // daytime light colour
+  tailSmoke:1000,                          // smoked taillights
+  rim:2400,                                // rim refinish, set of 4
+  caliper:1200,                            // caliper paint
+  chromeDelete:2200,                       // chrome delete
+  exhaust:{ stock:0, sport:6500, race:9500 },
+};
