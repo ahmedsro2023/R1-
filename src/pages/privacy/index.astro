@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { SITE } from '../../data/site';
+---
+<Base title="Privacy Notice" description="How R one Performance handles the details you send through this website.">
+  <PageHero crumbs={[['Home', '/'], ['Privacy']]} title="Privacy notice." />
+  <section class="sec" style="padding-top:clamp(40px,5vw,72px)">
+    <div class="wrap prose">
+      <p>When you send a booking or enquiry, we receive your name, mobile number, email (if given), car details and any notes. We use them only to reply to you, arrange your visit and keep a record of the work on your car.</p>
+      <p>Requests are stored in our customer system (Zoho CRM). If you choose to continue on WhatsApp, your message goes through WhatsApp under its own terms.</p>
+      <p>Builds you make in the 3D Studio stay in your browser until you send them to us.</p>
+      <p>We do not sell your details. To see, correct or delete what we hold about you, email <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+      <p class="muted">This notice is a plain-language summary and should be reviewed by R one before launch.</p>
+    </div>
+  </section>
+</Base>
+<style>.prose{max-width:760px}.prose p{color:var(--fog);font-size:18px;margin:0 0 20px}</style>

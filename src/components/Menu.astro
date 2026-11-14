@@ -1,0 +1,157 @@
+---
+import { SITE } from '../data/site';
+import { CATS, byCat } from '../data/services';
+import { BRANDS } from '../data/brands';
+const items = [
+  { k: 'studio', n: '01', label: 'Build Studio', href: '/studio/', tag: '3D' },
+  { k: 'tuning', n: '02', label: 'Tuning', href: '/service/vehicle-tuning/' },
+  { k: 'services', n: '03', label: 'Services', href: '/services/' },
+  { k: 'brands', n: '04', label: 'Brands', href: '/specialized-in/' },
+  { k: 'about', n: '05', label: 'About', href: '/about/' },
+  { k: 'contact', n: '06', label: 'Contact', href: '/contact/' },
+];
+const swatches = [['dc3a26', 'Rosso'], ['cfe0ff', 'Ice satin'], ['1b1d22', 'Graphite matte'], ['e8e6df', 'Pearl']];
+---
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" tabindex="-1" hidden>
+  <div class="m-strips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="m-in">
+    <nav class="m-nav" aria-label="Main">
+      <ol>
+        {items.map((it, i) => (
+          <li style={`--i:${i}`}>
+            <a href={it.href} data-k={it.k}>
+              <span class="n mono">{it.n}</span>
+              <span class="t"><span class="a">{it.label}</span><span class="b" aria-hidden="true">{it.label}</span></span>
+              {it.tag && <span class="tag mono">{it.tag}</span>}
+            </a>
+            {it.k === 'services' && (
+              <div class="m-sub">
+                {Object.entries(CATS).map(([c, v]) => <a href={`/services/#${c}`}>{v.name}<span class="mono">{byCat(c as any).length}</span></a>)}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <aside class="m-prev" aria-hidden="true">
+      <div class="pv on" data-pv="studio">
+        <div class="pv-car">{swatches.map(([c], i) => <img src={`/img/studio-${c}.webp`} alt="" loading="lazy" width="960" height="600" style={`--d:${i}`}>)}</div>
+        <div class="pv-sw">{swatches.map(([c, n], i) => <span style={`--c:#${c};--d:${i}`} title={n}></span>)}</div>
+        <p class="pv-t">Choose a car, try any colour, wheels, tint and exhaust, and see the price before you book.</p>
+      </div>
+      <div class="pv" data-pv="tuning">
+        <svg class="pv-dyno" viewBox="0 0 400 220" fill="none">
+          <g stroke="rgba(255,255,255,.07)">{[0,1,2,3,4].map(i => <line x1="0" x2="400" y1={20 + i * 45} y2={20 + i * 45} />)}</g>
+          <path class="c0" d="M10 200 C 70 150, 130 110, 200 92 S 330 78, 390 96" stroke="#8A8F98" stroke-width="1.5"/>
+          <path class="c1" d="M10 200 C 70 132, 130 82, 200 62 S 330 46, 390 66" stroke="#CFE0FF" stroke-width="2"/>
+          <path class="c2" d="M10 200 C 70 116, 130 58, 200 36 S 330 22, 390 42" stroke="#DC3A26" stroke-width="2"/>
+        </svg>
+        <div class="pv-legend mono"><span><i style="background:#8A8F98"></i>Stock</span><span><i style="background:#CFE0FF"></i>Stage 1</span><span><i style="background:#DC3A26"></i>Stage 2</span></div>
+        <p class="pv-t">ECU and gearbox tuning in stages. Illustrative curve; your car’s figures come from the calculator.</p>
+      </div>
+      <div class="pv" data-pv="services">
+        <div class="pv-cats">{Object.entries(CATS).map(([c, v]) => <div><span class="mono">{v.n}</span><b>{v.name}</b><small>{v.line}</small></div>)}</div>
+      </div>
+      <div class="pv" data-pv="brands">
+        <div class="pv-brands">{BRANDS.slice(0, 18).map(b => <span>{b.name}</span>)}</div>
+        <p class="pv-t">{BRANDS.length} marques, from Ferrari to RAM.</p>
+      </div>
+      <div class="pv" data-pv="about">
+        <div class="pv-stat"><b>{SITE.clients}</b><span class="mono">clients served</span></div>
+        <p class="pv-t">An independent luxury and performance garage in Umm Ramool, Dubai.</p>
+      </div>
+      <div class="pv" data-pv="contact">
+        <div class="pv-contact">
+          <span class="mono open-line">{SITE.hours.open}–{SITE.hours.close}</span>
+          <b>{SITE.phoneLabel}</b>
+          <span>{SITE.address.street}, {SITE.address.area}, {SITE.address.city}</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="m-foot">
+      <div><span class="mono">Call</span><a href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a></div>
+      <div><span class="mono">WhatsApp</span><a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener">Message us</a></div>
+      <div><span class="mono">Visit</span><a href={SITE.mapsUrl} target="_blank" rel="noopener">{SITE.address.area}, {SITE.address.city}</a></div>
+      <div class="soc"><a href={SITE.social.instagram} target="_blank" rel="noopener">Instagram</a><a href={SITE.social.tiktok} target="_blank" rel="noopener">TikTok</a><a href={SITE.social.linkedin} target="_blank" rel="noopener">LinkedIn</a></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .menu{outline:none;position:fixed;inset:0;z-index:55;background:var(--ink);overflow:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .8s var(--ease-io)}
+  .menu[hidden]{display:block;visibility:hidden}
+  :global(html.menu-open) .menu{clip-path:inset(0 0 0 0);visibility:visible}
+  .m-strips{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);pointer-events:none}
+  .m-strips i{border-right:1px solid rgba(255,255,255,.04);position:relative}
+  .m-strips i::after{content:"";position:absolute;right:-1px;top:0;width:1px;height:100%;background:linear-gradient(180deg,rgba(207,224,255,.35),transparent 60%);transform:scaleY(0);transform-origin:top;transition:transform 1.2s var(--ease)}
+  :global(html.menu-open) .m-strips i::after{transform:scaleY(1)}
+  .m-strips i:nth-child(2)::after{transition-delay:.06s}.m-strips i:nth-child(3)::after{transition-delay:.12s}.m-strips i:nth-child(4)::after{transition-delay:.18s}.m-strips i:nth-child(5)::after{transition-delay:.24s}.m-strips i:nth-child(6)::after{transition-delay:.3s}
+
+  .m-in{position:relative;height:100%;max-width:var(--max);margin:0 auto;padding:calc(var(--hdr) + clamp(24px,5vh,64px)) var(--pad) 28px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:1fr auto;gap:24px clamp(24px,5vw,96px);overflow-y:auto}
+  .m-nav ol{list-style:none;margin:0;padding:0}
+  .m-nav li{border-bottom:1px solid var(--line);opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease),transform .8s var(--ease)}
+  :global(html.menu-open) .m-nav li{opacity:1;transform:none;transition-delay:calc(.25s + var(--i) * .05s)}
+  .m-nav li > a{display:flex;align-items:center;gap:clamp(14px,2vw,28px);padding:clamp(8px,1.4vh,16px) 0}
+  .m-nav .n{color:var(--steel);width:28px;flex:none;transition:color .3s}
+  .m-nav .t{position:relative;display:grid;overflow:hidden;font-size:clamp(34px, 5.6vh, 76px);line-height:1.08;font-weight:280;letter-spacing:-.03em}
+  .m-nav .t span{grid-area:1/1;transition:transform .6s var(--ease)}
+  .m-nav .t .b{transform:translateY(100%);color:var(--ice)}
+  .m-nav li > a:hover .t .a,.m-nav li > a:focus-visible .t .a,.m-nav li > a.cur .t .a{transform:translateY(-100%)}
+  .m-nav li > a:hover .t .b,.m-nav li > a:focus-visible .t .b,.m-nav li > a.cur .t .b{transform:none}
+  .m-nav li > a:hover .n,.m-nav li > a.cur .n,.m-nav li > a[aria-current] .n{color:var(--red)}
+  .m-nav li > a[aria-current] .t .a{color:var(--ice)}
+  .m-nav .tag{margin-left:auto;padding:4px 9px;border:1px solid rgba(207,224,255,.4);border-radius:999px;color:var(--ice);font-size:10px}
+  .m-sub{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 0 14px 56px;margin-top:-4px}
+  .m-sub a{display:inline-flex;gap:8px;align-items:baseline;color:var(--steel);font-size:15px}
+  .m-sub a:hover{color:var(--paper)}
+  .m-sub .mono{font-size:10px;opacity:.7}
+
+  .m-prev{position:relative;align-self:center;min-height:380px;opacity:0;transition:opacity .6s .45s}
+  :global(html.menu-open) .m-prev{opacity:1}
+  .pv{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:22px;opacity:0;transform:translateY(14px);transition:opacity .45s var(--ease),transform .6s var(--ease);pointer-events:none}
+  .pv.on{opacity:1;transform:none}
+  .pv-t{color:var(--fog);max-width:40ch;margin:0}
+  .pv-car{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#050506}
+  .pv-car img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:cyc 10s infinite;animation-delay:calc(var(--d) * 2.5s)}
+  @keyframes cyc{0%{opacity:0}4%{opacity:1}25%{opacity:1}29%{opacity:0}100%{opacity:0}}
+  .pv-sw{display:flex;gap:10px}
+  .pv-sw span{width:26px;height:26px;border-radius:50%;background:var(--c);border:1px solid rgba(255,255,255,.2);animation:ring 10s infinite;animation-delay:calc(var(--d) * 2.5s)}
+  @keyframes ring{0%,29%,100%{box-shadow:0 0 0 0 transparent}4%,25%{box-shadow:0 0 0 3px var(--ink),0 0 0 4px var(--ice)}}
+  .pv-dyno{width:100%;height:auto}
+  .pv-dyno path{stroke-dasharray:520;stroke-dashoffset:520}
+  .pv.on .pv-dyno path{animation:draw 1.6s var(--ease) forwards}
+  .pv.on .pv-dyno .c1{animation-delay:.2s}.pv.on .pv-dyno .c2{animation-delay:.4s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .pv-legend{display:flex;gap:18px;color:var(--steel)}
+  .pv-legend i{display:inline-block;width:14px;height:2px;margin-right:8px;vertical-align:middle}
+  .pv-cats{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .pv-cats div{background:var(--ink);padding:20px 22px;display:grid;grid-template-columns:36px 1fr;gap:2px 10px}
+  .pv-cats .mono{color:var(--red);grid-row:span 2;padding-top:5px}
+  .pv-cats b{font-weight:500;font-size:20px}.pv-cats small{color:var(--steel);font-size:14px}
+  .pv-brands{display:flex;flex-wrap:wrap;gap:8px}
+  .pv-brands span{padding:7px 13px;border:1px solid var(--line-2);border-radius:999px;font-size:14px;color:var(--fog)}
+  .pv-stat b{display:block;font-size:clamp(64px,8vw,120px);font-weight:250;letter-spacing:-.04em;line-height:1}
+  .pv-stat .mono{color:var(--steel)}
+  .pv-contact{display:grid;gap:10px}
+  .pv-contact b{font-size:clamp(30px,3.4vw,48px);font-weight:300;letter-spacing:-.02em}
+  .pv-contact span:last-child{color:var(--fog)}
+  .pv-contact .open-line{color:var(--ice)}
+
+  .m-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px 48px;padding-top:20px;border-top:1px solid var(--line);opacity:0;transition:opacity .6s .5s}
+  :global(html.menu-open) .m-foot{opacity:1}
+  .m-foot div{display:grid;gap:4px}
+  .m-foot .mono{color:var(--steel);font-size:10px}
+  .m-foot a:hover{color:var(--ice)}
+  .m-foot .soc{display:flex;gap:18px;margin-left:auto;align-items:end;color:var(--fog)}
+
+  @media (max-width: 1000px){
+    .m-in{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:start}
+    .m-prev{display:none}
+    .m-nav .t{font-size:clamp(34px, 9.5vw, 56px)}
+    .m-foot{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .m-foot .soc{margin-left:0;grid-column:1/-1}
+    .m-sub{padding-left:44px}
+  }
+</style>

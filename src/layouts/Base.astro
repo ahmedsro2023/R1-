@@ -1,0 +1,91 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Menu from '../components/Menu.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  title: string;            // page title without the brand suffix
+  description: string;
+  image?: string;
+  schema?: Record<string, any>[];
+  noindex?: boolean;
+  announce?: boolean;       // home page studio announcement bar
+  bare?: boolean;           // no footer (rare)
+}
+const { title, description, image = '/og/og-default.jpg', schema = [], noindex = false, announce = false, bare = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const fullTitle = title.includes('R one') ? title : `${title} | R one Performance`;
+const ogImage = new URL(image, SITE.url).href;
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoRepair',
+  '@id': SITE.url + '/#business',
+  name: SITE.name,
+  url: SITE.url + '/',
+  logo: SITE.url + '/brand/logo.svg',
+  image: SITE.url + '/og/og-default.jpg',
+  description: SITE.description,
+  telephone: SITE.phone,
+  email: SITE.email,
+  priceRange: 'AED',
+  address: { '@type': 'PostalAddress', streetAddress: SITE.address.street, addressLocality: SITE.address.area + ', ' + SITE.address.city, addressRegion: 'Dubai', addressCountry: SITE.address.country },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], opens: SITE.hours.open, closes: SITE.hours.close }],
+  areaServed: { '@type': 'City', name: 'Dubai' },
+  sameAs: Object.values(SITE.social),
+  hasMap: SITE.mapsUrl,
+};
+const graph = [business, ...schema];
+---
+<!doctype html>
+<html lang="en" class="arrive">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  {noindex && <meta name="robots" content="noindex, follow">}
+  <meta name="theme-color" content="#050506">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="R one Performance">
+  <meta property="og:title" content={fullTitle}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={ogImage}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_AE">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={fullTitle}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={ogImage}>
+  <meta name="geo.region" content="AE-DU">
+  <meta name="geo.placename" content="Umm Ramool, Dubai">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200..600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <slot name="head" />
+  <script type="application/ld+json" set:html={JSON.stringify(graph.length === 1 ? graph[0] : { '@context': 'https://schema.org', '@graph': graph.map(({ ['@context']: _, ...g }) => g) })} />
+  <script is:inline>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.remove('arrive')},1100);</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <Header announce={announce} />
+  <Menu />
+  <main id="main">
+    <slot />
+  </main>
+  {!bare && <Footer />}
+  <div class="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <script>
+    import '../scripts/site.js';
+  </script>
+</body>
+</html>

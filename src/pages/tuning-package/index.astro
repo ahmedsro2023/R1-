@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { getService } from '../../data/services';
+const stages = ['stage-1-tuning', 'stage-2-tuning', 'stage-3-tuning'].map(k => getService(k)!);
+const rows: [string, string[]][] = [
+  ['Software calibration', ['Yes', 'Yes', 'Custom']],
+  ['Standard hardware', ['Yes', 'With upgrades', 'Major upgrades']],
+  ['Typical parts', ['None', 'Intake, downpipe, intercooler', 'Turbo, fuel system, gearbox']],
+  ['Daily driving', ['Yes', 'Yes', 'Depends on build']],
+  ['Data logs before & after', ['Yes', 'Yes', 'Yes']],
+];
+---
+<Base title="Tuning Packages: Stage 1, Stage 2 & Stage 3 Compared" description="Compare Stage 1, 2 and 3 ECU tuning at R one Performance, Dubai: what each stage changes, the parts it needs and who it suits.">
+  <PageHero crumbs={[['Home', '/'], ['Tuning', '/service/vehicle-tuning/'], ['Packages']]} idx="Tuning packages" title="Three stages." em="One plan for your car." lede="Each stage builds on the last. We recommend the stage that fits the hardware on your car and how you drive it.">
+    <a class="btn solid" href="/tuning-calculator/">Tuning calculator <span class="arr" aria-hidden="true">→</span></a>
+  </PageHero>
+  <section class="sec">
+    <div class="wrap">
+      <div class="tbl rv" role="table" aria-label="Tuning stages compared">
+        <div class="tr th" role="row"><span role="columnheader"></span>{stages.map((s, i) => <a role="columnheader" href={`/service/${s.slug}/`}><span class="mono">Stage {i + 1}</span><b>{s.short}</b></a>)}</div>
+        {rows.map(([k, v]) => <div class="tr" role="row"><span role="rowheader" class="mono">{k}</span>{v.map(x => <span role="cell">{x}</span>)}</div>)}
+      </div>
+      <p class="muted" style="margin-top:20px;font-size:15px">Gearbox tuning is available alongside every stage. <a class="link" href="/service/gearbox-tuning/">Gearbox tuning →</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .tbl{border:1px solid var(--line);border-radius:22px;overflow:hidden}
+  .tr{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-bottom:1px solid var(--line)}
+  .tr:last-child{border-bottom:0}
+  .tr>*{padding:18px clamp(14px,2vw,26px);border-right:1px solid var(--line)}
+  .tr>*:last-child{border-right:0}
+  .tr span[role=rowheader]{color:var(--steel);font-size:10px;display:flex;align-items:center}
+  .tr span[role=cell]{color:var(--fog)}
+  .th{background:var(--graphite)}
+  .th a{display:grid;gap:8px;transition:background .3s}
+  .th a:hover{background:#1b1d22}
+  .th .mono{color:var(--red)}
+  .th b{font-weight:400;font-size:clamp(16px,1.4vw,20px)}
+  @media (max-width: 760px){
+    .tbl{overflow-x:auto}
+    .tr{min-width:640px}
+  }
+</style>

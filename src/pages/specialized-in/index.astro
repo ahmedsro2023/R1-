@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { BRANDS } from '../../data/brands';
+const groups = ['Exotic', 'European', 'American'] as const;
+---
+<Base title="Brands We Specialise In: Luxury & Performance Cars in Dubai" description={`R one Performance specialises in ${BRANDS.length} marques, from Ferrari, Lamborghini and Rolls-Royce to BMW, Porsche and American muscle. Repair, service and tuning in Umm Ramool, Dubai.`}>
+  <PageHero crumbs={[['Home', '/'], ['Brands']]} idx={`${BRANDS.length} marques`} title="Specialised in" em="the cars you drive." lede="From Maranello to Detroit. Choose your marque to see the work we do on it, or open the 3D Studio where your model is available.">
+    <div class="filters" role="group" aria-label="Filter brands">
+      <button class="chip on" type="button" data-g="all" aria-pressed="true">All</button>
+      {groups.map(g => <button class="chip" type="button" data-g={g} aria-pressed="false">{g}</button>)}
+    </div>
+  </PageHero>
+  <section class="sec" style="padding-top:clamp(48px,6vw,80px)">
+    <div class="wrap">
+      <ul class="bgrid" id="bgrid">
+        {BRANDS.map((b, i) => (
+          <li data-g={b.group} class="rv" style={`transition-delay:${(i % 4) * .05}s`}>
+            <a href={`/service/${b.slug}/`}>
+              <span class="mono g">{b.group}</span>
+              <span class="nm">{b.name}</span>
+              <span class="md">{b.models.slice(0, 3).join(' · ')}</span>
+              {b.car && <span class="tag mono">3D</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+<script>
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('.filters button')];
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    document.querySelectorAll<HTMLElement>('#bgrid li').forEach(li => li.hidden = b.dataset.g !== 'all' && li.dataset.g !== b.dataset.g);
+  }));
+</script>
+<style>
+  .filters{display:flex;flex-wrap:wrap;gap:8px}
+  .filters .on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  .bgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+  .bgrid li{background:var(--ink)}
+  .bgrid a{position:relative;display:grid;gap:8px;padding:clamp(22px,2.4vw,34px);min-height:190px;align-content:end;transition:background .35s}
+  .bgrid a:hover{background:var(--graphite)}
+  .bgrid .g{position:absolute;top:22px;left:clamp(22px,2.4vw,34px);color:var(--steel);font-size:10px}
+  .bgrid .nm{font-size:clamp(26px,2.6vw,40px);font-weight:300;letter-spacing:-.025em;line-height:1.05;transition:color .3s}
+  .bgrid a:hover .nm{color:var(--ice)}
+  .bgrid .md{color:var(--steel);font-size:14px}
+  .bgrid .tag{position:absolute;top:18px;right:18px;padding:4px 9px;border:1px solid rgba(207,224,255,.4);border-radius:999px;color:var(--ice);font-size:10px}
+  @media (max-width: 1000px){ .bgrid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width: 520px){ .bgrid{grid-template-columns:1fr} .bgrid a{min-height:140px} }
+</style>

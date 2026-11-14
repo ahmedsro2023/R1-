@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { CATS, byCat } from '../../data/services';
+import { SITE } from '../../data/site';
+const schema = [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: Object.keys(CATS).flatMap(c => byCat(c as any)).map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/service/${s.slug}/`, name: s.name })) }];
+---
+<Base title="Car Services in Dubai: Repair, Body & Tuning" description="Every service at R one Performance, Umm Ramool: maintenance and repair, body paint and detailing, and ECU and gearbox tuning for luxury and performance cars." schema={schema}>
+  <PageHero crumbs={[['Home', '/'], ['Services']]} idx="Services" title="Everything the car" em="needs, in one bay." lede="Three disciplines under one roof. Pick a service to see what we do, preview it in the 3D Studio where it applies, and book.">
+    <a class="btn solid" href="/contact/">Book a visit <span class="arr" aria-hidden="true">→</span></a>
+    <a class="btn ice" href="/studio/">Build in 3D</a>
+  </PageHero>
+  {Object.entries(CATS).map(([c, v]) => (
+    <section class="cat" id={c}>
+      <div class="wrap cat-in">
+        <div class="cat-h">
+          <span class="mono red">{v.n} / 03</span>
+          <h2 class="h2 lines"><span class="ln"><span>{v.name}</span></span></h2>
+          <p class="lede rv">{v.long}</p>
+        </div>
+        <ol class="cat-list">
+          {byCat(c as any).map((s, i) => (
+            <li class="rv" style={`transition-delay:${(i % 5) * .05}s`}>
+              <a href={`/service/${s.slug}/`}>
+                <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
+                <span class="t">{s.name}</span>
+                <span class="d">{s.short}</span>
+                {s.studio && <span class="tag mono">3D</span>}
+                <i aria-hidden="true">→</i>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+</Base>
+<style>
+  .cat{padding:clamp(64px,9vw,130px) 0;border-bottom:1px solid var(--line)}
+  .cat-in{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(28px,5vw,90px);align-items:start}
+  .cat-h{position:sticky;top:calc(var(--hdr) + 32px);display:grid;gap:20px}
+  .cat-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .cat-list a{display:grid;grid-template-columns:44px 1fr auto 24px;grid-template-areas:"n t tag i" "n d tag i";gap:2px 16px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);transition:padding .4s var(--ease),background .3s}
+  .cat-list a:hover{padding-left:14px;background:linear-gradient(90deg,var(--graphite),transparent)}
+  .cat-list .n{grid-area:n;color:var(--steel)}
+  .cat-list .t{grid-area:t;font-size:clamp(20px,2vw,28px);font-weight:350;letter-spacing:-.015em}
+  .cat-list .d{grid-area:d;color:var(--steel);font-size:15px}
+  .cat-list .tag{grid-area:tag;padding:4px 9px;border:1px solid rgba(207,224,255,.4);border-radius:999px;color:var(--ice);font-size:10px}
+  .cat-list i{grid-area:i;font-style:normal;color:var(--ice);opacity:.35;transition:opacity .3s,transform .3s var(--ease)}
+  .cat-list a:hover i{opacity:1;transform:translateX(4px)}
+  @media (max-width: 900px){ .cat-in{grid-template-columns:1fr} .cat-h{position:static} }
+</style>

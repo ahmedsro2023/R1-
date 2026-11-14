@@ -1,0 +1,76 @@
+---
+import { SITE } from '../data/site';
+import { CATS, byCat } from '../data/services';
+const year = new Date().getFullYear();
+---
+<footer class="ft">
+  <div class="strips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="ft-cta">
+      <span class="eyebrow"><b>R one</b> Build Studio</span>
+      <a class="ft-big" href="/studio/">
+        <span>Build it first.</span>
+        <span class="muted">Then bring it in.</span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <img src="/brand/logo.svg" alt="R one Performance" width="160" height="80" loading="lazy">
+        <p>{SITE.tagline} Luxury car repair, body work and performance tuning in {SITE.address.area}, {SITE.address.city}.</p>
+      </div>
+      {Object.entries(CATS).map(([c, v]) => (
+        <nav aria-label={v.name}>
+          <span class="mono">{v.n} · {v.name}</span>
+          <ul>{byCat(c as any).slice(0, 6).map(s => <li><a href={`/service/${s.slug}/`}>{s.name}</a></li>)}</ul>
+        </nav>
+      ))}
+      <div class="ft-visit">
+        <span class="mono">Visit</span>
+        <address>
+          {SITE.name}<br>{SITE.address.street}, {SITE.address.area}<br>{SITE.address.city}, {SITE.address.countryName}
+        </address>
+        <p><a href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a><br><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+        <p class="muted">Open {SITE.hours.open}–{SITE.hours.close}</p>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <span class="mono">© {year} {SITE.legal}</span>
+      <nav aria-label="Footer">
+        <a href="/specialized-in/">Brands</a><a href="/tuning-calculator/">Tuning calculator</a><a href="/about/">About</a><a href={SITE.careersUrl} target="_blank" rel="noopener">Careers</a><a href="/privacy/">Privacy</a>
+      </nav>
+      <div class="soc"><a href={SITE.social.instagram} target="_blank" rel="noopener">Instagram</a><a href={SITE.social.tiktok} target="_blank" rel="noopener">TikTok</a><a href={SITE.social.linkedin} target="_blank" rel="noopener">LinkedIn</a></div>
+    </div>
+  </div>
+  <img class="ft-mark" src="/brand/mark.svg" alt="" aria-hidden="true" loading="lazy" width="495" height="167">
+</footer>
+
+<style>
+  .ft{position:relative;border-top:1px solid var(--line);padding:clamp(72px,10vw,140px) 0 28px;overflow:hidden;background:linear-gradient(180deg,var(--ink),#08090b)}
+  .ft .wrap{position:relative;z-index:1}
+  .ft-cta{padding-bottom:clamp(56px,8vw,110px)}
+  .ft-big{display:grid;margin-top:24px;font-size:clamp(46px,8vw,140px);line-height:.95;font-weight:250;letter-spacing:-.04em;position:relative;width:max-content;max-width:100%}
+  .ft-big .go{position:absolute;right:-.9em;bottom:.05em;font-size:.6em;color:var(--ice);transition:transform .5s var(--ease)}
+  .ft-big:hover .go{transform:translateX(.2em)}
+  .ft-big:hover span:first-child{color:var(--ice)}
+  .ft-big span{transition:color .4s}
+  .ft-grid{display:grid;grid-template-columns:1.3fr repeat(3,1fr) 1.1fr;gap:32px;padding:40px 0;border-top:1px solid var(--line)}
+  .ft-brand img{width:140px;height:auto;margin-bottom:18px}
+  .ft-brand p{color:var(--steel);font-size:15px;max-width:34ch;margin:0}
+  .ft .mono{color:var(--steel);font-size:10px;display:block;margin-bottom:14px}
+  .ft ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px;color:var(--fog)}
+  .ft ul a:hover,.ft-visit a:hover,.ft-bot a:hover{color:var(--ice)}
+  .ft address{font-style:normal;color:var(--fog);font-size:15px}
+  .ft-visit p{font-size:15px;margin:12px 0 0}
+  .ft-bot{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--steel)}
+  .ft-bot .mono{margin:0}
+  .ft-bot nav,.ft-bot .soc{display:flex;flex-wrap:wrap;gap:18px}
+  .ft-bot .soc{margin-left:auto}
+  .ft-mark{position:absolute;right:-6%;bottom:-8%;width:min(70vw,900px);opacity:.035;pointer-events:none}
+  @media (max-width: 1000px){
+    .ft-grid{grid-template-columns:1fr 1fr}
+    .ft-brand,.ft-visit{grid-column:1/-1}
+    .ft-big .go{position:static;margin-top:8px}
+    .ft-bot .soc{margin-left:0}
+  }
+</style>

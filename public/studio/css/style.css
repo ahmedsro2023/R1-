@@ -1,6 +1,6 @@
 :root{
   --ink:#050506; --panel:rgba(9,10,12,.88); --line:#1c1e22; --line2:#2c2f35;
-  --text:#F2F2EF; --muted:#8E9198; --dim:#5f626a; --signal:#CFE0FF; --red:#E4262C;
+  --text:#F2F2EF; --muted:#8E9198; --dim:#5f626a; --signal:#CFE0FF; --red:#DC3A26;
   --display:'Hanken Grotesk',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
 }
 *{box-sizing:border-box}

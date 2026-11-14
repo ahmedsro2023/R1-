@@ -1,0 +1,24 @@
+---
+// Shared hero for every inner page: breadcrumb, index, big title, optional lede and actions.
+interface Props { crumbs: [string, string?][]; idx?: string; title: string; em?: string; lede?: string; }
+const { crumbs, idx, title, em, lede } = Astro.props;
+---
+<section class="phero">
+  <div class="strips scan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <img class="mark" src="/brand/mark.svg" alt="" aria-hidden="true" width="495" height="167">
+  <div class="wrap">
+    <nav class="crumbs mono" aria-label="Breadcrumb">
+      {crumbs.map(([label, href], i) => <>{i > 0 && <span aria-hidden="true">/</span>}{href ? <a href={href}>{label}</a> : <span aria-current="page" style="opacity:1;color:var(--paper)">{label}</span>}</>)}
+    </nav>
+    <div class="row">
+      <div>
+        {idx && <span class="eyebrow rv"><b>R one</b> {idx}</span>}
+        <h1 class="display lines" style="margin-top:22px"><span class="ln"><span>{title}</span></span>{em && <span class="ln"><span><em>{em}</em></span></span>}</h1>
+      </div>
+      <div class="rv rv-d2">
+        {lede && <p class="lede">{lede}</p>}
+        <div class="acts"><slot /></div>
+      </div>
+    </div>
+  </div>
+</section>

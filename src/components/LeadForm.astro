@@ -1,0 +1,55 @@
+---
+import { SERVICES, CATS } from '../data/services';
+import { BRANDS } from '../data/brands';
+interface Props { lead?: string; service?: string; make?: string; title?: string; showDate?: boolean; tuning?: boolean; }
+const { lead = 'I would like to book an appointment', service = '', make = '', title = 'Book a visit', showDate = true, tuning = false } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 7);
+const today = new Date().toISOString().slice(0, 10);
+---
+<div class="lf">
+  <form class="form" data-lead={lead} novalidate>
+    <span class="mono lf-t">{title}</span>
+    <div class="row2">
+      <div class="fld"><label for={`n-${uid}`}>Full name</label><input id={`n-${uid}`} name="name" autocomplete="name" required><span class="err"></span></div>
+      <div class="fld"><label for={`p-${uid}`}>Mobile</label><input id={`p-${uid}`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X XXX XXXX" required><span class="err"></span></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label for={`m-${uid}`}>Make</label>
+        <select id={`m-${uid}`} name="make"><option value="">Choose</option>{BRANDS.map(b => <option selected={b.name === make}>{b.name}</option>)}<option>Other</option></select><span class="err"></span></div>
+      <div class="fld"><label for={`mo-${uid}`}>Model & year</label><input id={`mo-${uid}`} name="model" placeholder={tuning ? 'e.g. M4 Competition 2022' : 'e.g. Cayenne 2021'}><span class="err"></span></div>
+    </div>
+    {tuning ? (
+      <div class="row2">
+        <div class="fld"><label for={`e-${uid}`}>Engine</label><input id={`e-${uid}`} name="engine" placeholder="e.g. 3.0 twin-turbo S58"><span class="err"></span></div>
+        <div class="fld"><label for={`st-${uid}`}>Interested in</label><select id={`st-${uid}`} name="service"><option>Stage 1</option><option>Stage 2</option><option>Stage 3</option><option>Gearbox tuning</option><option>Not sure yet</option></select><span class="err"></span></div>
+      </div>
+    ) : (
+      <div class="row2">
+        <div class="fld"><label for={`s-${uid}`}>Service</label>
+          <select id={`s-${uid}`} name="service"><option value="">Not sure yet</option>
+            {Object.entries(CATS).map(([c, v]) => <optgroup label={v.name}>{SERVICES.filter(s => s.cat === c).map(s => <option selected={s.slug === service}>{s.name}</option>)}</optgroup>)}
+          </select><span class="err"></span></div>
+        {showDate ? <div class="fld"><label for={`d-${uid}`}>Preferred date</label><input id={`d-${uid}`} name="date" type="date" min={today}><span class="err"></span></div>
+          : <div class="fld"><label for={`em-${uid}`}>Email (optional)</label><input id={`em-${uid}`} name="email" type="email" autocomplete="email"><span class="err"></span></div>}
+      </div>
+    )}
+    <div class="fld"><label for={`x-${uid}`}>Notes (optional)</label><textarea id={`x-${uid}`} name="notes" rows="3" placeholder="What's happening with the car?"></textarea></div>
+    <div class="hp" aria-hidden="true"><label>Website<input name="company_website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="lf-acts">
+      <button class="btn solid" type="submit">Send request <span class="arr" aria-hidden="true">→</span></button>
+      <p class="fine">We reply within working hours. By sending you agree to our <a href="/privacy/">privacy notice</a>.</p>
+    </div>
+  </form>
+  <div class="form-done" tabindex="-1" role="status">
+    <span class="mono" style="color:var(--ice)">Request received</span>
+    <h3 class="h3" style="margin:12px 0 8px">Thank you. We'll call you back.</h3>
+    <p class="muted" style="margin:0 0 18px">Want a faster answer? Send the same details on WhatsApp.</p>
+    <a class="btn" data-wa href="#" target="_blank" rel="noopener">Continue on WhatsApp</a>
+  </div>
+</div>
+<style>
+  .lf{position:relative}
+  .lf-t{color:var(--ice)}
+  .lf-acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:8px}
+  .lf-acts .fine{max-width:38ch}
+</style>

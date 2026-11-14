@@ -1,0 +1,77 @@
+---
+import { SITE } from '../data/site';
+const { announce = false } = Astro.props;
+---
+{announce && (
+  <a class="announce" href="/studio/" id="announce">
+    <span class="mono"><b>New</b> · R one Build Studio</span>
+    <span class="txt">Build your car in 3D, see the price, then book.</span>
+    <span class="go">Open the Studio <span aria-hidden="true">→</span></span>
+  </a>
+)}
+<header class:list={['hdr', { 'has-announce': announce }]} id="hdr">
+  <a class="logo" href="/" aria-label="R one Performance, home">
+    <img src="/brand/logo.svg" alt="R one Performance" width="200" height="101">
+  </a>
+  <div class="status mono" id="openStatus" aria-live="polite"><i></i><span>{SITE.hours.open}–{SITE.hours.close} · Umm Ramool</span></div>
+  <div class="right">
+    <a class="btn ice sm studio-btn" href="/studio/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+      <span>Build in 3D</span>
+    </a>
+    <a class="btn solid sm book-btn" href="/contact/">Book</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="lbl mono"><span>Menu</span><span>Close</span></span>
+      <span class="bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .announce{position:fixed;top:0;left:0;right:0;z-index:61;height:38px;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 var(--pad);background:linear-gradient(90deg,#0d0f14,#141924 50%,#0d0f14);border-bottom:1px solid rgba(207,224,255,.14);font-size:13px;color:var(--fog);transition:transform .5s var(--ease)}
+  .announce .mono{color:var(--ice);font-size:10px}
+  .announce .mono b{display:inline-block;padding:2px 7px;margin-right:4px;border-radius:999px;background:var(--ice);color:var(--ink);font-weight:500}
+  .announce .go{color:var(--paper);font-weight:500}
+  .announce:hover .go{color:var(--ice)}
+  .announce::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:30%;background:linear-gradient(90deg,transparent,var(--ice),transparent);animation:sweep 4.5s var(--ease-io) infinite}
+  @keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(430%)}}
+  :global(html.scrolled) .announce,:global(html.menu-open) .announce{transform:translateY(-100%)}
+
+  .hdr{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--hdr);display:flex;align-items:center;gap:20px;padding:0 var(--pad);transition:transform .5s var(--ease),background .4s,border-color .4s,top .5s var(--ease);border-bottom:1px solid transparent}
+  .hdr.has-announce{top:38px}
+  :global(html.scrolled) .hdr{top:0;background:rgba(5,5,6,.72);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-color:var(--line)}
+  :global(html.hide-hdr:not(.menu-open)) .hdr{transform:translateY(-100%)}
+  :global(html.menu-open) .hdr{background:transparent!important;border-color:transparent!important;backdrop-filter:none!important;top:0}
+  .logo{display:block;width:118px;flex:none}
+  .logo img{width:100%;height:auto}
+  .status{display:flex;align-items:center;gap:10px;color:var(--steel);font-size:10px;margin-left:clamp(8px,3vw,48px)}
+  .status i{width:7px;height:7px;border-radius:50%;background:var(--steel);box-shadow:0 0 0 0 rgba(85,214,137,.0)}
+  :global(.status.open) i{background:#55D689;animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(85,214,137,.45)}70%{box-shadow:0 0 0 8px rgba(85,214,137,0)}100%{box-shadow:0 0 0 0 rgba(85,214,137,0)}}
+  .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .menu-btn{display:flex;align-items:center;gap:14px;height:40px;padding:0 6px 0 16px;border-radius:999px;border:1px solid var(--line-2);transition:border-color .3s}
+  .menu-btn:hover{border-color:var(--paper)}
+  .menu-btn .lbl{display:grid;height:14px;overflow:hidden;line-height:14px}
+  .menu-btn .lbl span{grid-area:1/1;transition:transform .5s var(--ease)}
+  .menu-btn .lbl span:last-child{transform:translateY(110%)}
+  .menu-btn[aria-expanded="true"] .lbl span:first-child{transform:translateY(-110%)}
+  .menu-btn[aria-expanded="true"] .lbl span:last-child{transform:none}
+  .bars{position:relative;width:28px;height:28px;border-radius:50%;background:var(--paper)}
+  .bars i{position:absolute;left:8px;right:8px;height:1.5px;background:var(--ink);transition:transform .5s var(--ease)}
+  .bars i:first-child{top:11px}.bars i:last-child{top:15.5px}
+  .menu-btn[aria-expanded="true"] .bars i:first-child{transform:translateY(2.25px) rotate(45deg)}
+  .menu-btn[aria-expanded="true"] .bars i:last-child{transform:translateY(-2.25px) rotate(-45deg)}
+  @media (max-width: 1000px){ .status{display:none} }
+  @media (max-width: 720px){
+    .announce{justify-content:space-between;gap:10px;font-size:12px}
+    .announce .txt{display:none}
+    .book-btn{display:none}
+    .studio-btn span{display:none}
+    .studio-btn{width:40px;padding:0;justify-content:center}
+    .menu-btn .lbl{display:none}
+    .menu-btn{padding:0 5px;border:0}
+    .bars{width:34px;height:34px}
+    .bars i{left:10px;right:10px}.bars i:first-child{top:14px}.bars i:last-child{top:18.5px}
+    .logo{width:96px}
+  }
+</style>

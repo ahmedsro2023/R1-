@@ -90,6 +90,15 @@ const SHARED = location.hash.startsWith('#b=');
 let S = { ...DEFAULT };
 try { const h = location.hash.slice(1); if (h.startsWith('b=')) S = { ...DEFAULT, ...JSON.parse(decodeURIComponent(atob(h.slice(2)))) }; } catch (e) {}
 if (!CARS.find(c => c.id === S.car)) S.car = DEFAULT.car;
+// deep links from the website: /studio/?car=bmw-m3&color=CFE0FF&finish=satin&step=wheels
+const Q = new URLSearchParams(location.search);
+let DEEP = false, DEEP_STEP = null;
+if (!SHARED){
+  if (Q.get('car') && CARS.find(c => c.id === Q.get('car'))){ S.car = Q.get('car'); DEEP = true; }
+  if (/^[0-9a-f]{6}$/i.test(Q.get('color') || '')){ S.color = '#' + Q.get('color').toUpperCase(); S.colorName = 'Custom · ' + S.color; S.method = 'paint'; if (S.finish === 'factory') S.finish = 'gloss'; DEEP = true; }
+  if (Q.get('finish') && ['gloss','metallic','pearl','satin','matte'].includes(Q.get('finish'))){ S.finish = Q.get('finish'); DEEP = true; }
+  if (Q.get('step')){ DEEP_STEP = Q.get('step'); DEEP = true; }
+}
 const carDef = () => CARS.find(c => c.id === S.car);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
@@ -930,14 +939,24 @@ function openBooking(){
     const slot = $('#fSlot').value, pickup = $('#fPickup').checked, notes = $('#fNotes').value.trim();
     const msg = `Hi R one, I'd like to book this build.\nRef: ${ref}\nCar: ${e.c.brand} ${e.c.name}${year ? ' (' + year + ')' : ''}\n${summaryText(e)}\nEstimate: ${fmt(e.total)} incl. VAT\nPreferred: ${date}, ${slot}${pickup ? '\nPickup & delivery: yes' : ''}\nName: ${name}\nMobile: ${phone}${notes ? '\nNotes: ' + notes : ''}\nBuild link: ${location.href}`;
     const wa = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+    // send the build to R one's CRM (Zoho) through the website; WhatsApp stays available as a second channel
+    const crm = fetch('/api/lead/', { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify({
+      type:'Build Studio booking', name, phone, email, page:'/studio/', referrer:document.referrer || '',
+      utm:(() => { try { return JSON.parse(sessionStorage.getItem('r1utm') || '{}'); } catch (e){ return {}; } })(),
+      build:`Ref: ${ref}\n${summaryText(e)}`, estimate:fmt(e.total) + ' incl. VAT', buildUrl:location.href,
+      fields:{ make:e.c.brand, model:e.c.name + (year ? ' ' + year : ''), service:'Build Studio', date, slot, pickup:pickup ? 'yes' : '', notes } }) })
+      .then(r => r.json()).then(j => !!j.ok).catch(() => false);
     openSheet(`<span class="mono">Booking request ready</span>
       <h2 id="sheetTitle">Your job card.</h2>
       <div class="job"><div class="head"><span class="ref">${ref}</span><span class="mono">${date} · ${slot.split(' ·')[0]}</span></div>
         <div class="lines">${e.L.map(l => `<div class="ln"><div><div class="k">${l.k}</div><div class="d">${l.d}</div></div><div class="v">${fmt(l.v)}</div></div>`).join('')}
         <div class="ln tot"><div class="k">${e.c.brand} ${e.c.name} · estimate incl. VAT</div><div class="v">${fmt(e.total)}</div></div></div></div>
-      <p class="note">Send it to R one on WhatsApp to lock the slot. The team replies to confirm the time and the final price after inspection.</p>
+      <p class="note" id="crmNote">Sending your build to R one…</p>
       <div class="acts"><button class="btn" type="button" id="photoJob">Save build photo</button><a class="btn red" href="${wa}" target="_blank" rel="noopener">Send to R one on WhatsApp</a></div>`);
     $('#photoJob').onclick = () => $('#photoBtn').click();
+    crm.then(ok => { const n = $('#crmNote'); if (!n) return;
+      n.textContent = ok ? 'Sent. R one will call you to confirm the slot and the final price after inspection. You can also send it on WhatsApp.'
+                         : 'Send it to R one on WhatsApp to lock the slot. The team replies to confirm the time and the final price after inspection.'; });
   };
 }
 
@@ -1001,6 +1020,8 @@ addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); fi
   setTimeout(() => $('#loader').classList.add('done'), 250);
   window.__ready = true;
   frame();
-  if (SHARED){ /* shared builds open straight in the studio */ introT = introP = 1; enterApp(); }
+  if (SHARED || DEEP){ /* shared builds and website deep links open straight in the studio */ introT = introP = 1; enterApp();
+    if (DEEP_STEP && STEPS.some(x => x[0] === DEEP_STEP)){ step = DEEP_STEP; visited.add(step); renderSteps(); renderPane(); onStepCamera(); }
+    else if (S.color){ step = 'colour'; visited.add(step); renderSteps(); renderPane(); } }
 })();
 window.__dbg = { get S(){ return S; }, get CAR(){ return CAR; }, enterApp:() => enterApp(), goView, setEnv, bakeShadow, setStep:s => { step = s; visited.add(s); renderSteps(); renderPane(); }, applyBuild, estimate, switchCar, openEstimate, openBooking };

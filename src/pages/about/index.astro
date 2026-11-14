@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { SITE, PHOTO } from '../../data/site';
+import { BRANDS } from '../../data/brands';
+---
+<Base title="About R one Performance, Umm Ramool, Dubai" description={`R one Performance is a luxury and performance garage in Umm Ramool, Dubai, trusted by ${SITE.clients} clients for repair, body work and tuning.`}>
+  <PageHero crumbs={[['Home', '/'], ['About']]} idx="About" title="One car" em="at a time." lede={`With ${SITE.clients} clients served, R one Performance has earned its reputation one car at a time, in its own bay in Umm Ramool.`}>
+    <a class="btn solid" href="/contact/">Visit the bay <span class="arr" aria-hidden="true">→</span></a>
+  </PageHero>
+  <section class="sec">
+    <div class="wrap ab">
+      <div class="ab-img rv"><img src={PHOTO.bay} alt="R one Performance workshop" loading="lazy" width="1920" height="858" onerror="this.remove()"></div>
+      <div class="ab-txt">
+        <p class="lede rv">Our technicians are industry-certified, our diagnostic and tuning equipment is kept up to date, and every job comes with clear, upfront pricing, so there are no surprises when you collect your keys.</p>
+        <p class="lede rv rv-d1" style="margin-top:22px">Handing over a high-value car takes trust. That is why we focus on clear communication from the moment you book, through the work itself, to the handover.</p>
+        <p class="lede rv rv-d2" style="margin-top:22px">Umm Ramool is easy to reach from across Dubai, whether you need a same-day repair, a scheduled service or a full performance build.</p>
+      </div>
+    </div>
+  </section>
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <dl class="nums">
+        <div class="rv"><dt class="mono">Clients served</dt><dd>{SITE.clients}</dd></div>
+        <div class="rv rv-d1"><dt class="mono">Marques</dt><dd>{BRANDS.length}</dd></div>
+        <div class="rv rv-d2"><dt class="mono">Disciplines</dt><dd>3</dd></div>
+        <div class="rv rv-d3"><dt class="mono">Open</dt><dd>{SITE.hours.open}–{SITE.hours.close}</dd></div>
+      </dl>
+      <div class="ab-acts rv"><a class="btn" href={SITE.careersUrl} target="_blank" rel="noopener">Careers at R one</a><a class="btn" href={SITE.social.instagram} target="_blank" rel="noopener">Follow the work on Instagram</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .ab{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,90px);align-items:center}
+  .ab-img{aspect-ratio:4/3;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(100% 80% at 60% 40%,#1c1e24,#0a0a0c)}
+  .ab-img img{width:100%;height:100%;object-fit:cover}
+  .nums{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-top:1px solid var(--line)}
+  .nums div{padding:28px 0;border-right:1px solid var(--line);padding-left:24px}
+  .nums div:first-child{padding-left:0}.nums div:last-child{border-right:0}
+  .nums dt{color:var(--steel);font-size:10px}
+  .nums dd{margin:10px 0 0;font-size:clamp(34px,4.4vw,68px);font-weight:250;letter-spacing:-.035em;line-height:1}
+  .ab-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
+  @media (max-width: 900px){ .ab{grid-template-columns:1fr} .nums{grid-template-columns:1fr 1fr} .nums div{padding-left:0;border-right:0;border-bottom:1px solid var(--line)} }
+</style>
