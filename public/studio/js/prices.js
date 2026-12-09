@@ -30,6 +30,10 @@ export const PRICES = {
   caliper:1200,                            // caliper paint
   chromeDelete:2200,                       // chrome delete
   exhaust:{ stock:0, sport:6500, race:9500 },
+  // vinyl stripes, by layout
+  stripes:{ none:0, twin:1800, single:1500, side:1200 },
+  // lowering, by ride-height option (index 0 is stock)
+  drop:[0, 2800, 3600, 7500],
   // exhaust tips (shape), plus an extra for special finishes
   tips:{ stock:0, dual:1800, quad:2400, oval:2200, center:2600 },
   tipFinish:{ chrome:0, black:300, titanium:600, carbon:900 },

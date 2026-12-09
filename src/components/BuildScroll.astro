@@ -1,0 +1,126 @@
+---
+// One car, four stages of a build. Scrolling wipes each stage across the last, the way a wrap goes on.
+// Images are renders from our own Build Studio; no WebGL runs on this page.
+const stages = [
+  { k: 'Factory', t: 'As it arrives.', d: 'Factory paint, factory wheels, factory height.', step: 'car' },
+  { k: 'Wrap', t: 'Colour, in a day.', d: 'Full wrap in cast vinyl. R one red here, any colour or paint code on yours.', step: 'colour' },
+  { k: 'Wheels', t: 'Wheels and brakes.', d: 'Rims refinished in gloss black, calipers painted to match.', step: 'wheels' },
+  { k: 'Finish', t: 'Stance, glass, stripes.', d: 'Lowered 50 mm, 50% ceramic tint, smoked lights and twin stripes.', step: 'glass' },
+];
+---
+<section class="bld" id="build" aria-labelledby="bld-h">
+  <div class="bld-stick">
+    <div class="bld-stage" aria-hidden="true">
+      {stages.map((_, i) => (
+        <picture class="bld-img" style={`--i:${i}`} data-i={i}>
+          <source media="(max-width: 760px)" srcset={`/img/build/stage-${i}-960.webp`}>
+          <img src={`/img/build/stage-${i}.webp`} alt="" width="1920" height="960" loading={i ? 'lazy' : 'eager'} decoding="async">
+        </picture>
+      ))}
+      <i class="bld-edge" id="bldEdge"></i>
+    </div>
+
+    <div class="wrap bld-ui">
+      <div class="bld-top">
+        <span class="idx">02 — Build</span>
+        <h2 class="h2" id="bld-h">Scroll to <em class="hot">build it.</em></h2>
+      </div>
+      <div class="bld-copy" aria-live="polite">
+        <span class="mono bld-count"><b id="bldN">01</b> / 0{stages.length}</span>
+        {stages.map((s, i) => (
+          <div class="bld-txt" data-i={i} aria-hidden={i ? 'true' : 'false'}>
+            <h3 class="h3">{s.t}</h3>
+            <p>{s.d}</p>
+          </div>
+        ))}
+      </div>
+      <div class="bld-bar">
+        <ol class="bld-steps" aria-label="Build stages">
+          {stages.map((s, i) => <li><button type="button" data-go={i} aria-current={i ? undefined : 'step'}><span class="mono">0{i + 1}</span>{s.k}</button></li>)}
+        </ol>
+        <a class="btn ice" href="/studio/?car=nissan-skyline-gtr">Try it on your car <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const sec = document.getElementById('build');
+  if (sec) {
+    const imgs = [...sec.querySelectorAll('.bld-img')];
+    const txts = [...sec.querySelectorAll('.bld-txt')];
+    const btns = [...sec.querySelectorAll('[data-go]')];
+    const edge = document.getElementById('bldEdge');
+    const num = document.getElementById('bldN');
+    const N = imgs.length;
+    let cur = -1, ticking = false;
+    const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
+    function update() {
+      ticking = false;
+      const r = sec.getBoundingClientRect(), run = r.height - innerHeight;
+      const p = clamp(-r.top / run) * (N - 1);           // 0 … N-1 across the section
+      let edgeX = -1;
+      imgs.forEach((im, i) => {
+        if (!i) return;
+        // each stage wipes in over the first 70% of its slot, then holds
+        const k = clamp((p - (i - 1)) / .7);
+        (im as HTMLElement).style.clipPath = `inset(0 0 0 ${(100 - k * 100).toFixed(2)}%)`;
+        if (k > 0 && k < 1) edgeX = 100 - k * 100;
+      });
+      if (edge) { edge.style.opacity = edgeX < 0 ? '0' : '1'; if (edgeX >= 0) edge.style.transform = `translateX(${edgeX}vw)`; }
+      const s = Math.min(N - 1, Math.floor(p + .3));
+      if (s !== cur) {
+        cur = s; if (num) num.textContent = String(s + 1).padStart(2, '0');
+        txts.forEach((t, i) => { t.classList.toggle('on', i === s); t.setAttribute('aria-hidden', String(i !== s)); });
+        btns.forEach((b, i) => i === s ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+      }
+    }
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    update();
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      const top = sec.offsetTop + (sec.offsetHeight - innerHeight) * (i / (N - 1)) + (i ? innerHeight * .02 : 0);
+      const L = (window as any).__lenis; L ? L.scrollTo(top, { duration: 1.2 }) : scrollTo({ top, behavior: 'smooth' });
+    }));
+    // preload the later stages once the section is close
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { imgs.forEach(im => { const i = im.querySelector('img'); if (i) i.loading = 'eager'; }); o.disconnect(); } }, { rootMargin: '600px 0px' }).observe(sec);
+  }
+</script>
+
+<style>
+  .bld{position:relative;height:420vh;background:var(--ink)}
+  .bld-stick{position:sticky;top:0;height:100svh;overflow:hidden}
+  .bld-stage{position:absolute;inset:0}
+  .bld-img{position:absolute;inset:0}
+  .bld-img img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+  .bld-img:not([data-i="0"]){clip-path:inset(0 0 0 100%)}
+  .bld-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,6,.82) 0%,rgba(5,5,6,0) 30%),linear-gradient(0deg,rgba(5,5,6,.92) 0%,rgba(5,5,6,0) 36%)}
+  /* the squeegee: a bright line that leads each wipe */
+  .bld-edge{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,var(--paper) 20%,var(--paper) 80%,transparent);box-shadow:0 0 18px 3px rgba(207,224,255,.55),0 0 60px 10px rgba(220,58,38,.25);opacity:0;will-change:transform;z-index:1}
+  .bld-ui{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding-top:calc(var(--hdr) + 28px);padding-bottom:clamp(20px,4vh,40px)}
+  .bld-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 32px}
+  .bld-top .h2{font-size:clamp(34px,4.6vw,72px)}
+  .bld-top .hot{font-style:normal;color:var(--paper);font-weight:500;background:linear-gradient(transparent 88%,var(--red) 88%,var(--red) 96%,transparent 96%)}
+  .bld-copy{align-self:end;position:relative;min-height:150px;max-width:420px;margin-bottom:22px}
+  .bld-count{color:var(--steel)}
+  .bld-count b{color:var(--paper);font-weight:500}
+  .bld-txt{position:absolute;left:0;right:0;top:28px;opacity:0;transform:translateY(12px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+  .bld-txt.on{opacity:1;transform:none}
+  .bld-txt h3{margin:0 0 8px}
+  .bld-txt p{margin:0;color:var(--fog);font-size:16px}
+  .bld-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-top:16px;border-top:1px solid var(--line-2)}
+  .bld-steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .bld-steps button{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:rgba(5,5,6,.5);backdrop-filter:blur(8px);color:var(--steel);font-size:14px;transition:color .25s,border-color .25s,background .25s}
+  .bld-steps button .mono{font-size:10px}
+  .bld-steps button:hover{color:var(--paper);border-color:var(--paper)}
+  .bld-steps button[aria-current="step"]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+  @media (max-width: 760px){
+    .bld{height:360vh}
+    .bld-img img{position:absolute;left:-18%;width:136%;max-width:none;height:auto;top:calc(var(--hdr) + 70px);object-fit:contain;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
+    .bld-copy{min-height:130px}
+    .bld-steps button{height:36px;padding:0 12px;font-size:13px}
+    .bld-bar .btn{width:100%;justify-content:center}
+  }
+  @media (prefers-reduced-motion: reduce){ .bld-txt{transition:none} }
+</style>

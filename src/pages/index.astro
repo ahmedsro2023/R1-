@@ -3,14 +3,13 @@ import Base from '../layouts/Base.astro';
 import LeadForm from '../components/LeadForm.astro';
 import Hero from '../components/Hero.astro';
 import Disciplines from '../components/Disciplines.astro';
+import BuildScroll from '../components/BuildScroll.astro';
 import { SITE, PHOTO } from '../data/site';
 import { CATS, byCat } from '../data/services';
 import { BRANDS } from '../data/brands';
 
-const swatches = [
-  ['#DC3A26', 'R one red'], ['#CFE0FF', 'Ice blue'], ['#1B1D22', 'Graphite'], ['#E8E6DF', 'Pearl white'],
-  ['#0F3B2E', 'Racing green'], ['#F2B705', 'Giallo'], ['#2A4B8C', 'Monaco blue'], ['#6E7177', 'Nardo grey'],
-];
+const swatches = [['dc3a26', 'R one red'], ['cfe0ff', 'Ice blue'], ['1b1d22', 'Graphite'], ['e8e6df', 'Pearl white']];
+const studioFacts = [['25', 'cars'], ['24', 'paint colours'], ['8', 'finishes'], ['4', 'stripe layouts'], ['4', 'ride heights'], ['3', 'exhaust voices']];
 const process = [
   ['Book', 'Online, by phone or WhatsApp. Choose a slot, or ask us to collect the car.'],
   ['Inspect', 'We scan and inspect the car and photograph anything we find.'],
@@ -28,45 +27,38 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
 
   <Hero />
   <Disciplines />
+  <BuildScroll />
 
   <!-- ============ STUDIO TEASER ============ -->
   <section class="studio" id="studio" aria-labelledby="studio-h">
     <div class="studio-grid-bg" aria-hidden="true"></div>
     <div class="wrap studio-in">
       <div class="studio-copy">
-        <span class="eyebrow"><b>New</b> 02 — Build Studio</span>
+        <span class="eyebrow"><b>3D</b> 03 — Build Studio</span>
         <h2 class="h2 lines" id="studio-h"><span class="ln"><span>See it on your car</span></span><span class="ln"><span><em>before we touch it.</em></span></span></h2>
-        <p class="lede rv">Choose your car and try paint, wrap, PPF, tint, lights, wheels and exhaust on a real 3D model. Every change is priced as you go and sent to us when you book.</p>
+        <p class="lede rv">Pick one of 25 cars and try paint, wrap, stripes, PPF, tint, lights, wheels, ride height and exhaust on a real 3D model. Every change is priced as you go and sent to us when you book.</p>
         <ol class="studio-steps rv rv-d1">
           <li><span class="mono">01</span>Choose your car</li>
           <li><span class="mono">02</span>Colour, finish or any paint code</li>
-          <li><span class="mono">03</span>Wheels, tint, lights and exhaust</li>
+          <li><span class="mono">03</span>Wheels, stance, tint and exhaust</li>
           <li><span class="mono">04</span>See the price, then book</li>
         </ol>
         <div class="rv rv-d2"><a class="btn ice" id="studioGo" href="/studio/">Open the full Studio <span class="arr" aria-hidden="true">→</span></a></div>
       </div>
 
-      <div class="viewer" id="viewer" data-state="idle">
-        <canvas id="viewerCanvas" aria-label="Interactive 3D car. Drag to rotate."></canvas>
-        <div class="v-load" aria-hidden="true"><span class="mono" id="vLoadTxt">Loading 3D</span><i><b id="vBar"></b></i></div>
-        <img class="v-poster" src="/img/studio-dc3a26.webp" alt="" width="960" height="600" loading="lazy">
+      <div class="viewer" id="viewer">
+        {swatches.map(([c], i) => <img class="v-shot" data-c={c} src={`/img/studio-${c}.webp`} alt="" width="960" height="600" loading="lazy" decoding="async" style={i ? 'opacity:0' : ''}>)}
         <div class="v-top">
-          <div class="v-cars" role="group" aria-label="Car">
-            <button type="button" data-car="ferrari-f8" aria-pressed="true">F8 Tributo</button>
-            <button type="button" data-car="mclaren-570s" aria-pressed="false">570S</button>
-            <button type="button" data-car="audi-r8" aria-pressed="false">R8</button>
-          </div>
-          <span class="mono v-hint">Drag to rotate</span>
+          <span class="mono v-live"><i></i>Live 3D in the Studio</span>
+          <span class="mono v-hint">Preview · colour</span>
         </div>
         <div class="v-bot">
-          <div class="v-sw" role="group" aria-label="Paint colour">
-            {swatches.map(([c, n], i) => <button type="button" style={`--c:${c}`} data-color={c} aria-label={n} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}
+          <div class="v-sw" role="group" aria-label="Paint colour preview">
+            {swatches.map(([c, n], i) => <button type="button" style={`--c:#${c}`} data-color={c} aria-label={n} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}
           </div>
-          <div class="v-fin" role="group" aria-label="Finish">
-            {['gloss', 'metallic', 'satin', 'matte'].map((f, i) => <button type="button" data-fin={f} aria-pressed={i === 0 ? 'true' : 'false'}>{f}</button>)}
-          </div>
-          <span class="mono v-name" id="vName">R one red · gloss</span>
+          <span class="mono v-name" id="vName">{swatches[0][1]}</span>
         </div>
+        <dl class="v-facts">{studioFacts.map(([n, l]) => <div><dt>{n}</dt><dd class="mono">{l}</dd></div>)}</dl>
       </div>
     </div>
   </section>
@@ -76,7 +68,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="idx">03 — Performance</span>
+          <span class="idx">04 — Performance</span>
           <h2 class="h2 lines" id="tune-h" style="margin-top:20px"><span class="ln"><span>More power,</span></span><span class="ln"><span><em>measured.</em></span></span></h2>
         </div>
         <p class="lede rv">ECU and gearbox tuning in stages, matched to the hardware on your car. We log the car before and after, so every gain is something you can see.</p>
@@ -115,7 +107,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="idx">04 — How it works</span>
+          <span class="idx">05 — How it works</span>
           <h2 class="h2 lines" id="proc-h" style="margin-top:20px"><span class="ln"><span>From booking</span></span><span class="ln"><span><em>to handover.</em></span></span></h2>
         </div>
         <p class="lede rv">Handing over a high-value car takes trust. You know what is happening, and what it costs, at every step.</p>
@@ -137,7 +129,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   <!-- ============ BRANDS ============ -->
   <section class="brands" aria-labelledby="brands-h">
     <div class="wrap brands-head">
-      <span class="idx">05 — Specialised in</span>
+      <span class="idx">06 — Specialised in</span>
       <h2 class="h3" id="brands-h">{BRANDS.length} marques, one workshop.</h2>
       <a class="link" href="/specialized-in/">All brands →</a>
     </div>
@@ -157,7 +149,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
       <div>
         <h2 class="h2 lines" id="trust-h"><span class="ln"><span>Why owners</span></span><span class="ln"><span><em>trust the bay.</em></span></span></h2>
         <ul class="trust-list">
-          <li class="rv"><span class="mono">A</span><div><h3>Certified technicians</h3><p>Trained on the cars they work on, following the maker’s procedures.</p></div></li>
+          <li class="rv"><span class="mono">A</span><div><h3>Specialist technicians</h3><p>Years on the cars they work on, following each maker’s published procedures.</p></div></li>
           <li class="rv rv-d1"><span class="mono">B</span><div><h3>Current equipment</h3><p>Diagnostic and tuning tools kept up to date with the latest software.</p></div></li>
           <li class="rv rv-d2"><span class="mono">C</span><div><h3>Upfront pricing</h3><p>A clear quote before work starts, so there are no surprises when you collect your keys.</p></div></li>
         </ul>
@@ -170,7 +162,7 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   <section class="sec visit" id="book" aria-labelledby="visit-h">
     <div class="wrap visit-in">
       <div class="visit-l">
-        <span class="idx">06 — Visit</span>
+        <span class="idx">07 — Visit</span>
         <h2 class="h2 lines" id="visit-h" style="margin:20px 0 28px"><span class="ln"><span>Bring it in.</span></span></h2>
         <div class="map">
           <iframe title="Map to R one Performance, Umm Ramool" src={SITE.mapsEmbed} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -202,28 +194,19 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
   .studio-steps li{display:flex;gap:18px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line);color:var(--fog)}
   .studio-steps .mono{color:var(--ice)}
   .viewer{position:relative;aspect-ratio:16/11;border-radius:24px;border:1px solid rgba(207,224,255,.14);background:radial-gradient(80% 70% at 50% 62%,#14161b,#050506 75%);box-shadow:0 40px 120px rgba(0,0,0,.6);overflow:hidden;touch-action:pan-y}
-  .viewer canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;opacity:0;transition:opacity 1s}
-  .viewer canvas:active{cursor:grabbing}
-  .viewer[data-state="ready"] canvas{opacity:1}
-  .v-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s;pointer-events:none}
-  .viewer[data-state="ready"] .v-poster{opacity:0}
-  .v-load{position:absolute;left:24px;right:24px;bottom:96px;display:grid;gap:8px;z-index:2;transition:opacity .5s;color:var(--steel)}
-  .v-load i{display:block;height:1px;background:var(--line-2)}
-  .v-load b{display:block;height:100%;width:0;background:var(--ice);transition:width .3s}
-  .viewer[data-state="ready"] .v-load,.viewer[data-state="idle"] .v-load{opacity:0}
+  .v-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s var(--ease)}
+  .v-live{display:inline-flex;align-items:center;gap:8px;color:var(--fog);font-size:10px;padding:8px 12px;border-radius:999px;background:rgba(5,5,6,.6);backdrop-filter:blur(10px);border:1px solid var(--line)}
+  .v-live i{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+  .v-facts{position:absolute;right:16px;top:64px;margin:0;display:grid;gap:10px;z-index:3;text-align:right}
+  .v-facts dt{font-size:22px;font-weight:300;letter-spacing:-.02em;line-height:1}
+  .v-facts dd{margin:2px 0 0;color:var(--steel);font-size:9px}
   .v-top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:3}
-  .v-cars{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(5,5,6,.6);backdrop-filter:blur(10px);border:1px solid var(--line)}
-  .v-cars button{height:32px;padding:0 14px;border-radius:999px;font-size:13px;color:var(--steel);transition:background .25s,color .25s}
-  .v-cars button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
   .v-hint{color:var(--steel);font-size:10px}
   .v-bot{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:12px 14px;border-radius:18px;background:rgba(5,5,6,.62);backdrop-filter:blur(12px);border:1px solid var(--line);z-index:3}
   .v-sw{display:flex;gap:8px;flex-wrap:wrap}
   .v-sw button{width:26px;height:26px;border-radius:50%;background:var(--c);border:1px solid rgba(255,255,255,.22);transition:box-shadow .25s,transform .25s}
   .v-sw button:hover{transform:scale(1.1)}
   .v-sw button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink),0 0 0 4px var(--ice)}
-  .v-fin{display:flex;gap:2px;border:1px solid var(--line-2);border-radius:999px;padding:3px}
-  .v-fin button{height:26px;padding:0 10px;border-radius:999px;font-size:12px;text-transform:capitalize;color:var(--steel)}
-  .v-fin button[aria-pressed="true"]{background:var(--ice-dim);color:var(--ice)}
   .v-name{margin-left:auto;color:var(--fog);font-size:10px}
 
   /* ---------- dyno ---------- */

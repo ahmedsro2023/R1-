@@ -7,16 +7,14 @@ import { GroundedSkybox } from 'three/addons/objects/GroundedSkybox.js';
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { PRICES, VAT, WA } from './prices.js';
 
 /* =====================================================================
    1. DATA
    ===================================================================== */
 // Models and lighting ship with the site (assets/). The public mirrors are a backup only.
-const MODEL_BASES = [
-  './assets/cars/',
-  'https://raw.githubusercontent.com/pedrosoandre/carros/main/assets/',
-];
+const MODEL_BASES = ['./assets/cars/'];
 const HDR_BASES = ['./assets/env/', 'https://raw.githubusercontent.com/mrdoob/three.js/r169/examples/textures/equirectangular/'];
 
 // engine: cyl, unev (firing irregularity → burble), red (redline rpm), turbo
@@ -45,6 +43,34 @@ const CARS = [
     engine:{ label:'2.6 straight-six twin-turbo', cyl:6, unev:.03, red:8000, turbo:true }, credit:['Nissan Skyline R34 GT-R','Lexyc16','https://sketchfab.com/3d-models/ff8fb2251dfa4bb9979e7022c5a6666c'] },
   { id:'rolls-royce-phantom', brand:'Rolls-Royce', name:'Phantom', cat:'lux', len:5.76, paint:['car_body_in'], over:{ 'mettal_in_w':'chrome','back_glass_rim':'none','front_glass_rim':'none' }, front:1,
     engine:{ label:'6.75 V12 twin-turbo', cyl:12, unev:.01, red:6000, turbo:true }, credit:['Rolls-Royce Phantom','Jaggu_wrld','https://sketchfab.com/3d-models/1a2f117c8f1b4324b5a5dd70d38d396b'] },
+  { id:'aston-martin-db11', brand:'Aston Martin', name:'DB11', cat:'super', len:4.74, paint:['amdb11'], over:{}, front:1,
+    engine:{ label:'5.2 V12 twin-turbo', cyl:12, unev:.02, red:7000, turbo:true }, credit:['Aston Martin db11','Black Snow','https://sketchfab.com/3d-models/0ce56f01b1ff40b3a4e36bc56873dbc7'] },
+  { id:'aston-martin-vantage', brand:'Aston Martin', name:'Vantage Roadster', cat:'sport', len:4.47, paint:['Coloured','OEMPaint'], over:{}, front:1,
+    engine:{ label:'4.0 V8 twin-turbo', cyl:8, unev:.05, red:7000, turbo:true }, credit:['Aston Martin Vantage Roadster','vecarz','https://sketchfab.com/3d-models/dbdd5aadc1d64df289f65fc0f6da3c07'] },
+  { id:'bugatti-chiron', brand:'Bugatti', name:'Chiron Profilée', cat:'lux', len:4.54, paint:['Meshpart128Mtl','Meshpart71Mtl'], rotY:Math.PI / 2, over:{}, front:1,
+    engine:{ label:'8.0 W16 quad-turbo', cyl:16, unev:.01, red:6900, turbo:true }, credit:['2023 Bugatti Chiron Profilee','DisneyCars','https://sketchfab.com/3d-models/6da5092ee455446cb050e4c6b4a3ac05'] },
+  { id:'cadillac-escalade', brand:'Cadillac', name:'Escalade', cat:'suv', len:5.38, paint:['car_body'], over:{}, front:1,
+    engine:{ label:'6.2 V8', cyl:8, unev:.3, red:6000, turbo:false }, credit:['2021 Cadillac Escalade Premium Luxury','rexrain studio','https://sketchfab.com/3d-models/d215f87bfd55479fa68683e545a0785b'] },
+  { id:'ferrari-sf90-xx', brand:'Ferrari', name:'SF90 XX Stradale', cat:'super', len:4.85, paint:['Ferrari_SF90XXStradale_2024Paint_Material'], over:{}, front:1,
+    engine:{ label:'4.0 V8 twin-turbo hybrid', cyl:8, unev:.04, red:8000, turbo:true }, credit:['2023 Ferrari SF90 XX Stradale','Ddiaz Design','https://sketchfab.com/3d-models/none-2c80c667232544649328cf3589921bcd'] },
+  { id:'lamborghini-aventador-svj', brand:'Lamborghini', name:'Aventador SVJ', cat:'super', len:4.94, paint:['CARROSSERIE'], over:{}, front:1,
+    engine:{ label:'6.5 V12', cyl:12, unev:.02, red:8700, turbo:false }, credit:['Lamborghini Aventador SVJ SDC','SDC PERFORMANCE','https://sketchfab.com/3d-models/none-784e4656aca649cca55d6b18740a19b2'] },
+  { id:'land-rover-range-rover-sport', brand:'Land Rover', name:'Range Rover Sport SVR', cat:'suv', len:4.88, paint:['carPaint'], over:{}, front:1,
+    engine:{ label:'5.0 V8 supercharged', cyl:8, unev:.25, red:6500, turbo:true }, credit:['Land Rover Range Rover Sport SVR','Mona x Supercars','https://sketchfab.com/3d-models/5462d65acb0e4dca8c20da82360261db'] },
+  { id:'mclaren-720s', brand:'McLaren', name:'720S', cat:'super', len:4.54, paint:['body'], rotY:Math.PI / 2, over:{ 'rims':'rim','tyres':'tire' }, front:1,
+    engine:{ label:'4.0 V8 twin-turbo', cyl:8, unev:.04, red:8500, turbo:true }, credit:['2017 Mclaren 720s','_shobh19','https://sketchfab.com/3d-models/f7bece69400f4640a4a3be746b44998b'] },
+  { id:'mercedes-benz-mersedes-maybach', brand:'Mercedes-Maybach', name:'GLS 600', cat:'lux', len:5.21, paint:['/gls_paint/'], over:{}, front:1,
+    engine:{ label:'4.0 V8 biturbo', cyl:8, unev:.1, red:6500, turbo:true }, credit:['Mercedes-Benz Maybach GLS 600','Black Snow','https://sketchfab.com/3d-models/none-34c4687ba8204efaa7551afea9f5689f'] },
+  { id:'nissan-skyline-gtr', brand:'Nissan', name:'GT-R R35', cat:'sport', len:4.71, paint:['r35_paint'], over:{}, front:1,
+    engine:{ label:'3.8 V6 twin-turbo', cyl:6, unev:.03, red:7100, turbo:true }, credit:['Nissan Skyline GTR r35','Black Snow','https://sketchfab.com/3d-models/none-7b142ea3376e4811a326256c59bbc7a2'] },
+  { id:'porsche-911-carrera', brand:'Porsche', name:'911 Carrera 4S', cat:'sport', len:4.52, paint:['coat','paint'], over:{}, front:1,
+    engine:{ label:'3.0 flat-six twin-turbo', cyl:6, unev:.06, red:7500, turbo:true }, credit:['Porsche 911 Carrera 4S','Lionsharp Studios','https://sketchfab.com/3d-models/none-d01b254483794de3819786d93e0e1ebf'], lic:'CC BY-SA 4.0' },
+  { id:'porsche-gt3-rs', brand:'Porsche', name:'911 GT3 RS', cat:'sport', len:4.57, paint:['/carPaint/'], over:{}, front:1,
+    engine:{ label:'4.0 flat-six', cyl:6, unev:.06, red:9000, turbo:false }, credit:['Porsche GT3 RS','Black Snow','https://sketchfab.com/3d-models/none-e738eae819c34d19a31dd066c45e0f3d'] },
+  { id:'porsche-cayenne', brand:'Porsche', name:'Cayenne Turbo GT', cat:'suv', len:4.94, paint:['/Paint_Material/'], over:{}, front:1,
+    engine:{ label:'4.0 V8 twin-turbo', cyl:8, unev:.2, red:6800, turbo:true }, credit:['2022 Porsche Cayenne Turbo GT','Ddiaz Design','https://sketchfab.com/3d-models/74fbea5a4dfc4197839fdd2bf654369a'] },
+  { id:'rolls-royce-ghost', brand:'Rolls-Royce', name:'Ghost', cat:'lux', len:5.55, paint:['/rrghost_paint/'], over:{}, front:1,
+    engine:{ label:'6.75 V12 twin-turbo', cyl:12, unev:.01, red:6000, turbo:true }, credit:['Rolls-Royce Ghost','Black Snow','https://sketchfab.com/3d-models/none-4a590f4afa094fa8b407a14db77a63a8'] },
 ];
 const BRANDS = [...new Set(CARS.map(c => c.brand))];
 const CAT = { sport:{ label:'Sports & sedan', mult:1 }, super:{ label:'Supercar', mult:1.15 }, suv:{ label:'SUV', mult:1.2 }, lux:{ label:'Ultra-luxury', mult:1.35 } };
@@ -77,6 +103,9 @@ const TINT = [
   { k:'t30', label:'30%', sub:'Preview only · above UAE limit', op:.84, preview:true },
   { k:'t15', label:'15%', sub:'Preview only · above UAE limit', op:.94, preview:true },
 ];
+const STRIPES = { none:{ label:'None', sub:'Clean body' }, twin:{ label:'Twin stripes', sub:'Bonnet, roof, boot' }, single:{ label:'Centre stripe', sub:'One wide band' }, side:{ label:'Side stripe', sub:'Along the sills' } };
+const STRIPE_COL = [['Gloss black','#0b0b0c'],['Pure white','#f1f1ee'],['R one red','#e4262c'],['Carbon grey','#3a3c40'],['Gold','#b8912e'],['Ice blue','#9fd4ff']];
+const DROP = [['Stock',0,'Factory height'],['−20 mm',.02,'Lowering springs'],['−35 mm',.035,'Sport springs'],['−50 mm',.05,'Coilovers, adjustable']];
 const DRL = [['White 6000K','white','#e8f0ff'],['Ice blue','ice','#9fd4ff'],['Amber','amber','#ffb347']];
 
 // Prices, VAT and the WhatsApp number live in js/prices.js
@@ -85,7 +114,7 @@ const DRL = [['White 6000K','white','#e8f0ff'],['Ice blue','ice','#9fd4ff'],['Am
    2. STATE
    ===================================================================== */
 const DEFAULT = { car:'ferrari-f8', method:'paint', color:null, colorName:null, finish:'factory', ppf:'none', ceramic:'none',
-  tint:'factory', headSmoke:false, drl:'white', lightsOn:false, tailSmoke:false, rim:0, caliper:0, chromeDelete:false, exhaust:'stock', env:'studio' };
+  tint:'factory', headSmoke:false, drl:'white', lightsOn:false, tailSmoke:false, rim:0, caliper:0, chromeDelete:false, exhaust:'stock', env:'studio', stripe:'none', stripeCol:0, drop:0 };
 const SHARED = location.hash.startsWith('#b=');
 let S = { ...DEFAULT };
 try { const h = location.hash.slice(1); if (h.startsWith('b=')) S = { ...DEFAULT, ...JSON.parse(decodeURIComponent(atob(h.slice(2)))) }; } catch (e) {}
@@ -110,7 +139,10 @@ const fmt = n => 'AED ' + Math.round(n).toLocaleString('en-US');
 const canvas = $('#gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
 const LITE = new URLSearchParams(location.search).has('lite');   // ?lite = lighter render for slow devices
-renderer.setPixelRatio(LITE ? 1 : Math.min(devicePixelRatio, 1.75));
+const SMALL = matchMedia('(max-width: 900px)').matches;
+const PR_MOVE = LITE ? 1 : Math.min(devicePixelRatio, SMALL ? 1.25 : 1.35);   // while the car moves
+const PR_REST = LITE ? 1 : Math.min(devicePixelRatio, 2);                      // sharp frame once it settles
+renderer.setPixelRatio(PR_MOVE);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.AgXToneMapping;
 renderer.toneMappingExposure = 0;
@@ -135,6 +167,12 @@ function studioEnv(){
   for (const x of [-15, 15]){ const b = new THREE.Mesh(new THREE.PlaneGeometry(20, 3.2), lm(1.6)); b.position.set(x, 4, 0); b.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2; s.add(b); }
   const back = new THREE.Mesh(new THREE.PlaneGeometry(18, 5), lm(1.1)); back.position.set(0, 5, -19); s.add(back);
   const front = new THREE.Mesh(new THREE.PlaneGeometry(10, 3), lm(.8)); front.position.set(0, 3, 19); front.rotation.y = Math.PI; s.add(front);
+  // big overhead softbox: the soft gradient you see across bonnet and roof
+  const sb = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.2), lm(2.6)); sb.rotation.x = Math.PI / 2; sb.position.set(0, 11.8, 0); s.add(sb);
+  // tall side strips: the crisp lines that run along the doors in studio car photos
+  for (const z of [-7, -2.5, 2.5, 7]) for (const x of [-13, 13]){ const v = new THREE.Mesh(new THREE.PlaneGeometry(.45, 7), lm(3.4)); v.position.set(x, 4.5, z); v.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2; s.add(v); }
+  // warm kicker low at the back, cool fill at the front
+  const warm = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.6), new THREE.MeshBasicMaterial({ color:new THREE.Color(1.5, 1.1, .8), side:THREE.DoubleSide })); warm.position.set(0, 1.2, -18.5); s.add(warm);
   const red = new THREE.Mesh(new THREE.PlaneGeometry(24, .25), new THREE.MeshBasicMaterial({ color:new THREE.Color(2.4, .16, .14), side:THREE.DoubleSide }));
   red.position.set(0, .9, -19.5); s.add(red);
   const t = pmrem.fromScene(s, .025).texture;
@@ -149,6 +187,13 @@ const floorFade = (() => { const c = document.createElement('canvas'); c.width =
   x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
 const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 96), new THREE.MeshStandardMaterial({ color:0x09090b, roughness:.42, metalness:.1, envMapIntensity:.55, alphaMap:floorFade, transparent:true, depthWrite:false }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = -.002; scene.add(floor);
+// polished floor: a faint, real reflection of the car under the satin floor layer (desktop only)
+let mirror = null;
+if (!LITE && !SMALL){
+  mirror = new Reflector(new THREE.CircleGeometry(9, 64), { clipBias:.003, textureWidth:Math.round(innerWidth * .4), textureHeight:Math.round(innerHeight * .4), color:0x45464c });
+  mirror.rotation.x = -Math.PI / 2; mirror.position.y = -.006; scene.add(mirror);
+  floor.material.opacity = .9; floor.material.color.set(0x0b0b0d);
+}
 
 /* ---------- contact shadow (baked per car) ---------- */
 const shadowGroup = new THREE.Group(); scene.add(shadowGroup);
@@ -183,6 +228,7 @@ function blurShadow(a){
 }
 function bakeShadow(){
   if (!shadowCam) return;
+  const mv = mirror ? mirror.visible : false; if (mirror) mirror.visible = false;
   const bg = scene.background, vis = [floor.visible, sky ? sky.visible : false, points ? points.visible : false, streaks ? streaks.visible : false];
   scene.background = null; floor.visible = false; if (sky) sky.visible = false; if (points) points.visible = false; if (streaks) streaks.visible = false;
   shadowPlane.visible = false;
@@ -194,7 +240,7 @@ function bakeShadow(){
   blurShadow(2.2); blurShadow(.9);
   renderer.setRenderTarget(null); renderer.setClearColor(cc, ca);
   shadowPlane.visible = true; scene.background = bg;
-  floor.visible = vis[0]; if (sky) sky.visible = vis[1]; if (points) points.visible = vis[2]; if (streaks) streaks.visible = vis[3];
+  if (mirror) mirror.visible = mv; floor.visible = vis[0]; if (sky) sky.visible = vis[1]; if (points) points.visible = vis[2]; if (streaks) streaks.visible = vis[3];
 }
 
 /* ---------- environments ---------- */
@@ -210,7 +256,7 @@ async function setEnv(k){
   S.env = k; const e = ENVS[k];
   if (sky){ scene.remove(sky); sky.geometry.dispose(); sky.material.dispose(); sky = null; }
   if (k === 'studio'){
-    scene.environment = studioTex; scene.background = new THREE.Color(0x050506); floor.visible = true; scene.environmentIntensity = 1;
+    scene.environment = studioTex; scene.background = new THREE.Color(0x050506); floor.visible = true; if (mirror) mirror.visible = true; scene.environmentIntensity = 1;
   } else {
     if (!hdrCache[k]){
       let tex, err;
@@ -221,9 +267,9 @@ async function setEnv(k){
     }
     scene.environment = hdrCache[k].env; scene.environmentIntensity = 1;
     sky = new GroundedSkybox(hdrCache[k].tex, e.h, e.r); sky.position.y = e.h - .01; scene.add(sky);
-    floor.visible = false;
+    floor.visible = false; if (mirror) mirror.visible = false;
   }
-  envExposure = e.exp;
+  envExposure = e.exp; wake(1500);
   if (k === 'night' && !S.lightsOn){ S.lightsOn = true; applyBuild(); renderPane(); }
   renderTools();
 }
@@ -246,7 +292,8 @@ const RX = {
 };
 function classify(root, def){
   const parts = { paint:[], glass:[], light:[], rim:[], caliper:[], tire:[], chrome:[] };
-  const paintSet = new Set(def.paint);
+  const paintSet = new Set(def.paint.filter(p => p[0] !== '/'));
+  const paintRx = def.paint.filter(p => p[0] === '/').map(p => new RegExp(p.slice(1, -1), 'i'));
   const over = Object.entries(def.over || {}).map(([k, v]) => [new RegExp('^' + k + '$', 'i'), v]);
   root.traverse(o => {
     if (!o.isMesh) return;
@@ -255,7 +302,7 @@ function classify(root, def){
       const n = m.name || ''; const e = { mesh:o, mat:m };
       const ov = over.find(([re]) => re.test(n));
       if (ov){ if (ov[1] !== 'none') parts[ov[1]].push(e); return; }
-      if (paintSet.has(n)) return parts.paint.push(e);
+      if (paintSet.has(n) || paintRx.some(r => r.test(n))) return parts.paint.push(e);
       if (RX.tire.test(n)) return parts.tire.push(e);
       if (RX.caliper.test(n)) return parts.caliper.push(e);
       if (RX.light.test(n) && !RX.lightNo.test(n)) return parts.light.push(e);
@@ -310,6 +357,22 @@ function patchRim(m){
   m.customProgramCacheKey = () => 'r1-rim';
 }
 
+const U_STRIPE = { uStripe:{ value:0 }, uStripeCol:{ value:new THREE.Color('#0b0b0c') }, uLen:{ value:4.6 }, uW:{ value:2 } };
+function patchPaint(m){
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U_STRIPE);
+    sh.vertexShader = 'varying vec3 vSW;\nvarying vec3 vSN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvSN = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = 'varying vec3 vSW;\nvarying vec3 vSN;\nuniform float uStripe,uLen,uW;\nuniform vec3 uStripeCol;\n' +
+      sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        float sMask = 0.0; float ax = abs(vSW.x); float aa = fwidth(ax) * 1.5 + 0.002;
+        if (uStripe > 0.5 && uStripe < 1.5) sMask = (1.0 - smoothstep(0.10 - aa, 0.10 + aa, abs(ax - 0.16))) * step(0.25, vSN.y);
+        else if (uStripe > 1.5 && uStripe < 2.5) sMask = (1.0 - smoothstep(0.17 - aa, 0.17 + aa, ax)) * step(0.25, vSN.y);
+        else if (uStripe > 2.5){ float y = vSW.y; float ay = fwidth(y) * 1.5 + 0.002; sMask = (1.0 - smoothstep(0.035 - ay, 0.035 + ay, abs(y - 0.42))) * step(0.6, abs(vSN.x)) * step(abs(vSW.z), uLen * 0.36); }
+        diffuseColor.rgb = mix(diffuseColor.rgb, uStripeCol, clamp(sMask, 0.0, 1.0));`);
+  };
+  m.customProgramCacheKey = () => 'r1-paint';
+}
+
 function toFloatGeometry(geo){
   const g = new THREE.BufferGeometry();
   const p = geo.attributes.position, n = geo.attributes.normal;
@@ -326,9 +389,12 @@ async function loadCar(id, { silent = false } = {}){
   const prog = e => { if (e.total) { const v = e.loaded / e.total; $('#loadbar').style.width = (15 + v * 75) + '%'; if (silent) showToast(`Loading ${def.brand} ${def.name} · ${Math.round(v * 100)}%`, 1e5); } };
   $('#loadstate').textContent = `Measuring the ${def.brand} ${def.name}`;
   const gltf = await fetchCar(id, prog);
-  const model = gltf.scene;
+  let model = gltf.scene;
+  if (def.rotX || def.rotY){ const w = new THREE.Group(); w.add(model); if (def.rotX) model.rotation.x = def.rotX; w.rotation.y = def.rotY || 0; model = w; }
+  { const hx = new RegExp(def.hide || '^Scene_-_Root', 'i'); const drop = []; model.traverse(o => { if (o.isMesh && hx.test((Array.isArray(o.material) ? o.material[0] : o.material).name || '')) drop.push(o); }); drop.forEach(o => o.removeFromParent()); }
+  model.updateMatrixWorld(true);
   // normalise: true length, centred, wheels on the floor
-  let box = new THREE.Box3().setFromObject(model);
+  let box = new THREE.Box3().setFromObject(model, true);
   const size = box.getSize(new THREE.Vector3());
   model.scale.multiplyScalar(def.len / Math.max(size.x, size.z));
   box = new THREE.Box3().setFromObject(model);
@@ -369,6 +435,7 @@ async function loadCar(id, { silent = false } = {}){
     }
     b.name = mat.name + '·build';
     if (cat === 'light') patchLight(b);
+    if (cat === 'paint') patchPaint(b);
     if (cat === 'rim' && mat.map) patchRim(b);
     map.set(mat.uuid, b);
     (cat === 'rim' && mat.map ? build.rimTex : build[cat]).push(b);
@@ -385,7 +452,13 @@ async function loadCar(id, { silent = false } = {}){
     o.userData.build = arr ? mats.map(m => map.get(m.uuid) || m) : map.get(mats[0].uuid);
     swapList.push(o);
   });
-  CAR = { def, model, parts, build, front, dims, swapList, buildMats:[...map.values()] };
+  // everything except wheels, tyres and brakes moves when the car is lowered
+  const keep = new Set([...parts.tire, ...parts.rim, ...parts.caliper].map(e => e.mesh));
+  const WHEELY = /(tire|tyre|rim|wheel|brake|disc|rotor|caliper|calliper|hub|nut|bolt|neumatico|pneu)/i;
+  const body = [];
+  model.traverse(o => { if (!o.isMesh || keep.has(o)) return; const n = (Array.isArray(o.material) ? o.material[0] : o.material).name || ''; if (WHEELY.test(n)) return; body.push({ o, y:o.position.y, s:new THREE.Vector3().setFromMatrixScale(o.parent.matrixWorld).y || 1 }); });
+  CAR = { def, model, parts, build, front, dims, swapList, body, buildMats:[...map.values()] };
+  U_STRIPE.uLen.value = dims.z; U_STRIPE.uW.value = dims.x;
   setMaterials('build');
   setupShadow(dims.x + 2.2, dims.z + 2.4);
   hotSig = {}; computeAnchors();
@@ -442,8 +515,14 @@ function applyBuild(){
   for (const m of B.caliper){ const st = m.userData.stock; if (!cal[1]){ if (st.color) m.color.copy(st.color); m.roughness = st.r; } else { m.color.set(cal[1]); m.roughness = .28; m.metalness = .15; } }
   // chrome delete
   for (const m of B.chrome){ const st = m.userData.stock; if (S.chromeDelete){ m.color.set('#0b0b0c'); m.metalness = .55; m.roughness = .22; } else { if (st.color) m.color.copy(st.color); m.metalness = st.m; m.roughness = st.r; } }
+  // stripes
+  U_STRIPE.uStripe.value = { none:0, twin:1, single:2, side:3 }[S.stripe] || 0;
+  U_STRIPE.uStripeCol.value.set(STRIPE_COL[S.stripeCol][1]);
+  // ride height
+  const d = DROP[S.drop][1];
+  if (CAR.lastDrop !== d){ for (const b of CAR.body) b.o.position.y = b.y - d / b.s; CAR.model.updateMatrixWorld(true); CAR.lastDrop = d; if (window.__ready) bakeShadow(); }
   placeTips(); markChanges();
-  updateTotals();
+  updateTotals(); wake(900);
   saveHash();
 }
 
@@ -743,7 +822,7 @@ function renderPane(){
     h = `<h2>Your car</h2><p class="lede">Pick the make and model. The options that follow fit this exact car.</p>
       <div class="brands" role="group" aria-label="Brand"><button class="opt" type="button" data-brand="" aria-pressed="${!brandFilter}">All</button>${BRANDS.map(b => `<button class="opt" type="button" data-brand="${b}" aria-pressed="${brandFilter === b}">${b}</button>`).join('')}</div>
       <div class="models">${list.map(x => `<button class="model" type="button" data-car="${x.id}" aria-pressed="${S.car === x.id}"><div><b>${x.brand} ${x.name}</b><span>${CAT[x.cat].label} · ${x.engine.label}</span></div><span>${S.car === x.id ? 'Selected' : ''}</span></button>`).join('')}</div>
-      <p class="credit">3D model: <a href="${c.credit[2]}" target="_blank" rel="noopener">${c.credit[0]}</a> by ${c.credit[1]}, CC BY 4.0, via Sketchfab. Brand names identify the vehicle only.</p>`;
+      <p class="credit">3D model: <a href="${c.credit[2]}" target="_blank" rel="noopener">${c.credit[0]}</a> by ${c.credit[1]}, ${c.lic || 'CC BY 4.0'}, via Sketchfab, optimised and de-badged by R one. Brand names identify the vehicle only; R one is not affiliated with the makers.</p>`;
   }
   if (step === 'colour'){
     const fins = METHOD_FIN[S.method];
@@ -757,6 +836,8 @@ function renderPane(){
       </div></div>
       ${colourCodeHTML()}
       <div class="grp"><div class="mono">Finish <em>${FIN[S.method === 'wrap' && S.finish === 'factory' ? 'gloss' : S.finish].label}</em></div><div class="opts">${fins.map(f => opt('finish', f, FIN[f].label)).join('')}</div></div>
+      ${P.paint.length ? `<div class="grp"><div class="mono">Stripes <em>${STRIPES[S.stripe].label}</em></div><div class="opts">${Object.entries(STRIPES).map(([k, x]) => opt('stripe', k, x.label, k === 'none' ? '' : priceTag(PRICES.stripes[k]))).join('')}</div></div>
+      ${S.stripe !== 'none' ? `<div class="grp"><div class="mono">Stripe colour <em>${STRIPE_COL[S.stripeCol][0]}</em></div><div class="sw" role="group" aria-label="Stripe colour">${STRIPE_COL.map(([n, hex], i) => `<button type="button" style="--c:${hex}" data-k="stripeCol" data-v="${i}" aria-pressed="${S.stripeCol === i}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>` : ''}` : ''}
       ${!P.paint.length ? '<p class="na">Colour isn\'t mapped on this model yet.</p>' : ''}`;
   }
   if (step === 'protect'){
@@ -790,6 +871,7 @@ function renderPane(){
     const rimOK = B.rim.length + B.rimTex.length > 0, calOK = B.caliper.length > 0, chrOK = B.chrome.length > 0;
     h = `<h2>Wheels</h2><p class="lede">Rims refinished in powder or paint, calipers painted in heat-proof colour.</p>
       ${rimOK ? `<div class="grp"><div class="mono">Rim finish <em>${RIMS[S.rim][0]}</em></div><div class="opts">${RIMS.map((r, i) => opt('rim', i, r[0], i ? '' : 'OEM')).join('')}</div></div>` : '<p class="na">Rims aren\'t mapped on this model yet.</p>'}
+      <div class="grp"><div class="mono">Ride height <em>${DROP[S.drop][0]}</em></div><div class="opts">${DROP.map((x, i) => wide('drop', i, x[0], x[2], i ? priceTag(PRICES.drop[i]) : 'Included')).join('')}</div></div>
       ${calOK ? `<div class="grp"><div class="mono">Calipers <em>${CALIPERS[S.caliper][0]}</em></div><div class="opts">${CALIPERS.map((r, i) => opt('caliper', i, r[0])).join('')}</div></div>` : ''}
       ${chrOK ? `<div class="grp"><div class="mono">Chrome delete</div><div class="opts">${wide('chromeDelete', false, 'Keep chrome', 'Factory trim', 'Included')}${wide('chromeDelete', true, 'Gloss black trim', 'Chrome wrapped in black', priceTag(PRICES.chromeDelete))}</div></div>` : ''}`;
   }
@@ -840,7 +922,7 @@ async function switchCar(id){
   await fade(envExposure); switching = false;
 }
 function updateCarLabel(){ const c = carDef(); $('#clBrand').textContent = c.brand + ' · ' + CAT[c.cat].label; $('#clName').textContent = c.name; $('#introCar').textContent = `${c.brand} ${c.name} · shown`;
-  $('#footCredit').innerHTML = `3D model <a href="${c.credit[2]}" target="_blank" rel="noopener">${c.credit[0]}</a> by ${c.credit[1]} (CC BY 4.0). Locations: Poly Haven (CC0). Preview only; the finished car is confirmed at inspection.`; }
+  $('#footCredit').innerHTML = `3D model <a href="${c.credit[2]}" target="_blank" rel="noopener">${c.credit[0]}</a> by ${c.credit[1]} (${c.lic || 'CC BY 4.0'}, modified). Locations: Poly Haven (CC0). Preview only; the finished car is confirmed at inspection.`; }
 
 /* tools */
 function renderTools(){
@@ -885,6 +967,8 @@ function estimate(){
   if (S.rim) L.push({ k:'Rim refinish', d:`${RIMS[S.rim][0]}, set of 4`, v:PRICES.rim });
   if (S.caliper) L.push({ k:'Caliper paint', d:CALIPERS[S.caliper][0], v:PRICES.caliper });
   if (S.chromeDelete) L.push({ k:'Chrome delete', d:'Gloss black trim', v:PRICES.chromeDelete });
+  if (S.stripe !== 'none') L.push({ k:'Stripes', d:`${STRIPES[S.stripe].label}, ${STRIPE_COL[S.stripeCol][0].toLowerCase()} vinyl`, v:PRICES.stripes[S.stripe] });
+  if (S.drop) L.push({ k:'Lowering', d:`${DROP[S.drop][0]} · ${DROP[S.drop][2]}`, v:PRICES.drop[S.drop] });
   if (!c.engine.electric && S.exhaust !== 'stock') L.push({ k:'Exhaust', d:EXH[S.exhaust].label + (S.exhaust === 'race' ? ', track use only' : ''), v:PRICES.exhaust[S.exhaust] });
   if (!c.engine.electric && S.tip && S.tip !== 'stock') L.push({ k:'Exhaust tips', d:`${TIPS[S.tip].label}, ${TIP_FIN[S.tipFin].toLowerCase()}`, v:PRICES.tips[S.tip] + PRICES.tipFinish[S.tipFin] });
   L.forEach(l => l.v = Math.round(l.v * mult / 50) * 50);
@@ -1074,7 +1158,7 @@ const HOT = [
   { k:'glass',   step:'glass',   title:'Window tint', changed:() => S.tint !== 'factory', mats:B => B.glass },
   { k:'head',    step:'lights',  title:'Headlights', changed:() => S.headSmoke || S.drl !== 'white', mats:B => B.light },
   { k:'tail',    step:'lights',  title:'Taillights', changed:() => S.tailSmoke, mats:B => B.light },
-  { k:'wheels',  step:'wheels',  title:'Wheels & calipers', changed:() => !!(S.rim || S.caliper), mats:B => [...B.rim, ...B.rimTex, ...B.caliper] },
+  { k:'wheels',  step:'wheels',  title:'Wheels & calipers', changed:() => !!(S.rim || S.caliper || S.drop), mats:B => [...B.rim, ...B.rimTex, ...B.caliper] },
   { k:'chrome',  step:'wheels',  title:'Chrome delete', changed:() => S.chromeDelete, mats:B => B.chrome },
   { k:'exhaust', step:'exhaust', title:'Exhaust', changed:() => !carDef().engine.electric && (S.exhaust !== 'stock' || S.tip !== 'stock'), mats:() => [] },
 ];
@@ -1253,6 +1337,12 @@ function render(){
   } else renderer.render(scene, camera);
 }
 const clock = new THREE.Clock();
+// render on demand: draw while something moves, then one sharp frame at full resolution, then sleep
+let awakeUntil = 0, sharp = false;
+function wake(ms = 600){ awakeUntil = Math.max(awakeUntil, performance.now() + ms); if (sharp){ sharp = false; renderer.setPixelRatio(PR_MOVE); } }
+for (const ev of ['pointerdown','pointermove','wheel','keydown','touchmove']) addEventListener(ev, e => { if (ev !== 'pointermove' || e.buttons || e.pointerType === 'touch') wake(ev === 'wheel' ? 900 : 700); }, { passive:true });
+addEventListener('click', () => wake(1400), true);
+document.addEventListener('visibilitychange', () => wake(400));
 function frame(){
   const dt = Math.min(clock.getDelta(), .05);
   PU.uTime.value += reduce ? 0 : dt;
@@ -1260,11 +1350,12 @@ function frame(){
   else {
     if (viewAnim){ const k = Math.min((performance.now() - viewAnim.s) / viewAnim.d, 1), e = 1 - Math.pow(1 - k, 3);
       camera.position.lerpVectors(viewAnim.p0, viewAnim.p, e); controls.target.lerpVectors(viewAnim.t0, viewAnim.t, e); if (k >= 1) viewAnim = null; }
-    controls.update();
-    hotsTick();
+    if (controls.update()) wake(250);
+    if (viewAnim || flashes.length || compare || (AUD && AUD.on)) wake(200);
   }
   engineTick(dt);
-  render();
+  if (!inApp || performance.now() < awakeUntil){ if (inApp) hotsTick(); render(); }
+  else if (!sharp){ sharp = true; renderer.setPixelRatio(PR_REST); render(); if (inApp) hotsTick(); }
   requestAnimationFrame(frame);
 }
 function renderAll(){ renderSteps(); renderPane(); renderTools(); updateCarLabel(); updateTotals(); }
@@ -1277,7 +1368,7 @@ function fitCamera(){
   } else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); fitCamera(); });
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); fitCamera(); if (mirror) mirror.getRenderTarget().setSize(Math.round(innerWidth * .4), Math.round(innerHeight * .4)); wake(500); });
 
 /* =====================================================================
    12. BOOT
@@ -1305,4 +1396,4 @@ addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); fi
     if (DEEP_STEP && STEPS.some(x => x[0] === DEEP_STEP)){ step = DEEP_STEP; visited.add(step); renderSteps(); renderPane(); onStepCamera(); }
     else if (S.color){ step = 'colour'; visited.add(step); renderSteps(); renderPane(); } }
 })();
-window.__dbg = { probe:(fx) => { const f = CAR.front, W = CAR.dims.x, L = CAR.dims.z, out = []; for (let y = .14; y < .9; y += .04){ const h = hitDist(new THREE.Vector3(fx * W / 2, y, -f * (L / 2 + 2)), new THREE.Vector3(0, 0, f)); out.push(y.toFixed(2) + ':' + (h ? (f * (h.point.z + f * L / 2)).toFixed(2) : '-')); } return out.join(' '); }, get S(){ return S; }, get CAR(){ return CAR; }, enterApp:() => enterApp(), goView, setEnv, bakeShadow, setStep:s => { step = s; visited.add(s); renderSteps(); renderPane(); }, applyBuild, estimate, switchCar, openEstimate, openBooking };
+window.__dbg = { THREE, camera, controls, renderer, wake, probe:(fx) => { const f = CAR.front, W = CAR.dims.x, L = CAR.dims.z, out = []; for (let y = .14; y < .9; y += .04){ const h = hitDist(new THREE.Vector3(fx * W / 2, y, -f * (L / 2 + 2)), new THREE.Vector3(0, 0, f)); out.push(y.toFixed(2) + ':' + (h ? (f * (h.point.z + f * L / 2)).toFixed(2) : '-')); } return out.join(' '); }, get S(){ return S; }, get CAR(){ return CAR; }, enterApp:() => enterApp(), goView, setEnv, bakeShadow, setStep:s => { step = s; visited.add(s); renderSteps(); renderPane(); }, applyBuild, estimate, switchCar, openEstimate, openBooking };

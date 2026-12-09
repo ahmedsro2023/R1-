@@ -57,37 +57,17 @@ if (dyno) {
   ScrollTrigger.create({ trigger: dyno, start: 'top 70%', once: true, onEnter: () => go(1) });
 }
 
-/* ---------- studio teaser: real 3D, loaded only when it is about to be seen ---------- */
+/* ---------- studio teaser: pre-rendered colours, no WebGL on the home page ---------- */
 const viewerEl = $('#viewer');
 if (viewerEl) {
-  let v = null, color = '#DC3A26', fin = 'gloss', car = 'ferrari-f8';
-  const names = Object.fromEntries($$('.v-sw button').map(b => [b.dataset.color, b.getAttribute('aria-label')]));
-  const label = () => { $('#vName').textContent = `${names[color]} · ${fin}`; $('#studioGo').href = `/studio/?car=${car}&color=${encodeURIComponent(color.slice(1))}&finish=${fin}`; };
-  const setState = s => viewerEl.dataset.state = s;
-  async function load(id) {
-    setState('loading'); $('#vLoadTxt').textContent = 'Loading 3D';
-    try {
-      await v.load(id, p => { $('#vBar').style.width = (p * 100).toFixed(0) + '%'; $('#vLoadTxt').textContent = `Loading 3D · ${Math.round(p * 100)}%`; });
-      v.paint(color, fin); setState('ready');
-    } catch (e) { $('#vLoadTxt').textContent = '3D unavailable on this device'; }
-  }
-  async function init() {
-    let webgl = false; try { webgl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
-    if (!webgl) return; // the poster image stays
-    const { createViewer } = await import('./viewer.js');
-    v = createViewer($('#viewerCanvas'));
-    v.setView(.95, .16, 9.2);
-    load(car);
-    // pause rendering when off screen
-    new IntersectionObserver(([e]) => e.isIntersecting ? v.resume() : v.pause()).observe(viewerEl);
-  }
-  const lio = new IntersectionObserver(([e]) => { if (e.isIntersecting) { lio.disconnect(); init(); } }, { rootMargin: '400px 0px' });
-  lio.observe(viewerEl);
-  const press = (sel, el) => $$(sel).forEach(b => b.setAttribute('aria-pressed', String(b === el)));
-  $$('.v-sw button').forEach(b => b.addEventListener('click', () => { color = b.dataset.color; press('.v-sw button', b); label(); v && v.paint(color, fin); }));
-  $$('.v-fin button').forEach(b => b.addEventListener('click', () => { fin = b.dataset.fin; press('.v-fin button', b); label(); v && v.paint(color, fin); }));
-  $$('.v-cars button').forEach(b => b.addEventListener('click', () => { if (b.dataset.car === car) return; car = b.dataset.car; press('.v-cars button', b); label(); v && load(car); }));
-  label();
+  const shots = $$('.v-shot', viewerEl);
+  $$('.v-sw button', viewerEl).forEach(b => b.addEventListener('click', () => {
+    const c = b.dataset.color;
+    $$('.v-sw button', viewerEl).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    shots.forEach(s => s.style.opacity = s.dataset.c === c ? '1' : '0');
+    $('#vName').textContent = b.getAttribute('aria-label');
+    $('#studioGo').href = `/studio/?color=${c.toUpperCase()}&finish=gloss`;
+  }));
 }
 
 addEventListener('load', () => ScrollTrigger.refresh());

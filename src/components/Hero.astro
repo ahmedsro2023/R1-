@@ -3,12 +3,12 @@ import { SITE } from '../data/site';
 import { BRANDS } from '../data/brands';
 ---
 <section class="hero" id="hero" aria-labelledby="h1">
-  <canvas class="hero-cv" aria-hidden="true"></canvas>
-  <div class="hero-car mono" aria-hidden="true">
-    <span class="hero-cars"><i class="on"></i><i></i><i></i><i></i></span>
-    <span id="heroCar">Lamborghini Revuelto</span>
-    <small>One of {BRANDS.length} marques we look after</small>
-  </div>
+  <picture class="hero-pic" aria-hidden="true">
+    <source media="(max-width: 760px)" srcset="/img/build/hero-m.webp">
+    <img src="/img/build/hero.webp" alt="" width="1920" height="1000" fetchpriority="high" decoding="async">
+  </picture>
+  <i class="hero-sweep" aria-hidden="true"></i>
+  <div class="hero-tag mono" aria-hidden="true"><span>Shown</span>Wrap · wheels · stance · tint<small>Rendered in the R one Build Studio</small></div>
   <div class="wrap hero-in">
     <span class="eyebrow rv"><b>R one Performance</b> Umm Ramool · Dubai</span>
     <p class="display lines hero-title" aria-hidden="true"><span class="ln"><span>Precision,</span></span><span class="ln"><span><em>not noise.</em></span></span></p>
@@ -27,34 +27,35 @@ import { BRANDS } from '../data/brands';
     <div><dt class="mono">Open daily</dt><dd>{SITE.hours.open}–{SITE.hours.close}</dd></div>
   </dl>
 </section>
-<script>import '../scripts/herofx.js';</script>
 
 <style>
-  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--hdr) + 80px) 0 0;overflow:hidden;isolation:isolate;background:radial-gradient(70% 60% at 72% 42%,#0d1016,var(--ink) 70%)}
-  .hero-cv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
-  .hero.fx-on .hero-cv{opacity:1}
-  .hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,5,6,.7) 0%,rgba(5,5,6,.25) 34%,rgba(5,5,6,0) 50%),linear-gradient(0deg,var(--ink) 0%,rgba(5,5,6,0) 26%)}
-  .hero-car{position:absolute;z-index:2;right:var(--pad);top:calc(var(--hdr) + 70px);display:grid;justify-items:end;gap:6px;color:var(--ice);font-size:10px;text-align:right}
-  #heroCar{transition:opacity .3s}
-  :global(#heroCar.out){opacity:0}
-  .hero-car small{color:var(--steel);font-size:9px;letter-spacing:.14em}
-  .hero-cars{display:flex;gap:6px;margin-bottom:4px}
-  .hero-cars i{width:16px;height:2px;background:var(--line-2);transition:background .4s}
-  .hero-cars i.on{background:var(--ice)}
-  .hero-in{position:relative;z-index:2;padding-bottom:clamp(32px,5vh,64px)}
+  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--hdr) + 80px) 0 0;overflow:hidden;isolation:isolate;background:var(--ink)}
+  .hero-pic{position:absolute;inset:0;z-index:0}
+  .hero-pic img{width:100%;height:100%;object-fit:cover;object-position:72% 62%;transform:scale(1.04);animation:heroIn 2.4s var(--ease) both}
+  @keyframes heroIn{from{opacity:0;transform:scale(1.1)}to{opacity:1;transform:scale(1.04)}}
+  /* one slow pass of light across the car, like a strip light catching the paint */
+  .hero-sweep{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(100deg,transparent 40%,rgba(207,224,255,.10) 49%,rgba(255,255,255,.16) 50%,rgba(207,224,255,.10) 51%,transparent 60%);mix-blend-mode:screen;transform:translateX(-70%);animation:sweep 9s 1.6s var(--ease-io) infinite}
+  @keyframes sweep{0%{transform:translateX(-70%)}38%,100%{transform:translateX(70%)}}
+  .hero::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(5,5,6,.86) 0%,rgba(5,5,6,.45) 34%,rgba(5,5,6,0) 56%),linear-gradient(0deg,var(--ink) 0%,rgba(5,5,6,0) 30%),linear-gradient(180deg,rgba(5,5,6,.7) 0%,rgba(5,5,6,0) 22%)}
+  .hero-tag{position:absolute;z-index:3;right:var(--pad);top:calc(var(--hdr) + 70px);display:grid;justify-items:end;gap:6px;color:var(--fog);font-size:10px;text-align:right}
+  .hero-tag span{color:var(--red)}
+  .hero-tag small{color:var(--steel);font-size:9px;letter-spacing:.14em}
+  .hero-in{position:relative;z-index:3;padding-bottom:clamp(32px,5vh,64px)}
   .hero-title{margin:22px 0 24px}
   .hero-h1{font-size:clamp(17px,1.3vw,20px);font-weight:400;line-height:1.55;color:var(--fog);max-width:46ch;margin:0}
   .hero-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-  .hero-spec{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);margin:0 auto;border-top:1px solid var(--line)}
+  .hero-spec{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);margin:0 auto;border-top:1px solid var(--line)}
   .hero-spec div{padding:18px 0 26px 20px;border-right:1px solid var(--line)}
   .hero-spec div:first-child{padding-left:0}.hero-spec div:last-child{border-right:0}
   .hero-spec dt{color:var(--steel);font-size:10px}
   .hero-spec dd{margin:6px 0 0;font-size:clamp(22px,2.1vw,30px);font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  @media (prefers-reduced-motion: reduce){ .hero-pic img,.hero-sweep{animation:none} .hero-sweep{display:none} }
   @media (max-width: 760px){
-    .hero{padding-top:calc(var(--hdr) + 38px + 52vw)}
-    .hero::before{background:linear-gradient(0deg,var(--ink) 0%,rgba(5,5,6,.6) 40%,rgba(5,5,6,0) 62%)}
-    .hero-car{top:auto;bottom:auto;right:var(--pad);top:calc(var(--hdr) + 44px + 46vw)}
-    .hero-car small{display:none}
+    .hero{padding-top:calc(var(--hdr) + 38px + 48vw)}
+    .hero-pic{bottom:auto;height:calc(var(--hdr) + 70vw)}
+    .hero-pic img{object-position:50% 62%}
+    .hero::before{background:linear-gradient(0deg,var(--ink) 0%,rgba(5,5,6,.7) 46%,rgba(5,5,6,0) 70%),linear-gradient(180deg,rgba(5,5,6,.7) 0%,rgba(5,5,6,0) 22%)}
+    .hero-tag{display:none}
     .hero-spec{grid-template-columns:1fr 1fr}
     .hero-spec div{padding:14px 0 16px 16px;border-bottom:1px solid var(--line)}
     .hero-spec div:nth-child(odd){padding-left:0}
