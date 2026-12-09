@@ -6,7 +6,7 @@
   --steel:#8A8F98; --fog:#B9BDC4; --paper:#EDEEF0;
   --ice:#CFE0FF; --ice-dim:rgba(207,224,255,.14);
   --red:#DC3A26; --red-hi:#F0482F;
-  --sans:'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans:'Hanken Grotesk Variable','Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --pad:clamp(16px, 4.2vw, 64px);
   --max:1480px;

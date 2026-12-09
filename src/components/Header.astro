@@ -15,9 +15,9 @@ const { announce = false } = Astro.props;
   </a>
   <div class="status mono" id="openStatus" aria-live="polite"><i></i><span>{SITE.hours.open}–{SITE.hours.close} · Umm Ramool</span></div>
   <div class="right">
-    <a class="btn ice sm studio-btn" href="/studio/">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
-      <span>Build in 3D</span>
+    <a class="btn sm studio-btn" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener" aria-label="WhatsApp R one">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+      <span>WhatsApp</span>
     </a>
     <a class="btn solid sm book-btn" href="/contact/">Book</a>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">

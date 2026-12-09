@@ -1,77 +1,121 @@
 ---
+// Home: six panels that stack as you scroll, black and white in turn, built on real workshop footage.
+// Footage: Mixkit free licence (see /media/CREDITS.md). No WebGL on this page.
 import Base from '../layouts/Base.astro';
 import LeadForm from '../components/LeadForm.astro';
-import Hero from '../components/Hero.astro';
-import Disciplines from '../components/Disciplines.astro';
-import BuildScroll from '../components/BuildScroll.astro';
-import { SITE, PHOTO } from '../data/site';
+import { SITE } from '../data/site';
 import { CATS, byCat } from '../data/services';
-import { BRANDS } from '../data/brands';
 
-const swatches = [['dc3a26', 'R one red'], ['cfe0ff', 'Ice blue'], ['1b1d22', 'Graphite'], ['e8e6df', 'Pearl white']];
-const studioFacts = [['25', 'cars'], ['24', 'paint colours'], ['8', 'finishes'], ['4', 'stripe layouts'], ['4', 'ride heights'], ['3', 'exhaust voices']];
-const process = [
-  ['Book', 'Online, by phone or WhatsApp. Choose a slot, or ask us to collect the car.'],
-  ['Inspect', 'We scan and inspect the car and photograph anything we find.'],
-  ['Quote', 'A clear price and timeline. Nothing starts until you approve it.'],
-  ['Build', 'The work is done to the maker’s procedure, with updates as it goes.'],
-  ['Hand over', 'Final checks, a road test and a walk-through of what we did.'],
+const disciplines = [
+  { k: 'repair', loop: 'repair', tag: 'Diagnostics · service · engine' },
+  { k: 'body', loop: 'body', tag: 'Paint · panels · detailing' },
+  { k: 'performance', loop: 'power', tag: 'ECU · gearbox · Stage 1–3' },
+] as const;
+const bay = [
+  ['Every car starts with an inspection.', 'We scan it, check it and photograph anything we find, before anyone talks about price.'],
+  ['You see the price first.', 'A clear quote and a timeline. Nothing starts until you approve it.'],
+  ['Then it is done properly.', 'To the maker’s procedure, with updates as it goes and a road test before you collect it.'],
 ];
-const catPhoto: Record<string, string> = { repair: PHOTO.tech, body: PHOTO.polish, performance: PHOTO.engine };
-const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
+const trust = [
+  ['Specialist technicians', 'Years on the cars they work on, following each maker’s published procedures.'],
+  ['Current equipment', 'Diagnostic and tuning tools kept up to date with the latest software.'],
+  ['Upfront pricing', 'A clear quote before work starts, so there are no surprises when you collect your keys.'],
+];
+const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R one, I would like to book a visit.')}`;
 ---
 <Base
   title="Car Tuning & Repair in Umm Ramool, Dubai | R one Performance"
-  description="R one Performance: luxury car repair, body work, detailing and ECU tuning in Umm Ramool, Dubai. Build your car in our 3D Studio, see the price, then book."
-  announce>
+  description="R one Performance: luxury car repair, body work, detailing and ECU tuning in Umm Ramool, Dubai. Clear quotes before work starts. Book online or on WhatsApp.">
 
-  <Hero />
-  <Disciplines />
-  <BuildScroll />
-
-  <!-- ============ STUDIO TEASER ============ -->
-  <section class="studio" id="studio" aria-labelledby="studio-h">
-    <div class="studio-grid-bg" aria-hidden="true"></div>
-    <div class="wrap studio-in">
-      <div class="studio-copy">
-        <span class="eyebrow"><b>3D</b> 03 — Build Studio</span>
-        <h2 class="h2 lines" id="studio-h"><span class="ln"><span>See it on your car</span></span><span class="ln"><span><em>before we touch it.</em></span></span></h2>
-        <p class="lede rv">Pick one of 25 cars and try paint, wrap, stripes, PPF, tint, lights, wheels, ride height and exhaust on a real 3D model. Every change is priced as you go and sent to us when you book.</p>
-        <ol class="studio-steps rv rv-d1">
-          <li><span class="mono">01</span>Choose your car</li>
-          <li><span class="mono">02</span>Colour, finish or any paint code</li>
-          <li><span class="mono">03</span>Wheels, stance, tint and exhaust</li>
-          <li><span class="mono">04</span>See the price, then book</li>
-        </ol>
-        <div class="rv rv-d2"><a class="btn ice" id="studioGo" href="/studio/">Open the full Studio <span class="arr" aria-hidden="true">→</span></a></div>
+  <div class="stack">
+  <!-- ============ 01 HERO · dark ============ -->
+  <section class="pnl dark hero" id="hero" aria-labelledby="h1">
+    <div class="pnl-in">
+      <div class="hero-media" aria-hidden="true">
+        <video class="hero-vid" autoplay muted loop playsinline preload="auto" poster="/media/hero-poster.jpg" data-src-m="/media/hero-m.mp4" data-src-d="/media/hero.mp4" data-poster-m="/media/hero-m-poster.jpg"></video>
+        <i class="grain"></i>
       </div>
+      <div class="wrap hero-in">
+        <span class="kicker rv">R one Performance <b>·</b> Umm Ramool, Dubai</span>
+        <p class="mega hero-t lines" aria-hidden="true"><span class="ln"><span>Precision,</span></span><span class="ln"><span class="red">not noise.</span></span></p>
+        <h1 id="h1" class="hero-h1 rv rv-d2">Luxury car repair, body work and performance tuning in Dubai, done in our own workshop.</h1>
+        <div class="hero-acts rv rv-d3">
+          <a class="btn solid" href="/contact/">Book a visit <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn" href={wa} target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
+            WhatsApp us</a>
+        </div>
+      </div>
+      <dl class="wrap hero-meta">
+        <div><dt>Clients served</dt><dd>{SITE.clients}</dd></div>
+        <div><dt>Disciplines</dt><dd>Repair · Body · Tuning</dd></div>
+        <div><dt>Open daily</dt><dd class="open-line">{SITE.hours.open}–{SITE.hours.close}</dd></div>
+      </dl>
+      <span class="cue" aria-hidden="true"><i></i></span>
+    </div>
+  </section>
 
-      <div class="viewer" id="viewer">
-        {swatches.map(([c], i) => <img class="v-shot" data-c={c} src={`/img/studio-${c}.webp`} alt="" width="960" height="600" loading="lazy" decoding="async" style={i ? 'opacity:0' : ''}>)}
-        <div class="v-top">
-          <span class="mono v-live"><i></i>Live 3D in the Studio</span>
-          <span class="mono v-hint">Preview · colour</span>
+  <!-- ============ 02 INTO THE BAY · dark, scroll drives the footage ============ -->
+  <section class="pnl dark bay" id="bay" aria-labelledby="bay-h">
+    <div class="bay-stick">
+      <canvas class="bay-cv" id="bayCv" aria-hidden="true"></canvas>
+      <div class="bay-shade" aria-hidden="true"></div>
+      <div class="wrap bay-ui">
+        <div class="bay-top">
+          <span class="kicker">How it works</span>
+          <h2 class="mega bay-h" id="bay-h">Into the bay.</h2>
         </div>
-        <div class="v-bot">
-          <div class="v-sw" role="group" aria-label="Paint colour preview">
-            {swatches.map(([c, n], i) => <button type="button" style={`--c:#${c}`} data-color={c} aria-label={n} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}
-          </div>
-          <span class="mono v-name" id="vName">{swatches[0][1]}</span>
-        </div>
-        <dl class="v-facts">{studioFacts.map(([n, l]) => <div><dt>{n}</dt><dd class="mono">{l}</dd></div>)}</dl>
+        <ol class="bay-steps" id="baySteps">
+          {bay.map(([t, d], i) => (
+            <li data-i={i} class={i === 0 ? 'on' : ''}>
+              <span class="mono">0{i + 1} / 0{bay.length}</span>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+        <i class="bay-bar" aria-hidden="true"><b id="bayBar"></b></i>
       </div>
     </div>
   </section>
 
-  <!-- ============ TUNING ============ -->
-  <section class="sec tune" aria-labelledby="tune-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <div>
-          <span class="idx">04 — Performance</span>
-          <h2 class="h2 lines" id="tune-h" style="margin-top:20px"><span class="ln"><span>More power,</span></span><span class="ln"><span><em>measured.</em></span></span></h2>
-        </div>
-        <p class="lede rv">ECU and gearbox tuning in stages, matched to the hardware on your car. We log the car before and after, so every gain is something you can see.</p>
+  <!-- ============ 03 SERVICES · light ============ -->
+  <section class="pnl light svc" id="services" aria-labelledby="svc-h">
+    <div class="pnl-in wrap">
+      <div class="head">
+        <h2 class="mega dk lines" id="svc-h"><span class="ln"><span>Three disciplines.</span></span><span class="ln"><span class="red">One bay.</span></span></h2>
+        <p class="lede-l rv">Everything is done in our own workshop in Umm Ramool, by the people who will hand your car back to you.</p>
+      </div>
+      <div class="cards">
+        {disciplines.map(({ k, loop, tag }, i) => {
+          const c = CATS[k]; const list = byCat(k);
+          return (
+            <article class={`card rv rv-d${i + 1}`}>
+              <a class="card-media" href={`/services/#${k}`} aria-label={`${c.name}: all services`}>
+                <video muted loop playsinline preload="none" poster={`/media/loop/${loop}.jpg`} data-src={`/media/loop/${loop}.mp4`}></video>
+                <span class="card-n mono">0{i + 1}</span>
+              </a>
+              <div class="card-b">
+                <span class="mono">{tag}</span>
+                <h3>{c.name}</h3>
+                <p>{c.long}</p>
+                <ul>{list.slice(0, 5).map(s => <li><a href={`/service/${s.slug}/`}>{s.name}</a></li>)}</ul>
+                <a class="more" href={`/services/#${k}`}>All {list.length} services <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 PERFORMANCE · dark ============ -->
+  <section class="pnl dark pwr" id="performance" aria-labelledby="pwr-h">
+    <div class="pwr-bg" aria-hidden="true"><video muted loop playsinline preload="none" poster="/media/loop/wheel.jpg" data-src="/media/loop/wheel.mp4"></video></div>
+    <div class="pnl-in wrap">
+      <div class="head">
+        <h2 class="mega lines" id="pwr-h"><span class="ln"><span>More power,</span></span><span class="ln"><span class="red">measured.</span></span></h2>
+        <p class="lede-d rv">ECU and gearbox tuning in stages, matched to the hardware on your car. We log it before and after, so every gain is something you can see.</p>
       </div>
       <div class="dyno rv" id="dyno">
         <div class="dyno-tabs" role="tablist" aria-label="Tuning stage">
@@ -82,102 +126,66 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
         </div>
         <div class="dyno-plot">
           <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
-            <g class="grid">{[0,1,2,3,4,5,6].map(i => <line x1="0" x2="1000" y1={30 + i * 60} y2={30 + i * 60}/>)}{[0,1,2,3,4,5,6,7,8,9,10].map(i => <line y1="30" y2="390" x1={i * 100} x2={i * 100}/>)}</g>
-            <path class="ghost" d="" />
-            <path class="curve" d="" />
-            <path class="area" d="" />
+            <g class="grid">{[0,1,2,3,4,5,6].map(i => <line x1="0" x2="1000" y1={30 + i * 60} y2={30 + i * 60}/>)}</g>
+            <path class="ghost" d="" /><path class="area" d="" /><path class="curve" d="" />
           </svg>
           <div class="dyno-read">
             <span class="mono">Power vs. rpm · illustrative</span>
             <b id="dynoGain">+ Stage 1</b>
             <p id="dynoTxt">Software only, on standard hardware.</p>
           </div>
-          <div class="dyno-axis mono"><span>2,000</span><span>4,000</span><span>6,000</span><span>rpm</span></div>
         </div>
         <div class="dyno-foot">
-          <p class="muted">Real figures depend on the engine. Find yours in the tuning calculator, then we confirm on your car.</p>
-          <div class="dyno-acts"><a class="btn solid" href="/tuning-calculator/">Tuning calculator <span class="arr" aria-hidden="true">→</span></a><a class="btn" href="/service/vehicle-tuning/">How tuning works</a></div>
+          <p>Real figures depend on the engine. Find yours in the tuning calculator, then we confirm on your car.</p>
+          <div class="acts"><a class="btn solid" href="/tuning-calculator/">Tuning calculator <span class="arr" aria-hidden="true">→</span></a><a class="btn" href="/service/vehicle-tuning/">How tuning works</a></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ PROCESS ============ -->
-  <section class="sec proc" aria-labelledby="proc-h">
-    <div class="wrap">
-      <div class="sec-head">
+  <!-- ============ 05 PROOF · light ============ -->
+  <section class="pnl light proof" id="proof" aria-labelledby="proof-h">
+    <div class="pnl-in wrap">
+      <div class="proof-top">
+        <div class="big rv">
+          <b data-count="9000" data-suffix="+">9,000+</b>
+          <span class="mono">clients served, one car at a time</span>
+        </div>
         <div>
-          <span class="idx">05 — How it works</span>
-          <h2 class="h2 lines" id="proc-h" style="margin-top:20px"><span class="ln"><span>From booking</span></span><span class="ln"><span><em>to handover.</em></span></span></h2>
+          <h2 class="mega dk lines" id="proof-h"><span class="ln"><span>Why owners</span></span><span class="ln"><span class="red">come back.</span></span></h2>
+          <ul class="trust">
+            {trust.map(([t, d], i) => <li class={`rv rv-d${i + 1}`}><span class="mono">0{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}
+          </ul>
+          <a class="link-dk" href={SITE.reviewUrl} target="_blank" rel="noopener">Read our Google reviews →</a>
         </div>
-        <p class="lede rv">Handing over a high-value car takes trust. You know what is happening, and what it costs, at every step.</p>
       </div>
-      <ol class="proc-list" id="procList">
-        <i class="proc-line" aria-hidden="true"><b></b></i>
-        {process.map(([t, d], i) => (
-          <li class="rv" style={`transition-delay:${i * .08}s`}>
-            <span class="dot" aria-hidden="true"></span>
-            <span class="mono">0{i + 1}</span>
-            <h3 class="h3">{t}</h3>
-            <p>{d}</p>
-          </li>
+      <div class="strip" aria-label="Inside the bay">
+        {[['detail', 'Paint correction'], ['wash', 'Hand wash, before any polish'], ['gloss', 'The finish you collect']].map(([v, c], i) => (
+          <figure class={`rv rv-d${i + 1}`}>
+            <video muted loop playsinline preload="none" poster={`/media/loop/${v}.jpg`} data-src={`/media/loop/${v}.mp4`} aria-hidden="true"></video>
+            <figcaption class="mono">{c}</figcaption>
+          </figure>
         ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- ============ BRANDS ============ -->
-  <section class="brands" aria-labelledby="brands-h">
-    <div class="wrap brands-head">
-      <span class="idx">06 — Specialised in</span>
-      <h2 class="h3" id="brands-h">{BRANDS.length} marques, one workshop.</h2>
-      <a class="link" href="/specialized-in/">All brands →</a>
-    </div>
-    <div class="marq" aria-label="Brands we specialise in">
-      <div class="marq-row">{[...rowA, ...rowA].map((b, i) => <a href={`/service/${b.slug}/`} tabindex={i >= rowA.length ? -1 : undefined} aria-hidden={i >= rowA.length ? 'true' : undefined}>{b.name}</a>)}</div>
-      <div class="marq-row rev">{[...rowB, ...rowB].map((b, i) => <a href={`/service/${b.slug}/`} tabindex={i >= rowB.length ? -1 : undefined} aria-hidden={i >= rowB.length ? 'true' : undefined}>{b.name}</a>)}</div>
-    </div>
-  </section>
-
-  <!-- ============ TRUST ============ -->
-  <section class="sec trust" aria-labelledby="trust-h">
-    <div class="wrap trust-in">
-      <div class="trust-stat rv">
-        <b data-count="9000" data-suffix="+">9,000+</b>
-        <span class="mono">clients served, one car at a time</span>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 VISIT · dark ============ -->
+  <section class="pnl dark visit" id="book" aria-labelledby="visit-h">
+    <div class="pnl-in wrap visit-in">
       <div>
-        <h2 class="h2 lines" id="trust-h"><span class="ln"><span>Why owners</span></span><span class="ln"><span><em>trust the bay.</em></span></span></h2>
-        <ul class="trust-list">
-          <li class="rv"><span class="mono">A</span><div><h3>Specialist technicians</h3><p>Years on the cars they work on, following each maker’s published procedures.</p></div></li>
-          <li class="rv rv-d1"><span class="mono">B</span><div><h3>Current equipment</h3><p>Diagnostic and tuning tools kept up to date with the latest software.</p></div></li>
-          <li class="rv rv-d2"><span class="mono">C</span><div><h3>Upfront pricing</h3><p>A clear quote before work starts, so there are no surprises when you collect your keys.</p></div></li>
-        </ul>
-        <a class="link" href={SITE.reviewUrl} target="_blank" rel="noopener">Read and leave a Google review →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ VISIT / BOOK ============ -->
-  <section class="sec visit" id="book" aria-labelledby="visit-h">
-    <div class="wrap visit-in">
-      <div class="visit-l">
-        <span class="idx">07 — Visit</span>
-        <h2 class="h2 lines" id="visit-h" style="margin:20px 0 28px"><span class="ln"><span>Bring it in.</span></span></h2>
-        <div class="map">
-          <iframe title="Map to R one Performance, Umm Ramool" src={SITE.mapsEmbed} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-        </div>
-        <dl class="visit-facts">
+        <h2 class="mega lines" id="visit-h"><span class="ln"><span>Bring it</span></span><span class="ln"><span class="red">in.</span></span></h2>
+        <div class="map rv"><iframe title="Map to R one Performance, Umm Ramool" src={SITE.mapsEmbed} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        <dl class="facts">
           <div><dt class="mono">Address</dt><dd>{SITE.address.street}, {SITE.address.area}, {SITE.address.city}</dd></div>
           <div><dt class="mono">Hours</dt><dd class="open-line">{SITE.hours.open}–{SITE.hours.close}</dd></div>
           <div><dt class="mono">Phone</dt><dd><a href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a></dd></div>
         </dl>
       </div>
-      <div class="visit-r rv">
-        <LeadForm title="Book a visit" />
-      </div>
+      <div class="form-card rv"><LeadForm title="Book a visit" /></div>
     </div>
   </section>
+  </div>
 </Base>
 
 <script>
@@ -185,106 +193,154 @@ const rowA = BRANDS.slice(0, 12), rowB = BRANDS.slice(12);
 </script>
 
 <style>
-  /* ---------- studio teaser ---------- */
-  .studio{position:relative;padding:clamp(88px,11vw,160px) 0;background:radial-gradient(70% 60% at 70% 55%,rgba(14,17,24,.75),rgba(5,5,6,0) 70%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
-  .studio-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(207,224,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(207,224,255,.045) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(60% 60% at 65% 55%,#000,transparent)}
-  .studio-in{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,4vw,72px);align-items:center}
-  .studio-copy .h2{margin:22px 0 24px;font-size:clamp(34px,4.2vw,66px)}
-  .studio-steps{list-style:none;margin:30px 0 34px;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
-  .studio-steps li{display:flex;gap:18px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line);color:var(--fog)}
-  .studio-steps .mono{color:var(--ice)}
-  .viewer{position:relative;aspect-ratio:16/11;border-radius:24px;border:1px solid rgba(207,224,255,.14);background:radial-gradient(80% 70% at 50% 62%,#14161b,#050506 75%);box-shadow:0 40px 120px rgba(0,0,0,.6);overflow:hidden;touch-action:pan-y}
-  .v-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s var(--ease)}
-  .v-live{display:inline-flex;align-items:center;gap:8px;color:var(--fog);font-size:10px;padding:8px 12px;border-radius:999px;background:rgba(5,5,6,.6);backdrop-filter:blur(10px);border:1px solid var(--line)}
-  .v-live i{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
-  .v-facts{position:absolute;right:16px;top:64px;margin:0;display:grid;gap:10px;z-index:3;text-align:right}
-  .v-facts dt{font-size:22px;font-weight:300;letter-spacing:-.02em;line-height:1}
-  .v-facts dd{margin:2px 0 0;color:var(--steel);font-size:9px}
-  .v-top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:3}
-  .v-hint{color:var(--steel);font-size:10px}
-  .v-bot{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:12px 14px;border-radius:18px;background:rgba(5,5,6,.62);backdrop-filter:blur(12px);border:1px solid var(--line);z-index:3}
-  .v-sw{display:flex;gap:8px;flex-wrap:wrap}
-  .v-sw button{width:26px;height:26px;border-radius:50%;background:var(--c);border:1px solid rgba(255,255,255,.22);transition:box-shadow .25s,transform .25s}
-  .v-sw button:hover{transform:scale(1.1)}
-  .v-sw button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink),0 0 0 4px var(--ice)}
-  .v-name{margin-left:auto;color:var(--fog);font-size:10px}
+  /* ---------- tokens for the home page ---------- */
+  .stack{--white:#F2F2F0;--ink-t:#111214;--grey-t:#5B5E64;--r:clamp(22px,3vw,36px);
+    --disp:'Archivo Variable','Archivo','Hanken Grotesk Variable',system-ui,sans-serif;position:relative}
+  .pnl{position:relative;overflow:clip}
+  .pnl.dark{background:#0A0A0B;color:var(--paper)}
+  .pnl.light{background:var(--white);color:var(--ink-t)}
+  /* each panel slides up over the one before it */
+  .pnl + .pnl{margin-top:calc(var(--r) * -1);border-radius:var(--r) var(--r) 0 0;box-shadow:0 -30px 60px rgba(0,0,0,.35)}
+  .pnl:nth-child(1){z-index:1}.pnl:nth-child(2){z-index:2}.pnl:nth-child(3){z-index:3}.pnl:nth-child(4){z-index:4}.pnl:nth-child(5){z-index:5}.pnl:nth-child(6){z-index:6}
+  .pnl-in{position:relative;will-change:transform}
+  .light .pnl-in,.dark:not(.hero):not(.bay) .pnl-in{padding-top:clamp(96px,12vw,170px);padding-bottom:clamp(96px,12vw,170px)}
 
-  /* ---------- dyno ---------- */
-  .dyno{border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,var(--graphite),var(--ink));padding:clamp(18px,2.4vw,32px);overflow:hidden}
-  .dyno-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line-2);border-radius:999px;margin-bottom:22px}
-  .dyno-tabs button{height:36px;padding:0 18px;border-radius:999px;font-size:14px;color:var(--steel);transition:background .25s,color .25s}
+  .mega{font-family:var(--disp);font-stretch:68%;font-variation-settings:"wdth" 68;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:.86;font-size:clamp(52px,9.2vw,168px);margin:0}
+  .mega .red,.red{color:var(--red)}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--fog)}
+  .kicker b{color:var(--red);font-weight:500}
+  .head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,4vw,80px);align-items:end;margin-bottom:clamp(40px,6vw,84px)}
+  .lede-l{margin:0;color:var(--grey-t);font-size:clamp(17px,1.3vw,20px);line-height:1.55;max-width:44ch}
+  .lede-d{margin:0;color:var(--fog);font-size:clamp(17px,1.3vw,20px);line-height:1.55;max-width:44ch}
+  .light .btn{border-color:rgba(17,18,20,.2);color:var(--ink-t)}
+  .light .btn::after{background:var(--ink-t)}
+  .light .btn:hover{color:var(--white);border-color:var(--ink-t)}
+
+  /* ---------- hero ---------- */
+  .hero{min-height:100svh}
+  .hero .pnl-in{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end}
+  .hero-media{position:absolute;inset:0;overflow:hidden}
+  .hero-vid{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transform-origin:50% 60%}
+  .hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0A0A0B 0%,rgba(10,10,11,.55) 34%,rgba(10,10,11,.12) 62%,rgba(10,10,11,.5) 100%),linear-gradient(90deg,rgba(10,10,11,.6),rgba(10,10,11,0) 60%)}
+  /* a little film grain so the footage reads as footage, not as a render */
+  .grain{position:absolute;inset:-50%;z-index:1;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+  .hero-in{position:relative;z-index:2;padding-top:calc(var(--hdr) + 60px)}
+  .hero-t{font-size:clamp(64px,13vw,236px);margin:18px 0 26px}
+  .hero-h1{font-size:clamp(16px,1.25vw,19px);font-weight:400;line-height:1.55;color:var(--fog);max-width:44ch;margin:0}
+  .hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .hero-meta{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);margin:clamp(36px,6vh,70px) auto 0;padding-top:16px;padding-bottom:calc(var(--r) + 22px);border-top:1px solid rgba(255,255,255,.16)}
+  .hero-meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
+  .hero-meta dd{margin:6px 0 0;font-size:clamp(16px,1.6vw,22px);font-weight:400}
+  .cue{position:absolute;z-index:2;right:var(--pad);bottom:calc(var(--r) + 30px);width:1px;height:56px;background:rgba(255,255,255,.18);overflow:hidden}
+  .cue i{position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--paper);animation:cue 2.2s var(--ease-io) infinite}
+  @keyframes cue{to{top:100%}}
+
+  /* ---------- bay: pinned, scroll scrubs the footage ---------- */
+  .bay{height:340vh}
+  .bay-stick{position:sticky;top:0;height:100svh;overflow:hidden}
+  .bay-cv{position:absolute;inset:0;width:100%;height:100%}
+  .bay-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.75) 0%,rgba(10,10,11,0) 28%,rgba(10,10,11,0) 55%,rgba(10,10,11,.92) 100%)}
+  .bay-ui{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding-top:calc(var(--hdr) + 40px);padding-bottom:calc(var(--r) + 28px)}
+  .bay-top{display:flex;flex-direction:column;gap:14px}
+  .bay-h{font-size:clamp(48px,8vw,140px)}
+  .bay-steps{list-style:none;margin:0;padding:0;align-self:end;position:relative;min-height:170px;max-width:520px}
+  .bay-steps li{position:absolute;left:0;right:0;bottom:0;opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+  .bay-steps li.on{opacity:1;transform:none}
+  .bay-steps .mono{color:var(--red)}
+  .bay-steps h3{font-family:var(--disp);font-variation-settings:"wdth" 75;font-weight:700;font-size:clamp(26px,2.6vw,40px);line-height:1;text-transform:uppercase;margin:12px 0 10px}
+  .bay-steps p{margin:0;color:var(--fog);font-size:16px;line-height:1.55;max-width:44ch}
+  .bay-bar{display:block;height:2px;margin-top:26px;background:rgba(255,255,255,.14)}
+  .bay-bar b{display:block;height:100%;width:100%;background:var(--red);transform-origin:left;transform:scaleX(0)}
+
+  /* ---------- services ---------- */
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px)}
+  .card{display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 0 rgba(17,18,20,.06),0 24px 60px -30px rgba(17,18,20,.35)}
+  .card-media{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;background:#1a1b1e}
+  .card-media video{width:100%;height:100%;object-fit:cover;transform:scale(1.02);transition:transform 1.2s var(--ease)}
+  .card:hover .card-media video{transform:scale(1.07)}
+  .card-n{position:absolute;left:16px;top:14px;color:#fff;font-size:11px;mix-blend-mode:difference}
+  .card-b{padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .card-b > .mono{color:var(--grey-t);font-size:10px}
+  .card-b h3{font-family:var(--disp);font-variation-settings:"wdth" 75;font-weight:800;font-size:clamp(24px,2vw,32px);line-height:1;text-transform:uppercase;margin:0}
+  .card-b p{margin:0;color:var(--grey-t);font-size:15px;line-height:1.55}
+  .card-b ul{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid rgba(17,18,20,.1)}
+  .card-b li a{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(17,18,20,.1);font-size:15px;color:var(--ink-t);transition:color .25s,padding .3s var(--ease)}
+  .card-b li a::after{content:"→";color:var(--grey-t)}
+  .card-b li a:hover{color:var(--red);padding-left:6px}
+  .more{margin-top:auto;padding-top:12px;font-weight:500;color:var(--red)}
+
+  /* ---------- performance ---------- */
+  .pwr-bg{position:absolute;inset:0;opacity:.22}
+  .pwr-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(.4)}
+  .pwr-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0A0A0B,rgba(10,10,11,.6) 40%,#0A0A0B)}
+  .dyno{border:1px solid rgba(255,255,255,.1);border-radius:20px;background:rgba(10,10,11,.6);backdrop-filter:blur(10px);padding:clamp(16px,2.4vw,32px)}
+  .dyno-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid rgba(255,255,255,.14);border-radius:999px;margin-bottom:20px}
+  .dyno-tabs button{height:38px;padding:0 18px;border-radius:999px;font-size:14px;color:var(--steel);transition:background .25s,color .25s}
   .dyno-tabs button[aria-selected="true"]{background:var(--paper);color:var(--ink)}
-  .dyno-plot{position:relative;height:clamp(260px,34vw,420px)}
+  .dyno-plot{position:relative;height:clamp(240px,30vw,400px)}
   .dyno-plot svg{width:100%;height:100%}
-  .dyno-plot .grid line{stroke:rgba(255,255,255,.055);stroke-width:1;vector-effect:non-scaling-stroke}
+  .dyno-plot .grid line{stroke:rgba(255,255,255,.06);stroke-width:1;vector-effect:non-scaling-stroke}
   .dyno-plot .ghost{fill:none;stroke:var(--steel);stroke-width:1.5;stroke-dasharray:4 6;vector-effect:non-scaling-stroke;opacity:.7}
-  .dyno-plot .curve{fill:none;stroke:var(--red);stroke-width:2.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 8px rgba(220,58,38,.55))}
-  .dyno-plot .area{fill:url(#none);fill:rgba(220,58,38,.07);stroke:none}
-  .dyno-read{position:absolute;left:clamp(8px,2vw,24px);top:8px;display:grid;gap:6px;max-width:30ch}
+  .dyno-plot .curve{fill:none;stroke:var(--red);stroke-width:3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 10px rgba(220,58,38,.6))}
+  .dyno-plot .area{fill:rgba(220,58,38,.08)}
+  .dyno-read{position:absolute;left:8px;top:6px;display:grid;gap:6px}
   .dyno-read .mono{color:var(--steel);font-size:10px}
-  .dyno-read b{font-size:clamp(30px,3.6vw,52px);font-weight:300;letter-spacing:-.03em;line-height:1}
+  .dyno-read b{font-family:var(--disp);font-variation-settings:"wdth" 70;font-weight:800;text-transform:uppercase;font-size:clamp(34px,4vw,60px);line-height:.9}
   .dyno-read p{margin:0;color:var(--fog);font-size:15px}
-  .dyno-axis{display:flex;justify-content:space-between;color:var(--steel);font-size:10px;padding-top:10px;border-top:1px solid var(--line)}
-  .dyno-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px;margin-top:24px}
-  .dyno-foot p{margin:0;max-width:52ch;font-size:15px}
-  .dyno-acts{display:flex;flex-wrap:wrap;gap:10px}
+  .dyno-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08)}
+  .dyno-foot p{margin:0;max-width:54ch;color:var(--fog);font-size:15px}
+  .acts{display:flex;flex-wrap:wrap;gap:10px}
 
-  /* ---------- process ---------- */
-  .proc-list{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
-  .proc-line{position:absolute;left:0;right:0;top:6px;height:1px;background:var(--line-2)}
-  .proc-line b{position:absolute;inset:0;background:linear-gradient(90deg,var(--red),var(--ice));transform-origin:left;transform:scaleX(var(--p,0))}
-  .proc-list li{position:relative;padding-top:36px}
-  .proc-list .dot{position:absolute;top:0;left:0;width:13px;height:13px;border-radius:50%;background:var(--ink);border:1px solid var(--ice)}
-  .proc-list .mono{color:var(--steel)}
-  .proc-list h3{margin:10px 0 8px}
-  .proc-list p{margin:0;color:var(--steel);font-size:15px}
-
-  /* ---------- brands marquee ---------- */
-  .brands{padding:clamp(40px,6vw,80px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
-  .brands-head{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:baseline;margin-bottom:32px}
-  .brands-head .link{margin-left:auto}
-  .marq{display:grid;gap:8px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-  .marq-row{display:flex;gap:clamp(28px,4vw,64px);width:max-content;animation:mq 60s linear infinite}
-  .marq-row.rev{animation-direction:reverse;animation-duration:70s}
-  .marq:hover .marq-row{animation-play-state:paused}
-  .marq a{font-size:clamp(34px,5.4vw,84px);font-weight:200;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1px rgba(237,238,240,.32);white-space:nowrap;transition:color .35s,-webkit-text-stroke-color .35s}
-  .marq a:hover{color:var(--paper);-webkit-text-stroke-color:transparent}
-  @keyframes mq{to{transform:translateX(-50%)}}
-
-  /* ---------- trust ---------- */
-  .trust-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,120px);align-items:start}
-  .trust-stat b{display:block;font-size:clamp(84px,14vw,220px);font-weight:200;letter-spacing:-.05em;line-height:.9;background:linear-gradient(180deg,var(--paper),rgba(237,238,240,.25));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
-  .trust-stat .mono{color:var(--steel);display:block;margin-top:14px}
-  .trust-list{list-style:none;margin:36px 0 30px;padding:0;display:grid;border-top:1px solid var(--line)}
-  .trust-list li{display:flex;gap:22px;padding:22px 0;border-bottom:1px solid var(--line)}
-  .trust-list .mono{color:var(--red);padding-top:5px}
-  .trust-list h3{font-size:20px;font-weight:500;margin:0 0 4px}
-  .trust-list p{margin:0;color:var(--steel)}
+  /* ---------- proof ---------- */
+  .proof-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,110px);align-items:start}
+  .big b{display:block;font-family:var(--disp);font-variation-settings:"wdth" 62;font-weight:900;font-size:clamp(110px,17vw,300px);line-height:.8;letter-spacing:-.02em;color:var(--ink-t);font-variant-numeric:tabular-nums}
+  .big .mono{display:block;margin-top:18px;color:var(--grey-t)}
+  .trust{list-style:none;margin:34px 0 26px;padding:0;border-top:1px solid rgba(17,18,20,.12)}
+  .trust li{display:flex;gap:20px;padding:20px 0;border-bottom:1px solid rgba(17,18,20,.12)}
+  .trust .mono{color:var(--red);padding-top:4px}
+  .trust h3{font-size:20px;font-weight:600;margin:0 0 4px}
+  .trust p{margin:0;color:var(--grey-t);font-size:15px}
+  .link-dk{font-weight:500;color:var(--ink-t);border-bottom:1px solid currentColor;padding-bottom:2px}
+  .link-dk:hover{color:var(--red)}
+  .strip{display:grid;grid-template-columns:1.2fr .9fr 1fr;gap:clamp(12px,1.4vw,20px);margin-top:clamp(56px,8vw,110px)}
+  .strip figure{margin:0}
+  .strip video{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#ddd}
+  .strip figure:nth-child(2){margin-top:12%}
+  .strip figcaption{margin-top:12px;color:var(--grey-t)}
 
   /* ---------- visit ---------- */
   .visit-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,110px)}
-  .map{aspect-ratio:16/10;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--graphite)}
-  .map iframe{width:100%;height:100%;border:0;filter:invert(.92) hue-rotate(180deg) saturate(.4) brightness(.9) contrast(.95)}
-  .visit-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 0}
-  .visit-facts dt{color:var(--steel);font-size:10px}
-  .visit-facts dd{margin:6px 0 0;color:var(--fog);font-size:15px}
-  .visit-r{padding:clamp(22px,3vw,40px);border:1px solid var(--line);border-radius:24px;background:var(--graphite);align-self:start}
+  .visit .mega{margin-bottom:28px}
+  .map{aspect-ratio:16/10;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+  .map iframe{width:100%;height:100%;border:0;filter:grayscale(1) invert(.92) contrast(.9)}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0 0}
+  .facts dt{color:var(--steel);font-size:10px}
+  .facts dd{margin:6px 0 0;color:var(--fog);font-size:15px}
+  .form-card{padding:clamp(22px,3vw,40px);border-radius:20px;background:#141518;border:1px solid rgba(255,255,255,.08);align-self:start}
 
   @media (max-width: 1000px){
-    .studio-in,.trust-in,.visit-in{grid-template-columns:1fr}
-    .viewer{aspect-ratio:4/5}
-    .proc-list{grid-template-columns:1fr;gap:0}
-    .proc-line{left:6px;right:auto;top:0;bottom:0;width:1px;height:auto}
-    .proc-line b{transform-origin:top;transform:scaleY(var(--p,0))}
-    .proc-list li{padding:0 0 30px 40px}
+    .head,.proof-top,.visit-in{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .card{display:grid;grid-template-columns:42% 1fr}
+    .card-media{aspect-ratio:auto;min-height:100%}
   }
-  @media (max-width: 760px){
-    .v-bot{gap:10px}
-    .v-name{display:none}
+  @media (max-width: 640px){
+    .hero-t{font-size:clamp(58px,19vw,96px)}
+    .hero-meta{grid-template-columns:1fr 1fr}
+    .hero-meta div:nth-child(2){display:none}
+    .hero-acts .btn{flex:1;justify-content:center}
+    .card{display:flex}
+    .card-media{aspect-ratio:16/11}
+    .strip{grid-template-columns:1fr 1fr}
+    .strip figure:nth-child(2){margin-top:18%}
+    .strip figure:nth-child(3){display:none}
+    .facts{grid-template-columns:1fr}
+    .bay{height:300vh}
+    .bay-steps{min-height:190px}
     .dyno-tabs{display:flex;width:100%}
-    .dyno-tabs button{flex:1;padding:0 6px;font-size:13px;white-space:nowrap}
-    .v-hint{display:none}
-    .visit-facts{grid-template-columns:1fr}
-    .brands-head .link{margin-left:0}
+    .dyno-tabs button{flex:1;padding:0 4px;font-size:13px}
+    .cue{display:none}
   }
+  @media (prefers-reduced-motion: reduce){ .grain{animation:none} }
 </style>
