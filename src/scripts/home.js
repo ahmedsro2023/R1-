@@ -32,23 +32,29 @@ if (dyno) {
   const svg = $('svg', dyno), curve = $('.curve', svg), ghost = $('.ghost', svg), area = $('.area', svg);
   ghost.setAttribute('d', toPath(pts(0)));
   let cur = pts(0), stage = 1;
+  const peakEl = $('#dynoPeak'), peakL = $('.peak-l', svg), plot = $('.dyno-plot', dyno);
+  function placePeak(a){ if (!peakEl) return; let m = 0; a.forEach((v, i) => { if (v > a[m]) m = i; });
+    const x = m / N, y = (390 - a[m] * 340) / 420; peakEl.style.left = (x * 100) + '%'; peakEl.style.top = (y * 100) + '%';
+    peakL.setAttribute('x1', x * 1000); peakL.setAttribute('x2', x * 1000); peakL.setAttribute('y1', 390 - a[m] * 340); }
   function go(s, instant) {
     stage = s; const from = cur.slice(), to = pts(s), t0 = performance.now(), d = instant || reduce ? 1 : 900;
     $$('.dyno-tabs button', dyno).forEach(b => b.setAttribute('aria-selected', String(+b.dataset.stage === s)));
-    $('#dynoGain').textContent = TXT[s][0]; $('#dynoTxt').textContent = TXT[s][1];
+    $$('.dyno-tabs button', dyno).forEach(b => b.tabIndex = +b.dataset.stage === s ? 0 : -1);
+    $('#dynoGain').textContent = TXT[s][0].replace('+ ', ''); $('#dynoTxt').textContent = TXT[s][1]; const lg = $('#dynoLeg'); if (lg) lg.textContent = TXT[s][0].replace('+ ', '');
     (function f(t) {
       const k = Math.min((t - t0) / d, 1), e = 1 - Math.pow(1 - k, 3);
       cur = from.map((v, i) => v + (to[i] - v) * e);
       const p = toPath(cur); curve.setAttribute('d', p); area.setAttribute('d', p + ' L1000 390 L0 390 Z');
+      placePeak(cur);
       if (k < 1) requestAnimationFrame(f);
     })(t0);
   }
   $$('.dyno-tabs button', dyno).forEach(b => b.addEventListener('click', () => go(+b.dataset.stage)));
   dyno.querySelector('.dyno-tabs').addEventListener('keydown', e => {
-    if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
-    const n = (stage + (e.key === 'ArrowRight' ? 1 : 3)) % 4; go(n); $$('.dyno-tabs button', dyno)[n].focus();
+    if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault();
+    const n = (stage + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : 3)) % 4; go(n); $$('.dyno-tabs button', dyno)[n].focus();
   });
-  curve.setAttribute('d', toPath(cur));
+  curve.setAttribute('d', toPath(cur)); area.setAttribute('d', toPath(cur) + ' L1000 390 L0 390 Z'); placePeak(cur);
   ScrollTrigger.create({ trigger: dyno, start: 'top 70%', once: true, onEnter: () => go(1) });
 }
 

@@ -111,32 +111,45 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
 
   <!-- ============ 04 PERFORMANCE · dark ============ -->
   <section class="pnl dark pwr" id="performance" aria-labelledby="pwr-h">
-    <div class="pwr-bg" aria-hidden="true"><video muted loop playsinline preload="none" poster="/media/loop/wheel.jpg" data-src="/media/loop/wheel.mp4"></video></div>
+    <div class="pwr-bg" aria-hidden="true"><video muted loop playsinline preload="none" poster="/media/loop/power.jpg" data-src="/media/loop/power.mp4"></video></div>
     <div class="pnl-in wrap">
       <div class="head">
         <h2 class="mega lines" id="pwr-h"><span class="ln"><span>More power,</span></span><span class="ln"><span class="red">measured.</span></span></h2>
-        <p class="lede-d rv">ECU and gearbox tuning in stages, matched to the hardware on your car. We log it before and after, so every gain is something you can see.</p>
+        <p class="lede-d rv">ECU and gearbox tuning in stages, matched to the hardware on your car. We log it on the car before and after, so every gain is something you can see.</p>
       </div>
       <div class="dyno rv" id="dyno">
-        <div class="dyno-tabs" role="tablist" aria-label="Tuning stage">
-          <button role="tab" aria-selected="false" data-stage="0">Stock</button>
-          <button role="tab" aria-selected="true" data-stage="1">Stage 1</button>
-          <button role="tab" aria-selected="false" data-stage="2">Stage 2</button>
-          <button role="tab" aria-selected="false" data-stage="3">Stage 3</button>
+        <div class="dyno-tabs" role="tablist" aria-label="Tuning stage" aria-orientation="vertical">
+          {[['Stock', 'Factory calibration.', 'As it left the factory'], ['Stage 1', 'Software only, on standard hardware.', 'Remap · no parts'], ['Stage 2', 'Software plus intake, downpipe and cooling.', 'Remap · bolt-on parts'], ['Stage 3', 'Turbo and fuel upgrades, built to order.', 'Remap · turbo · fuel']].map(([n, d, k], i) => (
+            <button role="tab" aria-selected={i === 1 ? 'true' : 'false'} data-stage={i} tabindex={i === 1 ? 0 : -1}>
+              <span class="st-i mono">0{i}</span>
+              <span class="st-t"><b>{n}</b><small>{k}</small></span>
+              <span class="st-bar" aria-hidden="true"><i style={`--w:${[64, 77, 87, 100][i]}%`}></i></span>
+            </button>
+          ))}
+          <p class="st-note mono">Bars and curve show the shape of each stage, not your car’s figures.</p>
         </div>
-        <div class="dyno-plot">
-          <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
-            <g class="grid">{[0,1,2,3,4,5,6].map(i => <line x1="0" x2="1000" y1={30 + i * 60} y2={30 + i * 60}/>)}</g>
-            <path class="ghost" d="" /><path class="area" d="" /><path class="curve" d="" />
-          </svg>
+        <div class="dyno-chart">
           <div class="dyno-read">
-            <span class="mono">Power vs. rpm · illustrative</span>
-            <b id="dynoGain">+ Stage 1</b>
+            <b id="dynoGain">Stage 1</b>
             <p id="dynoTxt">Software only, on standard hardware.</p>
           </div>
+          <div class="dyno-plot">
+            <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="dynoFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DC3A26" stop-opacity=".32"/><stop offset="1" stop-color="#DC3A26" stop-opacity="0"/></linearGradient></defs>
+              <g class="grid">{[0,1,2,3,4,5].map(i => <line x1="0" x2="1000" y1={50 + i * 68} y2={50 + i * 68}/>)}{[1,2,3,4,5].map(i => <line class="v" y1="30" y2="390" x1={i * 166.7} x2={i * 166.7}/>)}</g>
+              <path class="area" d="" fill="url(#dynoFill)" />
+              <path class="ghost" d="" />
+              <path class="curve" d="" />
+              <line class="peak-l" x1="0" x2="0" y1="30" y2="390" />
+            </svg>
+            <span class="peak" id="dynoPeak" aria-hidden="true"><i></i><em class="mono">Peak</em></span>
+            <span class="ax-y mono" aria-hidden="true">Power</span>
+            <span class="legend mono" aria-hidden="true"><i class="lg-s"></i>Stock <i class="lg-t"></i><span id="dynoLeg">Stage 1</span></span>
+          </div>
+          <div class="ax-x mono" aria-hidden="true"><span>1,000</span><span>2,500</span><span>4,000</span><span>5,500</span><span>7,000 rpm</span></div>
         </div>
         <div class="dyno-foot">
-          <p>Real figures depend on the engine. Find yours in the tuning calculator, then we confirm on your car.</p>
+          <p>Real figures depend on the engine. Find yours in the tuning calculator, then we confirm them on your car.</p>
           <div class="acts"><a class="btn solid" href="/tuning-calculator/">Tuning calculator <span class="arr" aria-hidden="true">→</span></a><a class="btn" href="/service/vehicle-tuning/">How tuning works</a></div>
         </div>
       </div>
@@ -147,20 +160,23 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
   <section class="pnl light proof" id="proof" aria-labelledby="proof-h">
     <div class="pnl-in wrap">
       <div class="proof-top">
-        <div class="big rv">
-          <b data-count="9000" data-suffix="+">9,000+</b>
-          <span class="mono">clients served, one car at a time</span>
-        </div>
-        <div>
+        <figure class="proof-fig rv">
+          <video muted loop playsinline preload="none" poster="/media/loop/detail.jpg" data-src="/media/loop/detail.mp4" aria-hidden="true"></video>
+          <figcaption>
+            <b data-count="9000" data-suffix="+">9,000+</b>
+            <span class="mono">Clients served, one car at a time</span>
+          </figcaption>
+        </figure>
+        <div class="proof-copy">
           <h2 class="mega dk lines" id="proof-h"><span class="ln"><span>Why owners</span></span><span class="ln"><span class="red">come back.</span></span></h2>
           <ul class="trust">
             {trust.map(([t, d], i) => <li class={`rv rv-d${i + 1}`}><span class="mono">0{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}
           </ul>
-          <a class="link-dk" href={SITE.reviewUrl} target="_blank" rel="noopener">Read our Google reviews →</a>
+          <a class="btn rv" href={SITE.reviewUrl} target="_blank" rel="noopener">Read our Google reviews <span class="arr" aria-hidden="true">→</span></a>
         </div>
       </div>
       <div class="strip" aria-label="Inside the bay">
-        {[['detail', 'Paint correction'], ['wash', 'Hand wash, before any polish'], ['gloss', 'The finish you collect']].map(([v, c], i) => (
+        {[['wash', 'Hand wash, before any polish'], ['gloss', 'The finish you collect'], ['oil', 'Fluids to the maker’s spec']].map(([v, c], i) => (
           <figure class={`rv rv-d${i + 1}`}>
             <video muted loop playsinline preload="none" poster={`/media/loop/${v}.jpg`} data-src={`/media/loop/${v}.mp4`} aria-hidden="true"></video>
             <figcaption class="mono">{c}</figcaption>
@@ -271,42 +287,66 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
   .more{margin-top:auto;padding-top:12px;font-weight:500;color:var(--red)}
 
   /* ---------- performance ---------- */
-  .pwr-bg{position:absolute;inset:0;opacity:.22}
-  .pwr-bg video{width:100%;height:100%;object-fit:cover;filter:grayscale(.4)}
-  .pwr-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0A0A0B,rgba(10,10,11,.6) 40%,#0A0A0B)}
-  .dyno{border:1px solid rgba(255,255,255,.1);border-radius:20px;background:rgba(10,10,11,.6);backdrop-filter:blur(10px);padding:clamp(16px,2.4vw,32px)}
-  .dyno-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid rgba(255,255,255,.14);border-radius:999px;margin-bottom:20px}
-  .dyno-tabs button{height:38px;padding:0 18px;border-radius:999px;font-size:14px;color:var(--steel);transition:background .25s,color .25s}
+  .pwr-bg{position:absolute;inset:0;opacity:.32}
+  .pwr-bg video{width:100%;height:100%;object-fit:cover}
+  .pwr-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0A0A0B 0%,rgba(10,10,11,.72) 30%,rgba(10,10,11,.86) 70%,#0A0A0B 100%)}
+  .dyno{display:grid;grid-template-columns:minmax(260px,.42fr) minmax(0,1fr);gap:0;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:rgba(12,12,14,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
+  .dyno-tabs{display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.08);padding:10px}
+  .dyno-tabs button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:10px;align-items:center;text-align:left;padding:18px 16px;border-radius:14px;color:var(--steel);transition:background .3s,color .3s}
+  .dyno-tabs button:hover{background:rgba(255,255,255,.04);color:var(--fog)}
   .dyno-tabs button[aria-selected="true"]{background:var(--paper);color:var(--ink)}
-  .dyno-plot{position:relative;height:clamp(240px,30vw,400px)}
-  .dyno-plot svg{width:100%;height:100%}
-  .dyno-plot .grid line{stroke:rgba(255,255,255,.06);stroke-width:1;vector-effect:non-scaling-stroke}
-  .dyno-plot .ghost{fill:none;stroke:var(--steel);stroke-width:1.5;stroke-dasharray:4 6;vector-effect:non-scaling-stroke;opacity:.7}
-  .dyno-plot .curve{fill:none;stroke:var(--red);stroke-width:3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 10px rgba(220,58,38,.6))}
-  .dyno-plot .area{fill:rgba(220,58,38,.08)}
-  .dyno-read{position:absolute;left:8px;top:6px;display:grid;gap:6px}
-  .dyno-read .mono{color:var(--steel);font-size:10px}
-  .dyno-read b{font-family:var(--disp);font-variation-settings:"wdth" 70;font-weight:800;text-transform:uppercase;font-size:clamp(34px,4vw,60px);line-height:.9}
+  .st-i{font-size:11px}
+  .dyno-tabs button[aria-selected="true"] .st-i{color:var(--red)}
+  .st-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .st-t b{font-family:var(--disp);font-variation-settings:"wdth" 72;font-weight:800;font-size:24px;text-transform:uppercase;line-height:1}
+  .st-t small{font-size:12px;opacity:.75;text-align:right}
+  .st-bar{grid-column:1/-1;height:3px;border-radius:3px;background:rgba(127,127,127,.22);overflow:hidden}
+  .st-bar i{display:block;height:100%;width:var(--w);background:currentColor;opacity:.5}
+  .dyno-tabs button[aria-selected="true"] .st-bar i{background:var(--red);opacity:1}
+  .st-note{margin:auto 0 0;padding:16px 16px 8px;font-size:9px;line-height:1.6;color:var(--steel)}
+  .dyno-chart{position:relative;padding:clamp(18px,2.4vw,34px) clamp(18px,2.4vw,34px) 18px}
+  .dyno-read{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:8px}
+  .dyno-read b{font-family:var(--disp);font-variation-settings:"wdth" 68;font-weight:900;text-transform:uppercase;font-size:clamp(40px,4.6vw,76px);line-height:.85}
   .dyno-read p{margin:0;color:var(--fog);font-size:15px}
-  .dyno-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08)}
+  .dyno-plot{position:relative;height:clamp(240px,26vw,380px);margin-top:10px}
+  .dyno-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .dyno-plot .grid line{stroke:rgba(255,255,255,.06);stroke-width:1;vector-effect:non-scaling-stroke}
+  .dyno-plot .ghost{fill:none;stroke:rgba(255,255,255,.42);stroke-width:1.5;stroke-dasharray:5 7;vector-effect:non-scaling-stroke}
+  .dyno-plot .curve{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 12px rgba(220,58,38,.7))}
+  .dyno-plot .peak-l{stroke:rgba(255,255,255,.25);stroke-width:1;stroke-dasharray:2 5;vector-effect:non-scaling-stroke}
+  .peak{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none}
+  .peak i{display:block;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(220,58,38,.35),0 0 24px 6px rgba(220,58,38,.6)}
+  .peak em{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);font-style:normal;font-size:9px;color:var(--paper);white-space:nowrap}
+  .ax-y{position:absolute;left:-2px;top:-4px;font-size:9px;color:var(--steel)}
+  .legend{position:absolute;right:0;top:-6px;display:flex;align-items:center;gap:8px;font-size:9px;color:var(--steel)}
+  .legend i{display:inline-block;width:18px;height:2px}
+  .lg-s{background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 4px,transparent 4px 7px)}
+  .lg-t{background:var(--red);margin-left:10px}
+  .ax-x{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:9px;color:var(--steel)}
+  .dyno-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:20px clamp(18px,2.4vw,34px);border-top:1px solid rgba(255,255,255,.08)}
   .dyno-foot p{margin:0;max-width:54ch;color:var(--fog);font-size:15px}
   .acts{display:flex;flex-wrap:wrap;gap:10px}
 
   /* ---------- proof ---------- */
-  .proof-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,110px);align-items:start}
-  .big b{display:block;font-family:var(--disp);font-variation-settings:"wdth" 62;font-weight:900;font-size:clamp(110px,17vw,300px);line-height:.8;letter-spacing:-.02em;color:var(--ink-t);font-variant-numeric:tabular-nums}
-  .big .mono{display:block;margin-top:18px;color:var(--grey-t)}
-  .trust{list-style:none;margin:34px 0 26px;padding:0;border-top:1px solid rgba(17,18,20,.12)}
-  .trust li{display:flex;gap:20px;padding:20px 0;border-bottom:1px solid rgba(17,18,20,.12)}
+  .proof-top{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,96px);align-items:stretch}
+  .proof-fig{position:relative;margin:0;border-radius:22px;overflow:hidden;min-height:clamp(420px,46vw,640px);background:#111}
+  .proof-fig video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .proof-fig::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,8,9,.88) 0%,rgba(8,8,9,.2) 46%,rgba(8,8,9,0) 70%)}
+  .proof-fig figcaption{position:absolute;z-index:1;left:clamp(20px,2.4vw,34px);right:clamp(20px,2.4vw,34px);bottom:clamp(20px,2.4vw,30px);color:#fff}
+  .proof-fig b{display:block;font-family:var(--disp);font-variation-settings:"wdth" 62;font-weight:900;font-size:clamp(76px,9vw,150px);line-height:.82;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .proof-fig .mono{display:block;margin-top:14px;color:rgba(255,255,255,.72)}
+  .proof-copy{display:flex;flex-direction:column;justify-content:center}
+  .proof-copy .mega{font-size:clamp(48px,6.4vw,112px)}
+  .trust{list-style:none;margin:34px 0 30px;padding:0;border-top:1px solid rgba(17,18,20,.12)}
+  .trust li{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:20px 0;border-bottom:1px solid rgba(17,18,20,.12)}
   .trust .mono{color:var(--red);padding-top:4px}
-  .trust h3{font-size:20px;font-weight:600;margin:0 0 4px}
-  .trust p{margin:0;color:var(--grey-t);font-size:15px}
-  .link-dk{font-weight:500;color:var(--ink-t);border-bottom:1px solid currentColor;padding-bottom:2px}
-  .link-dk:hover{color:var(--red)}
-  .strip{display:grid;grid-template-columns:1.2fr .9fr 1fr;gap:clamp(12px,1.4vw,20px);margin-top:clamp(56px,8vw,110px)}
+  .trust h3{font-size:20px;font-weight:600;margin:0 0 4px;color:var(--ink-t)}
+  .trust p{margin:0;color:var(--grey-t);font-size:15px;line-height:1.55}
+  .proof-copy .btn{align-self:flex-start}
+  .strip{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:clamp(12px,1.4vw,20px);margin-top:clamp(56px,8vw,110px);align-items:end}
   .strip figure{margin:0}
   .strip video{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#ddd}
-  .strip figure:nth-child(2){margin-top:12%}
+  .strip figure:nth-child(2) video{aspect-ratio:1/1}
   .strip figcaption{margin-top:12px;color:var(--grey-t)}
 
   /* ---------- visit ---------- */
@@ -324,6 +364,11 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
     .cards{grid-template-columns:1fr}
     .card{display:grid;grid-template-columns:42% 1fr}
     .card-media{aspect-ratio:auto;min-height:100%}
+    .dyno{grid-template-columns:1fr}
+    .dyno-tabs{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}
+    .dyno-tabs button{flex:1 1 45%}
+    .st-note{flex-basis:100%;padding-top:10px}
+    .proof-fig{min-height:420px}
   }
   @media (max-width: 640px){
     .hero-t{font-size:clamp(58px,19vw,96px)}
@@ -338,8 +383,12 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
     .facts{grid-template-columns:1fr}
     .bay{height:300vh}
     .bay-steps{min-height:190px}
-    .dyno-tabs{display:flex;width:100%}
-    .dyno-tabs button{flex:1;padding:0 4px;font-size:13px}
+    .dyno-tabs button{padding:14px 12px}
+    .st-t{flex-direction:column;gap:4px}
+    .st-t small{text-align:left}
+    .legend{display:none}
+    .strip{grid-template-columns:1fr 1fr}
+    .strip figure:nth-child(3){display:none}
     .cue{display:none}
   }
   @media (prefers-reduced-motion: reduce){ .grain{animation:none} }
