@@ -107,6 +107,15 @@ const STRIPES = { none:{ label:'None', sub:'Clean body' }, twin:{ label:'Twin st
 const STRIPE_COL = [['Gloss black','#0b0b0c'],['Pure white','#f1f1ee'],['R one red','#e4262c'],['Carbon grey','#3a3c40'],['Gold','#b8912e'],['Ice blue','#9fd4ff']];
 const DROP = [['Stock',0,'Factory height'],['−20 mm',.02,'Lowering springs'],['−35 mm',.035,'Sport springs'],['−50 mm',.05,'Coilovers, adjustable']];
 const DRL = [['White 6000K','white','#e8f0ff'],['Ice blue','ice','#9fd4ff'],['Amber','amber','#ffb347']];
+// interior + engine departments
+const SEAT_COL = [['Factory',null],['Nero','#141416'],['Rosso','#6c1316'],['Cognac','#7a4120'],['Crema','#d6c9b0'],['Blu notte','#1a2645'],['Grigio','#55585e']];
+const STITCH_COL = [['Factory',null],['R one red','#e4262c'],['White','#efefe9'],['Yellow','#f2c230'],['Blue','#2f6fe0'],['Orange','#f07a1a']];
+const ALC_COL = [['Factory',null],['Black','#19191b'],['Grey','#55575b'],['Red','#7a1518'],['Blue','#1e2c55']];
+const BELT_COL = [['Factory',null],['Red','#c8202a'],['Yellow','#e9b81e'],['Blue','#2457c5'],['Orange','#e56a12']];
+const TRIM = { factory:{ label:'Factory', sub:'As delivered' }, carbon:{ label:'Carbon fibre', sub:'Twill weave, gloss lacquer' }, piano:{ label:'Piano black', sub:'Deep gloss' }, alu:{ label:'Brushed aluminium', sub:'Satin metal' } };
+const STAGES = [['Stock','Factory map'],['Stage 1','ECU remap only'],['Stage 2','Remap, intake, downpipes'],['Stage 3','Bigger turbos, fuel system, full build']];
+const STAGE_GAIN = { turbo:[0, 18, 30, 55], na:[0, 6, 12, 40] };   // typical % gain, confirmed on our dyno
+const BAY_COL = [['Factory',null,0,0],['Gloss black','#0d0d0e',.35,.22],['R one red','#c81e25',.25,.3],['Gold','#c9a24a',.95,.25],['Titanium','#8f949c',.95,.3]];
 
 // Prices, VAT and the WhatsApp number live in js/prices.js
 
@@ -114,7 +123,8 @@ const DRL = [['White 6000K','white','#e8f0ff'],['Ice blue','ice','#9fd4ff'],['Am
    2. STATE
    ===================================================================== */
 const DEFAULT = { car:'ferrari-f8', method:'paint', color:null, colorName:null, finish:'factory', ppf:'none', ceramic:'none',
-  tint:'factory', headSmoke:false, drl:'white', lightsOn:false, tailSmoke:false, rim:0, caliper:0, chromeDelete:false, exhaust:'stock', env:'studio', stripe:'none', stripeCol:0, drop:0 };
+  tint:'factory', headSmoke:false, drl:'white', lightsOn:false, tailSmoke:false, rim:0, caliper:0, chromeDelete:false, exhaust:'stock', env:'studio', stripe:'none', stripeCol:0, drop:0,
+  seat:0, stitch:0, alc:0, belt:0, trim:'factory', stage:0, bay:0 };
 const SHARED = location.hash.startsWith('#b=');
 let S = { ...DEFAULT };
 try { const h = location.hash.slice(1); if (h.startsWith('b=')) S = { ...DEFAULT, ...JSON.parse(decodeURIComponent(atob(h.slice(2)))) }; } catch (e) {}
@@ -287,11 +297,21 @@ const RX = {
   light:   /(light|lamp|lens|headl|taill|(^|[^a-z])led([^a-z]|$)|lightled|faraglass|farol|signal|running|indicator|red_?glass|turning)/i,
   lightNo: /(interior|cockpit|ambil|plate_?light|platelight|wheellight|shift|license)/i,
   chrome:  /(chrome|cromo|silver|alu_ext|metal_?trim)/i,
+  stitch:  /(stitch|stiching)/i,
+  belt:    /(seat_?belt|(^|_)belt)/i,
+  alc:     /alcant/i,
+  seat:    /(leath|interior_?colou?r|colourzone|interiorcolour)/i,
+  trim:    /(carbon_?int|int_?carbon|piano|wood_?tri|amdb11_trim|_int_chrome|interior_alu)/i,
+  trimNo:  /carpaint/i,
+  steer:   /steer/i,
+  engine:  /(engine|turbo|intercool|intake|manifold|engbay|(^|_)motor)/i,
+  engineNo:/(cofre|fender|flare|exhaust|bumper|door|muffler|head|light|lamp|grille|frame)/i,
+  cab:     /(interior|cockpit|(^|_)dash|seat)/i,
   head:    /(head|front|frond|faraglass|lightled)/i,
   tail:    /(tail|red|rear|back|brake)/i,
 };
 function classify(root, def){
-  const parts = { paint:[], glass:[], light:[], rim:[], caliper:[], tire:[], chrome:[] };
+  const parts = { paint:[], glass:[], light:[], rim:[], caliper:[], tire:[], chrome:[], seat:[], stitch:[], alc:[], belt:[], trim:[], steer:[], engine:[], cab:[] };
   const paintSet = new Set(def.paint.filter(p => p[0] !== '/'));
   const paintRx = def.paint.filter(p => p[0] === '/').map(p => new RegExp(p.slice(1, -1), 'i'));
   const over = Object.entries(def.over || {}).map(([k, v]) => [new RegExp('^' + k + '$', 'i'), v]);
@@ -303,12 +323,20 @@ function classify(root, def){
       const ov = over.find(([re]) => re.test(n));
       if (ov){ if (ov[1] !== 'none') parts[ov[1]].push(e); return; }
       if (paintSet.has(n) || paintRx.some(r => r.test(n))) return parts.paint.push(e);
+      if ((RX.engine.test(n) || RX.engine.test(o.name)) && !RX.engineNo.test(o.name) && !RX.engineNo.test(n)) return parts.engine.push(e);
+      if (RX.stitch.test(n)) return parts.stitch.push(e);
+      if (RX.belt.test(n)) return parts.belt.push(e);
+      if (RX.alc.test(n)) return parts.alc.push(e);
+      if (RX.seat.test(n)) return parts.seat.push(e);
+      if (RX.trim.test(n) && !RX.trimNo.test(n)) return parts.trim.push(e);
+      if (RX.steer.test(n)) return parts.steer.push(e);
       if (RX.tire.test(n)) return parts.tire.push(e);
       if (RX.caliper.test(n)) return parts.caliper.push(e);
       if (RX.light.test(n) && !RX.lightNo.test(n)) return parts.light.push(e);
       if (RX.glass.test(n) && !RX.glassNo.test(n)) return parts.glass.push(e);
       if (RX.rim.test(n) && !RX.rimNo.test(n)) return parts.rim.push(e);
       if (RX.chrome.test(n)) return parts.chrome.push(e);
+      if (RX.cab.test(n) && !/light|glass/i.test(n)) return parts.cab.push(e);
     });
   });
   return parts;
@@ -343,6 +371,37 @@ function patchLight(m){
   };
   m.customProgramCacheKey = () => 'r1-light';
 }
+const tintU = () => ({ uTint:{ value:new THREE.Color(1, 1, 1) }, uAmt:{ value:0 } });
+const U_SEAT = tintU(), U_STITCH = tintU(), U_ALC = tintU(), U_BELT = tintU(), U_BAY = { ...tintU(), uMetal:{ value:1 }, uRough:{ value:.3 } };
+// re-colour a textured material but keep its grain: leather, alcantara, stitching, belts
+function patchGrain(m, U, key){
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.fragmentShader = 'uniform vec3 uTint;\nuniform float uAmt;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float gl = dot(diffuseColor.rgb, vec3(.299,.587,.114));
+      diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (.5 + 1.25 * gl), uAmt);`);
+  };
+  m.customProgramCacheKey = () => 'r1-grain-' + key;
+}
+// engine bay: refinish the bright metal pieces, leave black plastics and hoses alone
+function patchBay(m){
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U_BAY);
+    sh.fragmentShader = 'uniform vec3 uTint;\nuniform float uAmt,uMetal,uRough;\nfloat r1Mask = 0.0;\n' +
+      sh.fragmentShader
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          r1Mask = smoothstep(0.1, 0.24, dot(diffuseColor.rgb, vec3(.299,.587,.114))) * uAmt;
+          diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (.65 + .5 * dot(diffuseColor.rgb, vec3(.333))), r1Mask);`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, uRough, r1Mask);')
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, uMetal, r1Mask);');
+  };
+  m.customProgramCacheKey = () => 'r1-bay';
+}
+// X-ray: everything but the engine turns to a glass outline
+const GHOST = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide,
+  uniforms:{ uCol:{ value:new THREE.Color('#bcd2f7') } },
+  vertexShader:'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+  fragmentShader:'uniform vec3 uCol; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.4); gl_FragColor = vec4(uCol, .012 + f * .2); }' });
 function patchRim(m){
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U_RIM);
@@ -419,7 +478,7 @@ async function loadCar(id, { silent = false } = {}){
   U_LIGHT.uFront.value = front;
 
   // build materials: one clone per unique original material per category
-  const map = new Map(); const build = { paint:[], glass:[], light:[], rim:[], rimTex:[], caliper:[], chrome:[] };
+  const map = new Map(); const build = { paint:[], glass:[], light:[], rim:[], rimTex:[], caliper:[], chrome:[], seat:[], stitch:[], alc:[], belt:[], trim:[], engine:[] };
   const cloneFor = (cat, mat) => {
     if (map.has(mat.uuid)) return map.get(mat.uuid);
     let b;
@@ -431,17 +490,22 @@ async function loadCar(id, { silent = false } = {}){
       b.userData.stock = { color:mat.color.clone(), m:mat.metalness, r:mat.roughness, cc:mat.clearcoat ?? .6, ccr:mat.clearcoatRoughness ?? .05 };
     } else {
       b = mat.clone();
-      b.userData.stock = { color:mat.color ? mat.color.clone() : null, m:mat.metalness, r:mat.roughness, op:mat.opacity, tr:mat.transparent };
+      b.userData.stock = { color:mat.color ? mat.color.clone() : null, m:mat.metalness, r:mat.roughness, op:mat.opacity, tr:mat.transparent, map:mat.map || null, cc:mat.clearcoat || 0 };
     }
     b.name = mat.name + '·build';
     if (cat === 'light') patchLight(b);
     if (cat === 'paint') patchPaint(b);
     if (cat === 'rim' && mat.map) patchRim(b);
+    if (cat === 'seat') patchGrain(b, U_SEAT, 'seat');
+    if (cat === 'stitch') patchGrain(b, U_STITCH, 'stitch');
+    if (cat === 'alc') patchGrain(b, U_ALC, 'alc');
+    if (cat === 'belt') patchGrain(b, U_BELT, 'belt');
+    if (cat === 'engine') patchBay(b);
     map.set(mat.uuid, b);
     (cat === 'rim' && mat.map ? build.rimTex : build[cat]).push(b);
     return b;
   };
-  for (const cat of ['paint','glass','light','rim','caliper','chrome']) parts[cat].forEach(e => cloneFor(cat, e.mat));
+  for (const cat of ['paint','glass','light','rim','caliper','chrome','seat','stitch','alc','belt','trim','engine']) parts[cat].forEach(e => cloneFor(cat, e.mat));
   const swapList = [];
   model.traverse(o => {
     if (!o.isMesh) return;
@@ -457,7 +521,10 @@ async function loadCar(id, { silent = false } = {}){
   const WHEELY = /(tire|tyre|rim|wheel|brake|disc|rotor|caliper|calliper|hub|nut|bolt|neumatico|pneu)/i;
   const body = [];
   model.traverse(o => { if (!o.isMesh || keep.has(o)) return; const n = (Array.isArray(o.material) ? o.material[0] : o.material).name || ''; if (WHEELY.test(n)) return; body.push({ o, y:o.position.y, s:new THREE.Vector3().setFromMatrixScale(o.parent.matrixWorld).y || 1 }); });
-  CAR = { def, model, parts, build, front, dims, swapList, body, buildMats:[...map.values()] };
+  // X-ray list: every mesh that is not part of the engine
+  const engMeshes = new Set(parts.engine.map(e => e.mesh));
+  const ghostList = []; if (engMeshes.size) model.traverse(o => { if (o.isMesh && !engMeshes.has(o)) ghostList.push(o); });
+  CAR = { def, model, parts, build, front, dims, swapList, body, ghostList, buildMats:[...map.values()] };
   U_STRIPE.uLen.value = dims.z; U_STRIPE.uW.value = dims.x;
   setMaterials('build');
   setupShadow(dims.x + 2.2, dims.z + 2.4);
@@ -465,6 +532,8 @@ async function loadCar(id, { silent = false } = {}){
   applyBuild();
   return CAR;
 }
+let CARBON_TEX = null;
+function carbonTex(){ if (!CARBON_TEX) CARBON_TEX = canvasTex(64, 64, x => { x.fillStyle = '#0c0d0f'; x.fillRect(0, 0, 64, 64); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++){ x.fillStyle = (i + j) % 2 ? '#2a2c31' : '#17181b'; x.fillRect(i * 16, j * 16, 16, 16); x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(i * 16, j * 16, (i + j) % 2 ? 16 : 4, (i + j) % 2 ? 4 : 16); } }, [8, 8]); return CARBON_TEX; }
 function setMaterials(which){ if (CAR) for (const o of CAR.swapList) o.material = o.userData[which]; }
 
 /* =====================================================================
@@ -518,6 +587,20 @@ function applyBuild(){
   // stripes
   U_STRIPE.uStripe.value = { none:0, twin:1, single:2, side:3 }[S.stripe] || 0;
   U_STRIPE.uStripeCol.value.set(STRIPE_COL[S.stripeCol][1]);
+  // interior
+  const tint = (U, list, i) => { U.uAmt.value = list[i][1] ? 1 : 0; if (list[i][1]) U.uTint.value.set(list[i][1]); };
+  tint(U_SEAT, SEAT_COL, S.seat); tint(U_STITCH, STITCH_COL, S.stitch); tint(U_ALC, ALC_COL, S.alc); tint(U_BELT, BELT_COL, S.belt);
+  for (const m of B.trim){
+    const st = m.userData.stock;
+    if (S.trim === 'factory'){ m.map = st.map; if (st.color) m.color.copy(st.color); m.metalness = st.m; m.roughness = st.r; }
+    else if (S.trim === 'carbon'){ m.map = carbonTex(); m.color.set('#ffffff'); m.metalness = .3; m.roughness = .22; }
+    else if (S.trim === 'piano'){ m.map = null; m.color.set('#050506'); m.metalness = .1; m.roughness = .06; }
+    else { m.map = null; m.color.set('#a3a6ab'); m.metalness = .92; m.roughness = .34; }
+    m.needsUpdate = true;
+  }
+  // engine bay finish
+  const bay = BAY_COL[S.bay]; U_BAY.uAmt.value = bay[1] ? 1 : 0;
+  if (bay[1]){ U_BAY.uTint.value.set(bay[1]); U_BAY.uMetal.value = bay[2]; U_BAY.uRough.value = bay[3]; }
   // ride height
   const d = DROP[S.drop][1];
   if (CAR.lastDrop !== d){ for (const b of CAR.body) b.o.position.y = b.y - d / b.s; CAR.model.updateMatrixWorld(true); CAR.lastDrop = d; if (window.__ready) bakeShadow(); }
@@ -659,11 +742,45 @@ $('#home').onclick = e => { e.preventDefault(); if (inApp) exitApp(); else scrol
 /* =====================================================================
    7. CAMERA VIEWS
    ===================================================================== */
-const VIEWS = { front:'Front ¾', side:'Side', rear:'Rear ¾', wheel:'Wheel', top:'Top' };
+const VIEWS = { front:'Front ¾', side:'Side', rear:'Rear ¾', wheel:'Wheel', top:'Top', cabin:'Cabin', engine:'Engine' };
 let viewAnim = null, curView = 'front';
+function hasCabin(){ return !!CAR && (CAR.parts.seat.length + CAR.parts.steer.length + CAR.parts.belt.length + CAR.parts.stitch.length + CAR.parts.alc.length + CAR.parts.cab.length) > 0; }
+function hasEngine(){ return !!CAR && CAR.parts.engine.length > 0; }
+function cabinPose(){
+  const f = CAR.front, W = CAR.dims.x, H = CAR.dims.y;
+  CAR.model.updateMatrixWorld(true);
+  const swList = [...CAR.parts.steer, ...[...CAR.parts.alc, ...CAR.parts.seat].filter(e => /((^|_)sw_|steer|wheel)/i.test(e.mat.name))];
+  const sw = swList.length ? boxOf(swList) : null;
+  const seats = [...CAR.parts.seat, ...CAR.parts.belt, ...CAR.parts.stitch, ...CAR.parts.alc];
+  const cab = boxOf(seats.length ? seats : CAR.parts.cab);
+  let eye;
+  if (sw && !sw.isEmpty()){
+    const c = sw.getCenter(new THREE.Vector3());
+    // driver on the left (UAE cars are left-hand drive): use the wheel's own side
+    eye = new THREE.Vector3(c.x, c.y + .2, c.z - f * .62);
+  } else {
+    const P = CAR.parts, x = f * W * .165;
+    const st = P.stitch.length ? boxOf(P.stitch) : P.seat.length ? boxOf(P.seat) : null;
+    if (st){ const front = f > 0 ? st.max.z : st.min.z; eye = new THREE.Vector3(x, st.max.y - .12, front - f * 1.08); }
+    else { const rear = f > 0 ? cab.min.z : cab.max.z; eye = new THREE.Vector3(x, cab.max.y - .25, rear + f * .55); }
+  }
+  eye.y = Math.min(eye.y, H - .12);
+  return [eye, eye.clone().add(new THREE.Vector3(0, -.035, f * .1))];
+}
+function enginePose(){
+  const f = CAR.front, L = CAR.dims.z;
+  CAR.model.updateMatrixWorld(true);
+  // ignore long pipes (intercooler runs) so the camera finds the engine itself
+  const core = CAR.parts.engine.filter(e => new THREE.Box3().setFromObject(e.mesh).getSize(new THREE.Vector3()).z < L * .45);
+  const b = boxOf(core.length ? core : CAR.parts.engine), c = b.getCenter(new THREE.Vector3());
+  const out = Math.sign(c.z) || -f;            // look from the end of the car the engine sits in
+  return [new THREE.Vector3(2.4, Math.max(b.max.y, 1) + 1.9, c.z + out * 3.4), c];
+}
 function viewPose(k){
   const f = CAR.front, L = CAR.dims.z, W = CAR.dims.x, H = CAR.dims.y;
   const s = L / 4.6;
+  if (k === 'cabin') return cabinPose();
+  if (k === 'engine') return enginePose();
   switch (k){
     case 'side':  return [new THREE.Vector3(9.6 * s, 1.1, 0), new THREE.Vector3(0, H * .42, 0)];
     case 'rear':  return [new THREE.Vector3(-4.4 * s, 1.55, -f * 6.3 * s), new THREE.Vector3(0, H * .45, 0)];
@@ -680,11 +797,21 @@ function fitFactor(){
   const f = Math.max((focal / freeW) / 1.677, (focal / freeH) / 1.744 * .9) * (desk ? 1 : 1.18);
   return Math.min(Math.max(f, .8), 4.5);
 }
+function setCabinCam(on){
+  document.body.classList.toggle('incabin', on);
+  controls.minDistance = on ? .01 : 3.2; controls.maxDistance = on ? .5 : 22;
+  controls.maxPolarAngle = on ? Math.PI * .78 : Math.PI * .485; controls.minPolarAngle = on ? Math.PI * .28 : 0;
+  controls.enableZoom = !on; controls.rotateSpeed = on ? -.35 : 1;
+  camera.fov = on ? 64 : 32; camera.near = on ? .02 : .1; camera.updateProjectionMatrix();
+}
 function goView(k, instant = false){
-  if (!CAR) return; curView = k;
+  if (!CAR) return;
+  if (k === 'cabin' && !hasCabin()) k = 'front';
+  if (k === 'engine' && !hasEngine()) k = 'rear';
+  curView = k; setCabinCam(k === 'cabin');
   const [p, t] = viewPose(k);
   // portrait screens see less width: step back so the whole car fits
-  const back = fitFactor();
+  const back = k === 'cabin' ? 1 : k === 'engine' ? Math.min(fitFactor(), 1.6) : fitFactor();
   p.sub(t).multiplyScalar(back).add(t);
   if (instant || reduce){ camera.position.copy(p); controls.target.copy(t); controls.update(); viewAnim = null; }
   else viewAnim = { p0:camera.position.clone(), t0:controls.target.clone(), p, t, s:performance.now(), d:1100 };
@@ -799,7 +926,13 @@ addEventListener('keyup', e => { if (e.code === 'Space') holdRev(false); });
 /* =====================================================================
    9. PANEL UI
    ===================================================================== */
-const STEPS = [['car','Car'],['colour','Colour'],['protect','Protect'],['glass','Glass'],['lights','Lights'],['wheels','Wheels'],['exhaust','Exhaust']];
+const DEPTS = [['ext','Exterior',['car','colour','protect','glass','lights','wheels']],['int','Interior',['seats','cabin']],['eng','Engine',['tune','bay','exhaust']]];
+const STEP_LABEL = { car:'Car', colour:'Colour', protect:'Protect', glass:'Glass', lights:'Lights', wheels:'Wheels', seats:'Seats', cabin:'Cabin', tune:'Tune', bay:'Engine bay', exhaust:'Exhaust' };
+const STEPS = DEPTS.flatMap(d => d[2].map(k => [k, STEP_LABEL[k]]));
+const deptOf = k => (DEPTS.find(d => d[2].includes(k)) || DEPTS[0])[0];
+const lastIn = { ext:'car', int:'seats', eng:'tune' };
+let xray = true;
+const xrayOn = () => inApp && xray && hasEngine() && deptOf(step) === 'eng' && step !== 'exhaust';
 let step = 'car', brandFilter = null;
 const visited = new Set(['car']);
 const STEP_ICON = {
@@ -809,6 +942,10 @@ const STEP_ICON = {
   glass:'<path d="M3.5 16 6.8 7.5h10.4L20.5 16Z"/><path d="M9 10.5 7.6 14M12.6 9.5l-1.8 4.6"/>',
   lights:'<path d="M14 7a5 5 0 0 1 0 10h-1.5V7Z"/><path d="M9.5 8.5H4M9.5 12H3.5M9.5 15.5H4"/>',
   wheels:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 3.5v6M12 14.6v5.9M3.5 12h6M14.6 12h5.9"/>',
+  seats:'<path d="M8 3.5h3.2a2 2 0 0 1 2 2.2l-.8 7.3H8.6a2.6 2.6 0 0 1-2.6-2.7l.1-4.8A2 2 0 0 1 8 3.5Z"/><path d="M12.4 13h4.6a2 2 0 0 1 2 2v1.5H7.2M8 16.5 6.8 20.5M16.5 16.5l1 4"/>',
+  cabin:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.7 10.6h6.1M14.2 10.6h6.1M12 14.2v6.3"/>',
+  tune:'<path d="M3.8 16.5a8.2 8.2 0 1 1 16.4 0"/><path d="m12 16.5 4.2-5.2"/><path d="M6.2 11.2l1.2.9M12 6.9v1.5M17.8 11.2l-1.2.9"/>',
+  bay:'<path d="M5 8.5h9.5l2 2h2.8v6.5h-2.8l-2 2H8.2L5 15.8Z"/><path d="M8.5 8.5V5.8h5v2.7M2.6 11.2v4"/>',
   exhaust:'<path d="M3 9.5h9.5a3.5 3.5 0 0 1 0 7H3Z"/><path d="M18.5 8.5c1.4-.8 1.4-2.6 0-3.5M21 10c2-1.8 2-4.8 0-6.6"/>',
 };
 function placeLens(instant){
@@ -818,22 +955,47 @@ function placeLens(instant){
   lens.style.width = cur.offsetWidth + 'px'; lens.style.transform = `translateX(${cur.offsetLeft}px)`;
   if (instant) requestAnimationFrame(() => lens.style.transition = '');
 }
+function goStep(k){
+  const d0 = deptOf(step); step = k; visited.add(step); lastIn[deptOf(k)] = k;
+  renderDepts(); renderSteps(); renderPane(); onStepCamera(d0 !== deptOf(k)); document.body.classList.toggle('xray', xrayOn()); wake(1200);
+}
+function placeDLens(instant){
+  const box = $('#depts'), lens = box && box.querySelector('.lens'), cur = box && box.querySelector('[aria-selected="true"]');
+  if (!lens || !cur) return;
+  if (instant) lens.style.transition = 'none';
+  lens.style.width = cur.offsetWidth + 'px'; lens.style.transform = `translateX(${cur.offsetLeft}px)`;
+  if (instant) requestAnimationFrame(() => lens.style.transition = '');
+}
+function renderDepts(){
+  const box = $('#depts'); if (!box) return;
+  const first = !box.querySelector('.lens'), d = deptOf(step);
+  if (first) box.innerHTML = '<i class="lens" aria-hidden="true"></i>' + DEPTS.map(([k, l]) => `<button role="tab" type="button" data-dept="${k}">${l}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.dept === d)); b.onclick = () => { if (b.dataset.dept !== deptOf(step)) goStep(lastIn[b.dataset.dept]); }; });
+  placeDLens(first);
+}
 function renderSteps(){
-  const box = $('#steps'), first = !box.querySelector('.lens');
-  if (first) box.innerHTML = '<i class="lens" aria-hidden="true"></i>' + STEPS.map(([k, l], i) => `<button role="tab" type="button" data-step="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STEP_ICON[k]}</svg><span>${String(i + 1).padStart(2, '0')}</span>${l}</button>`).join('');
+  const box = $('#steps'), dept = deptOf(step), first = box.dataset.dept !== dept;
+  const LIST = DEPTS.find(d => d[0] === dept)[2].map(k => [k, STEP_LABEL[k]]);
+  box.dataset.dept = dept; box.style.setProperty('--n', LIST.length);
+  if (first){ box.innerHTML = '<i class="lens" aria-hidden="true"></i>' + LIST.map(([k, l], i) => `<button role="tab" type="button" data-step="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STEP_ICON[k]}</svg><span>${String(i + 1).padStart(2, '0')}</span>${l}</button>`).join(''); box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
   box.querySelectorAll('button').forEach(b => { const k = b.dataset.step; b.setAttribute('aria-selected', String(k === step)); b.classList.toggle('done', visited.has(k));
-    b.onclick = () => { if (step === k) return; step = k; visited.add(step); renderSteps(); renderPane(); onStepCamera(); }; });
+    b.onclick = () => { if (step !== k) goStep(k); }; });
   placeLens(first);
   const cur = box.querySelector('[aria-selected="true"]'); if (cur && box.scrollWidth > box.clientWidth) cur.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' });
 }
-addEventListener('resize', () => placeLens(true));
-function onStepCamera(){ const map = { wheels:'wheel', lights:'front', glass:'side', exhaust:'rear' }; if (map[step]) goView(map[step]); }
+addEventListener('resize', () => { placeLens(true); placeDLens(true); });
+function onStepCamera(deptChanged){
+  const map = { wheels:'wheel', lights:'front', glass:'side', exhaust:'rear', seats:'cabin', cabin:'cabin', tune:'engine', bay:'engine' };
+  const v = map[step] || ((curView === 'cabin' || curView === 'engine' || deptChanged) ? 'front' : null);
+  if (v) goView(v);
+}
 const opt = (k, v, label, sub = '', extra = '') => `<button class="opt ${extra}" type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k]) === String(v)}">${label}${sub ? ` <small>${sub}</small>` : ''}</button>`;
 const wide = (k, v, label, sub, price, extra = '') => `<button class="opt wide ${extra}" type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k]) === String(v)}"><span class="t"><span>${label}</span><span>${sub}</span></span><span class="p">${price}</span></button>`;
 const priceTag = v => v ? '+ ' + fmt(Math.round(v * CAT[carDef().cat].mult / 50) * 50) : 'Included';
 function navRow(){
   const i = STEPS.findIndex(s => s[0] === step);
-  return `<div class="nextrow">${i > 0 ? `<button class="btn" type="button" data-go="${STEPS[i - 1][0]}">← ${STEPS[i - 1][1]}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn solid" type="button" data-go="${STEPS[i + 1][0]}">${STEPS[i + 1][1]} →</button>` : `<button class="btn solid" type="button" data-calc>Calculate my cost →</button>`}</div>`;
+  const lab = j => deptOf(STEPS[j][0]) !== deptOf(step) ? DEPTS.find(d => d[0] === deptOf(STEPS[j][0]))[1] : STEPS[j][1];
+  return `<div class="nextrow">${i > 0 ? `<button class="btn" type="button" data-go="${STEPS[i - 1][0]}">← ${lab(i - 1)}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn solid" type="button" data-go="${STEPS[i + 1][0]}">${lab(i + 1)} →</button>` : `<button class="btn solid" type="button" data-calc>Calculate my cost →</button>`}</div>`;
 }
 function renderPane(){
   const c = carDef(), P = CAR ? CAR.parts : null, B = CAR ? CAR.build : null;
@@ -896,6 +1058,38 @@ function renderPane(){
       ${calOK ? `<div class="grp"><div class="mono">Calipers <em>${CALIPERS[S.caliper][0]}</em></div><div class="opts">${CALIPERS.map((r, i) => opt('caliper', i, r[0])).join('')}</div></div>` : ''}
       ${chrOK ? `<div class="grp"><div class="mono">Chrome delete</div><div class="opts">${wide('chromeDelete', false, 'Keep chrome', 'Factory trim', 'Included')}${wide('chromeDelete', true, 'Gloss black trim', 'Chrome wrapped in black', priceTag(PRICES.chromeDelete))}</div></div>` : ''}`;
   }
+  const swatch = (k, list, i) => i === 0
+    ? `<button class="factory" type="button" data-k="${k}" data-v="0" aria-pressed="${S[k] === 0}" aria-label="Factory"><span>OEM</span></button>`
+    : `<button type="button" style="--c:${list[i][1]}" data-k="${k}" data-v="${i}" aria-pressed="${S[k] === i}" aria-label="${list[i][0]}" title="${list[i][0]}"></button>`;
+  const swatches = (k, list, label) => `<div class="grp"><div class="mono">${label} <em>${list[S[k]][0]}</em></div><div class="sw" role="group" aria-label="${label}">${list.map((_, i) => swatch(k, list, i)).join('')}</div></div>`;
+  const deptHead = (kick, title, lede) => `<div class="dhead"><span class="kick">${kick}</span><h2>${title}</h2></div><p class="lede">${lede}</p>`;
+  if (step === 'seats'){
+    const ok = P.seat.length || P.stitch.length || P.belt.length;
+    h = deptHead('Interior · 01', 'Seats', 'Re-trimmed in Nappa leather with contrast stitching. The camera is in the driver\'s seat: drag to look around.') +
+      (ok ? `${P.seat.length ? swatches('seat', SEAT_COL, 'Leather') : ''}
+      ${P.stitch.length ? swatches('stitch', STITCH_COL, 'Stitching') : ''}
+      ${P.belt.length ? swatches('belt', BELT_COL, 'Seat belts') : ''}
+      <p class="note">${[P.seat.length && 'Leather ' + priceTag(PRICES.seat).toLowerCase(), P.stitch.length && 'stitching ' + priceTag(PRICES.stitch).toLowerCase(), P.belt.length && 'belts ' + priceTag(PRICES.belt).toLowerCase()].filter(Boolean).join(' · ')}</p>`
+      : '<p class="na">This model\'s seats aren\'t mapped yet. We quote a re-trim at inspection.</p>');
+  }
+  if (step === 'cabin'){
+    h = deptHead('Interior · 02', 'Cabin', 'Alcantara on the wheel and headlining, and the trim around the dash and doors.') +
+      `${P.alc.length ? swatches('alc', ALC_COL, 'Alcantara') : ''}
+      ${P.trim.length ? `<div class="grp"><div class="mono">Trim <em>${TRIM[S.trim].label}</em></div><div class="opts">${Object.entries(TRIM).map(([k, t]) => wide('trim', k, t.label, t.sub, k === 'factory' ? 'Included' : priceTag(PRICES.trim[k]))).join('')}</div></div>` : ''}
+      ${!P.alc.length && !P.trim.length ? '<p class="na">Cabin trim isn\'t mapped on this model yet. We quote it at inspection.</p>' : ''}`;
+  }
+  if (step === 'tune'){
+    const e = c.engine, g = STAGE_GAIN[e.turbo ? 'turbo' : 'na'];
+    h = deptHead('Engine · 01', 'Tune', e.electric ? 'Electric drive has no ECU map we change. Ask us about software and cooling upgrades.' : `ECU calibration for the ${e.label}, written on our rolling road. Gains are typical; your dyno sheet confirms them.`) +
+      (e.electric ? '' : `<div class="grp"><div class="mono">Stage <em>${STAGES[S.stage][0]}</em></div><div class="opts">${STAGES.map((s, i) => wide('stage', i, s[0] + (i ? ` <i class="gain">+${g[i]}%</i>` : ''), i === 3 && !e.turbo ? 'Forced induction conversion' : s[1], i ? priceTag(PRICES.stage[i]) : 'Included', i === 3 ? 'warn' : '')).join('')}</div></div>
+      <div class="pbar" aria-hidden="true"><span class="mono">Power</span><div><i style="width:${Math.round(100 / (1 + g[3] / 100))}%"></i><b style="width:${Math.round(100 * (1 + g[S.stage] / 100) / (1 + g[3] / 100))}%"></b></div><span class="mono">${g[S.stage] ? '+' + g[S.stage] + '%' : 'Stock'}</span></div>`) +
+      (hasEngine() ? `<div class="grp"><div class="mono">View</div><div class="opts"><button class="opt" type="button" data-xray="1" aria-pressed="${xray}">X-ray body</button><button class="opt" type="button" data-xray="0" aria-pressed="${!xray}">Solid body</button></div></div>` : (e.electric ? '' : '<p class="na">The engine isn\'t modelled on this car. Tuning still applies.</p>'));
+  }
+  if (step === 'bay'){
+    h = deptHead('Engine · 02', 'Engine bay', 'Covers, turbo housings and intake pieces refinished in heat-proof ceramic coating.') +
+      (hasEngine() ? swatches('bay', BAY_COL.map(b => [b[0], b[1]]), 'Finish') + `<div class="grp"><div class="mono">View</div><div class="opts"><button class="opt" type="button" data-xray="1" aria-pressed="${xray}">X-ray body</button><button class="opt" type="button" data-xray="0" aria-pressed="${!xray}">Solid body</button></div></div>`
+        : '<p class="na">The engine isn\'t modelled on this car. We quote bay detailing at inspection.</p>');
+  }
   if (step === 'exhaust'){
     const e = c.engine;
     h = `<h2>Exhaust</h2><p class="lede">${e.electric ? 'This car is electric, so there\'s no exhaust to change. You can still hear the motors.' : `Hear the ${e.label} on each system. Turn your sound up, start the engine and hold to rev.`}</p>
@@ -926,7 +1120,8 @@ function bindPane(){
   if (cc) cc.onchange = () => renderPane();
   pane.querySelectorAll('[data-brand]').forEach(b => b.onclick = () => { brandFilter = b.dataset.brand || null; renderPane(); });
   pane.querySelectorAll('[data-car]').forEach(b => b.onclick = () => switchCar(b.dataset.car));
-  pane.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { step = b.dataset.go; visited.add(step); renderSteps(); renderPane(); onStepCamera(); $('#pane').scrollTop = 0; });
+  pane.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { goStep(b.dataset.go); $('#pane').scrollTop = 0; });
+  pane.querySelectorAll('[data-xray]').forEach(b => b.onclick = () => { xray = b.dataset.xray === '1'; document.body.classList.toggle('xray', xrayOn()); renderPane(); wake(800); });
   pane.querySelectorAll('[data-calc]').forEach(b => b.onclick = openEstimate);
   bindColourCode();
   const se = $('#startEng'); if (se) se.onclick = startEngine;
@@ -949,7 +1144,7 @@ function updateCarLabel(){ const c = carDef(); $('#clBrand').textContent = c.bra
 
 /* tools */
 function renderTools(){
-  $('#views').innerHTML = Object.entries(VIEWS).map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${curView === k}">${l}</button>`).join('');
+  $('#views').innerHTML = Object.entries(VIEWS).filter(([k]) => (k !== 'cabin' || hasCabin()) && (k !== 'engine' || hasEngine())).map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${curView === k}">${l}</button>`).join('');
   $('#views').querySelectorAll('button').forEach(b => b.onclick = () => goView(b.dataset.view));
   $('#envs').innerHTML = Object.entries(ENVS).map(([k, e]) => `<button type="button" data-env="${k}" aria-pressed="${S.env === k}">${e.label}</button>`).join('');
   $('#envs').querySelectorAll('button').forEach(b => b.onclick = async () => { await setEnv(b.dataset.env); bakeShadow(); saveHash(); });
@@ -994,6 +1189,13 @@ function estimate(){
   if (S.drop) L.push({ k:'Lowering', d:`${DROP[S.drop][0]} · ${DROP[S.drop][2]}`, v:PRICES.drop[S.drop] });
   if (!c.engine.electric && S.exhaust !== 'stock') L.push({ k:'Exhaust', d:EXH[S.exhaust].label + (S.exhaust === 'race' ? ', track use only' : ''), v:PRICES.exhaust[S.exhaust] });
   if (!c.engine.electric && S.tip && S.tip !== 'stock') L.push({ k:'Exhaust tips', d:`${TIPS[S.tip].label}, ${TIP_FIN[S.tipFin].toLowerCase()}`, v:PRICES.tips[S.tip] + PRICES.tipFinish[S.tipFin] });
+  if (S.seat) L.push({ k:'Leather re-trim', d:`${SEAT_COL[S.seat][0]} Nappa, front and rear seats`, v:PRICES.seat });
+  if (S.stitch) L.push({ k:'Contrast stitching', d:STITCH_COL[S.stitch][0], v:PRICES.stitch });
+  if (S.belt) L.push({ k:'Coloured seat belts', d:BELT_COL[S.belt][0], v:PRICES.belt });
+  if (S.alc) L.push({ k:'Alcantara', d:`${ALC_COL[S.alc][0]}, wheel and headlining`, v:PRICES.alcantara });
+  if (S.trim !== 'factory') L.push({ k:'Cabin trim', d:TRIM[S.trim].label, v:PRICES.trim[S.trim] });
+  if (!c.engine.electric && S.stage) L.push({ k:'ECU tune', d:`${STAGES[S.stage][0]} · ${STAGES[S.stage][1]}`, v:PRICES.stage[S.stage] });
+  if (S.bay) L.push({ k:'Engine bay finish', d:`${BAY_COL[S.bay][0]} ceramic`, v:PRICES.bay });
   L.forEach(l => l.v = Math.round(l.v * mult / 50) * 50);
   const sub = L.reduce((a, l) => a + l.v, 0), vat = Math.round(sub * VAT);
   return { L, sub, vat, total:sub + vat, mult, c };
@@ -1273,7 +1475,7 @@ function openPop(k, keep){
   pop.classList.add('on');
   pop.querySelector('.hp-x').onclick = closePop;
   pop.querySelector('[data-a=zoom]').onclick = () => zoomTo(k);
-  pop.querySelector('[data-a=edit]').onclick = () => { step = h.step; visited.add(step); renderSteps(); renderPane(); onStepCamera(); zoomed = false; document.body.classList.remove('zoomed'); closePop(); };
+  pop.querySelector('[data-a=edit]').onclick = () => { goStep(h.step); zoomed = false; document.body.classList.remove('zoomed'); closePop(); };
   const hb = pop.querySelector('[data-a=hold]');
   const on = v => { partStock(k, v); hb.classList.toggle('down', v); hb.textContent = v ? 'Showing before' : 'Hold: before'; };
   hb.onpointerdown = e => { e.preventDefault(); hb.setPointerCapture(e.pointerId); on(true); };
@@ -1351,6 +1553,12 @@ function tipsHTML(){
    11. RENDER LOOP
    ===================================================================== */
 function render(){
+  const xr = CAR && xrayOn();
+  if (xr) for (const o of CAR.ghostList){ o.userData.pre = o.material; o.material = GHOST; }
+  renderInner();
+  if (xr) for (const o of CAR.ghostList) o.material = o.userData.pre;
+}
+function renderInner(){
   if (inApp && compare && CAR){
     const w = innerWidth, h = innerHeight, x = Math.round(splitX * w);
     renderer.setScissorTest(true);
@@ -1381,7 +1589,7 @@ function frame(){
   else if (!sharp){ sharp = true; renderer.setPixelRatio(PR_REST); render(); if (inApp) hotsTick(); }
   requestAnimationFrame(frame);
 }
-function renderAll(){ renderSteps(); renderPane(); renderTools(); updateCarLabel(); updateTotals(); }
+function renderAll(){ renderDepts(); renderSteps(); renderPane(); renderTools(); updateCarLabel(); updateTotals(); }
 function fitCamera(){
   camera.aspect = innerWidth / innerHeight;
   if (inApp){
@@ -1416,7 +1624,7 @@ addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); fi
   window.__ready = true;
   frame();
   if (SHARED || DEEP){ /* shared builds and website deep links open straight in the studio */ introT = introP = 1; enterApp();
-    if (DEEP_STEP && STEPS.some(x => x[0] === DEEP_STEP)){ step = DEEP_STEP; visited.add(step); renderSteps(); renderPane(); onStepCamera(); }
+    if (DEEP_STEP && STEPS.some(x => x[0] === DEEP_STEP)) goStep(DEEP_STEP);
     else if (S.color){ step = 'colour'; visited.add(step); renderSteps(); renderPane(); } }
 })();
-window.__dbg = { THREE, camera, controls, renderer, wake, probe:(fx) => { const f = CAR.front, W = CAR.dims.x, L = CAR.dims.z, out = []; for (let y = .14; y < .9; y += .04){ const h = hitDist(new THREE.Vector3(fx * W / 2, y, -f * (L / 2 + 2)), new THREE.Vector3(0, 0, f)); out.push(y.toFixed(2) + ':' + (h ? (f * (h.point.z + f * L / 2)).toFixed(2) : '-')); } return out.join(' '); }, get S(){ return S; }, get CAR(){ return CAR; }, enterApp:() => enterApp(), goView, setEnv, bakeShadow, setStep:s => { step = s; visited.add(s); renderSteps(); renderPane(); }, applyBuild, estimate, switchCar, openEstimate, openBooking };
+window.__dbg = { THREE, camera, controls, renderer, wake, probe:(fx) => { const f = CAR.front, W = CAR.dims.x, L = CAR.dims.z, out = []; for (let y = .14; y < .9; y += .04){ const h = hitDist(new THREE.Vector3(fx * W / 2, y, -f * (L / 2 + 2)), new THREE.Vector3(0, 0, f)); out.push(y.toFixed(2) + ':' + (h ? (f * (h.point.z + f * L / 2)).toFixed(2) : '-')); } return out.join(' '); }, get S(){ return S; }, get CAR(){ return CAR; }, enterApp:() => enterApp(), goView, setEnv, bakeShadow, setStep:s => goStep(s), applyBuild, estimate, switchCar, openEstimate, openBooking };

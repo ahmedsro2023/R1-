@@ -37,4 +37,13 @@ export const PRICES = {
   // exhaust tips (shape), plus an extra for special finishes
   tips:{ stock:0, dual:1800, quad:2400, oval:2200, center:2600 },
   tipFinish:{ chrome:0, black:300, titanium:600, carbon:900 },
+  // interior
+  seat:14500,                              // Nappa re-trim, front and rear seats
+  stitch:2800,                             // contrast stitching
+  belt:1900,                               // coloured seat belts
+  alcantara:4800,                          // wheel and headlining
+  trim:{ factory:0, carbon:7500, piano:3800, alu:4200 },
+  // engine
+  stage:[0, 3500, 8500, 22000],            // ECU tune: stock, stage 1, 2, 3
+  bay:2600,                                // engine bay ceramic refinish
 };
