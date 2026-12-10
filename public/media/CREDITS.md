@@ -12,3 +12,5 @@ Clips were cut, colour-graded and re-encoded for the web.
 | Performance card | 65 |
 | Performance background | 50 |
 | Inside the bay | 47834, 47586, 47831 |
+
+| Every system still | 66 (frame at 11s) |

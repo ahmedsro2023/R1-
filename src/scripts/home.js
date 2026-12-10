@@ -116,3 +116,27 @@ const vio = new IntersectionObserver(es => es.forEach(e => {
 $$('video[data-src]').forEach(v => vio.observe(v));
 
 addEventListener('load', () => ScrollTrigger.refresh());
+
+/* ---------- every system: scroll walks round the car ---------- */
+const sys = $('#systems');
+if (sys) {
+  const pts = $$('.sys-pt', sys), items = $$('.sys-item', sys), frame = $('#sysFrame'), bar = $('#sysBar');
+  const n = pts.length; let cur = -1;
+  const set = i => {
+    if (i === cur) return; cur = i;
+    pts.forEach((p, j) => { p.classList.toggle('on', j === i); p.setAttribute('aria-pressed', String(j === i)); });
+    items.forEach((p, j) => p.classList.toggle('on', j === i));
+    if (!reduce && pts[i]) { frame.style.transformOrigin = `${pts[i].style.left} ${pts[i].style.top}`; frame.classList.add('zoom'); }
+  };
+  set(0);
+  ScrollTrigger.create({
+    trigger: sys, start: 'top top', end: 'bottom bottom',
+    onUpdate: st => { set(Math.min(n - 1, Math.floor(st.progress * n))); if (bar) bar.style.transform = `scaleX(${st.progress})`; },
+  });
+  // tapping a point jumps the scroll to that system
+  pts.forEach((p, i) => p.addEventListener('click', () => {
+    const top = sys.getBoundingClientRect().top + scrollY, span = sys.offsetHeight - innerHeight;
+    const y = top + span * (i + .5) / n;
+    if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1.1 }); else scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+  }));
+}
