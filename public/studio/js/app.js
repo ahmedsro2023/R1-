@@ -802,10 +802,31 @@ addEventListener('keyup', e => { if (e.code === 'Space') holdRev(false); });
 const STEPS = [['car','Car'],['colour','Colour'],['protect','Protect'],['glass','Glass'],['lights','Lights'],['wheels','Wheels'],['exhaust','Exhaust']];
 let step = 'car', brandFilter = null;
 const visited = new Set(['car']);
-function renderSteps(){
-  $('#steps').innerHTML = STEPS.map(([k, l], i) => `<button role="tab" type="button" data-step="${k}" aria-selected="${k === step}" class="${visited.has(k) ? 'done' : ''}"><span>${String(i + 1).padStart(2, '0')}</span>${l}</button>`).join('');
-  $('#steps').querySelectorAll('button').forEach(b => b.onclick = () => { step = b.dataset.step; visited.add(step); renderSteps(); renderPane(); onStepCamera(); });
+const STEP_ICON = {
+  car:'<path d="M3 14l2-5.2A3 3 0 0 1 7.8 7h8.4a3 3 0 0 1 2.8 1.8L21 14v3.5a.5.5 0 0 1-.5.5H19a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H3.5a.5.5 0 0 1-.5-.5Z"/><path d="M3.5 14h17"/>',
+  colour:'<path d="M12 3.5s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5Z"/><path d="M9.2 15.2a3 3 0 0 0 2.3 2.3"/>',
+  protect:'<path d="M12 3l7 2.8v5.7c0 4.4-3 7.6-7 9.5-4-1.9-7-5.1-7-9.5V5.8Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>',
+  glass:'<path d="M3.5 16 6.8 7.5h10.4L20.5 16Z"/><path d="M9 10.5 7.6 14M12.6 9.5l-1.8 4.6"/>',
+  lights:'<path d="M14 7a5 5 0 0 1 0 10h-1.5V7Z"/><path d="M9.5 8.5H4M9.5 12H3.5M9.5 15.5H4"/>',
+  wheels:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 3.5v6M12 14.6v5.9M3.5 12h6M14.6 12h5.9"/>',
+  exhaust:'<path d="M3 9.5h9.5a3.5 3.5 0 0 1 0 7H3Z"/><path d="M18.5 8.5c1.4-.8 1.4-2.6 0-3.5M21 10c2-1.8 2-4.8 0-6.6"/>',
+};
+function placeLens(instant){
+  const box = $('#steps'), lens = box && box.querySelector('.lens'), cur = box && box.querySelector('[aria-selected="true"]');
+  if (!lens || !cur) return;
+  if (instant) lens.style.transition = 'none';
+  lens.style.width = cur.offsetWidth + 'px'; lens.style.transform = `translateX(${cur.offsetLeft}px)`;
+  if (instant) requestAnimationFrame(() => lens.style.transition = '');
 }
+function renderSteps(){
+  const box = $('#steps'), first = !box.querySelector('.lens');
+  if (first) box.innerHTML = '<i class="lens" aria-hidden="true"></i>' + STEPS.map(([k, l], i) => `<button role="tab" type="button" data-step="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STEP_ICON[k]}</svg><span>${String(i + 1).padStart(2, '0')}</span>${l}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => { const k = b.dataset.step; b.setAttribute('aria-selected', String(k === step)); b.classList.toggle('done', visited.has(k));
+    b.onclick = () => { if (step === k) return; step = k; visited.add(step); renderSteps(); renderPane(); onStepCamera(); }; });
+  placeLens(first);
+  const cur = box.querySelector('[aria-selected="true"]'); if (cur && box.scrollWidth > box.clientWidth) cur.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' });
+}
+addEventListener('resize', () => placeLens(true));
 function onStepCamera(){ const map = { wheels:'wheel', lights:'front', glass:'side', exhaust:'rear' }; if (map[step]) goView(map[step]); }
 const opt = (k, v, label, sub = '', extra = '') => `<button class="opt ${extra}" type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k]) === String(v)}">${label}${sub ? ` <small>${sub}</small>` : ''}</button>`;
 const wide = (k, v, label, sub, price, extra = '') => `<button class="opt wide ${extra}" type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k]) === String(v)}"><span class="t"><span>${label}</span><span>${sub}</span></span><span class="p">${price}</span></button>`;
@@ -885,7 +906,9 @@ function renderPane(){
       ${AUD.on ? `<button class="rev" id="revBtn" type="button">Hold to rev · or hold space</button><div class="nextrow"><button class="btn" type="button" id="stopBtn">Stop engine</button><span></span></div>`
                : `<button class="rev" id="startEng" type="button">Start engine</button>`}`;
   }
-  $('#pane').innerHTML = h + '<div style="height:20px"></div>' + navRow();
+  const pane = $('#pane'), changed = pane.dataset.step !== step;
+  pane.innerHTML = h + '<div style="height:20px"></div>' + navRow();
+  if (changed){ pane.dataset.step = step; pane.scrollTop = 0; pane.classList.remove('enter'); void pane.offsetWidth; pane.classList.add('enter'); }
   bindPane();
 }
 function bindPane(){
@@ -1363,8 +1386,8 @@ function fitCamera(){
   camera.aspect = innerWidth / innerHeight;
   if (inApp){
     // keep the car centred in the space the panel leaves free
-    if (innerWidth > 900){ const P = 420; camera.setViewOffset(innerWidth + P, innerHeight, P, 0, innerWidth, innerHeight); }
-    else { const P = Math.round(innerHeight * .52); camera.setViewOffset(innerWidth, innerHeight + P, 0, P, innerWidth, innerHeight); }
+    if (innerWidth > 900){ const P = 432; camera.setViewOffset(innerWidth + P, innerHeight, P, 0, innerWidth, innerHeight); }
+    else { const P = Math.round(innerHeight * .54); camera.setViewOffset(innerWidth, innerHeight + P, 0, P, innerWidth, innerHeight); }
   } else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
