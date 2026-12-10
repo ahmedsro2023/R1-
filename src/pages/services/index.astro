@@ -6,7 +6,7 @@ import { SITE } from '../../data/site';
 const schema = [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: Object.keys(CATS).flatMap(c => byCat(c as any)).map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/service/${s.slug}/`, name: s.name })) }];
 ---
 <Base title="Car Services in Dubai: Repair, Body & Tuning" description="Every service at R one Performance, Umm Ramool: maintenance and repair, body paint and detailing, and ECU and gearbox tuning for luxury and performance cars." schema={schema}>
-  <PageHero crumbs={[['Home', '/'], ['Services']]} idx="Services" title="Everything the car" em="needs, in one bay." lede="Three disciplines under one roof. Pick a service to see what we do, preview it in the 3D Studio where it applies, and book.">
+  <PageHero media="body" crumbs={[['Home', '/'], ['Services']]} idx="Services" title="Everything the car" em="needs, in one bay." lede="Three disciplines under one roof. Pick a service to see what we do, preview it in the 3D Studio where it applies, and book.">
     <a class="btn solid" href="/contact/">Book a visit <span class="arr" aria-hidden="true">→</span></a>
     <a class="btn ice" href="/studio/">Build in 3D</a>
   </PageHero>

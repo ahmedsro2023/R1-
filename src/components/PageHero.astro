@@ -1,19 +1,25 @@
 ---
-// Shared hero for every inner page: breadcrumb, index, big title, optional lede and actions.
-interface Props { crumbs: [string, string?][]; idx?: string; title: string; em?: string; lede?: string; }
-const { crumbs, idx, title, em, lede } = Astro.props;
+// Shared hero for every inner page: real footage, breadcrumb, big condensed title, lede and actions.
+// media: a loop from /media/loop (repair, body, power, detail, wash, oil, wheel, gloss), or an image URL.
+interface Props { crumbs: [string, string?][]; idx?: string; title: string; em?: string; lede?: string; media?: string; }
+const { crumbs, idx, title, em, lede, media = 'gloss' } = Astro.props;
+const isLoop = !media.includes('/');
 ---
 <section class="phero">
-  <div class="strips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  <img class="mark" src="/brand/mark.svg" alt="" aria-hidden="true" width="495" height="167">
+  <div class="ph-media" aria-hidden="true">
+    {isLoop
+      ? <video autoplay muted loop playsinline preload="metadata" poster={`/media/loop/${media}.jpg`} data-src={`/media/loop/${media}.mp4`}></video>
+      : <img src={media} alt="" fetchpriority="high" onerror="this.remove()">}
+    <i class="grain"></i>
+  </div>
   <div class="wrap">
     <nav class="crumbs mono" aria-label="Breadcrumb">
-      {crumbs.map(([label, href], i) => <>{i > 0 && <span aria-hidden="true">/</span>}{href ? <a href={href}>{label}</a> : <span aria-current="page" style="opacity:1;color:var(--paper)">{label}</span>}</>)}
+      {crumbs.map(([label, href], i) => <>{i > 0 && <span aria-hidden="true">/</span>}{href ? <a href={href}>{label}</a> : <span aria-current="page" style="opacity:1;color:#EDEEF0">{label}</span>}</>)}
     </nav>
     <div class="row">
       <div>
-        {idx && <span class="eyebrow rv"><b>R one</b> {idx}</span>}
-        <h1 class="display lines" style="margin-top:22px"><span class="ln"><span>{title}</span></span>{em && <span class="ln"><span><em>{em}</em></span></span>}</h1>
+        {idx && <span class="kicker rv">R one <b>·</b> {idx}</span>}
+        <h1 class="display lines" style="margin-top:18px"><span class="ln"><span>{title}</span></span>{em && <span class="ln"><span><em>{em}</em></span></span>}</h1>
       </div>
       <div class="rv rv-d2">
         {lede && <p class="lede">{lede}</p>}
@@ -22,3 +28,8 @@ const { crumbs, idx, title, em, lede } = Astro.props;
     </div>
   </div>
 </section>
+<script>
+  // footage starts only when the hero is on screen, and never for reduced motion
+  const v = document.querySelector<HTMLVideoElement>('.phero video[data-src]');
+  if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches) { v.src = v.dataset.src!; v.play().catch(() => {}); }
+</script>

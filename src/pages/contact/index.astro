@@ -5,7 +5,7 @@ import LeadForm from '../../components/LeadForm.astro';
 import { SITE } from '../../data/site';
 ---
 <Base title="Contact & Book: R one Performance, Umm Ramool, Dubai" description={`Book a visit to R one Performance, ${SITE.address.street}, ${SITE.address.area}, Dubai. Call ${SITE.phoneLabel}, WhatsApp us or send a booking request online.`}>
-  <PageHero crumbs={[['Home', '/'], ['Contact']]} idx="Contact" title="Book a visit." lede="Send a request and we call you back to confirm the slot. Or reach the team directly." />
+  <PageHero media="wash" crumbs={[['Home', '/'], ['Contact']]} idx="Contact" title="Book a visit." lede="Send a request and we call you back to confirm the slot. Or reach the team directly." />
   <section class="sec" style="padding-top:clamp(48px,6vw,80px)">
     <div class="wrap ct">
       <div class="formbox rv"><LeadForm title="Booking request" /></div>

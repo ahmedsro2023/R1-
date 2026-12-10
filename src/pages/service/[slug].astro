@@ -43,14 +43,14 @@ const studioHref = s?.studio ? `/studio/?step=${s.studio}` : b?.car ? `/studio/?
 ---
 <Base title={title} description={desc} schema={schema}>
   {s && (
-    <PageHero crumbs={[['Home', '/'], ['Services', '/services/'], [CATS[s.cat].name, `/services/#${s.cat}`], [s.name]]} idx={`${CATS[s.cat].n} · ${CATS[s.cat].name}`} title={s.name} lede={s.intro}>
+    <PageHero media={({ repair:'repair', body:'body', performance:'power' } as any)[s.cat]} crumbs={[['Home', '/'], ['Services', '/services/'], [CATS[s.cat].name, `/services/#${s.cat}`], [s.name]]} idx={`${CATS[s.cat].n} · ${CATS[s.cat].name}`} title={s.name} lede={s.intro}>
       <a class="btn solid" href="#book">Book this service <span class="arr" aria-hidden="true">→</span></a>
       {s.studio && <a class="btn ice" href={studioHref}>See it in 3D</a>}
       {s.tuning && <a class="btn" href="/tuning-calculator/">Tuning calculator</a>}
     </PageHero>
   )}
   {b && (
-    <PageHero crumbs={[['Home', '/'], ['Brands', '/specialized-in/'], [b.name]]} idx={`${b.group} · specialist`} title={b.name} em="repair & tuning." lede={`${b.line} In our bay in Umm Ramool, Dubai.`}>
+    <PageHero media="wheel" crumbs={[['Home', '/'], ['Brands', '/specialized-in/'], [b.name]]} idx={`${b.group} · specialist`} title={b.name} em="repair & tuning." lede={`${b.line} In our bay in Umm Ramool, Dubai.`}>
       <a class="btn solid" href="#book">Book your {b.name} <span class="arr" aria-hidden="true">→</span></a>
       {b.car && <a class="btn ice" href={studioHref}>Build a {b.name} in 3D</a>}
     </PageHero>

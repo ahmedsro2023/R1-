@@ -5,7 +5,7 @@ import { BRANDS } from '../../data/brands';
 const groups = ['Exotic', 'European', 'American'] as const;
 ---
 <Base title="Brands We Specialise In: Luxury & Performance Cars in Dubai" description={`R one Performance specialises in ${BRANDS.length} marques, from Ferrari, Lamborghini and Rolls-Royce to BMW, Porsche and American muscle. Repair, service and tuning in Umm Ramool, Dubai.`}>
-  <PageHero crumbs={[['Home', '/'], ['Brands']]} idx={`${BRANDS.length} marques`} title="Specialised in" em="the cars you drive." lede="From Maranello to Detroit. Choose your marque to see the work we do on it, or open the 3D Studio where your model is available.">
+  <PageHero media="wheel" crumbs={[['Home', '/'], ['Brands']]} idx={`${BRANDS.length} marques`} title="Specialised in" em="the cars you drive." lede="From Maranello to Detroit. Choose your marque to see the work we do on it, or open the 3D Studio where your model is available.">
     <div class="filters" role="group" aria-label="Filter brands">
       <button class="chip on" type="button" data-g="all" aria-pressed="true">All</button>
       {groups.map(g => <button class="chip" type="button" data-g={g} aria-pressed="false">{g}</button>)}
