@@ -5,7 +5,7 @@ import PageHero from '../../components/PageHero.astro';
 import LeadForm from '../../components/LeadForm.astro';
 import { SERVICES, CATS, byCat, getService, type Service } from '../../data/services';
 import { BRANDS, type Brand } from '../../data/brands';
-import { SITE, PHOTO } from '../../data/site';
+import { SITE } from '../../data/site';
 
 export function getStaticPaths() {
   return [
@@ -81,6 +81,7 @@ const studioHref = s?.studio ? `/studio/?step=${s.studio}` : b?.car ? `/studio/?
             </a>
           ))}
         </div>
+        <div class="rel"><span class="idx">Other {b.group.toLowerCase()} marques</span><div class="chips" style="margin-top:18px">{sameGroup.map(r => <a class="chip" href={`/service/${r.slug}/`}>{r.name}</a>)}<a class="chip" href="/specialized-in/">All brands →</a></div></div>
       </div>
     </section>
   )}
@@ -121,21 +122,7 @@ const studioHref = s?.studio ? `/studio/?step=${s.studio}` : b?.car ? `/studio/?
           {s.faq.map(([q, a]) => <details class="rv"><summary>{q}<i aria-hidden="true"></i></summary><p>{a}</p></details>)}
         </div>
       </div>
-    </section>
-  )}
-
-  {s && related.length > 0 && (
-    <section class="rel">
-      <div class="wrap"><span class="idx">More in {CATS[s.cat].name}</span>
-        <div class="chips" style="margin-top:18px">{related.map(r => <a class="chip" href={`/service/${r.slug}/`}>{r.name}</a>)}</div>
-      </div>
-    </section>
-  )}
-  {b && (
-    <section class="rel">
-      <div class="wrap"><span class="idx">Other {b.group.toLowerCase()} marques</span>
-        <div class="chips" style="margin-top:18px">{sameGroup.map(r => <a class="chip" href={`/service/${r.slug}/`}>{r.name}</a>)}<a class="chip" href="/specialized-in/">All brands →</a></div>
-      </div>
+      {related.length > 0 && <div class="wrap rel"><span class="idx">More in {CATS[s.cat].name}</span><div class="chips" style="margin-top:18px">{related.map(r => <a class="chip" href={`/service/${r.slug}/`}>{r.name}</a>)}</div></div>}
     </section>
   )}
 
@@ -186,7 +173,7 @@ const studioHref = s?.studio ? `/studio/?step=${s.studio}` : b?.car ? `/studio/?
   .faq summary i::after{transform:rotate(90deg)}
   .faq details[open] summary i::after{transform:none}
   .faq p{margin:0 0 22px;color:var(--fog);max-width:60ch}
-  .rel{padding:0 0 clamp(40px,6vw,80px)}
+  .rel{padding-top:clamp(48px,6vw,80px)}
   .book-in{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(32px,6vw,100px);align-items:start}
   .formbox{padding:clamp(22px,3vw,40px);border:1px solid var(--line);border-radius:24px;background:var(--graphite)}
   @media (max-width: 1000px){

@@ -1,4 +1,5 @@
 ---
+import LocationCard from '../../components/LocationCard.astro';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import LeadForm from '../../components/LeadForm.astro';
@@ -16,7 +17,7 @@ import { SITE } from '../../data/site';
           <li class="rv rv-d2"><span class="mono">Email</span><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
           <li class="rv rv-d3"><span class="mono">Hours</span><span class="open-line">{SITE.hours.open}–{SITE.hours.close}</span></li>
         </ul>
-        <div class="map rv"><iframe title="Map to R one Performance, Umm Ramool" src={SITE.mapsEmbed} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        <div class="rv"><LocationCard /></div>
         <p class="rv"><a class="link" href={SITE.mapsUrl} target="_blank" rel="noopener">{SITE.address.street}, {SITE.address.area}, {SITE.address.city} · Directions →</a></p>
       </div>
     </div>

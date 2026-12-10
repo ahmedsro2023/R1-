@@ -6,10 +6,10 @@ const year = new Date().getFullYear();
 <footer class="ft">
   <div class="wrap">
     <div class="ft-cta">
-      <span class="eyebrow"><b>R one</b> Build Studio</span>
-      <a class="ft-big" href="/studio/">
-        <span>Build it first.</span>
-        <span class="muted">Then bring it in.</span>
+      <span class="kicker">R one <b>·</b> Umm Ramool, Dubai</span>
+      <a class="ft-big" href="/contact/">
+        <span>See you</span>
+        <span class="red">in the bay.</span>
         <span class="go" aria-hidden="true">→</span>
       </a>
     </div>
@@ -45,13 +45,14 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .ft{position:relative;border-top:1px solid var(--line);padding:clamp(44px,5vw,72px) 0 22px;overflow:hidden;background:linear-gradient(180deg,rgba(5,5,6,.35),rgba(8,9,11,.85))}
+  .ft{position:relative;padding:clamp(56px,6vw,96px) 0 22px;overflow:hidden;background:#0A0A0B}
   .ft .wrap{position:relative;z-index:1}
   .ft-cta{padding-bottom:clamp(32px,4vw,56px);display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px}
-  .ft-big{display:grid;margin-top:14px;font-size:clamp(34px,4.6vw,72px);line-height:.98;font-weight:250;letter-spacing:-.04em;position:relative;width:max-content;max-width:100%}
-  .ft-big .go{position:absolute;right:-.9em;bottom:.05em;font-size:.6em;color:var(--ice);transition:transform .5s var(--ease)}
+  .ft-big{display:grid;margin-top:14px;font-family:var(--disp);font-variation-settings:"wdth" 68;font-weight:800;text-transform:uppercase;font-size:clamp(48px,7vw,120px);line-height:.86;position:relative;width:max-content;max-width:100%}
+  .ft-big .red{color:var(--red)}
+  .ft-big .go{position:absolute;right:-.9em;bottom:.05em;font-size:.6em;color:var(--red);transition:transform .5s var(--ease)}
   .ft-big:hover .go{transform:translateX(.2em)}
-  .ft-big:hover span:first-child{color:var(--ice)}
+  .ft-big:hover span:first-child{color:var(--red)}
   .ft-big span{transition:color .4s}
   .ft-grid{display:grid;grid-template-columns:1.3fr repeat(3,1fr) 1.1fr;gap:28px;padding:28px 0;border-top:1px solid var(--line)}
   .ft-brand img{width:112px;height:auto;margin-bottom:14px}

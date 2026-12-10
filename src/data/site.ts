@@ -21,7 +21,7 @@ export const SITE = {
   // CONFIRM: the current site shows 9:00am–8:00pm with no closed day.
   hours: { open: '09:00', close: '20:00', days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] },
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=R+one+Performance+Umm+Ramool+Dubai',
-  mapsEmbed: 'https://www.google.com/maps?q=R+one+Performance+Umm+Ramool+Dubai&output=embed',
+  wazeUrl: 'https://waze.com/ul?q=R%20one%20Performance%20Umm%20Ramool%20Dubai',
   reviewUrl: 'https://g.page/r/CZqadifE3TBnEBM/review',
   careersUrl: 'https://r1performance.zohorecruit.com/jobs/Careers',
   social: {
@@ -44,16 +44,3 @@ export const TUNING_PARTNER: { type: 'none' | 'iframe' | 'script'; name: string;
   height: 900,
 };
 
-// Photos currently served from the old WordPress site.
-// Before the domain moves to the new site, download each file into /public/img/ and change BASE to '/img/'.
-const BASE = 'https://roneperformance.com/wp-content/uploads/';
-export const PHOTO = {
-  rim: BASE + '2023/11/bg-page-title1.jpg',
-  polish: BASE + '2023/11/glry-4.jpg',
-  engine: BASE + '2023/11/glry-6.jpg',
-  wheel: BASE + '2023/11/glry-2.jpg',
-  tech: BASE + '2023/11/glry-3.jpg',
-  wash: BASE + '2023/11/glry-5.jpg',
-  bay: BASE + '2024/01/bg-slide-home-1-min.jpg',
-  hero: BASE + '2024/01/bg-video.jpg',
-};

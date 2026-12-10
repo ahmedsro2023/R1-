@@ -26,7 +26,8 @@ const rows: [string, string[]][] = [
   </section>
 </Base>
 <style>
-  .tbl{border:1px solid var(--line);border-radius:22px;overflow:hidden}
+  .tbl{border:1px solid var(--line);border-radius:22px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  @media (max-width: 760px){ .tr{min-width:680px} .tbl::after{content:'Swipe to compare →';display:block;padding:10px 16px;font-family:var(--mono);font-size:10px;color:var(--steel);position:sticky;left:0} }
   .tr{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-bottom:1px solid var(--line)}
   .tr:last-child{border-bottom:0}
   .tr>*{padding:18px clamp(14px,2vw,26px);border-right:1px solid var(--line)}

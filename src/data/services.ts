@@ -1,5 +1,5 @@
 // Every workshop service. Pages are generated from this file at /service/<slug>/ (same URLs as the old site).
-// studio: opens the 3D Build Studio on that step. photo: key from PHOTO in site.ts.
+// studio: opens the 3D Build Studio on that step.
 export type Cat = 'repair' | 'body' | 'performance';
 export interface Service {
   slug: string; cat: Cat; name: string; title: string; short: string; intro: string;
