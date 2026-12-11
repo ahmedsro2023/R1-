@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Build Studio: Build Your Car in 3D | R one Performance Dubai</title>
 <meta name="description" content="Build your car with R one Performance, Umm Ramool, Dubai: paint, wrap, PPF, tint, lights, wheels and exhaust on a real 3D model, then book it.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  // test: the studio opens on the photographic G 63 first; /studio/?3d, shared builds and website deep links open the 3D studio
+  (function(){ var q = new URLSearchParams(location.search);
+    if (!location.hash.startsWith('#b=') && !q.has('3d') && !q.has('car') && !q.has('color') && !q.has('finish') && !q.has('step')) location.replace('/studio/real/'); })();
+</script>
 <link rel="stylesheet" href="./css/style.css">
 <link rel="canonical" href="https://roneperformance.com/studio/">
 <meta property="og:title" content="R one Build Studio · Build your car in 3D">
@@ -39,32 +41,19 @@
   </div>
 </header>
 
-<!-- ================= INTRO ================= -->
-<section class="ch" id="ch1" aria-label="Intro">
-  <span class="mono">R one Performance · Umm Ramool, Dubai</span>
-  <h1>Before we touch your car,<br><em>we measure it.</em></h1>
-  <p>Every build at R one starts as data: panels, glass, lights, wheels. Scroll and watch yours take shape.</p>
+<!-- ================= INTRO: lights up in the bay ================= -->
+<section class="ign" id="ign" aria-label="Intro">
+  <span class="mono ign-k">R one Build Studio · Umm Ramool, Dubai</span>
+  <h1 class="ign-t"><span id="ignBrand">Ferrari</span><b id="ignName">F8 Tributo</b></h1>
+  <p class="ign-l">Paint, wrap, lights, wheels, interior and engine, on the real car in our bay. Then the price.</p>
+  <div class="ign-cars" role="group" aria-label="Car to start with" id="ignCars">
+    <button type="button" data-car="ferrari-f8" aria-pressed="true"><span class="mono">Ferrari</span>F8 Tributo</button>
+    <button type="button" data-car="porsche-gt3-rs" aria-pressed="false"><span class="mono">Porsche</span>911 GT3 RS</button>
+  </div>
+  <div class="ign-cta"><button class="btn red" id="startBtn" type="button">Start your build <span aria-hidden="true">→</span></button><a class="btn ghost" href="https://wa.me/971569549997">WhatsApp R one</a></div>
 </section>
-<section class="ch" id="ch2">
-  <span class="mono">Panel by panel</span>
-  <h2>Then we build it<br><em>in light.</em></h2>
-</section>
-<section class="ch" id="ch3">
-  <span class="mono">Every angle</span>
-  <h2>Walk around it.<br><em>Nothing hidden.</em></h2>
-</section>
-<section class="ch" id="ch4">
-  <span class="mono" id="introCar">Ferrari F8 Tributo · shown</span>
-  <h2>Now make it<br><em>yours.</em></h2>
-  <p>Pick your car, colour, finish, tint, lights, wheels and exhaust. See the real result, get your estimate, book the bay.</p>
-  <div class="cta"><button class="btn solid" id="startBtn" type="button">Start your build</button><a class="btn" href="https://wa.me/971569549997">WhatsApp R one</a></div>
-</section>
-<div class="data" id="data" aria-hidden="true"></div>
-<div class="readout mono" id="readout" aria-hidden="true"><span>Points <b id="roPts">0</b></span><span>Angle <b id="roAng">0°</b></span><span>Surfaces <b id="roSurf">0</b></span></div>
-<div class="scrollcue mono" id="scrollcue"><span>Scroll</span><i></i></div>
-<div class="intro-progress"><i id="introBar"></i></div>
-<div id="track"></div>
-
+<div class="ign-hud mono" id="ignHud" aria-hidden="true"><span>Bay lights <b id="ignOn">0</b>/7</span><span id="ignState">Ignition</span></div>
+<button class="ign-skip mono" id="ignSkip" type="button">Skip</button>
 <!-- ================= APP ================= -->
 <div id="app">
   <div class="carlabel" aria-live="polite"><span class="mono" id="clBrand">Ferrari</span><b id="clName">F8 Tributo</b></div>

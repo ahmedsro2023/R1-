@@ -139,6 +139,8 @@ if (!SHARED){
   if (Q.get('step')){ DEEP_STEP = Q.get('step'); DEEP = true; }
 }
 const carDef = () => CARS.find(c => c.id === S.car);
+// the G 63 is shown as real photographs (/studio/real/), not the 3D model
+const PHOTO_CAR = 'mercedes-benz-mersedes-g63';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
 const fmt = n => 'AED ' + Math.round(n).toLocaleString('en-US');
@@ -687,57 +689,67 @@ function buildParticles(){
   window.__pointCount = k;
 }
 
-/* intro timeline */
-let introT = 0, introP = 0, inApp = false;
-const chapters = [['#ch1', -.2, .2], ['#ch2', .2, .45], ['#ch3', .45, .72], ['#ch4', .8, 1.01]];
-function readIntro(){ const max = document.documentElement.scrollHeight - innerHeight; introT = max > 0 ? Math.min(scrollY / max, 1) : 0; }
-addEventListener('scroll', readIntro, { passive:true });
+/* intro: the car waits in a dark bay, the headlights come on, then the ceiling strips one by one */
+let introT = 0, inApp = false, introDone = false, introAng = 0, introHold = false;
+window.__setIntro = t => { introT = t; introHold = true; };   // QA: freeze the intro clock
 const ss = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
-function introFrame(){
-  introP += (introT - introP) * (reduce ? 1 : .07);
-  const p = introP;
-  for (const [sel, a, b] of chapters){
-    const el = $(sel); const fadeIn = ss(a, a + .06, p), fadeOut = b > 1 ? 1 : 1 - ss(b - .06, b, p);
-    const o = Math.min(fadeIn, fadeOut); el.style.opacity = o; el.style.transform = `translateY(${(1 - fadeIn) * 30}px)`;
-    el.classList.toggle('live', o > .5);
-  }
-  $('#data').style.opacity = Math.min(ss(.24, .3, p), 1 - ss(.5, .56, p));
-  $('#readout').style.opacity = Math.min(ss(.05, .12, p), 1 - ss(.74, .8, p));
-  $('#scrollcue').style.opacity = 1 - ss(.8, .86, p);
-  $('#introBar').style.width = (p * 100) + '%';
-  // particles reveal and lights-on
-  PU.uReveal.value = ss(.04, .66, p);
-  const lightsOn = ss(.72, .9, p);
-  PU.uFade.value = 1 - lightsOn * .97;
-  renderer.toneMappingExposure = lightsOn * envExposure;
-  // camera: wide orbit, then a slow 360° walk-around ("time slows" toward the end)
-  const L = CAR ? CAR.dims.z : 4.6;
-  const turn = ss(.42, .82, p);
-  const ang = .9 + p * 1.2 + turn * Math.PI * 2;
-  const rad = THREE.MathUtils.lerp(L * 2.35, L * 1.42, ss(0, .7, p));
-  const h = THREE.MathUtils.lerp(2.9, 1.25, ss(0, .75, p));
-  camera.position.set(Math.sin(ang) * rad, h, Math.cos(ang) * rad * (CAR ? CAR.front : 1));
-  camera.lookAt(0, .55, 0);
-  $('#roPts').textContent = Math.round((window.__pointCount || 0) * (.3 + .7 * PU.uReveal.value)).toLocaleString('en-US');
-  $('#roAng').textContent = Math.round(((ang * 180 / Math.PI) % 360 + 360) % 360) + '°';
-  if (p > .995 && !inApp && introT > .995) enterApp();
+const NSTRIP = 7, STRIP_T0 = 1.5, STRIP_DT = .32;
+const bayRig = new THREE.Group(); scene.add(bayRig);
+const stripMats = [];
+for (let i = 0; i < NSTRIP; i++){
+  const m = new THREE.MeshBasicMaterial({ color:0x000000 });
+  const st = new THREE.Mesh(new THREE.BoxGeometry(.09, .05, 15), m);
+  st.position.set((i - (NSTRIP - 1) / 2) * 1.05, 3.45, 0); bayRig.add(st); stripMats.push(m);
 }
+// strip i: dark, a stutter of the tube starting, then on
+const stripLevel = (i, t) => { const x = t - (STRIP_T0 + i * STRIP_DT); if (x < 0) return 0; if (x < .05) return .8; if (x < .11) return .08; if (x < .16) return .6; if (x < .22) return .2; return 1; };
+const lampLevel = t => { const x = t - .55; if (x < 0) return 0; if (x < .06) return .9; if (x < .12) return .1; return Math.min(1, .7 + x * .6); };
+function introFrame(dt){
+  if (!introHold) introT += reduce ? 10 : dt;
+  if (camera.fov !== 40){ camera.fov = 40; camera.updateProjectionMatrix(); }
+  const t = introT, L = CAR ? CAR.dims.z : 4.6;
+  let on = 0, lit = 0;
+  stripMats.forEach((m, i) => { const v = stripLevel(i, t); m.color.setScalar(v * 9); lit += v; if (v === 1) on++; });
+  // the paint only shows what the bay lights show it: exposure follows the strips that are on
+  const base = .012 + .05 * lampLevel(t);
+  renderer.toneMappingExposure = envExposure * Math.min(1, base + (lit / NSTRIP) * (1 - base));
+  U_LIGHT.uGlowAmt.value = 1.7 * lampLevel(t); U_LIGHT.uTailGlow.value = 1.2 * lampLevel(t);
+  $('#ignOn').textContent = on;
+  $('#ignState').textContent = t < .55 ? 'Ignition' : on < NSTRIP ? 'Lights coming up' : 'Ready';
+  if (!introDone && t > STRIP_T0 + NSTRIP * STRIP_DT + .5){ introDone = true; $('#ign').classList.add('show'); document.body.classList.add('ign-done'); }
+  // camera: low and close at the nose, then it rises and swings out to the hero angle, then a slow walk-around
+  const k = ss(0, 5.6, t);
+  introAng += reduce ? 0 : dt * .045 * ss(4.5, 7, t);
+  const ang = .55 + k * .5 + introAng;
+  const rad = THREE.MathUtils.lerp(L * 1.05, L * 1.38, k) * Math.min(fitFactor(), 1.9) * 1.3;   // ×1.3: the view offset crops the frame
+  const h = THREE.MathUtils.lerp(.42, 1.05, k);
+  camera.position.set(Math.sin(ang) * rad, h, Math.cos(ang) * rad * (CAR ? CAR.front : 1));
+  camera.lookAt(0, THREE.MathUtils.lerp(.7, .62, k), 0);
+}
+function replayIntro(){ introT = 0; introAng = 0; introDone = false; $('#ign').classList.remove('show'); document.body.classList.remove('ign-done'); }
 function enterApp(){
   inApp = true; document.body.classList.add('app');
-  if (points) points.visible = streaks.visible = false;
+  bayRig.visible = false; camera.fov = 32;
   renderer.toneMappingExposure = envExposure;
+  applyBuild();
   controls.target.set(0, .55, 0); controls.enabled = true; controls.update();
-  fitCamera(); goView('front', true);
+  fitCamera(); goView('front');
   renderAll();
 }
 function exitApp(){
   closePop(); zoomed = false; document.body.classList.remove('zoomed');
   inApp = false; stopEngine(); document.body.classList.remove('app', 'compare'); compare = false;
-  controls.enabled = false; if (points) points.visible = streaks.visible = true;
-  scrollTo(0, 0); introT = introP = 0; fitCamera();
+  controls.enabled = false; bayRig.visible = true; camera.fov = 40;
+  fitCamera(); replayIntro();
 }
-$('#startBtn').onclick = () => { introT = introP = 1; enterApp(); };
-$('#home').onclick = e => { e.preventDefault(); if (inApp) exitApp(); else scrollTo({ top:0, behavior:'smooth' }); };
+$('#startBtn').onclick = () => enterApp();
+$('#ignSkip').onclick = () => { introT = Math.max(introT, STRIP_T0 + NSTRIP * STRIP_DT + .6); };
+$('#ignCars').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-car]'); if (!b || b.dataset.car === S.car || switching) return;
+  $('#ignCars').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  replayIntro(); introT = -.4; await switchCar(b.dataset.car); introT = 0;
+});
+$('#home').onclick = e => { e.preventDefault(); if (inApp) exitApp(); };
 
 /* =====================================================================
    7. CAMERA VIEWS
@@ -1004,7 +1016,7 @@ function renderPane(){
     const list = CARS.filter(x => !brandFilter || x.brand === brandFilter);
     h = `<h2>Your car</h2><p class="lede">Pick the make and model. The options that follow fit this exact car.</p>
       <div class="brands" role="group" aria-label="Brand"><button class="opt" type="button" data-brand="" aria-pressed="${!brandFilter}">All</button>${BRANDS.map(b => `<button class="opt" type="button" data-brand="${b}" aria-pressed="${brandFilter === b}">${b}</button>`).join('')}</div>
-      <div class="models">${list.map(x => `<button class="model" type="button" data-car="${x.id}" aria-pressed="${S.car === x.id}"><div><b>${x.brand} ${x.name}</b><span>${CAT[x.cat].label} · ${x.engine.label}</span></div><span>${S.car === x.id ? 'Selected' : ''}</span></button>`).join('')}</div>
+      <div class="models">${list.map(x => `<button class="model" type="button" data-car="${x.id}" aria-pressed="${S.car === x.id}"><div><b>${x.brand} ${x.name}</b><span>${x.id === PHOTO_CAR ? 'Real photos · colour and lights' : CAT[x.cat].label + ' · ' + x.engine.label}</span></div><span>${S.car === x.id ? 'Selected' : x.id === PHOTO_CAR ? 'Photo' : ''}</span></button>`).join('')}</div>
       <p class="credit">3D model: <a href="${c.credit[2]}" target="_blank" rel="noopener">${c.credit[0]}</a> by ${c.credit[1]}, ${c.lic || 'CC BY 4.0'}, via Sketchfab, optimised and de-badged by R one. Brand names identify the vehicle only; R one is not affiliated with the makers.</p>`;
   }
   if (step === 'colour'){
@@ -1119,7 +1131,7 @@ function bindPane(){
   const cc = $('#customColor'); if (cc) cc.oninput = e => { S.color = e.target.value; S.colorName = 'Custom ' + e.target.value.toUpperCase(); if (S.finish === 'factory') S.finish = 'gloss'; applyBuild(); const em = pane.querySelector('.grp:nth-of-type(2) .mono em'); if (em) em.textContent = S.colorName; };
   if (cc) cc.onchange = () => renderPane();
   pane.querySelectorAll('[data-brand]').forEach(b => b.onclick = () => { brandFilter = b.dataset.brand || null; renderPane(); });
-  pane.querySelectorAll('[data-car]').forEach(b => b.onclick = () => switchCar(b.dataset.car));
+  pane.querySelectorAll('[data-car]').forEach(b => b.onclick = () => b.dataset.car === PHOTO_CAR ? location.assign('/studio/real/') : switchCar(b.dataset.car));
   pane.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { goStep(b.dataset.go); $('#pane').scrollTop = 0; });
   pane.querySelectorAll('[data-xray]').forEach(b => b.onclick = () => { xray = b.dataset.xray === '1'; document.body.classList.toggle('xray', xrayOn()); renderPane(); wake(800); });
   pane.querySelectorAll('[data-calc]').forEach(b => b.onclick = openEstimate);
@@ -1139,7 +1151,7 @@ async function switchCar(id){
   bakeShadow(); goView(curView, true); updateCarLabel(); renderPane();
   await fade(envExposure); switching = false;
 }
-function updateCarLabel(){ const c = carDef(); $('#clBrand').textContent = c.brand + ' · ' + CAT[c.cat].label; $('#clName').textContent = c.name; $('#introCar').textContent = `${c.brand} ${c.name} · shown`;
+function updateCarLabel(){ const c = carDef(); $('#clBrand').textContent = c.brand + ' · ' + CAT[c.cat].label; $('#clName').textContent = c.name; $('#ignBrand').textContent = c.brand; $('#ignName').textContent = c.name;
   $('#footCredit').innerHTML = `3D model <a href="${c.credit[2]}" target="_blank" rel="noopener">${c.credit[0]}</a> by ${c.credit[1]} (${c.lic || 'CC BY 4.0'}, modified). Locations: Poly Haven (CC0). Preview only; the finished car is confirmed at inspection.`; }
 
 /* tools */
@@ -1577,7 +1589,7 @@ document.addEventListener('visibilitychange', () => wake(400));
 function frame(){
   const dt = Math.min(clock.getDelta(), .05);
   PU.uTime.value += reduce ? 0 : dt;
-  if (!inApp) introFrame();
+  if (!inApp) introFrame(dt);
   else {
     if (viewAnim){ const k = Math.min((performance.now() - viewAnim.s) / viewAnim.d, 1), e = 1 - Math.pow(1 - k, 3);
       camera.position.lerpVectors(viewAnim.p0, viewAnim.p, e); controls.target.lerpVectors(viewAnim.t0, viewAnim.t, e); if (k >= 1) viewAnim = null; }
@@ -1596,7 +1608,11 @@ function fitCamera(){
     // keep the car centred in the space the panel leaves free
     if (innerWidth > 900){ const P = 432; camera.setViewOffset(innerWidth + P, innerHeight, P, 0, innerWidth, innerHeight); }
     else { const P = Math.round(innerHeight * .54); camera.setViewOffset(innerWidth, innerHeight + P, 0, P, innerWidth, innerHeight); }
-  } else camera.clearViewOffset();
+  } else {
+    // intro: leave room for the title — the car sits up and to the right on desktop, high and centred on phones
+    if (innerWidth > 900) camera.setViewOffset(innerWidth * 1.3, innerHeight * 1.3, 0, innerHeight * .34, innerWidth, innerHeight);
+    else camera.setViewOffset(innerWidth, innerHeight * 1.36, 0, innerHeight * .36, innerWidth, innerHeight);
+  }
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); fitCamera(); if (mirror) mirror.getRenderTarget().setSize(Math.round(innerWidth * .4), Math.round(innerHeight * .4)); wake(500); });
@@ -1605,25 +1621,21 @@ addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); fi
    12. BOOT
    ===================================================================== */
 (async () => {
-  $('#data').innerHTML = [[CARS.length, 'Cars'], [PALETTE.length, 'Paint colours'], [Object.keys(FIN).length - 1, 'Finishes'], [TINT.length - 1, 'Tint shades'], [RIMS.length - 1, 'Wheel finishes'], [Object.keys(EXH).length, 'Exhaust voices']]
-    .map(([n, l]) => `<div><b>${n}</b><span class="mono">${l}</span></div>`).join('');
   try {
     await loadCar(S.car);
   } catch (e){
     $('#loadstate').textContent = 'The 3D car could not load. Check your connection and reload.'; console.error(e); return;
   }
-  $('#loadstate').textContent = 'Drawing it in light';
   await new Promise(r => setTimeout(r, 30));
-  buildParticles();
   if (S.env !== 'studio'){ try { await setEnv(S.env); } catch (e){ S.env = 'studio'; } }
   bakeShadow();
   updateCarLabel(); updateTotals();
   $('#loadbar').style.width = '100%';
-  readIntro(); introP = introT;
+  camera.fov = 40; fitCamera();
   setTimeout(() => $('#loader').classList.add('done'), 250);
   window.__ready = true;
   frame();
-  if (SHARED || DEEP){ /* shared builds and website deep links open straight in the studio */ introT = introP = 1; enterApp();
+  if (SHARED || DEEP){ /* shared builds and website deep links open straight in the studio */ enterApp();
     if (DEEP_STEP && STEPS.some(x => x[0] === DEEP_STEP)) goStep(DEEP_STEP);
     else if (S.color){ step = 'colour'; visited.add(step); renderSteps(); renderPane(); } }
 })();
