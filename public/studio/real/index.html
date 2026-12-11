@@ -35,7 +35,7 @@ button{font:inherit;color:inherit}
   -webkit-mask:radial-gradient(ellipse 5.4% 9.4% at 43.2% 53.2%,#000 62%,transparent 100%),radial-gradient(ellipse 2.4% 8.6% at 20.3% 52.6%,#000 60%,transparent 100%);
   mask:radial-gradient(ellipse 5.4% 9.4% at 43.2% 53.2%,#000 62%,transparent 100%),radial-gradient(ellipse 2.4% 8.6% at 20.3% 52.6%,#000 60%,transparent 100%)}
 .lamps-off.on{opacity:1}
-.intro{position:absolute;inset:0;z-index:5;transition:opacity .9s ease}
+.intro{position:absolute;inset:0;z-index:5;transition:opacity 1.3s ease}
 .intro.gone{opacity:0;pointer-events:none}
 .shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,6,.55) 0%,rgba(5,5,6,0) 22%,rgba(5,5,6,0) 62%,rgba(5,5,6,.78) 100%)}
 
@@ -181,8 +181,11 @@ button{font:inherit;color:inherit}
   document.getElementById('skip').onclick = done;
   const v = document.createElement('video');
   v.muted = true; v.playsInline = true; v.preload = 'auto'; v.poster = src('empty');
-  v.src = `g63/intro${mob ? '-m' : ''}.mp4`;
+  const vb = `g63/intro${mob ? '-m' : ''}`;
+  v.src = v.canPlayType('video/mp4; codecs="avc1.640028"') ? vb + '.mp4' : vb + '.webm';
   v.addEventListener('ended', done);
+  // start the cross-fade to the still a little before the clip ends, so the hand-over is seamless
+  v.addEventListener('timeupdate', () => { if (v.duration && v.currentTime > v.duration - .9) done(); });
   v.addEventListener('error', () => {
     // no intro clip yet: dark bay, then the car is revealed as the lights come up
     const e = img('empty'); intro.replaceChildren(e);
