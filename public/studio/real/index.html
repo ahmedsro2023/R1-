@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G 63 in the bay · R one Studio</title>
+<meta name="description" content="Pick a colour and switch the lights on a Mercedes-AMG G 63 in the R one bay.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/brand/mark.svg">
+<link rel="preload" as="image" href="g63/empty.webp" media="(min-width:701px)">
+<link rel="preload" as="image" href="g63/black-on.webp" media="(min-width:701px)">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-wdth-normal.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Hanken;src:url(fonts/hanken-grotesk-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--ink:#0A0A0B;--paper:#F2F2EF;--fog:rgba(242,242,239,.62);--red:#DC3A26;--spring:cubic-bezier(.2,.9,.25,1.18);--out:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font-family:Hanken,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit}
+
+/* ---------- the bay: stacked photographs, the new one wipes in over the old ---------- */
+.stage{position:fixed;inset:0;overflow:hidden;background:#050506}
+.frame{position:absolute;left:50%;top:50%;width:max(100vw,177.78svh);aspect-ratio:16/9;transform:translate(-50%,-50%)}
+.frame img,.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.layer{position:absolute;inset:0}
+.layer.wipe{clip-path:inset(0 100% 0 0);animation:wipe 1.05s var(--out) forwards}
+.layer.wipe::after{content:"";position:absolute;top:0;bottom:0;right:0;width:2px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.9) 30%,rgba(255,255,255,.9) 70%,transparent);box-shadow:0 0 24px 6px rgba(255,255,255,.35);animation:edge 1.05s var(--out) forwards}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+@keyframes edge{0%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.layer.fade{opacity:0;animation:fade .55s ease forwards}
+.layer.flick{opacity:0;animation:flick .5s steps(1,end) forwards}
+@keyframes fade{to{opacity:1}}
+@keyframes flick{0%{opacity:0}18%{opacity:.7}30%{opacity:.15}46%{opacity:1}58%{opacity:.55}70%,100%{opacity:1}}
+/* headlights-off fallback: the unlit lenses of the black car, masked to the lamps only */
+.lamps-off{position:absolute;inset:0;opacity:0;transition:opacity .35s;
+  -webkit-mask:radial-gradient(ellipse 5.4% 9.4% at 43.2% 53.2%,#000 62%,transparent 100%),radial-gradient(ellipse 2.4% 8.6% at 20.3% 52.6%,#000 60%,transparent 100%);
+  mask:radial-gradient(ellipse 5.4% 9.4% at 43.2% 53.2%,#000 62%,transparent 100%),radial-gradient(ellipse 2.4% 8.6% at 20.3% 52.6%,#000 60%,transparent 100%)}
+.lamps-off.on{opacity:1}
+.intro{position:absolute;inset:0;z-index:5;transition:opacity .9s ease}
+.intro.gone{opacity:0;pointer-events:none}
+.shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,6,.55) 0%,rgba(5,5,6,0) 22%,rgba(5,5,6,0) 62%,rgba(5,5,6,.78) 100%)}
+
+/* ---------- chrome ---------- */
+.top{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) clamp(16px,3vw,40px) 0}
+.top img{height:30px;width:auto;display:block}
+.top a.back{font-size:13px;padding:10px 16px;border-radius:999px;text-decoration:none;color:var(--paper);background:rgba(20,20,22,.4);backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08)}
+.title{position:fixed;z-index:10;left:clamp(16px,3vw,40px);top:calc(max(18px,env(safe-area-inset-top)) + 64px);opacity:0;transform:translateY(10px);transition:opacity .8s var(--out),transform .9s var(--out)}
+.ready .title{opacity:1;transform:none}
+.title span{display:block;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--fog)}
+.title h1{margin:10px 0 0;font-family:Archivo,sans-serif;font-stretch:68%;font-weight:800;text-transform:uppercase;font-size:clamp(40px,4.4vw,72px);line-height:.88;letter-spacing:-.005em}
+.title h1 em{font-style:normal;color:var(--red);display:block}
+
+.dock{position:fixed;z-index:10;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;display:flex;align-items:center;gap:6px;padding:8px;border-radius:999px;
+  background:rgba(18,18,20,.42);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.09),0 24px 60px -20px rgba(0,0,0,.8);
+  transition:opacity .8s var(--out) .15s,transform .9s var(--spring) .15s}
+.ready .dock{opacity:1;transform:translate(-50%,0)}
+.sw{display:flex;gap:6px;padding:0 4px}
+.sw button{position:relative;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;background:var(--c);
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),inset 0 5px 8px rgba(255,255,255,.28),0 0 0 1px rgba(255,255,255,.14);transition:transform .45s var(--spring)}
+.sw button:hover{transform:scale(1.08)}
+.sw button[aria-pressed="true"]{transform:scale(1.04);box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),inset 0 5px 8px rgba(255,255,255,.28),0 0 0 2px var(--ink),0 0 0 4px var(--paper)}
+.sw button.matte{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 0 0 1px rgba(255,255,255,.14)}
+.sw button.matte[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 0 0 2px var(--ink),0 0 0 4px var(--paper)}
+.sep{width:1px;height:28px;background:rgba(255,255,255,.14);margin:0 4px}
+.name{min-width:128px;padding:0 10px;line-height:1.15}
+.name small{display:block;font:500 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--fog);margin-bottom:5px}
+.name b{font-weight:600;font-size:15px}
+.lamp{display:flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 12px;border:0;border-radius:999px;cursor:pointer;background:rgba(255,255,255,.06);font-size:14px;font-weight:500;transition:background .3s}
+.lamp svg{width:20px;height:20px;transition:filter .3s}
+.lamp[aria-pressed="true"]{background:rgba(255,255,255,.92);color:var(--ink)}
+.lamp[aria-pressed="true"] svg{filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}
+.cta{height:42px;padding:0 18px;border:0;border-radius:999px;display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-size:14px;font-weight:600;background:linear-gradient(180deg,#ef5038,#c92e1b);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 24px -10px rgba(220,58,38,.8)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.skip{position:fixed;z-index:11;right:clamp(16px,3vw,40px);bottom:max(24px,env(safe-area-inset-bottom));font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;border:0;border-radius:999px;cursor:pointer;background:rgba(20,20,22,.45);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity .4s}
+.ready .skip{opacity:0;pointer-events:none}
+.note{position:fixed;z-index:10;right:clamp(16px,3vw,40px);top:calc(max(18px,env(safe-area-inset-top)) + 70px);max-width:220px;text-align:right;font-size:12px;color:var(--fog);opacity:0;transition:opacity .8s .4s}
+.ready .note{opacity:1}
+
+@media (max-width:700px){
+  /* portrait: show the whole car in a band, fading into the dark bay above and below */
+  .frame{width:155vw;left:50%;top:47%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
+  .stage{background:radial-gradient(120% 60% at 50% 47%,#1a1a1c,#050506 70%)}
+  .dock{flex-wrap:wrap;justify-content:center;width:calc(100vw - 24px);border-radius:26px;gap:8px;padding:12px}
+  .sep{display:none}
+  .name{order:-1;width:100%;text-align:center;min-width:0}
+  .sw button{width:36px;height:36px}
+  .note{display:none}
+}
+@media (prefers-reduced-motion:reduce){.layer.wipe,.layer.wipe::after,.layer.fade,.layer.flick{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div class="stage" aria-hidden="true">
+  <div class="frame" id="frame">
+    <div class="layer" id="base"></div>
+    <img class="lamps-off" id="lampsOff" alt="" src="g63/black-off.webp">
+    <div class="intro" id="intro"></div>
+  </div>
+</div>
+<div class="shade"></div>
+
+<header class="top">
+  <a href="/" aria-label="R one Performance, back to the website"><img src="/brand/logo.svg" alt="R one Performance" width="72" height="36"></a>
+  <a class="back" href="/studio/">Open the 3D studio</a>
+</header>
+
+<div class="title">
+  <span>Mercedes-AMG · In the bay</span>
+  <h1>G 63<em id="ttl">Obsidian black</em></h1>
+</div>
+<p class="note">Photographic preview. Your car is wrapped or painted to the shade you pick here.</p>
+
+<nav class="dock" aria-label="Configure the car">
+  <div class="name" aria-live="polite"><small>Finish</small><b id="nm">Obsidian black</b></div>
+  <span class="sep"></span>
+  <div class="sw" role="group" aria-label="Colour" id="sw"></div>
+  <span class="sep"></span>
+  <button class="lamp" id="lamp" type="button" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5a7 7 0 1 0 0 14"/><path d="M15 8h6M15 12h6M15 16h6"/></svg>
+    <span id="lampTxt">Lights on</span>
+  </button>
+  <a class="cta" id="book" href="/contact/">Book this <span aria-hidden="true">→</span></a>
+</nav>
+<button class="skip" id="skip" type="button">Skip intro</button>
+
+<script>
+(() => {
+  const mob = matchMedia('(max-width:700px)').matches, sfx = mob ? '-m' : '';
+  const src = k => `g63/${k}${sfx}.webp`;
+  const COLOURS = [
+    { k: 'black', name: 'Obsidian black', c: '#0b0b0c' },
+    { k: 'matte', name: 'Night black magno', c: '#2a2b2d', cls: 'matte' },
+    { k: 'grey',  name: 'Nardo grey', c: '#8e9093' },
+    { k: 'red',   name: 'Candy red', c: '#7c1118' },
+    { k: 'white', name: 'Polar white', c: '#eceeef' },
+  ];
+  // lights-off photos made so far; the rest use the masked fallback layer
+  const OFF = new Set(['black']);
+  let cur = 'black', lights = true, busy = false;
+
+  const base = document.getElementById('base'), lampsOff = document.getElementById('lampsOff');
+  const img = k => { const i = new Image(); i.src = src(k); i.alt = ''; i.decoding = 'async'; return i; };
+  // warm the cache so every swap is instant
+  COLOURS.forEach(c => { img(c.k + '-on'); if (OFF.has(c.k)) img(c.k + '-off'); });
+  lampsOff.src = src('black-off');
+
+  function show(key, mode){
+    const l = document.createElement('div'); l.className = 'layer ' + mode; l.appendChild(img(key));
+    base.parentNode.insertBefore(l, lampsOff);
+    l.addEventListener('animationend', e => {
+      if (!['wipe', 'fade', 'flick'].includes(e.animationName) || !l.isConnected) return;
+      base.replaceChildren(...l.childNodes); l.remove(); busy = false; });
+  }
+  function render(mode){
+    const k = cur + '-' + (lights || !OFF.has(cur) ? 'on' : 'off');
+    show(k, mode);
+    lampsOff.classList.toggle('on', !lights && !OFF.has(cur));
+  }
+
+  const sw = document.getElementById('sw');
+  sw.innerHTML = COLOURS.map(c => `<button type="button" class="${c.cls || ''}" style="--c:${c.c}" data-k="${c.k}" aria-label="${c.name}" title="${c.name}" aria-pressed="${c.k === cur}"></button>`).join('');
+  sw.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.k === cur || busy) return;
+    busy = true; cur = b.dataset.k;
+    sw.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const c = COLOURS.find(x => x.k === cur);
+    document.getElementById('nm').textContent = c.name; document.getElementById('ttl').textContent = c.name;
+    render('wipe');
+  });
+  const lamp = document.getElementById('lamp');
+  lamp.addEventListener('click', () => {
+    if (busy) return; lights = !lights;
+    lamp.setAttribute('aria-pressed', String(lights)); document.getElementById('lampTxt').textContent = lights ? 'Lights on' : 'Lights off';
+    if (OFF.has(cur)) { busy = true; render(lights ? 'flick' : 'fade'); } else lampsOff.classList.toggle('on', !lights);
+  });
+
+  // ---------- intro: the car drives into the dark bay and the lights come up ----------
+  base.appendChild(img('black-on'));
+  const intro = document.getElementById('intro');
+  const done = () => { if (document.body.classList.contains('ready')) return; intro.classList.add('gone'); document.body.classList.add('ready'); setTimeout(() => intro.remove(), 1000); };
+  document.getElementById('skip').onclick = done;
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.poster = src('empty');
+  v.src = `g63/intro${mob ? '-m' : ''}.mp4`;
+  v.addEventListener('ended', done);
+  v.addEventListener('error', () => {
+    // no intro clip yet: dark bay, then the car is revealed as the lights come up
+    const e = img('empty'); intro.replaceChildren(e);
+    setTimeout(done, 1400);
+  });
+  intro.appendChild(v);
+  v.play().catch(() => setTimeout(done, 1200));
+})();
+</script>
+</body>
+</html>
