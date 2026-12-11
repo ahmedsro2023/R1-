@@ -19,6 +19,8 @@ const HDR_BASES = ['./assets/env/', 'https://raw.githubusercontent.com/mrdoob/th
 
 // engine: cyl, unev (firing irregularity → burble), red (redline rpm), turbo
 const CARS = [
+  { id:'mercedes-benz-mersedes-g63', brand:'Mercedes-AMG', name:'G 63', cat:'suv', len:4.87, paint:['bodypaint'], over:{}, front:1,
+    engine:{ label:'4.0 V8 biturbo', cyl:8, unev:.34, red:6500, turbo:true }, credit:['Mercedes-Benz G63 AMG','Black Snow','https://sketchfab.com/3d-models/none-e5e2a1d2238048a1a494b3df983c16bb'] },
   { id:'ferrari-f8', brand:'Ferrari', name:'F8 Tributo', cat:'super', len:4.61, paint:['Ferrari_F8TributoRewardRecycled_2020Paint_Material'], over:{}, front:1,
     engine:{ label:'3.9 V8 twin-turbo', cyl:8, unev:.04, red:8000, turbo:true }, credit:['2020 Ferrari F8 Tributo','Ddiaz Design','https://sketchfab.com/3d-models/8a86c4d634f64f8b8ee836bc93fa6ac8'] },
   { id:'ferrari-roma', brand:'Ferrari', name:'Roma', cat:'super', len:4.66, paint:['Ferrari_RomaRewardRecycled_2020Paint_Material'], over:{ 'CHROME':'chrome' }, front:1,
@@ -31,8 +33,6 @@ const CARS = [
     engine:{ label:'5.2 V10', cyl:10, unev:.08, red:8700, turbo:false }, credit:['Audi R8','wallon','https://sketchfab.com/3d-models/none-e17e438f076f4427a58d93aa779edaed'] },
   { id:'porsche-taycan', brand:'Porsche', name:'Taycan Turbo S', cat:'sport', len:4.96, paint:['por_taycan_paint'], over:{}, front:1,
     engine:{ label:'Dual-motor electric', electric:true, red:16000 }, credit:['Porsche Taycan Turbo S (Project Cars 3)','VuckyZ','https://sketchfab.com/3d-models/05d7951204e84686ba12625c66d7a8b7'] },
-  { id:'mercedes-benz-mersedes-g63', brand:'Mercedes-AMG', name:'G 63', cat:'suv', len:4.87, paint:['bodypaint'], over:{}, front:1,
-    engine:{ label:'4.0 V8 biturbo', cyl:8, unev:.34, red:6500, turbo:true }, credit:['Mercedes-Benz G63 AMG','Black Snow','https://sketchfab.com/3d-models/none-e5e2a1d2238048a1a494b3df983c16bb'] },
   { id:'bmw-x5', brand:'BMW', name:'X5 M Competition', cat:'suv', len:4.94, paint:['Marina_Bay_Blue_Metallic'], over:{}, front:1,
     engine:{ label:'4.4 V8 twin-turbo', cyl:8, unev:.28, red:6800, turbo:true }, credit:['2020 BMW X5 M Competition','David_Holiday','https://sketchfab.com/3d-models/9b211d525797457e988c903f67d0b753'] },
   { id:'bmw-m3', brand:'BMW', name:'M3 Competition Touring', cat:'sport', len:4.79, paint:['m3g81law'],
