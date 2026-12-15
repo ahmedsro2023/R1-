@@ -9,6 +9,7 @@ import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { PRICES, VAT, WA } from './prices.js';
+import { STYLES, SPOKES, DEPTH, buildWheel, buildTyre, measureWheels } from './forged.js';
 
 /* =====================================================================
    1. DATA
@@ -95,6 +96,9 @@ const FIN = {
 };
 const METHOD_FIN = { paint:['factory','gloss','metallic','pearl','satin','matte'], wrap:['gloss','metallic','satin','matte','chrome','shift'] };
 const RIMS = [['Factory',null],['Gloss black','#0b0b0c',.3,.22],['Satin black','#111214',.4,.55],['Gunmetal','#3b3e42',.85,.32],['Bronze','#6d4c2a',.9,.3],['Silver','#c9ccd0',1,.25],['Chrome','#f2f2f2',1,.04],['Gold','#a8843b',1,.24],['Red','#b0141a',.4,.3]];
+// R one Forged: finishes for the face and for the lip
+const F_FINISH = [['Gloss black','#0b0b0c',.3,.16],['Satin black','#141517',.45,.5],['Gunmetal','#3a3d41',.9,.3],['Bronze','#6a4826',.9,.3],['Hyper silver','#b9bcc1',1,.2],['Brushed','#a6a9ae',1,.36],['Gold','#a8843b',1,.24],['Chrome','#f0f0f0',1,.04],['White','#e7e8ea',.1,.28]];
+const F_LIP = [['Same as face',null],['Polished','#e8e9ec',1,.05],['Gloss black','#0b0b0c',.3,.14],['R one red','#c81e25',.45,.25],['Gold','#a8843b',1,.24]];
 const CALIPERS = [['Factory',null],['Red','#c4161c'],['Yellow','#f2c21b'],['Blue','#1b4fb8'],['Lime','#9bd22a'],['Orange','#e2601c'],['Black','#0d0d0e']];
 const TINT = [
   { k:'factory', label:'Factory', sub:'As delivered', op:null },
@@ -124,7 +128,8 @@ const BAY_COL = [['Factory',null,0,0],['Gloss black','#0d0d0e',.35,.22],['R one 
    ===================================================================== */
 const DEFAULT = { car:'ferrari-f8', method:'paint', color:null, colorName:null, finish:'factory', ppf:'none', ceramic:'none',
   tint:'factory', headSmoke:false, drl:'white', lightsOn:false, tailSmoke:false, rim:0, caliper:0, chromeDelete:false, exhaust:'stock', env:'studio', stripe:'none', stripeCol:0, drop:0,
-  seat:0, stitch:0, alc:0, belt:0, trim:'factory', stage:0, bay:0 };
+  seat:0, stitch:0, alc:0, belt:0, trim:'factory', stage:0, bay:0,
+  wheel:'factory', fStyle:'monoblock', fSpokes:5, fDepth:2, fFinish:0, fTwo:true, fLip:1, fSize:0 };
 const SHARED = location.hash.startsWith('#b=');
 let S = { ...DEFAULT };
 try { const h = location.hash.slice(1); if (h.startsWith('b=')) S = { ...DEFAULT, ...JSON.parse(decodeURIComponent(atob(h.slice(2)))) }; } catch (e) {}
@@ -480,7 +485,7 @@ async function loadCar(id, { silent = false } = {}){
   U_LIGHT.uFront.value = front;
 
   // build materials: one clone per unique original material per category
-  const map = new Map(); const build = { paint:[], glass:[], light:[], rim:[], rimTex:[], caliper:[], chrome:[], seat:[], stitch:[], alc:[], belt:[], trim:[], engine:[] };
+  const map = new Map(); const build = { paint:[], glass:[], light:[], rim:[], rimTex:[], caliper:[], chrome:[], seat:[], stitch:[], alc:[], belt:[], trim:[], engine:[], tire:[] };
   const cloneFor = (cat, mat) => {
     if (map.has(mat.uuid)) return map.get(mat.uuid);
     let b;
@@ -507,7 +512,7 @@ async function loadCar(id, { silent = false } = {}){
     (cat === 'rim' && mat.map ? build.rimTex : build[cat]).push(b);
     return b;
   };
-  for (const cat of ['paint','glass','light','rim','caliper','chrome','seat','stitch','alc','belt','trim','engine']) parts[cat].forEach(e => cloneFor(cat, e.mat));
+  for (const cat of ['paint','glass','light','rim','caliper','chrome','seat','stitch','alc','belt','trim','engine','tire']) parts[cat].forEach(e => cloneFor(cat, e.mat));
   const swapList = [];
   model.traverse(o => {
     if (!o.isMesh) return;
@@ -537,6 +542,77 @@ async function loadCar(id, { silent = false } = {}){
 let CARBON_TEX = null;
 function carbonTex(){ if (!CARBON_TEX) CARBON_TEX = canvasTex(64, 64, x => { x.fillStyle = '#0c0d0f'; x.fillRect(0, 0, 64, 64); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++){ x.fillStyle = (i + j) % 2 ? '#2a2c31' : '#17181b'; x.fillRect(i * 16, j * 16, 16, 16); x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(i * 16, j * 16, (i + j) % 2 ? 16 : 4, (i + j) % 2 ? 4 : 16); } }, [8, 8]); return CARBON_TEX; }
 function setMaterials(which){ if (CAR) for (const o of CAR.swapList) o.material = o.userData[which]; }
+
+/* ---------- R one Forged: the generated wheel replaces the factory rim ---------- */
+const forgedRoot = new THREE.Group(); scene.add(forgedRoot);
+const capTex = canvasTex(256, 256, x => { x.fillStyle = '#0b0b0c'; x.beginPath(); x.arc(128, 128, 128, 0, 7); x.fill(); x.strokeStyle = '#c81e25'; x.lineWidth = 10; x.beginPath(); x.arc(128, 128, 112, 0, 7); x.stroke(); x.fillStyle = '#f2f2ef'; x.font = '800 108px Archivo, Arial Narrow, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('R1', 128, 136); });
+const FM = {
+  face:   new THREE.MeshPhysicalMaterial({ color:0x0b0b0c, metalness:.3, roughness:.16, clearcoat:.6, clearcoatRoughness:.1 }),
+  side:   new THREE.MeshPhysicalMaterial({ color:0x0b0b0c, metalness:.3, roughness:.16, clearcoat:.6, clearcoatRoughness:.1 }),
+  lip:    new THREE.MeshPhysicalMaterial({ color:0xe8e9ec, metalness:1, roughness:.05, clearcoat:1, clearcoatRoughness:.05 }),
+  barrel: new THREE.MeshStandardMaterial({ color:0x1a1b1d, metalness:.6, roughness:.55, side:THREE.DoubleSide }),
+  hub:    new THREE.MeshStandardMaterial({ color:0x8d9096, metalness:1, roughness:.25 }),
+  cap:    new THREE.MeshStandardMaterial({ map:capTex, metalness:.2, roughness:.3 }),
+  tyre:   new THREE.MeshStandardMaterial({ color:0x111112, metalness:0, roughness:.88 }),
+};
+FM.lip.side = THREE.DoubleSide;
+const MACHINED = ['#d9dbdf', 1, .16];
+const setM = (m, [c, mt, r]) => { m.color.set(c); m.metalness = mt; m.roughness = r; };
+let forgedKey = '', forgedUnit = null, forgedSpin = [];
+const forgedOn = () => S.wheel === 'forged' && !!CAR && !!wheelsOf();
+function wheelsOf(){
+  if (CAR.wheels === undefined){
+    CAR.model.updateMatrixWorld(true); CAR.wheels = measureWheels(CAR.parts);
+    // sanity: a tyre is about 1/7 of the car's length, a rim 55-90% of the tyre. Anything else is a bad read: no forged option
+    const W0 = CAR.wheels && CAR.wheels[0], d = W0 ? 2 * W0.tireR / CAR.dims.z : 0;
+    if (!W0 || d < .12 || d > .235 || W0.rimR / W0.tireR < .5 || W0.rimR / W0.tireR > .9) CAR.wheels = null;
+    // whole wheel meshes (some models split a rim over several materials): hidden as one piece
+    const NOT = /(tire|tyre|brake|disc|caliper|calliper|rotor|steer|interior)/i, tireMesh = new Set(CAR.parts.tire.map(e => e.mesh));
+    CAR.rimMeshes = []; CAR.model.traverse(o => { if (o.isMesh && RX.rim.test(o.name) && !NOT.test(o.name) && !RX.rimNo.test(o.name)) CAR.rimMeshes.push(o); });
+    // if one of those also carries the tyre, or no tyre was found, we draw our own tyre
+    CAR.ownTyre = !!CAR.wheels && (CAR.rimMeshes.some(o => tireMesh.has(o)) || !CAR.wheels[0].tyreKnown);
+  }
+  return CAR.wheels;
+}
+// models aren't all at true scale, so read the rim size off the rim-to-tyre ratio (a sports tyre is about 28 in across)
+const rimInches = () => { const w = wheelsOf(); return w ? Math.min(24, Math.max(17, Math.round(w[0].rimR / w[0].tireR * 28))) : 20; };
+function updateForged(){
+  const on = S.wheel === 'forged' && wheelsOf();
+  const B = CAR.build;
+  [...B.rim, ...B.rimTex].forEach(m => { m.visible = !on; });
+  const ownTyre = on && (S.fSize > 0 || CAR.ownTyre);
+  B.tire.forEach(m => { m.visible = !ownTyre; });
+  (CAR.rimMeshes || []).forEach(o => { o.visible = !on; });
+  forgedRoot.children.slice().forEach(o => { forgedRoot.remove(o); o.traverse(x => { if (x.userData.own) x.geometry.dispose(); }); });
+  forgedSpin = [];
+  if (!on) return;
+  // materials
+  const fin = F_FINISH[S.fFinish];
+  setM(FM.side, fin.slice(1)); setM(FM.face, S.fTwo ? MACHINED : fin.slice(1));
+  FM.face.clearcoat = FM.side.clearcoat = fin[3] > .4 ? 0 : .6;
+  setM(FM.lip, F_LIP[S.fLip][1] ? F_LIP[S.fLip].slice(1) : (S.fTwo ? MACHINED : fin.slice(1)));
+  // geometry: rebuild only when the shape changed
+  const key = [S.fStyle, S.fSpokes, S.fDepth].join('|');
+  if (key !== forgedKey){
+    if (forgedUnit) forgedUnit.traverse(x => { if (x.isMesh) x.geometry.dispose(); });
+    forgedUnit = buildWheel({ style:S.fStyle, spokes:S.fSpokes, depth:DEPTH[S.fDepth][1], width:.8 }, FM);
+    forgedKey = key;
+  }
+  for (const w of CAR.wheels){
+    const grow = S.fSize * w.tireR / 28;                           // one inch on the diameter, at the model's own scale
+    const R = Math.min(w.rimR + grow, w.tireR - .045);
+    const pivot = new THREE.Group();
+    pivot.rotation.y = w.out > 0 ? Math.PI / 2 : -Math.PI / 2;     // +Z (the face) looks out of the car
+    pivot.position.set(w.face - w.out * .012 * R, w.c.y, w.c.z);
+    const spin = forgedUnit.clone(); spin.scale.setScalar(R); pivot.add(spin); forgedSpin.push(spin);
+    if (ownTyre){
+      const ty = buildTyre(R * .99, w.tireR, Math.max(w.tireW * .96, R * .6), FM.tyre); ty.userData.own = true;
+      ty.position.z = -Math.abs(w.face - w.c.x);                     // centre of the tyre, measured in from the rim face
+      pivot.add(ty);
+    }
+    forgedRoot.add(pivot);
+  }
+}
 
 /* =====================================================================
    5. APPLY THE BUILD
@@ -603,6 +679,7 @@ function applyBuild(){
   // engine bay finish
   const bay = BAY_COL[S.bay]; U_BAY.uAmt.value = bay[1] ? 1 : 0;
   if (bay[1]){ U_BAY.uTint.value.set(bay[1]); U_BAY.uMetal.value = bay[2]; U_BAY.uRough.value = bay[3]; }
+  updateForged();
   // ride height
   const d = DROP[S.drop][1];
   if (CAR.lastDrop !== d){ for (const b of CAR.body) b.o.position.y = b.y - d / b.s; CAR.model.updateMatrixWorld(true); CAR.lastDrop = d; if (window.__ready) bakeShadow(); }
@@ -1003,6 +1080,22 @@ function onStepCamera(deptChanged){
 }
 const opt = (k, v, label, sub = '', extra = '') => `<button class="opt ${extra}" type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k]) === String(v)}">${label}${sub ? ` <small>${sub}</small>` : ''}</button>`;
 const wide = (k, v, label, sub, price, extra = '') => `<button class="opt wide ${extra}" type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k]) === String(v)}"><span class="t"><span>${label}</span><span>${sub}</span></span><span class="p">${price}</span></button>`;
+// small line drawing of each wheel design for the picker
+function wheelIcon(style, n){
+  const P = [], c = 24, r0 = 6, r1 = 17, pt = (a, r) => `${(c + Math.cos(a) * r).toFixed(1)} ${(c + Math.sin(a) * r).toFixed(1)}`;
+  const step = Math.PI * 2 / n;
+  for (let i = 0; i < n; i++){
+    const a = i * step - Math.PI / 2;
+    if (style === 'star') P.push(`<path d="M${pt(a, r0)}L${pt(a, r1)}" stroke-width="${n > 6 ? 3 : 4.5}"/>`);
+    if (style === 'split') P.push(`<path d="M${pt(a, r0)}L${pt(a - .13, r1)}M${pt(a, r0)}L${pt(a + .13, r1)}" stroke-width="1.8"/>`);
+    if (style === 'y') P.push(`<path d="M${pt(a, r0)}L${pt(a, 11)}L${pt(a - .22, r1)}M${pt(a, 11)}L${pt(a + .22, r1)}" stroke-width="2"/>`);
+    if (style === 'turbine') P.push(`<path d="M${pt(a, r0)}Q${pt(a + .18, 12)} ${pt(a + .55, r1)}" stroke-width="2.6"/>`);
+    if (style === 'mesh') P.push(`<path d="M${pt(a, r0)}Q${pt(a + .2, 12)} ${pt(a + .5, r1)}M${pt(a, r0)}Q${pt(a - .2, 12)} ${pt(a - .5, r1)}" stroke-width="1.3"/>`);
+    if (style === 'monoblock') P.push(`<path d="M${pt(a + step / 2 - step * .3, 9)}L${pt(a + step / 2 - step * .34, 15)}L${pt(a + step / 2 + step * .34, 15)}L${pt(a + step / 2 + step * .3, 9)}Z" fill="#0b0b0c" stroke="none"/>`);
+  }
+  const disc = style === 'monoblock' ? `<circle cx="24" cy="24" r="16.5" fill="currentColor" stroke="none"/>` : '';
+  return `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke-width="2.4"/><circle cx="24" cy="24" r="18.5" stroke-width=".8" opacity=".5"/>${disc}${P.join('')}<circle cx="24" cy="24" r="${r0}" fill="currentColor" stroke="none"/><circle cx="24" cy="24" r="2" fill="#c81e25" stroke="none"/></svg>`;
+}
 const priceTag = v => v ? '+ ' + fmt(Math.round(v * CAT[carDef().cat].mult / 50) * 50) : 'Included';
 function navRow(){
   const i = STEPS.findIndex(s => s[0] === step);
@@ -1064,8 +1157,24 @@ function renderPane(){
   }
   if (step === 'wheels'){
     const rimOK = B.rim.length + B.rimTex.length > 0, calOK = B.caliper.length > 0, chrOK = B.chrome.length > 0;
-    h = `<h2>Wheels</h2><p class="lede">Rims refinished in powder or paint, calipers painted in heat-proof colour.</p>
-      ${rimOK ? `<div class="grp"><div class="mono">Rim finish <em>${RIMS[S.rim][0]}</em></div><div class="opts">${RIMS.map((r, i) => opt('rim', i, r[0], i ? '' : 'OEM')).join('')}</div></div>` : '<p class="na">Rims aren\'t mapped on this model yet.</p>'}
+    const canForge = rimOK && !!wheelsOf(), forged = S.wheel === 'forged' && canForge, inch = rimInches();
+    const fp = PRICES.forged;
+    const sw = (k, list) => `<div class="sw fsw" role="group">${list.map((f, i) => f[1] ? `<button type="button" style="--c:${f[1]}" class="${f[3] > .4 ? 'matte' : ''}" data-k="${k}" data-v="${i}" aria-pressed="${S[k] === i}" aria-label="${f[0]}" title="${f[0]}"></button>` : `<button class="factory" type="button" data-k="${k}" data-v="${i}" aria-pressed="${S[k] === i}" aria-label="${f[0]}"><span>=</span></button>`).join('')}</div>`;
+    h = `<h2>Wheels</h2><p class="lede">${forged ? 'Your own forged wheel, drawn on the car as you design it. Made to order and fitted in the bay.' : 'Refinish the factory rims, or design a forged set of your own.'}</p>
+      ${canForge ? `<div class="wpick" role="group" aria-label="Wheels">
+        <button type="button" data-k="wheel" data-v="factory" aria-pressed="${!forged}"><b>Factory wheels</b><span>Refinish the rims you have</span></button>
+        <button type="button" data-k="wheel" data-v="forged" aria-pressed="${forged}" class="forge"><i>New</i><b>R one Forged</b><span>Design your own set</span></button>
+      </div>` : ''}
+      ${forged ? `
+      <div class="grp"><div class="mono">Design <em>${STYLES[S.fStyle].label}</em></div><div class="fstyles">${Object.entries(STYLES).map(([k, st]) => `<button type="button" data-k="fStyle" data-v="${k}" aria-pressed="${S.fStyle === k}">${wheelIcon(k, STYLES[k].spokes ? S.fSpokes : 10)}<b>${st.label}</b><span>${st.sub}</span></button>`).join('')}</div></div>
+      ${STYLES[S.fStyle].spokes ? `<div class="grp"><div class="mono">Spokes <em>${S.fSpokes}</em></div><div class="opts">${SPOKES.map(n => opt('fSpokes', n, n)).join('')}</div></div>` : ''}
+      <div class="grp"><div class="mono">Face <em>${DEPTH[S.fDepth][0]}</em></div><div class="opts">${DEPTH.map((d, i) => opt('fDepth', i, d[0])).join('')}</div></div>
+      <div class="grp"><div class="mono">Size <em>${inch + S.fSize} inch</em></div><div class="opts">${[0, 1, 2, 3].map(i => opt('fSize', i, (inch + i) + '"', i ? '+' + i : 'Factory size')).join('')}</div></div>
+      <div class="grp"><div class="mono">Finish <em>${F_FINISH[S.fFinish][0]}</em></div>${sw('fFinish', F_FINISH)}</div>
+      <div class="grp"><div class="mono">Face cut</div><div class="opts">${wide('fTwo', false, 'One colour', 'Face and spokes in the finish', 'Included')}${wide('fTwo', true, 'Two-tone', 'Diamond-cut face, painted sides', priceTag(fp.twoTone))}</div></div>
+      <div class="grp"><div class="mono">Lip <em>${F_LIP[S.fLip][0]}</em></div>${sw('fLip', F_LIP)}</div>
+      <p class="note">Set of 4 from ${priceTag(fp.base).replace('+ ', '')}. Fitment checked to your hub, brakes and offset before we cut.</p>`
+      : (rimOK ? `<div class="grp"><div class="mono">Rim finish <em>${RIMS[S.rim][0]}</em></div><div class="opts">${RIMS.map((r, i) => opt('rim', i, r[0], i ? '' : 'OEM')).join('')}</div></div>` : '<p class="na">Rims aren\'t mapped on this model yet.</p>')}
       <div class="grp"><div class="mono">Ride height <em>${DROP[S.drop][0]}</em></div><div class="opts">${DROP.map((x, i) => wide('drop', i, x[0], x[2], i ? priceTag(PRICES.drop[i]) : 'Included')).join('')}</div></div>
       ${calOK ? `<div class="grp"><div class="mono">Calipers <em>${CALIPERS[S.caliper][0]}</em></div><div class="opts">${CALIPERS.map((r, i) => opt('caliper', i, r[0])).join('')}</div></div>` : ''}
       ${chrOK ? `<div class="grp"><div class="mono">Chrome delete</div><div class="opts">${wide('chromeDelete', false, 'Keep chrome', 'Factory trim', 'Included')}${wide('chromeDelete', true, 'Gloss black trim', 'Chrome wrapped in black', priceTag(PRICES.chromeDelete))}</div></div>` : ''}`;
@@ -1194,7 +1303,10 @@ function estimate(){
   if (S.headSmoke) L.push({ k:'Smoked headlights', d:'Lens film', v:PRICES.headSmoke });
   if (S.drl !== 'white') L.push({ k:'Daytime light colour', d:DRL.find(d => d[1] === S.drl)[0], v:PRICES.drl[S.drl] });
   if (S.tailSmoke) L.push({ k:'Smoked taillights', d:'Lens film', v:PRICES.tailSmoke });
-  if (S.rim) L.push({ k:'Rim refinish', d:`${RIMS[S.rim][0]}, set of 4`, v:PRICES.rim });
+  if (S.wheel === 'forged' && CAR && wheelsOf()){
+    const fp = PRICES.forged;
+    L.push({ k:'R one Forged wheels', d:`${STYLES[S.fStyle].label}${STYLES[S.fStyle].spokes ? ', ' + S.fSpokes + ' spokes' : ''}, ${DEPTH[S.fDepth][0].toLowerCase()}, ${rimInches() + S.fSize}", ${F_FINISH[S.fFinish][0].toLowerCase()}${S.fTwo ? ' two-tone' : ''}, set of 4`, v:fp.base + fp.size[S.fSize] + (S.fTwo ? fp.twoTone : 0) + (S.fLip ? fp.lip : 0) });
+  } else if (S.rim) L.push({ k:'Rim refinish', d:`${RIMS[S.rim][0]}, set of 4`, v:PRICES.rim });
   if (S.caliper) L.push({ k:'Caliper paint', d:CALIPERS[S.caliper][0], v:PRICES.caliper });
   if (S.chromeDelete) L.push({ k:'Chrome delete', d:'Gloss black trim', v:PRICES.chromeDelete });
   if (S.stripe !== 'none') L.push({ k:'Stripes', d:`${STRIPES[S.stripe].label}, ${STRIPE_COL[S.stripeCol][0].toLowerCase()} vinyl`, v:PRICES.stripes[S.stripe] });
@@ -1574,8 +1686,8 @@ function renderInner(){
   if (inApp && compare && CAR){
     const w = innerWidth, h = innerHeight, x = Math.round(splitX * w);
     renderer.setScissorTest(true);
-    setMaterials('stock'); renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, x, h); renderer.render(scene, camera);
-    setMaterials('build'); renderer.setScissor(x, 0, w - x, h); renderer.render(scene, camera);
+    setMaterials('stock'); forgedRoot.visible = false; const hid = (CAR.rimMeshes || []).filter(o => !o.visible); hid.forEach(o => { o.visible = true; }); renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, x, h); renderer.render(scene, camera);
+    setMaterials('build'); forgedRoot.visible = true; hid.forEach(o => { o.visible = false; }); renderer.setScissor(x, 0, w - x, h); renderer.render(scene, camera);
     renderer.setScissorTest(false);
   } else renderer.render(scene, camera);
 }
@@ -1596,6 +1708,7 @@ function frame(){
     if (controls.update()) wake(250);
     if (viewAnim || flashes.length || compare || (AUD && AUD.on)) wake(200);
   }
+  if (inApp && step === 'wheels' && S.wheel === 'forged' && forgedSpin.length && !reduce){ forgedSpin.forEach(o => o.rotation.z -= dt * .55); wake(120); }
   engineTick(dt);
   if (!inApp || performance.now() < awakeUntil){ if (inApp) hotsTick(); render(); }
   else if (!sharp){ sharp = true; renderer.setPixelRatio(PR_REST); render(); if (inApp) hotsTick(); }

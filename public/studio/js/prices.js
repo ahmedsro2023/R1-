@@ -27,6 +27,7 @@ export const PRICES = {
   drl:{ white:0, ice:950, amber:950 },     // daytime light colour
   tailSmoke:1000,                          // smoked taillights
   rim:2400,                                // rim refinish, set of 4
+  forged:{ base:16500, size:[0, 1500, 3200, 5200], twoTone:2400, lip:900 },   // R one Forged set of 4: base, extra per inch, options
   caliper:1200,                            // caliper paint
   chromeDelete:2200,                       // chrome delete
   exhaust:{ stock:0, sport:6500, race:9500 },
