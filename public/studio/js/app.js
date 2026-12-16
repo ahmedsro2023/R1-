@@ -1166,6 +1166,7 @@ function renderPane(){
         <button type="button" data-k="wheel" data-v="forged" aria-pressed="${forged}" class="forge"><i>New</i><b>R one Forged</b><span>Design your own set</span></button>
       </div>` : ''}
       ${forged ? `
+      <button type="button" class="ffilm" id="filmBtn"><img src="media/forged-poster.webp" alt="" loading="lazy"><span><b>Watch the idea</b><em>10 sec · R one Forged</em></span><i aria-hidden="true">▶</i></button>
       <div class="grp"><div class="mono">Design <em>${STYLES[S.fStyle].label}</em></div><div class="fstyles">${Object.entries(STYLES).map(([k, st]) => `<button type="button" data-k="fStyle" data-v="${k}" aria-pressed="${S.fStyle === k}">${wheelIcon(k, STYLES[k].spokes ? S.fSpokes : 10)}<b>${st.label}</b><span>${st.sub}</span></button>`).join('')}</div></div>
       ${STYLES[S.fStyle].spokes ? `<div class="grp"><div class="mono">Spokes <em>${S.fSpokes}</em></div><div class="opts">${SPOKES.map(n => opt('fSpokes', n, n)).join('')}</div></div>` : ''}
       <div class="grp"><div class="mono">Face <em>${DEPTH[S.fDepth][0]}</em></div><div class="opts">${DEPTH.map((d, i) => opt('fDepth', i, d[0])).join('')}</div></div>
@@ -1226,6 +1227,37 @@ function renderPane(){
   if (changed){ pane.dataset.step = step; pane.scrollTop = 0; pane.classList.remove('enter'); void pane.offsetWidth; pane.classList.add('enter'); }
   bindPane();
 }
+// R one Forged explainer film: plays once the first time Forged is picked, replayable from the wheels pane
+const FILM_KEY = 'r1_forged_film';
+function seenFilm(){ try { return localStorage.getItem(FILM_KEY) === '1'; } catch (e){ return false; } }
+function playFilm(){
+  if (document.querySelector('.film')) return;
+  try { localStorage.setItem(FILM_KEY, '1'); } catch (e){}
+  const el = document.createElement('div');
+  el.className = 'film'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'R one Forged film');
+  const probe = document.createElement('video');
+  const ext = probe.canPlayType('video/mp4; codecs="avc1.640028"') ? 'mp4' : 'webm';
+  const src = `media/forged${SMALL ? '-m' : ''}.${ext}`;
+  el.innerHTML = `<video muted playsinline preload="auto" poster="media/forged-poster.webp" src="${src}"></video>
+    <div class="film-bar"><i></i></div>
+    <button type="button" class="film-x">Skip · design your wheel</button>`;
+  document.body.appendChild(el);
+  const vid = el.querySelector('video'), bar = el.querySelector('.film-bar i');
+  let done = false;
+  const close = () => {
+    if (done) return; done = true;
+    el.classList.add('out'); document.removeEventListener('keydown', onKey);
+    setTimeout(() => el.remove(), 600); wake(300);
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  el.querySelector('.film-x').onclick = close;
+  vid.addEventListener('timeupdate', () => { if (vid.duration) bar.style.transform = `scaleX(${vid.currentTime / vid.duration})`; });
+  vid.addEventListener('ended', close);
+  vid.addEventListener('error', close);
+  requestAnimationFrame(() => el.classList.add('in'));
+  const p = vid.play(); if (p && p.catch) p.catch(() => {});
+}
 function bindPane(){
   const pane = $('#pane');
   pane.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
@@ -1235,7 +1267,9 @@ function bindPane(){
     if (k === 'method'){ if (!METHOD_FIN[v].includes(S.finish)) S.finish = v === 'wrap' ? 'gloss' : 'factory'; }
     if (k === 'exhaust') configureSound();
     applyBuild(); renderPane();
+    if (k === 'wheel' && v === 'forged' && !seenFilm()) playFilm();
   });
+  const fb = pane.querySelector('#filmBtn'); if (fb) fb.onclick = playFilm;
   pane.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { S.color = b.dataset.color || null; S.colorName = b.dataset.name || null; if (S.color && S.finish === 'factory' && S.method === 'paint') S.finish = 'gloss'; applyBuild(); renderPane(); });
   const cc = $('#customColor'); if (cc) cc.oninput = e => { S.color = e.target.value; S.colorName = 'Custom ' + e.target.value.toUpperCase(); if (S.finish === 'factory') S.finish = 'gloss'; applyBuild(); const em = pane.querySelector('.grp:nth-of-type(2) .mono em'); if (em) em.textContent = S.colorName; };
   if (cc) cc.onchange = () => renderPane();
