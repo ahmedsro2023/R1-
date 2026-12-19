@@ -21,7 +21,15 @@ Read this first, then continue the work. Reply to Ahmed in Egyptian Arabic, shor
 - Forged film: `media/forged*.mp4|webm` (10 s cut of Ahmed's 18 s hero video: 0–7.7 s + end card). Plays once when "R one Forged" is first picked; replay card "Watch the idea" in the wheels pane.
 - three.js still loads from jsDelivr (to be made internal later).
 
-## Photo G63 (public/studio/real)
+## Photo G63 configurator (public/studio/real) — current
+- One page: entry chooser Service / Modifications / Both, glass panel (Service, Paint, Wheels, Calipers, Interior, Lights), estimate + WhatsApp.
+- WebGL recolour in linear light: colour = black-car photo (reflections) + colour × shading map. Factory state is pixel-identical to the photo.
+- g63/maps.png: R = gloss shading (sqrt, ×dmax), G = paint mask, B = matte shading. Shading came from a pixel-aligned white twin of the black master (Higgsfield seedream_5_5 edit, aligned with ECC).
+- Wheels: wheelN.webp (photo of the car on that wheel) + wheelN-mask.png (R alpha, G caliper, B rim). wheel0-mask = calipers of the factory wheels. Finishes tint the rim; floor reflections blend toward the original.
+- Interior: int-black/int-ivory + int-maps.png (R shading, G leather mask); leather colours in code.
+- Service prices: SERVICE_PRICE in the page (null = "Price by R one") — waiting for R one's table per cylinder count.
+
+## Photo G63 (older notes)
 - One master shot (black, lights on, garage, 1920×1080) + pixel-aligned variants: black-on/off, grey/red/white/matte-on, empty garage, intro video.
 - Missing: real lights-off for grey/red/white/matte (currently a mask fallback).
 - Method for every new edit: edit from the SAME master, one change per image, composite only the edited region back onto the master, and check with a script that nothing moved outside that region.
