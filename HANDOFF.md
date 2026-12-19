@@ -1,0 +1,42 @@
+# R one — handoff for a new chat
+
+Read this first, then continue the work. Reply to Ahmed in Egyptian Arabic, short, in points.
+
+## Project
+- Repo `ahmedsro2023/R1-`, working branch **site-v2** (Astro + Vercel adapter, project "rone").
+- `main` = old site at rone-nu.vercel.app. **Never merge site-v2 into main without asking.**
+- Live WordPress site roneperformance.com: only the Bentley (8902), Audi (8908), VW (9608) pages may be edited. Ahmed logs in himself; never type passwords.
+
+## Working rules Ahmed set
+- Everything on the site must be self-hosted (no external assets).
+- Look must be real, not cartoon/AI. Black/white alternating sections.
+- When he says "فكر / شوف بس / متنفذش" → analysis only, no building, no credits.
+- Before spending Higgsfield credits: plan first, show references, test ONE image, then batch.
+- Use his external Chrome (Claude in Chrome) for browsing.
+- R one is in a dispute with car brands: avoid manufacturer logos.
+
+## Studio (public/studio)
+- `/studio/` redirects to `/studio/real/` (photo G63) unless `?3d`, `#b=`, car, color, finish or step is in the URL.
+- 3D studio: `js/app.js` (departments ext/int/eng, x-ray, cabin/engine views, intro), `js/forged.js` (parametric R one Forged wheels), `js/prices.js` (**all prices are placeholders** — need R one's real prices).
+- Forged film: `media/forged*.mp4|webm` (10 s cut of Ahmed's 18 s hero video: 0–7.7 s + end card). Plays once when "R one Forged" is first picked; replay card "Watch the idea" in the wheels pane.
+- three.js still loads from jsDelivr (to be made internal later).
+
+## Photo G63 (public/studio/real)
+- One master shot (black, lights on, garage, 1920×1080) + pixel-aligned variants: black-on/off, grey/red/white/matte-on, empty garage, intro video.
+- Missing: real lights-off for grey/red/white/matte (currently a mask fallback).
+- Method for every new edit: edit from the SAME master, one change per image, composite only the edited region back onto the master, and check with a script that nothing moved outside that region.
+- Agreed next edits for the G63 (pending Ahmed's approval + references): lights-off ×4, debadge/black badge, extra wrap colours (real 3M/Avery film names), forged wheels 3–4 designs × finishes, caliper colours, window tint levels. Interior = later (needs a new master shot). Estimate ~50–60 credits, ~80–100 with retries.
+- Credits so far: G63 test cost 147. Image ≈1.5–2, Seedance 5 s 720p = 35, 5 s 1080p = 80, 8 s 1080p = 128.
+
+## Developer brief (R-One-Build-Studio-Premium-Developer-Brief-V2.pdf)
+- Full product: wheel configurator (24 families, sliders, stagger, 1/2/3-piece, finish zones), fitment calculator, AI design studio, accounts, quotes, orders, admin, dealers.
+- Phase 1 (frontend, no server): fitment calculator, sliders + undo/redo, front/rear stagger, 3-piece exploded view, more families/finishes, quote form. Phase 2: Supabase backend. Phase 3: R one's own data/engineering.
+- Brief rejects fixed-angle image swapping → keep `/studio/real/` as a showroom page, not the configurator.
+
+## Website
+- Home sections: hero D, bay D, services L, systems D ("Every system. One bay."), proof L, performance D, visit L.
+- Waiting on: original R one footage (to replace Mixkit clips), real prices, SEO pages (6 services, 6 blog posts, Terms).
+
+## QA
+- Serve `public/` with `python3 -m http.server 8812` (run in background); Playwright with swiftshader; route jsDelivr to `node_modules`.
+- Check Vercel: `gh api repos/ahmedsro2023/R1-/commits/<sha>/status`.
