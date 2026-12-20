@@ -121,7 +121,9 @@ body.inside .shade{background:linear-gradient(180deg,rgba(5,5,6,.6) 0%,rgba(5,5,
 .wcard[aria-pressed="true"]{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px var(--paper)}
 body.inside .frame{left:50%}
 .frame .sign{position:absolute;inset:auto;left:59.896%;top:0%;width:40.104%;height:66.667%;object-fit:fill;pointer-events:none}
-body.rear .frame .sign{display:none}
+body.rear .frame .sign,body.spun .frame .sign,body.spun .frame .cf{display:none}
+body.spun .zbtn{display:none!important}
+body.spun .frame{transform:translate(-50%,-50%) scale(.84);-webkit-mask-image:radial-gradient(62% 66% at 50% 52%,#000 70%,transparent);mask-image:radial-gradient(62% 66% at 50% 52%,#000 70%,transparent)}
 .frame .cf{position:absolute;pointer-events:none;opacity:0;transition:opacity .5s var(--out)}
 .frame .cf.on{opacity:1}
 .frame .sign.lit{mix-blend-mode:screen}
@@ -465,11 +467,18 @@ if (gl){
   Promise.all([...files.map(load), fetch('g63/maps.json').then(r => r.json())]).then(([g, m, o, mp, w0, e0, meta]) => {
     X.meta = meta; T.g = makeTex(gl, g); T.m = makeTex(gl, m); T.o = makeTex(gl, o); T.map = makeTex(gl, mp);
     setTimeout(() => loadAngle('rear'), 600);
+    fetch('g63/spin/spin.json').then(r => r.json()).then(m => { SPIN.meta = m; setTimeout(spPreload, 1500); }).catch(() => {});
     PARTS.wheel.factory = { c:T.g, m:makeTex(gl, w0) };   // factory wheels = the photo itself; the mask only carries the calipers
     PARTS.tips.factory = { c:T.g, m:makeTex(gl, e0) };
     canvas.width = g.naturalWidth; canvas.height = g.naturalHeight; gl.viewport(0, 0, canvas.width, canvas.height);
     const bind = (name, t) => { const u = UNITS.indexOf(name); if (u < 0 || !U[name]) return; gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
     X.draw = () => {
+      if (SPIN.f > 0 && SPIN.meta){
+        if (!spBind(gl, bind, T)) return;
+        gl.uniform1f(U.trOn, 0); gl.uniform1f(U.stOn, 0); gl.uniform1f(U.glOn, 0);
+        const v = view; gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, NONE);
+        gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, 0); gl.uniform4fv(U.hs, [0,0,0,0]); gl.uniform1f(U.tn, 0); gl.uniform1f(U.off, 0); gl.uniform1f(U.dmax, SPIN.meta.dmax);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return; }
       const A = ALT() && ANG[S.angle].t, rear = !!A, ak = S.angle;
       if (A){ bind('tG', A.g); bind('tM', A.m); bind('tO', A.g); bind('tMap', A.map);
         const rp = (kind, k) => PARTS[kind][ak + ':' + k], wp = S.wheel !== 'factory' && rp('wheel', S.wheel), ep = S.tips !== 'factory' && rp('tips', S.tips);
@@ -508,6 +517,31 @@ const ANG = {
   rear: { name:'Rear ¾', fp:'r-', base:'rear-on', matte:'rear-matte', maps:'rear-maps', photos:['mask','blackpack','nickel','chrome'], tips:true },
   back: { name:'Back', fp:'back-', base:'back-on', matte:'back-matte', maps:'back-maps', photos:['mask'], tips:false } };
 const RING = ['front','nose','left','side','rear','back'];
+/* ---------- 360° spin: 36 photographed frames around the car; frame 0 is the master shot ---------- */
+const SPIN = { n:36, f:0, meta:null, img:{}, tex:{}, layers:{}, ready:false };
+const SP_LAYERS = () => { const L = ['b','map']; if (find(FINISH, S.finish).v > 0) L.push('m');
+  if (S.wheel !== 'factory') L.push(find(WHEELS, S.wheel).n ? 'w' + find(WHEELS, S.wheel).n : null, find(WHEELS, S.wheel).n ? 'w' + find(WHEELS, S.wheel).n + 'm' : null); else L.push('w0m');
+  return L.filter(Boolean); };
+const SP_HAVE = { w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
+function spImg(layer, i){
+  const key = layer + i; if (SPIN.img[key]) return SPIN.img[key];
+  const ext = /^(map|w\dm|w0m|tm|e\dm)$/.test(layer) ? 'webp' : 'jpg';
+  const im = new Image(); im.decoding = 'async'; im.src = `g63/spin/${layer}_${String(i).padStart(2, '0')}.${ext}`;
+  SPIN.img[key] = im; im.onload = () => { if (SPIN.f === i) X.draw(); }; return im;
+}
+function spPreload(){ const L = SP_LAYERS().filter(l => SP_HAVE[l]); for (let i = 1; i < SPIN.n; i++) L.forEach(l => spImg(l, i)); }
+function spBind(gl, bind, T){
+  const i = SPIN.f, L = SP_LAYERS().filter(l => SP_HAVE[l]);
+  for (const l of L){ const im = spImg(l, i); if (!im.complete || !im.naturalWidth) return false; }
+  for (const l of L){ const im = spImg(l, i); if (SPIN.layers[l] === im) continue;
+    if (!SPIN.tex[l]) SPIN.tex[l] = makeTex(gl, im); else { gl.bindTexture(gl.TEXTURE_2D, SPIN.tex[l]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); }
+    SPIN.layers[l] = im; }
+  const t = SPIN.tex, b = t.b, wn = S.wheel !== 'factory' && find(WHEELS, S.wheel).n, hasW = wn && SP_HAVE['w' + wn];
+  bind('tG', b); bind('tO', b); bind('tM', (L.includes('m') && t.m) || b); bind('tMap', t.map);
+  bind('tW', hasW ? t['w' + wn] : b); bind('tWM', hasW ? t['w' + wn + 'm'] : (t.w0m || T.blank));
+  ['tCr','tSt','tE'].forEach(n => bind(n, b)); ['tTM','tEM'].forEach(n => bind(n, T.blank)); bind('tGl', b);
+  return true;
+}
 const ALT = () => S.angle !== 'front' ? S.angle : false;
 function loadAngle(k){
   const a = ANG[k]; if (!a.fp || !gl) return Promise.resolve(); if (a.p) return a.p;
@@ -814,7 +848,7 @@ const LOOK = ['colour','finish','cal','wfin','trim','step','tipfin','tint','ppf'
 function choose(k, v){
   if (S[k] === v) return;
   if (document.body.classList.contains('zoom') && ['wheel','wfin','cal','trim','step','tips','tipfin'].includes(k)) setTimeout(pulse, 650);
-  const after = () => { renderPane(); renderFoot(); };
+  const after = () => { renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); };
   const look = () => reveal(() => { S[k] = v; Object.assign(view, target()); });
   if (k === 'wheel' || k === 'tips') loadPart(k, v, ALT()).then(() => { reveal(() => { S[k] = v; }); after(); });
   else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); const r = ALT(); Promise.all([loadPart('photo', 'mask', r), o.src ? loadPart('photo', o.src, r) : 0]).then(() => { look(); after(); }); }
@@ -878,18 +912,27 @@ function setMode(m){
   renderDepts(); renderPane(); renderFoot();
 }
 /* turning the car: arrows, the dots, a horizontal drag on the photo, or the arrow keys */
-function angleUI(){ $('#alab').textContent = ANG[S.angle].name; $('#adots').innerHTML = RING.map(k => `<i class="${k === S.angle ? 'on' : ''}"></i>`).join(''); }
+function angleUI(){ $('#alab').textContent = SPIN.f ? Math.round(SPIN.f * 10) + '°' : ANG[S.angle].name; $('#adots').innerHTML = ''; }
 function turn(d){
+  if (SPIN.meta) { const t0 = SPIN.f, t1 = t0 + d * 3; let k = 0; const step = () => { k++; spinTo(t0 + (t1 - t0) * k / 6); if (k < 6) requestAnimationFrame(step); }; step(); return; }
   const k = RING[(RING.indexOf(S.angle) + d + RING.length) % RING.length];
   if (k !== 'front' && S.dept === 'lights') { S.dept = 'paint'; renderDepts(); renderPane(); }
   document.body.classList.remove('cmp'); zoomOn = false; choose('angle', k);
 }
 document.querySelectorAll('.angles .arr').forEach(b => b.onclick = () => turn(+b.dataset.d));
 addEventListener('keydown', e => { if (scene !== 'ext' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'ArrowRight') turn(1); });
-{ let x0 = null, done = false; const fr = $('#frame');
-  fr.addEventListener('pointerdown', e => { if (scene !== 'ext' || document.body.classList.contains('zoom') || document.body.classList.contains('cmp')) return; x0 = e.clientX; done = false; });
-  addEventListener('pointermove', e => { if (x0 === null || done) return; const dx = e.clientX - x0; if (Math.abs(dx) > 70) { done = true; turn(dx < 0 ? 1 : -1); } });
-  addEventListener('pointerup', () => { x0 = null; }); }
+/* 360°: drag to spin through the photographed frames; let go and it glides a little, like the cabin view */
+function spinTo(f){
+  if (!SPIN.meta) return; f = ((Math.round(f) % SPIN.n) + SPIN.n) % SPIN.n; if (f === SPIN.f) return;
+  if (S.angle !== 'front') { S.angle = 'front'; document.body.classList.remove('rear'); }
+  SPIN.f = f; document.body.classList.toggle('spun', f > 0); if (f > 0 && document.body.classList.contains('zoom')) { zoomOn = false; loupeState(); }
+  carbonOv(); X.draw(); $('#alab').textContent = f ? Math.round(f * 360 / SPIN.n) + '°' : ANG.front.name;
+}
+{ let x0 = null, f0 = 0, v = 0, lx = 0, lt = 0, raf = 0; const fr = $('#frame'), PX = 14;
+  fr.addEventListener('pointerdown', e => { if (scene !== 'ext' || document.body.classList.contains('zoom') || document.body.classList.contains('cmp') || !SPIN.meta) return; cancelAnimationFrame(raf); x0 = e.clientX; f0 = SPIN.f; lx = x0; lt = performance.now(); v = 0; document.body.classList.add('turning'); });
+  addEventListener('pointermove', e => { if (x0 === null) return; const now = performance.now(); v = (e.clientX - lx) / Math.max(8, now - lt); lx = e.clientX; lt = now; spinTo(f0 - (e.clientX - x0) / PX); });
+  addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning');
+    let pos = SPIN.f, vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinTo(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
 angleUI();
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
@@ -948,7 +991,7 @@ function applyLink(){
 if (q.get('b')) { intro.remove(); document.body.classList.add('ready'); applyLink(); }
 else if (q.get('mode')) setMode(q.get('mode'));
 // QA hooks
-window.__S = S; window.__set = (k, v) => choose(k, v); window.__dept = d => { S.dept = d; renderDepts(); renderPane(); };
+window.__spin = f => spinTo(f); window.__spinF = () => SPIN.f; window.__S = S; window.__set = (k, v) => choose(k, v); window.__dept = d => { S.dept = d; renderDepts(); renderPane(); };
 window.__lights = on => { S.lights = on; setLights(); };
 window.__P = P;
 </script>
