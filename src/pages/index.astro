@@ -476,6 +476,8 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
     .lap-bar{display:none}
   }
   @media (max-width: 720px){
+    /* portrait film: lift it so the sidepod logo sits above the headline */
+    .hero-vid{position:absolute;left:0;top:-17%;height:100%;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 98%);mask-image:linear-gradient(180deg,#000 70%,transparent 98%)}
     .timing{grid-template-columns:repeat(5,minmax(0,1fr))}
     .timing a{grid-template-columns:1fr;padding-right:6px}
     .timing .l{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

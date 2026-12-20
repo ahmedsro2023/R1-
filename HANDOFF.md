@@ -100,7 +100,7 @@ Reference still for car consistency: `public/media/v3/ref-car.jpg` (Higgsfield m
 - New header (logo · inline nav ≥1100px · open status · Book · Menu) and a rebuilt menu (one grid per row: number | label | arrow, one hairline per row, studio card, contact row; the old 7-column background lines are gone).
 - New home (`src/pages/index.astro`, `src/scripts/home.js`): start lights (once per session, skipped with reduced motion), hero with timing-tower sector nav, scroll-scrubbed power film + dyno, pit section with Service / Modifications / Both chooser (links to /contact/?need=…), skin & steel list over film, studio window that grows on scroll with clickable colour swatches (real G63 stills) → /studio/real/, proof, finish film + location + LeadForm (Zoho flow unchanged), fixed lap progress bar on desktop.
 - Inner pages restyled through global.css: slanted joins, red blade under page heroes, ice blue replaced by red (the website no longer shares the studio's ice palette), new curtain.
-- `npm run build` passes. QA screenshots: /home/claude/qa/v3/ (desktop 1440×900, mobile 390×844). Headless Chromium can't play H.264, so QA shows posters.
+- `npm run build` passes. QA screenshots kept: /home/claude/qa/v3/desktop-hero.jpg, desktop-studio.jpg, desktop-menu.jpg, mobile-hero.jpg (QA script: scratchpad/qa/v3shots.mjs, serve .vercel/output/static on :8813). Headless Chromium can't play H.264, so QA shows posters.
 
 **Left / for Ahmed**
 - The `?need=` value on /contact/ is not read by the form yet (it just opens the contact page).
