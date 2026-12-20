@@ -59,3 +59,16 @@ Read this first, then continue the work. Reply to Ahmed in Egyptian Arabic, shor
 - Interior has two views: 360° and Door view (same WebGL program, uniform fl = flat cover-fit).
 - In 360° the panel tucks to the side (desktop: hover/approach the edge tab; mobile: bottom bar, tap to open); pin button keeps it open.
 - Vercel is not auto-deploying site-v2 since 16 Dec: after each push, Ahmed runs Create Deployment for site-v2 (or reconnects Git in Settings).
+
+## Done 2026-12-20 (third pass)
+- Square material swatches (gloss/satin/matte/metal/leather looks), Before/after slider (#cmp, factoryFrame()).
+- Neon R one sign on the garage wall: CSS overlay on stills (sign-lit.webp screen-blended + sign-unlit.png), flickers on then idles; baked into intro.mp4/webm (ORB homography tracking, lab/signvid.py) and empty.webp.
+- Real trim photos: chrome/nickel/gun/stepblack.webp + trim-mask.png (R handles+strip, G running boards); no tinting.
+- 360 interior: Starlight (pano-star.jpg) and ambient light colours (pano-amb.jpg), additive in the pano shader.
+- Rear angle (Front/Rear chips): rear-on/rear-matte/rear-maps; paint and finish only, parts stay on the front view.
+
+## NEXT (Ahmed, 2026-12-20 evening)
+1. Website redesign: new videos that fit the idea, a Studio section on the home page, rebuild the site menu (its lines look off).
+2. Studio panel: redesign it, current look not liked.
+3. Full review of site + studio for problems; plan to retire the old 3D studio and rebuild everything the new photo way once the G63 is complete.
+4. Exhaust: optional zoom/inset on the part being changed (subtle, small, not crowded).
