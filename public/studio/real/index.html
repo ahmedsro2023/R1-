@@ -173,6 +173,7 @@ body.turning canvas#c{cursor:grabbing}
   :root{--panel:0px}
   .frame{width:134vw;top:31%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
   body.app .frame{left:50%}
+  body.rear .frame{width:112vw;transition:width .6s var(--out),left 1s var(--out)}
   .stage{background:radial-gradient(120% 50% at 50% 30%,#1a1a1c,#050506 70%)}
   .title{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
   .title h1{font-size:34px}
@@ -844,7 +845,7 @@ function lines(){
     const c = find(COLOURS, S.colour);
     if (!isStock()) L.push([`${c.name}, ${S.finish} ${S.method}`, price(PRICES[S.method][S.finish] || PRICES[S.method].gloss)]);
     if (S.wheel !== 'factory') L.push([`R one Forged ${find(WHEELS, S.wheel).name}, ${find(WFIN, S.wfin).name}`, price(PRICES.forged.base)]);
-    if (S.trim !== 'black') L.push([`${find(TRIM, S.trim).name} handles and strip`, price(PRICES.chromeDelete)]);
+    if (S.trim !== 'factory') L.push([`${find(TRIM, S.trim).name} grille, handles and strip`, price(PRICES.chromeDelete)]);
     if (S.step !== 'alu') L.push([`${find(STEP, S.step).name} running boards`, price(PRICES.chromeDelete)]);
     if (S.tips !== 'factory') L.push([`${find(TIPS, S.tips).name} exhaust tips`, price(S.tips === 'oval' ? PRICES.tips.oval : PRICES.tips.quad)]);
     if (S.tipfin !== 'chrome') L.push([`${find(TIPFIN, S.tipfin).name} tip finish`, price(PRICES.tipFinish[S.tipfin] || PRICES.tipFinish.black)]);
