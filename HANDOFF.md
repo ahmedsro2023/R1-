@@ -67,8 +67,14 @@ Read this first, then continue the work. Reply to Ahmed in Egyptian Arabic, shor
 - 360 interior: Starlight (pano-star.jpg) and ambient light colours (pano-amb.jpg), additive in the pano shader.
 - Rear angle (Front/Rear chips): rear-on/rear-matte/rear-maps; paint and finish only, parts stay on the front view.
 
+## Done 2026-12-20 (fourth pass)
+- Studio panel is now a bottom dock on desktop (drawer of options + category bar + price/CTA); click the open category again to fold it. Mobile keeps the bottom sheet.
+- Loupe: small magnified circle of the part being changed (exhaust, trim, calipers, wheels), optional, closable (SPOT table in the page).
+
 ## NEXT (Ahmed, 2026-12-20 evening)
 1. Website redesign: new videos that fit the idea, a Studio section on the home page, rebuild the site menu (its lines look off).
-2. Studio panel: redesign it, current look not liked.
+2. (done: dock) Studio panel redesign.
 3. Full review of site + studio for problems; plan to retire the old 3D studio and rebuild everything the new photo way once the G63 is complete.
-4. Exhaust: optional zoom/inset on the part being changed (subtle, small, not crowded).
+4. (done: loupe) Exhaust zoom.
+
+NOTE: Higgsfield free Seedance video (seedance_2_6, up to 30 s, 720p/1080p) runs until 26 Dec 2026 — use it for the website videos.

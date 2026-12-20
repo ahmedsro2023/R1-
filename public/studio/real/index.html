@@ -195,6 +195,55 @@ body.app:not(.inside) .angles{display:flex}
   body.tuck.open .tab{pointer-events:auto;opacity:1;height:30px}
   #pano{height:48svh;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
 }
+
+/* ===== dock: the configurator lives along the bottom, the car keeps the screen ===== */
+@media (min-width:821px){
+  body.app .frame{left:50%;top:calc(50% - 62px)}
+  .top{justify-content:flex-start;gap:18px}
+  .panel{top:auto;right:auto;left:50%;bottom:14px;width:min(1080px,calc(100vw - 28px));height:auto;max-height:none;border-radius:26px;
+    display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"pane pane pane" "ph depts foot";transform:translate(-50%,calc(100% + 40px))}
+  .app .panel{transform:translate(-50%,0)}
+  .ph{grid-area:ph;padding:10px 6px 10px 10px;align-self:center}
+  .modes{grid-template-columns:repeat(3,auto);border-radius:14px}
+  .modes button{padding:8px 12px;font-size:12px}
+  .depts{grid-area:depts;padding:10px 6px;align-self:center;justify-content:center}
+  .depts button{padding:9px 15px;font-size:13px}
+  .foot{grid-area:foot;display:flex;align-items:center;gap:14px;padding:8px 10px 8px 14px;border-top:0;background:transparent}
+  .foot .lines{display:none}
+  .tot{gap:14px}
+  .tot b{font-size:17px}
+  .pane{grid-area:pane;display:flex;align-items:flex-start;gap:30px;overflow-x:auto;overflow-y:hidden;padding:16px 20px 12px;border-bottom:1px solid rgba(255,255,255,.08);max-height:172px;transition:max-height .45s var(--out),padding .45s var(--out)}
+  body.shut .pane{max-height:0;padding-top:0;padding-bottom:0;border-bottom-color:transparent}
+  .pane h3{font-size:15px;margin:2px 0 4px;white-space:nowrap}
+  .pane .lede{font-size:11.5px;max-width:210px;margin:0}
+  .pane>div:first-child,.pane>h3{flex:none}
+  .pane .head{flex:none;width:220px}
+  .grp{flex:none;margin:0;min-width:170px}
+  .seg{grid-auto-columns:minmax(96px,auto)}
+  .wgrid{grid-template-columns:repeat(5,92px)}
+  .wcard img{aspect-ratio:1}
+  .pkg{width:230px;display:inline-block;vertical-align:top;margin:0 8px 0 0}
+  .pkg ul{columns:1}
+  .note{max-width:220px}
+  body.tuck .panel{transform:translate(-50%,calc(100% - 58px))}
+  body.tuck .panel:hover,body.tuck .panel:focus-within,body.tuck.open .panel{transform:translate(-50%,0)}
+  body.tuck .tab{left:0;right:0;top:0;bottom:auto;width:auto;height:58px}
+  body.tuck .tab i{left:50%;top:8px;width:44px;height:4px;margin:0 0 0 -22px}
+  body.inside .pin{top:auto;bottom:16px;right:auto;left:auto;position:static;margin-left:4px}
+  .angles{bottom:auto;top:calc(max(18px,env(safe-area-inset-top)) + 190px)}
+  .cmpbtn{bottom:auto;top:calc(max(18px,env(safe-area-inset-top)) + 240px)}
+  .hint{display:none}
+}
+/* the loupe: a small magnified look at the part being changed */
+.loupe{position:fixed;z-index:9;left:clamp(16px,3vw,40px);top:calc(max(18px,env(safe-area-inset-top)) + 290px);width:160px;height:160px;border-radius:50%;overflow:hidden;display:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 0 6px rgba(20,20,22,.35),0 24px 50px -20px rgba(0,0,0,.9)}
+.loupe canvas{width:100%;height:100%;display:block}
+.loupe button{position:absolute;top:8px;right:16px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(10,10,12,.6);color:#fff;font-size:13px;cursor:pointer}
+body.lp .loupe{display:block;animation:lpIn .5s var(--spring)}
+@keyframes lpIn{from{transform:scale(.6);opacity:0}}
+.lpbtn{position:fixed;z-index:9;left:clamp(16px,3vw,40px);top:calc(max(18px,env(safe-area-inset-top)) + 290px);display:none}
+body.lpok:not(.lp) .lpbtn{display:block}
+@media (max-width:820px){ .loupe{width:132px;height:132px;left:auto;top:auto;bottom:calc(min(58svh,560px) + 18px);right:14px} .lpbtn{left:auto;top:auto;bottom:calc(min(58svh,560px) + 18px);right:14px} }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
 </head>
@@ -258,6 +307,8 @@ body.app:not(.inside) .angles{display:flex}
 <button class="skip glass-btn" id="skip" type="button">Skip intro</button>
 <div class="angles" role="group" aria-label="Angle"><button type="button" data-a="front" aria-pressed="true">Front</button><button type="button" data-a="rear" aria-pressed="false">Rear</button></div>
 <button class="cmpbtn glass-btn" id="cmpBtn" type="button">⇆ Before / after</button>
+<div class="loupe" id="loupe"><canvas id="lpc" width="440" height="440"></canvas><button type="button" id="lpClose" aria-label="Close zoom">✕</button></div>
+<button class="lpbtn glass-btn" id="lpBtn" type="button">⊕ Zoom</button>
 
 <script type="module">
 import { PRICES, WA, VAT } from '/studio/js/prices.js';
@@ -434,7 +485,7 @@ if (gl){
       }
       const v = view; gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
       gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? X.meta.rdmax : X.meta.dmax);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); drawLoupe(); };
     X.draw(); canvas.style.opacity = 1; window.__ready = true;
     // warm the part photos so the first pick is instant
     setTimeout(() => { WHEELS.filter(w => w.n).forEach(w => loadPart('wheel', w.k)); ['mask','chrome','nickel','gun','stepblack'].forEach(k => loadPart('photo', k)); TIPS.filter(t => t.n).forEach(t => loadPart('tips', t.k)); }, 1200);
@@ -488,6 +539,22 @@ function setLights(){
     view.off = from + (to - from) * fl; X.draw(); if (k < 1) requestAnimationFrame(step); else { view.off = to; X.draw(); } };
   requestAnimationFrame(step);
 }
+
+/* ---------------- loupe: where each part sits in the photo (x, y, size in photo pixels) ---------------- */
+const SPOT = { exhaust:[1440, 752, 150], trim:[1300, 560, 330], calipers:[1150, 790, 210], wheels:[1135, 805, 330] };
+const lpc = $('#lpc'), lctx = lpc.getContext('2d');
+let lpOff = false;
+function drawLoupe(){
+  const sp = SPOT[S.dept]; if (!sp || !document.body.classList.contains('lp') || S.angle !== 'front') return;
+  const k = canvas.width / 1920, [x, y, z] = sp.map(v => v * k);
+  lctx.clearRect(0, 0, 440, 440); lctx.drawImage(canvas, x - z / 2, y - z / 2, z, z, 0, 0, 440, 440);
+}
+function loupeState(){
+  const ok = !!SPOT[S.dept] && S.angle === 'front' && scene === 'ext';
+  document.body.classList.toggle('lpok', ok); document.body.classList.toggle('lp', ok && !lpOff); drawLoupe();
+}
+$('#lpClose').onclick = () => { lpOff = true; loupeState(); };
+$('#lpBtn').onclick = () => { lpOff = false; loupeState(); };
 
 /* ---------------- before / after: the factory car on the left of a handle you drag ---------------- */
 const cmp = $('#cmp'), cctx = cmp.getContext('2d'), bar = $('#cmpbar');
@@ -647,12 +714,14 @@ function renderPane(){
       <div class="grp"><div class="lbl">Air filter</div>${opts('air', AIRF)}</div>
       <p class="note">Service prices are set per engine size and confirmed by R one when you book.</p>`;
   }
+  h = h.replace(/^\s*(<h3>[\s\S]*?<\/h3>)\s*(<p class="lede">[\s\S]*?<\/p>)/, '<div class="head">$1$2</div>');
   p.innerHTML = h;
   p.querySelectorAll('[data-k]').forEach(b => b.onclick = () => choose(b.dataset.k, b.dataset.v));
   const tg = p.querySelector('[data-toggle]'); if (tg) tg.onclick = () => { S.lights = !S.lights; setLights(); renderPane(); };
   if (['wheels','trim','exhaust','calipers','lights'].includes(S.dept) && S.angle === 'rear') { S.angle = 'front'; X.draw(); }
   document.querySelectorAll('.angles button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === S.angle)));
   setScene(S.dept === 'interior' ? 'int' : 'ext');
+  loupeState();
 }
 const LOOK = ['colour','finish','cal','wfin','trim','step','tipfin'];
 function choose(k, v){
@@ -670,7 +739,7 @@ function choose(k, v){
 function renderDepts(){
   const list = deptsFor(S.mode); if (!list.find(d => d[0] === S.dept)) S.dept = list[0][0];
   $('#depts').innerHTML = list.map(([k, n]) => `<button type="button" data-d="${k}" aria-pressed="${S.dept === k}">${n}</button>`).join('');
-  $('#depts').querySelectorAll('button').forEach(b => b.onclick = () => { S.dept = b.dataset.d; renderDepts(); renderPane(); });
+  $('#depts').querySelectorAll('button').forEach(b => b.onclick = () => { if (S.dept === b.dataset.d) { document.body.classList.toggle('shut'); return; } document.body.classList.remove('shut'); S.dept = b.dataset.d; renderDepts(); renderPane(); });
   document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
 }
 function lines(){
