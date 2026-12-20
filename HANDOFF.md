@@ -78,3 +78,34 @@ Read this first, then continue the work. Reply to Ahmed in Egyptian Arabic, shor
 4. (done: loupe) Exhaust zoom.
 
 NOTE: Higgsfield free Seedance video (seedance_2_6, up to 30 s, 720p/1080p) runs until 26 Dec 2026 — use it for the website videos.
+
+## site-v3 (branch `site-v3`, from site-v2, 2026-12-20) — "Lights out."
+Never merge into main without asking. Full concept: `docs/creative-plan.md`.
+
+**Concept.** The home page is one lap of a race: start lights → hero → S1 Power → PIT Service → S2 Skin & steel → S3 Studio → proof → FIN Book. R one = "the race team for your road car". Our own unbranded single-seater in R one livery carries the logo (no car-maker logos on the site's own films). The website is outdoors, dusk/night and in motion; the studio stays the dark, still garage.
+**Brand device: the wing cut.** All joins use the logo's slant: slanted section edges with a red blade line (home `.cut`, inner pages `main > section + section`, footer), the hero film closing into a red-edged slanted slit on scroll, the page-change curtain (slanted dark panel led by a red stripe), the menu opening with a red blade.
+
+**Films (Higgsfield Seedance 2.6, free unlim, 1080p, no audio)** in `public/media/v3/` (desktop .mp4 1920 CRF24, -m.mp4 720p CRF27, .jpg poster):
+| file | job id | shot |
+|---|---|---|
+| hero.mp4 | 9ae7de65-2109-4f1f-9ec7-7a92ce6bdb5f | dusk, car-to-car tracking, R1 on sidepod, whip to rear |
+| hero-v.mp4 (portrait, phones) | 80c916c1-3909-4c4d-af40-7a028400efcd | same, 9:16 |
+| power-s.mp4 / power-s-m.mp4 (scrub, keyframe every 2 frames; mobile = square crop) | 96997cd1-d0f1-4747-ab84-4a98f74ac10d | night, R1 on rear-wing endplate → diffuser, scroll-scrubbed |
+| pit.mp4 | 33611d10-d538-4540-870d-cee2ba3c135e | top-down pit box, R1 painted on the floor, car rolls in, crew |
+| skin.mp4 | 2d71184a-60bd-4bc7-9a45-7834c20153a6 | macro: light over wrapped paint, forged wheel + red caliper |
+| finish.mp4 | 224dd1db-0178-4370-8789-a53cbd8db67b | night circuit, R1 on the finish gantry, car flashes past |
+Reference still for car consistency: `public/media/v3/ref-car.jpg` (Higgsfield media 162beb95-430a-4b63-b12f-061464e695cc). Logo media 40865c09-906e-4e41-ac8a-d897f727aeae.
+
+**Done**
+- New header (logo · inline nav ≥1100px · open status · Book · Menu) and a rebuilt menu (one grid per row: number | label | arrow, one hairline per row, studio card, contact row; the old 7-column background lines are gone).
+- New home (`src/pages/index.astro`, `src/scripts/home.js`): start lights (once per session, skipped with reduced motion), hero with timing-tower sector nav, scroll-scrubbed power film + dyno, pit section with Service / Modifications / Both chooser (links to /contact/?need=…), skin & steel list over film, studio window that grows on scroll with clickable colour swatches (real G63 stills) → /studio/real/, proof, finish film + location + LeadForm (Zoho flow unchanged), fixed lap progress bar on desktop.
+- Inner pages restyled through global.css: slanted joins, red blade under page heroes, ice blue replaced by red (the website no longer shares the studio's ice palette), new curtain.
+- `npm run build` passes. QA screenshots: /home/claude/qa/v3/ (desktop 1440×900, mobile 390×844). Headless Chromium can't play H.264, so QA shows posters.
+
+**Left / for Ahmed**
+- The `?need=` value on /contact/ is not read by the form yet (it just opens the contact page).
+- Inner pages still say "See it in 3D" and deep-link to the old 3D studio (`/studio/?car=…`): decide whether to point them at /studio/real/ once the old studio is retired.
+- Service section shows a race pit stop with AI crew members (small, top-down). Real R one footage of the team would be better here and for the three service cards (still Mixkit loops).
+- Finish film: the car passes very quickly (about half a second); the gantry logo carries the shot. Could be regenerated if he wants a longer pass.
+- Tyre sidewall in skin.mp4 reads "Pirelli" (tyre brand, not a car maker) — fine unless he wants zero brand text.
+- Check on a real phone: scrubbing smoothness of power-s-m.mp4 and the lights intro timing.
