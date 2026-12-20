@@ -86,3 +86,13 @@ NOTE: Higgsfield free Seedance video (seedance_2_6, up to 30 s, 720p/1080p) runs
 - Interior 360 + door view: shading maps rebuilt from the black/ivory pair (no JPEG speckle), leather mask from (ivory-black)/ivory ratio → no ivory patches/scratches on sills; pdmax/idmax updated in maps.json.
 - New: Tint & PPF dept (tint 50/35/20/5% drawn on the glass via trim-mask B channel; PPF front/full/satin — satin changes the look; ceramic), Performance dept (Stock/Stage 1/Stage 2 power & torque bars, engine sound via studio/js/engine.js, exhaust valve options), Share link (?b= build in URL) and Save card (1080x1350 JPG, native share on phones).
 - Still to do: carbon parts (mirror caps, bonnet vents) need 1 AI image each (~1.5 credits) — waiting for OK. Tint price is a placeholder (900).
+
+## Done 2026-12-21 (sixth pass)
+- Menu: no auto-hide; a browser-style tab (#htab) on the panel edge hides/shows it (mobile: tab on top of the sheet). Car never shifts.
+- Zoom: spotlight — the changed part stays lit, the rest dims for ~2 s (shader uniforms hs/hl), also after each change while zoomed.
+- Trim = grille + handles + belt strip as one set: Factory / Night Black (blackpack.webp) / Chrome / Satin Nickel (new real photos) / Gunmetal. Running boards black/chrome/nickel use the same photos. trim-mask R now includes the grille slats (badge kept).
+- Carbon parts (RGBA overlays in #cfLayer): mirror caps, front lip + intakes (front), spare wheel cover (rear, switches to rear view).
+- Door view follows paint colour: int-paint.jpg (from a white twin, job c6cc00aa…), uniforms pcol/pdm in the pano shader.
+- Bug fixed: choose() wrote S[k]=v after every branch (broke star off / arrays).
+- site-v3: 'measured.' readable over the red wing; new service films repair.mp4 (job a1741c73…) and body.mp4 (job 8739df4d…). Power film job cea07256… was queued.
+- NEXT: modifications on the rear view (needs rear photos per wheel/trim/exhaust, ~9 images), then more angles for a full 360.
