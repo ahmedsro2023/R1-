@@ -99,3 +99,9 @@ NOTE: Higgsfield free Seedance video (seedance_2_6, up to 30 s, 720p/1080p) runs
 - Rear view now carries the mods: r-wheel1-4(+mask), r-wheel0-mask (factory calipers), r-exhaust1-2(+mask), r-exhaust0-mask, r-blackpack/r-nickel/r-chrome, r-trim-mask (R handles/strip, G steps, B windows). loadPart(kind,k,rear) + needParts(); gunmetal trim has no rear photo yet (shows factory on the back). Jobs: rear batch d2dfa444…, 311b1d9c…, cc455a1b…, 1426b95e…, 310eb4b8…, 075f8a22…, 89eb9e84…, 30cfd047…, deace8e7….
 - site-v3: all three service films replaced (power job cea07256…).
 - NEXT: more angles for a full exterior 360 (~11 images per angle).
+
+## Done 2026-12-21 — exterior 360
+- Six angles: front (master, ¾), nose (front), left (other-side ¾), side, rear (¾), back. Config in ANG/RING in index.html; loadAngle(k) loads `{base}`, `{matte}`, `{maps}`, `{fp}glass`, `{fp}wheel0-mask`, `{fp}exhaust0-mask`; parts via loadPart(kind,k,angle) with prefix fp (nose-, left-, side-, r-, back-). maps.json has nosedmax/leftdmax/sidedmax/backdmax.
+- Built with /home/claude/ang/build.py (+refine.py: per-part local ECC so composites have no seams). Base jobs: nose b43e05e2…, side cc6461e2…, back 162d4833…, left 75a36ffe…; 43 variant jobs listed in /home/claude/ang/jobs.txt.
+- Turn: ‹ › arrows with dots, drag left/right on the photo, or arrow keys. Lights dept stays on the master angle. Carbon overlays only on master (mirror/lip) and rear ¾ (spare). Back view: wheels/trims barely visible, so they stay factory there.
+- Window tint everywhere uses real clear-glass photos (factory = clear, 5% = limo).
