@@ -217,7 +217,22 @@ body.zoom .zbtn{background:var(--paper);color:var(--ink)}
   body.app.tuck .tab i{position:absolute;left:13px;top:50%;width:4px;height:48px;margin-top:-24px;border-radius:4px;background:rgba(255,255,255,.55)}
   body.app.tuck .panel:hover .tab,body.app.tuck.open .tab{pointer-events:none;opacity:0}
 }
-@media (max-width:820px){ .zbtn{left:16px;bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 172px);font-size:12px;padding:8px 12px} }
+@media (max-width:820px){ .lines{max-height:44px;margin-bottom:6px} .share{margin-bottom:8px} .share button{height:30px} .zbtn{left:16px;bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 172px);font-size:12px;padding:8px 12px} }
+/* performance chart, rev button, share row */
+.perf .pbar{display:grid;grid-template-columns:62px 1fr 92px;align-items:center;gap:10px;margin:0 0 10px;font-size:12px;color:var(--fog)}
+.pbar div{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.pbar div i,.pbar div b{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.pbar div b{background:linear-gradient(90deg,#c92e1b,#ff5a3c);transition:width .8s var(--out)}
+.pbar div i{background:none;border-right:2px solid rgba(255,255,255,.75);z-index:1}
+.pbar em{font-style:normal;color:var(--paper);font-weight:600;text-align:right}
+.pbar em small{color:#ff6a4c;font-weight:600}
+.rev{margin-top:10px;width:100%;height:46px;border:0;border-radius:14px;cursor:pointer;font-weight:600;font-size:13px;color:#fff;background:linear-gradient(180deg,#2a2b30,#17181b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);touch-action:none;user-select:none;-webkit-user-select:none}
+.rev:active{background:linear-gradient(180deg,#ef5038,#c92e1b)}
+.share{display:flex;gap:8px;margin:0 0 10px}
+.share button{flex:1;height:34px;border:0;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600;color:var(--paper);background:var(--chip);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.share button:hover{background:var(--chip-h)}
+.toast{position:fixed;z-index:30;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;padding:10px 16px;border-radius:999px;background:rgba(20,20,22,.85);color:#fff;font-size:13px;transition:.35s var(--out);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
 </head>
@@ -271,12 +286,14 @@ body.zoom .zbtn{background:var(--paper);color:var(--ink)}
   <div class="pane" id="pane"></div>
   <div class="foot">
     <div class="lines" id="lines"></div>
+    <div class="share"><button type="button" id="shareBtn">🔗 Share link</button><button type="button" id="cardBtn">🖼 Save card</button></div>
     <div class="tot">
       <div><small id="totLbl">Estimate</small><b id="tot">AED 0</b></div>
       <a class="cta" id="send" href="#" target="_blank" rel="noopener">Send to R one →</a>
     </div>
   </div>
 </aside>
+<div class="toast" id="toast"></div>
 <p class="hint">Photographic preview of this G 63. Colours are matched to the film or paint we use; the exact code is confirmed at the workshop.</p>
 <button class="skip glass-btn" id="skip" type="button">Skip intro</button>
 <div class="angles" role="group" aria-label="Angle"><button type="button" data-a="front" aria-pressed="true">Front</button><button type="button" data-a="rear" aria-pressed="false">Rear</button></div>
@@ -285,6 +302,7 @@ body.zoom .zbtn{background:var(--paper);color:var(--ink)}
 
 <script type="module">
 import { PRICES, WA, VAT } from '/studio/js/prices.js';
+import { engineStart, engineStop, engineThrottle, engineSound, engineOn as engOn } from '/studio/js/engine.js';
 const $ = s => document.querySelector(s);
 const MOB = matchMedia('(max-width:820px)').matches, SFX = MOB ? '-m' : '';
 const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -336,7 +354,12 @@ const STEP = [   // running boards
   { k:'black', name:'Black', hex:'#151517', src:'stepblack' } ];
 const AMB = [ { k:'off', name:'Off', hex:'#2a2a2c' }, { k:'white', name:'White', hex:'#f2f4ff', c:[1,1,1] }, { k:'red', name:'Red', hex:'#e0262b', c:[1,.08,.06] },
   { k:'blue', name:'Ice Blue', hex:'#3d8bff', c:[.15,.45,1] }, { k:'amber', name:'Amber', hex:'#ffa53a', c:[1,.5,.12] }, { k:'purple', name:'Purple', hex:'#9b4dff', c:[.55,.2,1] } ];
-const EXTRA = { starlight:9500, ambient:3500 };   // placeholders until R one's prices
+const EXTRA = { starlight:9500, ambient:3500 };
+const TINT = [ { k:'factory', name:'Factory', sub:'Clear glass', v:0 }, { k:'t50', name:'50%', sub:'Light', v:.35 }, { k:'t35', name:'35%', sub:'Medium', v:.55 }, { k:'t20', name:'20%', sub:'Dark', v:.75 }, { k:'t5', name:'5%', sub:'Limo', v:.92 } ];
+const PPF = [ { k:'none', name:'None', sub:'Factory paint' }, { k:'front', name:'Front end', sub:'Bonnet, bumper, wings' }, { k:'full', name:'Full gloss', sub:'Whole car, invisible' }, { k:'satin', name:'Full satin', sub:'Turns gloss to satin' } ];
+const CER = [ { k:'none', name:'None', sub:'—' }, { k:'two', name:'Ceramic 2 yr', sub:'Gloss and easy wash' }, { k:'five', name:'Ceramic 5 yr', sub:'Top layer, longest' } ];
+const STAGE = [ { k:'s0', name:'Stock', sub:'585 hp · 850 Nm', hp:585, nm:850, p:0 }, { k:'s1', name:'Stage 1', sub:'Software only', hp:720, nm:1000, p:1 }, { k:'s2', name:'Stage 2', sub:'Software + downpipes', hp:800, nm:1100, p:2 } ];
+const VALVE = [ { k:'stock', name:'Factory', sub:'AMG system' }, { k:'sport', name:'Sport valves', sub:'Louder on demand' }, { k:'race', name:'Straight pipe', sub:'Track only' } ];   // placeholders until R one's prices
 const TIPS = [
   { k:'factory', name:'Factory twin', sub:'AMG side pipes', factory:true, n:0 },
   { k:'oval', name:'Oval 120', sub:'Larger oval, rolled edge', n:1 },
@@ -369,7 +392,7 @@ const AIRF = [ { k:'std', name:'As in package', sub:'Clean or replace' }, { k:'p
 const SERVICE_PRICE = { minor:null, major:null, silver:null, perfOil:null, perfAir:null };
 
 const S = { mode:null, dept:'paint', colour:'obsidian', finish:'gloss', method:'wrap', cal:'red', wheel:'factory', wfin:'silver',
-  trim:'black', step:'alu', tips:'factory', tipfin:'chrome', leather:'ivory', iview:'pano', angle:'front', star:false, amb:'off', lights:true, pkg:'minor', oil:'oem', air:'std' };
+  trim:'black', step:'alu', tips:'factory', tipfin:'chrome', leather:'ivory', iview:'pano', angle:'front', star:false, amb:'off', lights:true, pkg:'minor', oil:'oem', air:'std', tint:'factory', ppf:'none', cer:'none', stage:'s0', valve:'stock' };
 const find = (list, k) => list.find(x => x.k === k);
 
 /* ---------------- exterior: WebGL recolour on the photograph ----------------
@@ -408,7 +431,7 @@ const EX_OK = gl && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= UNITS.length;
 if (gl){
   const FS = `precision highp float;varying vec2 uv;
   uniform sampler2D tG,tM,tO,tMap,tW,tWM,tCr,tTM,tSt${EX_OK ? ',tE,tEM' : ''};uniform float trOn,stOn;
-  uniform vec3 col,cal;uniform vec4 wt,tr,st,ex;uniform float fin,off,dmax;
+  uniform vec3 col,cal;uniform vec4 wt,tr,st,ex;uniform float fin,off,dmax,tn;
   const vec3 LW=vec3(.2126,.7152,.0722);
   vec3 L(vec3 c){return pow(c,vec3(2.2));}
   vec3 tint(vec3 W,vec4 t){return mix(W*t.rgb,W,smoothstep(.3,.95,dot(W,LW))*t.a);}
@@ -430,9 +453,11 @@ if (gl){
     // paint, lights, calipers
     float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m);b=max(b-off*(G-O),0.);vec3 o=b+col*D*m;
     vec3 k=clamp(dot(o,LW)/.075*cal,0.,1.);o=mix(o,k,cm*step(0.,cal.r));
+    // window tint: darken the glass, keep the bay's reflections on it
+    float wn=tm.b*(1.-a);vec3 hl=max(o-vec3(.035),0.)*.9;o=mix(o,mix(o,hl,tn),wn);
     gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);}`;
   const pr = program(gl, FS), U = X.U, T = X.T;
-  [...UNITS, 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  [...UNITS, 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
   UNITS.forEach((n, i) => U[n] && gl.uniform1i(U[n], i));
   T.blank = makeTex(gl, null);
   const files = [`g63/black-on${SFX}.webp`, `g63/matte-on${SFX}.webp`, `g63/lights-off${SFX}.webp`, `g63/maps${SFX}.png`, `g63/wheel0-mask${SFX}.png`, `g63/exhaust0-mask${SFX}.png`];
@@ -457,9 +482,10 @@ if (gl){
         gl.uniform1f(U.trOn, tr.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0); gl.uniform1f(U.stOn, st.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0);
       }
       const v = view; gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
-      gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? X.meta.rdmax : X.meta.dmax);
+      gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.tn, rear ? 0 : find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? X.meta.rdmax : X.meta.dmax);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); drawLoupe(); };
     X.draw(); canvas.style.opacity = 1; window.__ready = true;
+    loadPart('photo', 'mask').then(() => X.draw());
     // warm the part photos so the first pick is instant
     setTimeout(() => { WHEELS.filter(w => w.n).forEach(w => loadPart('wheel', w.k)); ['mask','chrome','nickel','gun','stepblack'].forEach(k => loadPart('photo', k)); TIPS.filter(t => t.n).forEach(t => loadPart('tips', t.k)); }, 1200);
   }).catch(e => { console.error(e); canvas.remove(); });
@@ -480,7 +506,7 @@ function loadPart(kind, k){
 const view = { col:[0,0,0], cal:[-1,-1,-1], wt:NONE, tr:NONE, st:NONE, ex:NONE, fin:0, off:0 };
 function target(){
   const c = find(COLOURS, S.colour), cl = find(CAL, S.cal);
-  return { col: c.factory ? [0,0,0] : toLin(c.hex), fin: find(FINISH, S.finish).v, cal: cl.factory ? [-1,-1,-1] : toLin(cl.hex),
+  return { col: c.factory ? [0,0,0] : toLin(c.hex), fin: S.ppf === 'satin' ? Math.max(find(FINISH, S.finish).v, .5) : find(FINISH, S.finish).v, cal: cl.factory ? [-1,-1,-1] : toLin(cl.hex),
     wt: metal(find(WFIN, S.wfin)), tr: metal(find(TRIM, S.trim)), st: metal(find(STEP, S.step)), ex: metal(find(TIPFIN, S.tipfin)) };
 }
 
@@ -652,7 +678,7 @@ function setScene(sc){
 const target_leather = () => { const l = find(LEATHER, S.leather); return l.factory || l.black ? [0,0,0] : toLin(l.hex); };
 
 /* ---------------- panel ---------------- */
-const DEPTS = { mods:[['paint','Paint'],['wheels','Wheels'],['trim','Trim'],['exhaust','Exhaust'],['calipers','Calipers'],['interior','Interior'],['lights','Lights']], service:[['service','Service']] };
+const DEPTS = { mods:[['paint','Paint'],['wheels','Wheels'],['trim','Trim'],['exhaust','Exhaust'],['calipers','Calipers'],['interior','Interior'],['protect','Tint & PPF'],['perf','Performance'],['lights','Lights']], service:[['service','Service']] };
 const deptsFor = m => m === 'both' ? [...DEPTS.service, ...DEPTS.mods] : DEPTS[m];
 const swatches = (k, list, f = 'gloss') => `<div class="sw" data-f="${f}" role="group">${list.map(o => `<button type="button" style="--c:${o.hex}" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" aria-label="${o.name}" title="${o.name}"></button>`).join('')}</div>`;
 const opts = (k, list) => `<div class="seg">${list.map(o => `<button class="opt" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
@@ -698,6 +724,22 @@ function renderPane(){
       <div class="grp">${lbl('Ambient lighting', find(AMB, S.amb))}${swatches('amb', AMB, 'matte')}</div>` : '<p class="note">Starlight and ambient lighting are shown in the 360° view.</p>'}
       <p class="note">Leather samples are at the workshop to see and feel before we start.</p>`;
   }
+  if (S.dept === 'protect'){
+    h = `<h3>Tint & PPF</h3><p class="lede">Window film and paint protection, shown on this car.</p>
+      <div class="grp">${lbl('Window tint', find(TINT, S.tint))}${opts('tint', TINT)}<p class="note">UAE limit: 50% on the windscreen. Darker film is fitted on the side and rear glass.</p></div>
+      <div class="grp">${lbl('Paint protection film', find(PPF, S.ppf))}${opts('ppf', PPF)}</div>
+      <div class="grp">${lbl('Ceramic coating', find(CER, S.cer))}${opts('cer', CER)}</div>`;
+  }
+  if (S.dept === 'perf'){
+    const st = find(STAGE, S.stage), base = STAGE[0], mx = 1200;
+    const bar = (lab, v, b, unit) => `<div class="pbar"><span>${lab}</span><div><i style="width:${b / mx * 100}%"></i><b style="width:${v / mx * 100}%"></b></div><em>${v} ${unit}${v > b ? ` <small>+${v - b}</small>` : ''}</em></div>`;
+    h = `<h3>Performance</h3><p class="lede">ECU tuning on the dyno for the 4.0 V8 biturbo, with the sound to match.</p>
+      <div class="grp">${lbl('Tune', st)}${opts('stage', STAGE)}</div>
+      <div class="grp perf">${bar('Power', st.hp, base.hp, 'hp')}${bar('Torque', st.nm, base.nm, 'Nm')}</div>
+      <div class="grp">${lbl('Exhaust sound', find(VALVE, S.valve))}${opts('valve', VALVE)}
+        <button class="rev" id="revBtn" type="button">${engOn() ? 'Hold to rev · tap again to stop' : '▶ Start the engine'}</button></div>
+      <p class="note">Typical R one gains for the G 63, confirmed on our dyno before and after. <a href="/tuning-calculator/" style="color:var(--paper)">Tuning calculator →</a></p>`;
+  }
   if (S.dept === 'lights'){
     h = `<h3>Lights</h3><p class="lede">See the car with the headlights on or off.</p>
       <button class="toggle" type="button" data-toggle="lights" aria-pressed="${S.lights}"><span>Headlights ${S.lights ? 'on' : 'off'}</span><i></i></button>`;
@@ -712,13 +754,19 @@ function renderPane(){
   h = h.replace(/^\s*(<h3>[\s\S]*?<\/h3>)\s*(<p class="lede">[\s\S]*?<\/p>)/, '<div class="head">$1$2</div>');
   p.innerHTML = h;
   p.querySelectorAll('[data-k]').forEach(b => b.onclick = () => choose(b.dataset.k, b.dataset.v));
+  const rv = p.querySelector('#revBtn');
+  if (rv){ let held = 0;
+    rv.onpointerdown = async e => { e.preventDefault(); if (!engOn()) { await engineStart(S.valve); rv.textContent = 'Hold to rev · tap again to stop'; held = -1; return; } held = performance.now(); engineThrottle(true); };
+    const up = () => { if (held > 0) { engineThrottle(false); if (performance.now() - held < 180) { engineStop(); rv.textContent = '▶ Start the engine'; } } held = 0; };
+    rv.onpointerup = up; rv.onpointerleave = up; }
   const tg = p.querySelector('[data-toggle]'); if (tg) tg.onclick = () => { S.lights = !S.lights; setLights(); renderPane(); };
   if (['wheels','trim','exhaust','calipers','lights'].includes(S.dept) && S.angle === 'rear') { S.angle = 'front'; X.draw(); }
   document.querySelectorAll('.angles button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === S.angle)));
+  if (S.dept !== 'perf' && engOn()) engineStop();
   setScene(S.dept === 'interior' ? 'int' : 'ext');
   loupeState();
 }
-const LOOK = ['colour','finish','cal','wfin','trim','step','tipfin'];
+const LOOK = ['colour','finish','cal','wfin','trim','step','tipfin','tint','ppf'];
 function choose(k, v){
   if (S[k] === v) return;
   const after = () => { renderPane(); renderFoot(); };
@@ -726,6 +774,8 @@ function choose(k, v){
   if (k === 'wheel' || k === 'tips') loadPart(k, v).then(() => { reveal(() => { S[k] = v; }); after(); });
   else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); Promise.all([loadPart('photo', 'mask'), o.src ? loadPart('photo', o.src) : 0]).then(() => { look(); after(); }); }
   else if (k === 'angle') { reveal(() => { S.angle = v; }); after(); }
+  else if (k === 'cer' || k === 'stage') { S[k] = v; after(); }
+  else if (k === 'valve') { S[k] = v; engineSound(v); after(); }
   else if (k === 'star' || k === 'amb') { S[k] = k === 'star' ? v === 'on' : v; panoLights(); after(); }
   else if (LOOK.includes(k)) { look(); updateTitle(); after(); }
   if (document.body.classList.contains('cmp')) setTimeout(() => {}, 0);
@@ -753,6 +803,11 @@ function lines(){
     if (S.tips !== 'factory') L.push([`${find(TIPS, S.tips).name} exhaust tips`, price(S.tips === 'oval' ? PRICES.tips.oval : PRICES.tips.quad)]);
     if (S.tipfin !== 'chrome') L.push([`${find(TIPFIN, S.tipfin).name} tip finish`, price(PRICES.tipFinish[S.tipfin] || PRICES.tipFinish.black)]);
     if (S.cal !== 'red') L.push([`${find(CAL, S.cal).name} calipers`, price(PRICES.caliper)]);
+    if (S.tint !== 'factory') L.push([`${find(TINT, S.tint).name} window tint`, price(900)]);
+    if (S.ppf !== 'none') L.push([`PPF, ${find(PPF, S.ppf).name.toLowerCase()}`, price(PRICES.ppf[S.ppf === 'satin' ? 'matte' : S.ppf])]);
+    if (S.cer !== 'none') L.push([find(CER, S.cer).name + ' coating', price(PRICES.ceramic[S.cer])]);
+    if (S.stage !== 's0') L.push([`${find(STAGE, S.stage).name} ECU tune`, price(PRICES.stage[find(STAGE, S.stage).p])]);
+    if (S.valve !== 'stock') L.push([find(VALVE, S.valve).name + ' exhaust', price(PRICES.exhaust[S.valve])]);
     if (S.star) L.push(['Starlight headliner', price(EXTRA.starlight)]);
     if (S.amb !== 'off') L.push([`${find(AMB, S.amb).name} ambient lighting`, price(EXTRA.ambient)]);
     if (S.leather !== 'ivory') L.push([`${find(LEATHER, S.leather).name} Nappa interior`, price(PRICES.seat)]);
@@ -782,7 +837,7 @@ const intro = $('#intro');
 const done = () => { if (!intro.isConnected) return; intro.classList.add('gone'); document.body.classList.add('ready'); setTimeout(() => intro.remove(), 1400); };
 $('#skip').onclick = done;
 const q = new URLSearchParams(location.search);
-if (q.has('nointro') || q.get('mode') || REDUCE){ intro.remove(); document.body.classList.add('ready'); }
+if (q.has('nointro') || q.get('mode') || q.get('b') || REDUCE){ intro.remove(); document.body.classList.add('ready'); }
 else {
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.poster = `g63/empty${SFX}.webp`;
   const vb = `g63/intro${SFX}`; v.src = v.canPlayType('video/mp4; codecs="avc1.640028"') ? vb + '.mp4' : vb + '.webm';
@@ -791,7 +846,46 @@ else {
   intro.appendChild(v); v.play().catch(done);
   setTimeout(done, 14000);
 }
-if (q.get('mode')) setMode(q.get('mode'));
+/* ---------------- save & share: the build lives in the link; a picture card for WhatsApp ---------------- */
+const KEEP = ['mode','colour','finish','method','cal','wheel','wfin','trim','step','tips','tipfin','leather','star','amb','tint','ppf','cer','stage','valve','pkg','oil','air'];
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); };
+function buildLink(){
+  const o = {}; KEEP.forEach(k => o[k] = S[k]);
+  return location.origin + location.pathname + '?b=' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/, '');
+}
+$('#shareBtn').onclick = async () => {
+  const url = buildLink(), text = 'My G 63 build at R one';
+  if (navigator.share) { try { await navigator.share({ title:text, text, url }); return; } catch (e) {} }
+  try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { prompt('Copy this link', url); }
+};
+$('#cardBtn').onclick = async () => {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#0a0a0b'; x.fillRect(0, 0, W, H);
+  const src = scene === 'int' ? pc : canvas, sw = src.width, sh = src.height, ch = sw * 760 / W;
+  x.drawImage(src, 0, Math.max(0, (sh - ch) / 2), sw, Math.min(ch, sh), 0, 0, W, 760);
+  const g = x.createLinearGradient(0, 600, 0, 780); g.addColorStop(0, 'rgba(10,10,11,0)'); g.addColorStop(1, '#0a0a0b'); x.fillStyle = g; x.fillRect(0, 600, W, 180);
+  x.fillStyle = '#fff'; x.font = '700 64px Hanken, sans-serif'; x.fillText('G 63', 64, 830);
+  x.fillStyle = '#ef5038'; x.font = '700 30px Hanken, sans-serif'; x.fillText($('#ttl').textContent.toUpperCase(), 64, 876);
+  const { L, svc } = lines(); let y = 950; x.font = '400 28px Hanken, sans-serif';
+  [...svc.map(s => [s[0], s[1]]), ...L.map(l => [l[0], AED(l[1])])].slice(0, 8).forEach(([a, b]) => { x.fillStyle = 'rgba(255,255,255,.75)'; x.fillText(a, 64, y); x.fillStyle = '#fff'; x.textAlign = 'right'; x.fillText(b, W - 64, y); x.textAlign = 'left'; y += 46; });
+  x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(64, H - 150, W - 128, 2);
+  x.fillStyle = '#fff'; x.font = '700 40px Hanken, sans-serif'; x.fillText($('#tot').textContent, 64, H - 80);
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '400 24px Hanken, sans-serif'; x.textAlign = 'right'; x.fillText('R one Performance · Dubai', W - 64, H - 84); x.textAlign = 'left';
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), file = new File([blob], 'r-one-g63-build.jpg', { type:'image/jpeg' });
+  if (navigator.canShare && navigator.canShare({ files:[file] })) { try { await navigator.share({ files:[file], text:'My G 63 build at R one ' + buildLink() }); return; } catch (e) {} }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); toast('Card saved');
+};
+function applyLink(){
+  let o; try { o = JSON.parse(decodeURIComponent(escape(atob(q.get('b'))))); } catch (e) { return false; }
+  KEEP.forEach(k => { if (o[k] !== undefined && k !== 'mode') S[k] = o[k]; });
+  const wait = () => window.__ready ? go() : setTimeout(wait, 200);
+  const go = () => { const ps = []; if (S.wheel !== 'factory') ps.push(loadPart('wheel', S.wheel)); if (S.tips !== 'factory') ps.push(loadPart('tips', S.tips));
+    [find(TRIM, S.trim).src, find(STEP, S.step).src].filter(Boolean).forEach(k => ps.push(loadPart('photo', k)));
+    Promise.all([loadPart('photo', 'mask'), ...ps]).then(() => { Object.assign(view, target()); X.draw(); updateTitle(); renderPane(); renderFoot(); }); };
+  wait(); setMode(o.mode || 'mods'); return true;
+}
+if (q.get('b')) { intro.remove(); document.body.classList.add('ready'); applyLink(); }
+else if (q.get('mode')) setMode(q.get('mode'));
 // QA hooks
 window.__S = S; window.__set = (k, v) => choose(k, v); window.__dept = d => { S.dept = d; renderDepts(); renderPane(); };
 window.__lights = on => { S.lights = on; setLights(); };
