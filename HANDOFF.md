@@ -52,3 +52,18 @@ Read this first, then continue the work. Reply to Ahmed in Egyptian Arabic, shor
 ## QA
 - Serve `public/` with `python3 -m http.server 8812` (run in background); Playwright with swiftshader; route jsDelivr to `node_modules`.
 - Check Vercel: `gh api repos/ahmedsro2023/R1-/commits/<sha>/status`.
+
+## NEXT (agreed 2026-12-20, not built yet) — G63 page
+Ahmed's feedback after testing, with the fix planned for each:
+1. **Nickel barely changes.** Make trim finishes clearly different: nickel warmer and satin (t≈[.62,.55,.42], g≈.1),
+   gunmetal darker (t≈[.12,.13,.15]). Check the trim mask covers the whole handles (it is thin); if not, widen it from the
+   diff of chrome.webp vs black-on.webp (scratch: lab/align.py, trimmask step).
+2. **360 interior colours look wrong.** Cause: leather mask is taken from the shading D with an absolute threshold, so
+   shadowed leather stays ivory. Fix: mask from the ratio (ivory−black)/ivory > ~0.4, and store shading with a small
+   floor inside the mask (so the shader's m = smoothstep(.06,.10,s) catches dark leather too). Rebuild pano-shade.jpg.
+3. **Interior: give both views.** Toggle "Door view | 360°". Door view = the door-open photo (int-ivory/int-black +
+   int-maps) recoloured the same way; reuse the pano program with a `flat` uniform (uv cover-fit) so no new code path.
+4. **Panel in 360 view.** When inside, the panel tucks to the side (desktop: slides right, a small tab stays; it slides
+   back on hover/approach of the right edge or click on the tab, hides again on mouse leave). Mobile: collapses to a
+   handle bar at the bottom; tap to open. Add a pin button to keep it open.
+Ask Ahmed before spending credits; none of the above needs new generations.
