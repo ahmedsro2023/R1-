@@ -85,7 +85,7 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
       <div class="wrap power-ui">
         <div>
           <span class="sector mono"><b>S1</b> Power</span>
-          <h2 class="mega" id="pw-h"><span class="hl"><span>More power,</span></span><span class="hl"><span class="red">measured.</span></span></h2>
+          <h2 class="mega" id="pw-h"><span class="hl"><span>More power,</span></span><span class="hl"><span class="red on-red">measured.</span></span></h2>
         </div>
         <ol class="power-steps" id="powerSteps">
           <li class="on"><span class="mono">01</span><h3>Log it stock</h3><p>We read the car first: boost, timing, fuel and temperatures, before anything changes.</p></li>
@@ -291,6 +291,8 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
   .mega.in .hl>span,.mega .hl>span.in{transform:none}
   .mega.in .hl:nth-child(2)>span{transition-delay:.08s}
   .red{color:var(--red)}
+  /* this word sits over the red wing in the film: white letters with a red underline so it always reads */
+  .mega .on-red{color:#fff;background:linear-gradient(var(--red),var(--red)) 0 92%/100% .09em no-repeat;text-shadow:0 2px 24px rgba(0,0,0,.55)}
   .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#C9CCD2}
   .kicker b{color:var(--red)}
   .sector{display:inline-flex;align-items:center;gap:10px;font-size:11px;color:inherit;opacity:.8;margin-bottom:22px}
