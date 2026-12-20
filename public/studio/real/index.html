@@ -466,8 +466,12 @@ if (gl){
     X.draw = () => {
       const rear = S.angle === 'rear' && T.rg;
       if (rear){ bind('tG', T.rg); bind('tM', T.rm); bind('tO', T.rg); bind('tMap', T.rmap);
-        ['tW','tCr','tSt','tE'].forEach(n => bind(n, T.rg)); ['tWM','tTM','tEM'].forEach(n => bind(n, T.blank));
-        gl.uniform1f(U.trOn, 0); gl.uniform1f(U.stOn, 0); }
+        const rp = (kind, k) => PARTS[kind]['r:' + k], wp = S.wheel !== 'factory' && rp('wheel', S.wheel), ep = S.tips !== 'factory' && rp('tips', S.tips);
+        bind('tW', wp && wp.c || T.rg); bind('tWM', wp && wp.m || T.rw0 || T.blank); bind('tE', ep && ep.c || T.rg); bind('tEM', ep && ep.m || T.re0 || T.blank);
+        const mk = rp('photo', 'mask'), ph = k => (rp('photo', k) && rp('photo', k).c), tr = find(TRIM, S.trim), st = find(STEP, S.step);
+        const tc = tr.src && ph(tr.src), sc = st.src && ph(st.src);
+        bind('tCr', tc || T.rg); bind('tSt', sc || T.rg); bind('tTM', mk && mk.c || T.blank);
+        gl.uniform1f(U.trOn, tc && mk ? 1 : 0); gl.uniform1f(U.stOn, sc && mk ? 1 : 0); }
       else {
         bind('tG', T.g); bind('tM', T.m); bind('tO', T.o); bind('tMap', T.map);
         const w = PARTS.wheel[S.wheel] || PARTS.wheel.factory, e = PARTS.tips[S.tips] || PARTS.tips.factory;
@@ -477,24 +481,34 @@ if (gl){
         gl.uniform1f(U.trOn, tr.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0); gl.uniform1f(U.stOn, st.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0);
       }
       const v = view; gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
-      gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, rear ? 0 : HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform1f(U.tn, rear ? 0 : find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? X.meta.rdmax : X.meta.dmax);
+      gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform1f(U.tn, find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? X.meta.rdmax : X.meta.dmax);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); drawLoupe(); };
     X.draw(); canvas.style.opacity = 1; window.__ready = true;
     loadPart('photo', 'mask').then(() => X.draw());
     // warm the part photos so the first pick is instant
-    setTimeout(() => { WHEELS.filter(w => w.n).forEach(w => loadPart('wheel', w.k)); ['mask','chrome','nickel','gun','stepblack'].forEach(k => loadPart('photo', k)); TIPS.filter(t => t.n).forEach(t => loadPart('tips', t.k)); }, 1200);
+    setTimeout(() => { WHEELS.filter(w => w.n).forEach(w => loadPart('wheel', w.k)); ['mask','chrome','nickel','gun','blackpack'].forEach(k => loadPart('photo', k)); TIPS.filter(t => t.n).forEach(t => loadPart('tips', t.k)); }, 1200);
   }).catch(e => { console.error(e); canvas.remove(); });
 } else canvas.remove();
 
 
-function loadPart(kind, k){
+const REAR_PHOTOS = ['mask','blackpack','nickel','chrome'];   // the back view has these trim photographs (no gunmetal yet)
+function loadPart(kind, k, rear = false){
   if (!gl) return Promise.resolve();
-  const P = PARTS[kind]; if (P[k]) return P[k].p || Promise.resolve();
-  const src = kind === 'wheel' ? [`g63/wheel${find(WHEELS, k).n}${SFX}.webp`, `g63/wheel${find(WHEELS, k).n}-mask${SFX}.png`]
-    : kind === 'tips' ? [`g63/exhaust${find(TIPS, k).n}${SFX}.webp`, `g63/exhaust${find(TIPS, k).n}-mask${SFX}.png`]
-    : [k === 'mask' ? `g63/trim-mask${SFX}.png` : `g63/${k}${SFX}.webp`];
-  P[k] = { p: Promise.all(src.map(load)).then(([c, m]) => { P[k].c = makeTex(gl, c); if (m) P[k].m = makeTex(gl, m); }) };
-  return P[k].p;
+  if (rear && kind === 'photo' && !REAR_PHOTOS.includes(k)) return Promise.resolve();
+  const P = PARTS[kind], key = (rear ? 'r:' : '') + k, r = rear ? 'r-' : ''; if (P[key]) return P[key].p || Promise.resolve();
+  const src = kind === 'wheel' ? [`g63/${r}wheel${find(WHEELS, k).n}${SFX}.webp`, `g63/${r}wheel${find(WHEELS, k).n}-mask${SFX}.png`]
+    : kind === 'tips' ? [`g63/${r}exhaust${find(TIPS, k).n}${SFX}.webp`, `g63/${r}exhaust${find(TIPS, k).n}-mask${SFX}.png`]
+    : [k === 'mask' ? `g63/${r}trim-mask${SFX}.png` : `g63/${r}${k}${SFX}.webp`];
+  P[key] = { p: Promise.all(src.map(load)).then(([c, m]) => { P[key].c = makeTex(gl, c); if (m) P[key].m = makeTex(gl, m); }) };
+  return P[key].p;
+}
+// everything the current view needs for the current choices
+function needParts(){
+  const r = S.angle === 'rear', ps = [loadPart('photo', 'mask', r)];
+  if (S.wheel !== 'factory') ps.push(loadPart('wheel', S.wheel, r)); if (S.tips !== 'factory') ps.push(loadPart('tips', S.tips, r));
+  [find(TRIM, S.trim).src, find(STEP, S.step).src].filter(Boolean).forEach(k => ps.push(loadPart('photo', k, r)));
+  if (r && !X.T.rw0) ps.push(Promise.all([load(`g63/r-wheel0-mask${SFX}.png`), load(`g63/r-exhaust0-mask${SFX}.png`)]).then(([a, b]) => { X.T.rw0 = makeTex(gl, a); X.T.re0 = makeTex(gl, b); }));
+  return Promise.all(ps);
 }
 
 /* what the exterior shader needs for the current choices */
@@ -765,7 +779,7 @@ function renderPane(){
     const up = () => { if (held > 0) { engineThrottle(false); if (performance.now() - held < 180) { engineStop(); rv.textContent = '▶ Start the engine'; } } held = 0; };
     rv.onpointerup = up; rv.onpointerleave = up; }
   const tg = p.querySelector('[data-toggle]'); if (tg) tg.onclick = () => { S.lights = !S.lights; setLights(); renderPane(); };
-  if (['wheels','exhaust','calipers','lights'].includes(S.dept) && S.angle === 'rear') { S.angle = 'front'; document.body.classList.remove('rear'); carbonOv(); X.draw(); }
+  if (S.dept === 'lights' && S.angle === 'rear') { S.angle = 'front'; document.body.classList.remove('rear'); carbonOv(); X.draw(); }
   document.querySelectorAll('.angles button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === S.angle)));
   if (S.dept !== 'perf' && engOn()) engineStop();
   setScene(S.dept === 'interior' ? 'int' : 'ext');
@@ -777,11 +791,11 @@ function choose(k, v){
   if (document.body.classList.contains('zoom') && ['wheel','wfin','cal','trim','step','tips','tipfin'].includes(k)) setTimeout(pulse, 650);
   const after = () => { renderPane(); renderFoot(); };
   const look = () => reveal(() => { S[k] = v; Object.assign(view, target()); });
-  if (k === 'wheel' || k === 'tips') loadPart(k, v).then(() => { reveal(() => { S[k] = v; }); after(); });
-  else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); Promise.all([loadPart('photo', 'mask'), o.src ? loadPart('photo', o.src) : 0]).then(() => { look(); after(); }); }
-  else if (k === 'angle') { reveal(() => { S.angle = v; document.body.classList.toggle('rear', v === 'rear'); }); carbonOv(); after(); }
+  if (k === 'wheel' || k === 'tips') loadPart(k, v, S.angle === 'rear').then(() => { reveal(() => { S[k] = v; }); after(); });
+  else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); const r = S.angle === 'rear'; Promise.all([loadPart('photo', 'mask', r), o.src ? loadPart('photo', o.src, r) : 0]).then(() => { look(); after(); }); }
+  else if (k === 'angle') { const was = S.angle; S.angle = v; needParts().then(() => { S.angle = was; reveal(() => { S.angle = v; document.body.classList.toggle('rear', v === 'rear'); }); carbonOv(); after(); }); }
   else if (k === 'cf') { const on = !S.cf.includes(v), c = find(CARBON, v); S.cf = on ? [...S.cf, v] : S.cf.filter(x => x !== v);
-    if (on && !!c.rear !== (S.angle === 'rear')) { reveal(() => { S.angle = c.rear ? 'rear' : 'front'; document.body.classList.toggle('rear', !!c.rear); }); }
+    if (on && !!c.rear !== (S.angle === 'rear')) { choose('angle', c.rear ? 'rear' : 'front'); }
     carbonOv(); after(); }
   else if (k === 'cer' || k === 'stage') { S[k] = v; after(); }
   else if (k === 'valve') { S[k] = v; engineSound(v); after(); }
@@ -838,7 +852,7 @@ function setMode(m){
   S.dept = m === 'service' ? 'service' : m === 'mods' ? (S.dept === 'service' ? 'paint' : S.dept) : S.dept;
   renderDepts(); renderPane(); renderFoot();
 }
-document.querySelectorAll('.angles button').forEach(b => b.onclick = () => { if (S.angle === b.dataset.a) return; if (b.dataset.a === 'rear' && ['wheels','trim','exhaust','calipers','lights'].includes(S.dept)) { S.dept = 'paint'; renderDepts(); } choose('angle', b.dataset.a); document.body.classList.remove('cmp'); document.querySelectorAll('.angles button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+document.querySelectorAll('.angles button').forEach(b => b.onclick = () => { if (S.angle === b.dataset.a) return; if (b.dataset.a === 'rear' && S.dept === 'lights') { S.dept = 'paint'; renderDepts(); } choose('angle', b.dataset.a); document.body.classList.remove('cmp'); document.querySelectorAll('.angles button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
 /* ---------------- intro: the car drives into the dark bay ---------------- */
@@ -890,7 +904,7 @@ function applyLink(){
   const wait = () => window.__ready ? go() : setTimeout(wait, 200);
   const go = () => { const ps = []; if (S.wheel !== 'factory') ps.push(loadPart('wheel', S.wheel)); if (S.tips !== 'factory') ps.push(loadPart('tips', S.tips));
     [find(TRIM, S.trim).src, find(STEP, S.step).src].filter(Boolean).forEach(k => ps.push(loadPart('photo', k)));
-    Promise.all([loadPart('photo', 'mask'), ...ps]).then(() => { Object.assign(view, target()); X.draw(); carbonOv(); updateTitle(); renderPane(); renderFoot(); }); };
+    Promise.all([needParts(), ...ps]).then(() => { Object.assign(view, target()); X.draw(); carbonOv(); updateTitle(); renderPane(); renderFoot(); }); };
   wait(); setMode(o.mode || 'mods'); return true;
 }
 if (q.get('b')) { intro.remove(); document.body.classList.add('ready'); applyLink(); }
