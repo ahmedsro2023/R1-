@@ -475,9 +475,9 @@ if (gl){
     X.draw = () => {
       if (SPIN.f > 0 && SPIN.meta){
         if (!spBind(gl, bind, T)) return;
-        gl.uniform1f(U.trOn, 0); gl.uniform1f(U.stOn, 0); gl.uniform1f(U.glOn, 0);
-        const v = view; gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, NONE);
-        gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, 0); gl.uniform4fv(U.hs, [0,0,0,0]); gl.uniform1f(U.tn, 0); gl.uniform1f(U.off, 0); gl.uniform1f(U.dmax, SPIN.meta.dmax);
+        gl.uniform1f(U.trOn, SPIN.on.tr ? 1 : 0); gl.uniform1f(U.stOn, SPIN.on.st ? 1 : 0); gl.uniform1f(U.glOn, 0);
+        const v = view; gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
+        gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, 0); gl.uniform4fv(U.hs, [0,0,0,0]); { const tv = find(TINT, S.tint).v; gl.uniform1f(U.tn, tv ? .6 + .4 * tv : 0); } gl.uniform1f(U.off, 0); gl.uniform1f(U.dmax, SPIN.meta.dmax);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return; }
       const A = ALT() && ANG[S.angle].t, rear = !!A, ak = S.angle;
       if (A){ bind('tG', A.g); bind('tM', A.m); bind('tO', A.g); bind('tMap', A.map);
@@ -521,11 +521,14 @@ const RING = ['front','nose','left','side','rear','back'];
 const SPIN = { n:36, f:0, meta:null, img:{}, tex:{}, layers:{}, ready:false };
 const SP_LAYERS = () => { const L = ['b','map']; if (find(FINISH, S.finish).v > 0) L.push('m');
   if (S.wheel !== 'factory') L.push(find(WHEELS, S.wheel).n ? 'w' + find(WHEELS, S.wheel).n : null, find(WHEELS, S.wheel).n ? 'w' + find(WHEELS, S.wheel).n + 'm' : null); else L.push('w0m');
-  return L.filter(Boolean); };
-const SP_HAVE = { w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
+  if (SP_HAVE.tm) L.push('tm');
+  const tr = find(TRIM, S.trim).src, st = find(STEP, S.step).src; [tr, st].forEach(k => { if (k && SP_HAVE[k]) L.push(k); });
+  const tn = find(TIPS, S.tips).n; if (tn && SP_HAVE['e' + tn]) L.push('e' + tn, 'e' + tn + 'm'); else if (SP_HAVE.e0m) L.push('e0m');
+  return [...new Set(L.filter(Boolean))]; };
+const SP_HAVE = { tm:true, w1:true, w1m:true, w2:true, w2m:true, w4:true, w4m:true, w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
 function spImg(layer, i){
   const key = layer + i; if (SPIN.img[key]) return SPIN.img[key];
-  const ext = /^(map|w\dm|w0m|tm|e\dm)$/.test(layer) ? 'webp' : 'jpg';
+  const ext = /^(map|w\dm|w0m|tm|e\dm|e0m)$/.test(layer) ? 'webp' : 'jpg';
   const im = new Image(); im.decoding = 'async'; im.src = `g63/spin/${layer}_${String(i).padStart(2, '0')}.${ext}`;
   SPIN.img[key] = im; im.onload = () => { if (SPIN.f === i) X.draw(); }; return im;
 }
@@ -539,7 +542,11 @@ function spBind(gl, bind, T){
   const t = SPIN.tex, b = t.b, wn = S.wheel !== 'factory' && find(WHEELS, S.wheel).n, hasW = wn && SP_HAVE['w' + wn];
   bind('tG', b); bind('tO', b); bind('tM', (L.includes('m') && t.m) || b); bind('tMap', t.map);
   bind('tW', hasW ? t['w' + wn] : b); bind('tWM', hasW ? t['w' + wn + 'm'] : (t.w0m || T.blank));
-  ['tCr','tSt','tE'].forEach(n => bind(n, b)); ['tTM','tEM'].forEach(n => bind(n, T.blank)); bind('tGl', b);
+  const tr = find(TRIM, S.trim).src, st = find(STEP, S.step).src, tn = find(TIPS, S.tips).n;
+  const tro = tr && t[tr] && L.includes(tr), sto = st && t[st] && L.includes(st), eo = tn && L.includes('e' + tn);
+  bind('tCr', tro ? t[tr] : b); bind('tSt', sto ? t[st] : b); bind('tTM', L.includes('tm') ? t.tm : T.blank);
+  bind('tE', eo ? t['e' + tn] : b); bind('tEM', eo ? t['e' + tn + 'm'] : (L.includes('e0m') ? t.e0m : T.blank)); bind('tGl', b);
+  SPIN.on = { tr:tro && L.includes('tm'), st:sto && L.includes('tm') };
   return true;
 }
 const ALT = () => S.angle !== 'front' ? S.angle : false;
@@ -849,6 +856,7 @@ function choose(k, v){
   if (S[k] === v) return;
   if (document.body.classList.contains('zoom') && ['wheel','wfin','cal','trim','step','tips','tipfin'].includes(k)) setTimeout(pulse, 650);
   const after = () => { renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); };
+  if (SPIN.f > 0 && ['trim','step','tips','tipfin','cf','lights'].includes(k)) { const f0 = SPIN.f, dir = f0 > SPIN.n / 2 ? SPIN.n : 0; let j = 0; const back = () => { j++; spinTo(f0 + (dir - f0) * j / 14); if (j < 14) requestAnimationFrame(back); }; back(); }
   const look = () => reveal(() => { S[k] = v; Object.assign(view, target()); });
   if (k === 'wheel' || k === 'tips') loadPart(k, v, ALT()).then(() => { reveal(() => { S[k] = v; }); after(); });
   else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); const r = ALT(); Promise.all([loadPart('photo', 'mask', r), o.src ? loadPart('photo', o.src, r) : 0]).then(() => { look(); after(); }); }
