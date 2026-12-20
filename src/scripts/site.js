@@ -68,17 +68,9 @@ addEventListener('keydown', e => {
     else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
   }
 });
-// live preview panel follows the hovered item
-$$('.m-nav li > a', menu).forEach(a => {
-  const show = () => {
-    $$('.m-nav li > a', menu).forEach(x => x.classList.toggle('cur', x === a));
-    $$('.pv', menu).forEach(p => p.classList.toggle('on', p.dataset.pv === a.dataset.k));
-  };
-  a.addEventListener('mouseenter', show); a.addEventListener('focus', show);
-});
-// mark the current section
+// mark the current section (menu rows + header nav)
 const path = location.pathname;
-$$('.m-nav li > a', menu).forEach(a => {
+$$('.m-row, .hnav a').forEach(a => {
   const h = a.getAttribute('href');
   if (h !== '/' && path.startsWith(h)) a.setAttribute('aria-current', 'page');
 });

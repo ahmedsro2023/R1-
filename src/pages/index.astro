@@ -1,100 +1,156 @@
 ---
-import LocationCard from '../components/LocationCard.astro';
-// Home: six panels that stack as you scroll, black and white in turn, built on real workshop footage.
-// Footage: Mixkit free licence (see /media/CREDITS.md). No WebGL on this page.
+// Home v3 — "Lights out." One lap, from the start lights to the flag.
+// Films: Higgsfield Seedance 2.6 (see docs/creative-plan.md and HANDOFF.md). Transitions use the logo's slant (the wing cut).
 import Base from '../layouts/Base.astro';
 import LeadForm from '../components/LeadForm.astro';
+import LocationCard from '../components/LocationCard.astro';
 import { SITE } from '../data/site';
 import { CATS, byCat } from '../data/services';
 
+const sectors = [
+  ['S1', 'Power', '#power'],
+  ['PIT', 'Service', '#pit'],
+  ['S2', 'Skin & steel', '#skin'],
+  ['S3', 'Studio', '#studio'],
+  ['FIN', 'Book', '#finish'],
+];
 const disciplines = [
   { k: 'repair', loop: 'repair', tag: 'Diagnostics · service · engine' },
   { k: 'body', loop: 'body', tag: 'Paint · panels · detailing' },
   { k: 'performance', loop: 'power', tag: 'ECU · gearbox · Stage 1–3' },
 ] as const;
-const bay = [
-  ['Every car starts with an inspection.', 'We scan it, check it and photograph anything we find, before anyone talks about price.'],
-  ['You see the price first.', 'A clear quote and a timeline. Nothing starts until you approve it.'],
-  ['Then it is done properly.', 'To the maker’s procedure, with updates as it goes and a road test before you collect it.'],
+const skin = [
+  ['Wrap & PPF', 'Colour change film and paint protection, laid by hand and finished at the edges.', '/service/car-detailing/'],
+  ['Forged wheels', 'R one Forged designs, sized and finished for your car, with fitment checked before order.', '/service/rim-repair-painting/'],
+  ['Interiors', 'Leather, Alcantara and stitching in the colour you choose, seats to steering wheel.', '/contact/'],
+  ['Paint & body', 'Panel repair and full resprays, colour-matched to the car, not to a chart.', '/service/car-body-paint/'],
+];
+const colours = [
+  ['black-on', 'Obsidian black', '#0d0d0f'],
+  ['grey-on', 'Graphite grey', '#5d6066'],
+  ['red-on', 'Rosso', '#a3241a'],
+  ['matte-on', 'Matte black', '#26272a'],
 ];
 const trust = [
   ['Specialist technicians', 'Years on the cars they work on, following each maker’s published procedures.'],
   ['Current equipment', 'Diagnostic and tuning tools kept up to date with the latest software.'],
   ['Upfront pricing', 'A clear quote before work starts, so there are no surprises when you collect your keys.'],
 ];
-// "Every system": points sit on /media/sys/car.webp, in % of the frame
-const systems = [
-  { x: 31, y: 49, name: 'Engine', line: 'Leaks, timing, rebuilds and oil service, to the maker’s procedure.', slug: 'car-engine-repair-or-rebuild', cta: 'Engine repair' },
-  { x: 24, y: 58, name: 'Diagnostics', line: 'Dealer-level scanning, coding and electrics. We find the fault before we quote.', slug: 'car-scanning', cta: 'Diagnostics' },
-  { x: 37, y: 70, name: 'Brakes', line: 'Pads, discs and calipers, OEM or upgraded, bedded in on the road.', slug: 'car-brake-repair', cta: 'Brakes' },
-  { x: 52, y: 43, name: 'AC', line: 'Gas, compressors and leaks, tested for a Dubai summer.', slug: 'car-ac-repair', cta: 'AC repair' },
-  { x: 57, y: 71, name: 'Gearbox', line: 'ZF, DCT and DSG repair, servicing and software.', slug: 'car-transmission-repair', cta: 'Gearbox & transmission' },
-  { x: 79, y: 67, name: 'Suspension', line: 'Air suspension, dampers, steering and alignment.', slug: 'car-suspension-repair', cta: 'Suspension & steering' },
-];
 const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R one, I would like to book a visit.')}`;
 ---
 <Base
   title="Car Tuning & Repair in Umm Ramool, Dubai | R one Performance"
-  description="R one Performance: luxury car repair, body work, detailing and ECU tuning in Umm Ramool, Dubai. Clear quotes before work starts. Book online or on WhatsApp.">
+  description="R one Performance: ECU tuning, service, wrap and PPF, forged wheels and interiors in Umm Ramool, Dubai. Race-team precision for your road car. Book online or on WhatsApp.">
 
-  <div class="stack">
-  <!-- ============ 01 HERO · dark ============ -->
-  <section class="pnl dark hero" id="hero" aria-labelledby="h1">
-    <div class="pnl-in">
-      <div class="hero-media" aria-hidden="true">
-        <video class="hero-vid" autoplay muted loop playsinline preload="auto" poster="/media/hero-poster.jpg" data-src-m="/media/hero-m.mp4" data-src-d="/media/hero.mp4" data-poster-m="/media/hero-m-poster.jpg"></video>
+  <!-- start lights: five reds come on, then go out together and the film starts -->
+  <div class="lights" id="lights" aria-hidden="true">
+    <div class="lights-row">{[0,1,2,3,4].map(i => <span style={`--i:${i}`}><i></i><i></i></span>)}</div>
+    <p class="mono lights-t">R one Performance · Dubai</p>
+  </div>
+
+  <div class="lap">
+
+  <!-- ============ HERO · Lights out ============ -->
+  <section class="hero" id="hero" aria-labelledby="h1">
+    <div class="hero-stick">
+      <div class="hero-blade" id="heroBlade" aria-hidden="true"></div>
+      <div class="hero-film" id="heroFilm" aria-hidden="true">
+        <video class="hero-vid" id="heroVid" muted playsinline loop preload="metadata" poster="/media/v3/hero.jpg"
+          data-src-d="/media/v3/hero.mp4" data-src-m="/media/v3/hero-v.mp4" data-poster-m="/media/v3/hero-v.jpg"></video>
         <i class="grain"></i>
       </div>
-      <div class="wrap hero-in">
-        <span class="kicker rv">R one Performance <b>·</b> Umm Ramool, Dubai</span>
-        <p class="mega hero-t lines" aria-hidden="true"><span class="ln"><span>Precision,</span></span><span class="ln"><span class="red">not noise.</span></span></p>
-        <h1 id="h1" class="hero-h1 rv rv-d2">Luxury car repair, body work and performance tuning in Dubai, done in our own workshop.</h1>
-        <div class="hero-acts rv rv-d3">
+      <div class="wrap hero-in" id="heroIn">
+        <span class="kicker">Race-team precision <b>/</b> for the road</span>
+        <p class="mega hero-t" aria-hidden="true"><span class="hl"><span>Lights</span></span><span class="hl"><span class="red">out.</span></span></p>
+        <h1 id="h1" class="hero-h1">Performance tuning, service, wrap and PPF, forged wheels and interiors in Umm Ramool, Dubai. Your car, prepared the way a race team prepares theirs.</h1>
+        <div class="hero-acts">
           <a class="btn solid" href="/contact/">Book a visit <span class="arr" aria-hidden="true">→</span></a>
-          <a class="btn" href={wa} target="_blank" rel="noopener">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
-            WhatsApp us</a>
+          <a class="btn glass" href="/studio/real/">Open the studio</a>
         </div>
       </div>
-      <dl class="wrap hero-meta">
-        <div><dt>Clients served</dt><dd>{SITE.clients}</dd></div>
-        <div><dt>Disciplines</dt><dd>Repair · Body · Tuning</dd></div>
-        <div><dt>Open daily</dt><dd class="open-line">{SITE.hours.open}–{SITE.hours.close}</dd></div>
-      </dl>
-      <span class="cue" aria-hidden="true"><i></i></span>
+      <nav class="timing wrap" aria-label="On this page">
+        {sectors.map(([s, l, h], i) => (
+          <a href={h} style={`--i:${i}`}><span class="mono s">{s}</span><span class="l">{l}</span><i class="bar"><b></b></i></a>
+        ))}
+      </nav>
     </div>
   </section>
 
-  <!-- ============ 02 INTO THE BAY · dark, scroll drives the footage ============ -->
-  <section class="pnl dark bay" id="bay" aria-labelledby="bay-h">
-    <div class="bay-stick">
-      <canvas class="bay-cv" id="bayCv" aria-hidden="true"></canvas>
-      <div class="bay-shade" aria-hidden="true"></div>
-      <div class="wrap bay-ui">
-        <div class="bay-top">
-          <span class="kicker">How it works</span>
-          <h2 class="mega bay-h" id="bay-h">Into the bay.</h2>
+  <!-- ============ S1 · POWER — scroll scrubs the film ============ -->
+  <section class="sec dark power" id="power" aria-labelledby="pw-h">
+    <div class="power-stick">
+      <video class="power-vid" id="powerVid" muted playsinline preload="none" poster="/media/v3/power.jpg"
+        data-src-d="/media/v3/power-s.mp4" data-src-m="/media/v3/power-s-m.mp4" aria-hidden="true"></video>
+      <div class="power-shade" aria-hidden="true"></div>
+      <div class="wrap power-ui">
+        <div>
+          <span class="sector mono"><b>S1</b> Power</span>
+          <h2 class="mega" id="pw-h"><span class="hl"><span>More power,</span></span><span class="hl"><span class="red">measured.</span></span></h2>
         </div>
-        <ol class="bay-steps" id="baySteps">
-          {bay.map(([t, d], i) => (
-            <li data-i={i} class={i === 0 ? 'on' : ''}>
-              <span class="mono">0{i + 1} / 0{bay.length}</span>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
+        <ol class="power-steps" id="powerSteps">
+          <li class="on"><span class="mono">01</span><h3>Log it stock</h3><p>We read the car first: boost, timing, fuel and temperatures, before anything changes.</p></li>
+          <li><span class="mono">02</span><h3>Map it for your hardware</h3><p>Stage 1 software, or Stage 2 and 3 with intake, downpipe, turbo and fuel built around it.</p></li>
+          <li><span class="mono">03</span><h3>Prove it on the road</h3><p>Logged again after the tune, so every gain is something you can see.</p></li>
         </ol>
-        <i class="bay-bar" aria-hidden="true"><b id="bayBar"></b></i>
+        <i class="power-bar" aria-hidden="true"><b id="powerBar"></b></i>
       </div>
     </div>
   </section>
 
-  <!-- ============ 03 SERVICES · light ============ -->
-  <section class="pnl light svc" id="services" aria-labelledby="svc-h">
-    <div class="pnl-in wrap">
-      <div class="head">
-        <h2 class="mega dk lines" id="svc-h"><span class="ln"><span>Three disciplines.</span></span><span class="ln"><span class="red">One bay.</span></span></h2>
-        <p class="lede-l rv">Everything is done in our own workshop in Umm Ramool, by the people who will hand your car back to you.</p>
+  <section class="sec dark dyno-sec" aria-label="Tuning stages">
+    <div class="wrap">
+      <div class="dyno" id="dyno">
+        <div class="dyno-tabs" role="tablist" aria-label="Tuning stage" aria-orientation="vertical">
+          {[['Stock', 'Factory calibration.', 'As it left the factory'], ['Stage 1', 'Software only, on standard hardware.', 'Remap · no parts'], ['Stage 2', 'Software plus intake, downpipe and cooling.', 'Remap · bolt-on parts'], ['Stage 3', 'Turbo and fuel upgrades, built to order.', 'Remap · turbo · fuel']].map(([n, d, k], i) => (
+            <button role="tab" aria-selected={i === 1 ? 'true' : 'false'} data-stage={i} tabindex={i === 1 ? 0 : -1}>
+              <span class="st-i mono">0{i}</span>
+              <span class="st-t"><b>{n}</b><small>{k}</small></span>
+              <span class="st-bar" aria-hidden="true"><i style={`--w:${[64, 77, 87, 100][i]}%`}></i></span>
+            </button>
+          ))}
+          <p class="st-note mono">Bars and curve show the shape of each stage, not your car’s figures.</p>
+        </div>
+        <div class="dyno-chart">
+          <div class="dyno-read"><b id="dynoGain">Stage 1</b><p id="dynoTxt">Software only, on standard hardware.</p></div>
+          <div class="dyno-plot">
+            <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="dynoFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DC3A26" stop-opacity=".32"/><stop offset="1" stop-color="#DC3A26" stop-opacity="0"/></linearGradient></defs>
+              <g class="grid">{[0,1,2,3,4,5].map(i => <line x1="0" x2="1000" y1={50 + i * 68} y2={50 + i * 68}/>)}{[1,2,3,4,5].map(i => <line class="v" y1="30" y2="390" x1={i * 166.7} x2={i * 166.7}/>)}</g>
+              <path class="area" d="" fill="url(#dynoFill)" /><path class="ghost" d="" /><path class="curve" d="" />
+              <line class="peak-l" x1="0" x2="0" y1="30" y2="390" />
+            </svg>
+            <span class="peak" id="dynoPeak" aria-hidden="true"><i></i><em class="mono">Peak</em></span>
+            <span class="legend mono" aria-hidden="true"><i class="lg-s"></i>Stock <i class="lg-t"></i><span id="dynoLeg">Stage 1</span></span>
+          </div>
+          <div class="ax-x mono" aria-hidden="true"><span>1,000</span><span>2,500</span><span>4,000</span><span>5,500</span><span>7,000 rpm</span></div>
+        </div>
+        <div class="dyno-foot">
+          <p>Real figures depend on the engine. Find yours in the tuning calculator, then we confirm them on your car.</p>
+          <div class="acts"><a class="btn solid" href="/tuning-calculator/">Tuning calculator <span class="arr" aria-hidden="true">→</span></a><a class="btn" href="/service/vehicle-tuning/">How tuning works</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PIT · SERVICE (light) ============ -->
+  <section class="sec light pit cut" id="pit" aria-labelledby="pit-h">
+    <div class="wrap">
+      <div class="pit-top">
+        <div>
+          <span class="sector mono"><b>PIT</b> Service</span>
+          <h2 class="mega dk" id="pit-h"><span class="hl"><span>In. Done.</span></span><span class="hl"><span class="red">Out.</span></span></h2>
+          <p class="lede-l">A pit crew works to a plan, and so do we. Inspection first, a clear price before anything starts, then the work done to the maker’s procedure, with updates as it goes.</p>
+          <div class="choose" role="group" aria-label="What do you need?">
+            <span class="mono">What do you need?</span>
+            <a href="/contact/?need=service">Service <small>Fixed price by car</small></a>
+            <a href="/contact/?need=modifications">Modifications <small>Tuning, wrap, wheels</small></a>
+            <a href="/contact/?need=both">Both</a>
+          </div>
+        </div>
+        <figure class="pit-film">
+          <video muted loop playsinline preload="none" poster="/media/v3/pit.jpg" data-src="/media/v3/pit.mp4" data-src-m="/media/v3/pit-m.mp4" aria-hidden="true"></video>
+          <figcaption class="mono">Pit box · Umm Ramool</figcaption>
+        </figure>
       </div>
       <div class="cards">
         {disciplines.map(({ k, loop, tag }, i) => {
@@ -108,8 +164,7 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
               <div class="card-b">
                 <span class="mono">{tag}</span>
                 <h3>{c.name}</h3>
-                <p>{c.long}</p>
-                <ul>{list.slice(0, 5).map(s => <li><a href={`/service/${s.slug}/`}>{s.name}</a></li>)}</ul>
+                <ul>{list.slice(0, 4).map(s => <li><a href={`/service/${s.slug}/`}>{s.name}</a></li>)}</ul>
                 <a class="more" href={`/services/#${k}`}>All {list.length} services <span aria-hidden="true">→</span></a>
               </div>
             </article>
@@ -119,135 +174,98 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
     </div>
   </section>
 
-  <!-- ============ 04 EVERY SYSTEM · dark, scroll walks round the car ============ -->
-  <section class="pnl dark sys" id="systems" aria-labelledby="sys-h">
-    <div class="sys-stick">
-      <div class="sys-view">
-        <div class="sys-frame" id="sysFrame">
-          <picture><source media="(max-width: 700px)" srcset="/media/sys/car-m.webp" /><img src="/media/sys/car.webp" alt="A sports car in the R one bay" width="1600" height="900" loading="lazy" decoding="async" /></picture>
-          <div class="sys-pts">
-            {systems.map((x, i) => (
-              <button class="sys-pt" type="button" style={`left:${x.x}%;top:${x.y}%`} data-i={i} aria-label={x.name}><i></i><span class="mono">{x.name}</span></button>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div class="sys-shade" aria-hidden="true"></div>
-      <div class="wrap sys-ui">
-        <div class="sys-top">
-          <span class="kicker">What we work on</span>
-          <h2 class="mega" id="sys-h">Every system.<br /><span class="red">One bay.</span></h2>
-        </div>
-        <div class="sys-card">
-          <ol class="sys-list">
-            {systems.map((x, i) => (
-              <li class={`sys-item${i === 0 ? ' on' : ''}`} data-i={i}>
-                <span class="mono">0{i + 1} / 0{systems.length}</span>
-                <h3>{x.name}</h3>
-                <p>{x.line}</p>
-                <a href={`/service/${x.slug}/`}>{x.cta} <span aria-hidden="true">→</span></a>
-              </li>
-            ))}
-          </ol>
-          <i class="sys-bar" aria-hidden="true"><b id="sysBar"></b></i>
-        </div>
-      </div>
+  <!-- ============ S2 · SKIN & STEEL (dark, film behind) ============ -->
+  <section class="sec dark skin cut" id="skin" aria-labelledby="skin-h">
+    <div class="skin-bg" aria-hidden="true">
+      <video muted loop playsinline preload="none" poster="/media/v3/skin.jpg" data-src="/media/v3/skin.mp4" data-src-m="/media/v3/skin-m.mp4"></video>
     </div>
-  </section>
-
-  <!-- ============ 05 PROOF · light ============ -->
-  <section class="pnl light proof" id="proof" aria-labelledby="proof-h">
-    <div class="pnl-in wrap">
-      <div class="proof-top">
-        <figure class="proof-fig rv">
-          <video muted loop playsinline preload="none" poster="/media/loop/detail.jpg" data-src="/media/loop/detail.mp4" aria-hidden="true"></video>
-          <figcaption>
-            <b data-count="9000" data-suffix="+">9,000+</b>
-            <span class="mono">Clients served, one car at a time</span>
-          </figcaption>
-        </figure>
-        <div class="proof-copy">
-          <h2 class="mega dk lines" id="proof-h"><span class="ln"><span>Why owners</span></span><span class="ln"><span class="red">come back.</span></span></h2>
-          <ul class="trust">
-            {trust.map(([t, d], i) => <li class={`rv rv-d${i + 1}`}><span class="mono">0{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}
-          </ul>
-          <a class="btn rv" href={SITE.reviewUrl} target="_blank" rel="noopener">Read our Google reviews <span class="arr" aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <div class="strip" aria-label="Inside the bay">
-        {[['wash', 'Hand wash, before any polish'], ['gloss', 'The finish you collect'], ['oil', 'Fluids to the maker’s spec']].map(([v, c], i) => (
-          <figure class={`rv rv-d${i + 1}`}>
-            <video muted loop playsinline preload="none" poster={`/media/loop/${v}.jpg`} data-src={`/media/loop/${v}.mp4`} aria-hidden="true"></video>
-            <figcaption class="mono">{c}</figcaption>
-          </figure>
+    <div class="wrap skin-in">
+      <span class="sector mono"><b>S2</b> Skin &amp; steel</span>
+      <h2 class="mega" id="skin-h"><span class="hl"><span>Skin</span></span><span class="hl"><span class="red">&amp; steel.</span></span></h2>
+      <ol class="skin-list">
+        {skin.map(([t, d, h], i) => (
+          <li class="rv" style={`transition-delay:${i * .06}s`}>
+            <a href={h}><span class="mono n">0{i + 1}</span><span class="t">{t}</span><span class="d">{d}</span><span class="go" aria-hidden="true">→</span></a>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   </section>
 
-  <!-- ============ 06 PERFORMANCE · dark ============ -->
-  <section class="pnl dark pwr" id="performance" aria-labelledby="pwr-h">
-    <div class="pwr-bg" aria-hidden="true"><video muted loop playsinline preload="none" poster="/media/loop/power.jpg" data-src="/media/loop/power.mp4"></video></div>
-    <div class="pnl-in wrap">
-      <div class="head">
-        <h2 class="mega lines" id="pwr-h"><span class="ln"><span>More power,</span></span><span class="ln"><span class="red">measured.</span></span></h2>
-        <p class="lede-d rv">ECU and gearbox tuning in stages, matched to the hardware on your car. We log it on the car before and after, so every gain is something you can see.</p>
-      </div>
-      <div class="dyno rv" id="dyno">
-        <div class="dyno-tabs" role="tablist" aria-label="Tuning stage" aria-orientation="vertical">
-          {[['Stock', 'Factory calibration.', 'As it left the factory'], ['Stage 1', 'Software only, on standard hardware.', 'Remap · no parts'], ['Stage 2', 'Software plus intake, downpipe and cooling.', 'Remap · bolt-on parts'], ['Stage 3', 'Turbo and fuel upgrades, built to order.', 'Remap · turbo · fuel']].map(([n, d, k], i) => (
-            <button role="tab" aria-selected={i === 1 ? 'true' : 'false'} data-stage={i} tabindex={i === 1 ? 0 : -1}>
-              <span class="st-i mono">0{i}</span>
-              <span class="st-t"><b>{n}</b><small>{k}</small></span>
-              <span class="st-bar" aria-hidden="true"><i style={`--w:${[64, 77, 87, 100][i]}%`}></i></span>
-            </button>
-          ))}
-          <p class="st-note mono">Bars and curve show the shape of each stage, not your car’s figures.</p>
-        </div>
-        <div class="dyno-chart">
-          <div class="dyno-read">
-            <b id="dynoGain">Stage 1</b>
-            <p id="dynoTxt">Software only, on standard hardware.</p>
-          </div>
-          <div class="dyno-plot">
-            <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
-              <defs><linearGradient id="dynoFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DC3A26" stop-opacity=".32"/><stop offset="1" stop-color="#DC3A26" stop-opacity="0"/></linearGradient></defs>
-              <g class="grid">{[0,1,2,3,4,5].map(i => <line x1="0" x2="1000" y1={50 + i * 68} y2={50 + i * 68}/>)}{[1,2,3,4,5].map(i => <line class="v" y1="30" y2="390" x1={i * 166.7} x2={i * 166.7}/>)}</g>
-              <path class="area" d="" fill="url(#dynoFill)" />
-              <path class="ghost" d="" />
-              <path class="curve" d="" />
-              <line class="peak-l" x1="0" x2="0" y1="30" y2="390" />
-            </svg>
-            <span class="peak" id="dynoPeak" aria-hidden="true"><i></i><em class="mono">Peak</em></span>
-            <span class="ax-y mono" aria-hidden="true">Power</span>
-            <span class="legend mono" aria-hidden="true"><i class="lg-s"></i>Stock <i class="lg-t"></i><span id="dynoLeg">Stage 1</span></span>
-          </div>
-          <div class="ax-x mono" aria-hidden="true"><span>1,000</span><span>2,500</span><span>4,000</span><span>5,500</span><span>7,000 rpm</span></div>
-        </div>
-        <div class="dyno-foot">
-          <p>Real figures depend on the engine. Find yours in the tuning calculator, then we confirm them on your car.</p>
-          <div class="acts"><a class="btn solid" href="/tuning-calculator/">Tuning calculator <span class="arr" aria-hidden="true">→</span></a><a class="btn" href="/service/vehicle-tuning/">How tuning works</a></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 07 VISIT · light ============ -->
-  <section class="pnl light visit" id="book" aria-labelledby="visit-h">
-    <div class="pnl-in wrap visit-in">
+  <!-- ============ S3 · THE STUDIO (light frame that opens into the garage) ============ -->
+  <section class="sec light studio cut" id="studio" aria-labelledby="st-h">
+    <div class="wrap studio-head">
       <div>
-        <h2 class="mega dk lines" id="visit-h"><span class="ln"><span>Bring it</span></span><span class="ln"><span class="red">in.</span></span></h2>
-        <div class="rv"><LocationCard /></div>
+        <span class="sector mono"><b>S3</b> The studio</span>
+        <h2 class="mega dk" id="st-h"><span class="hl"><span>Build it</span></span><span class="hl"><span class="red">before we do.</span></span></h2>
+      </div>
+      <p class="lede-l">Our photo studio puts a real G63 in your hands: paint and wrap colours, wheels, calipers, trims, exhaust, lights and the interior, with the estimate building as you go.</p>
+    </div>
+    <div class="studio-win" id="studioWin">
+      <div class="studio-frame">
+        {colours.map(([f, n], i) => (
+          <img class:list={['st-img', { on: i === 0 }]} data-c={f} src={`/studio/real/g63/${f}.webp`} srcset={`/studio/real/g63/${f}-m.webp 960w, /studio/real/g63/${f}.webp 1920w`} sizes="100vw" alt={i === 0 ? 'A black G63 in the R one studio' : ''} loading="lazy" width="1920" height="1080" />
+        ))}
+        <div class="studio-ui">
+          <div class="swatches" role="radiogroup" aria-label="Try a colour">
+            {colours.map(([f, n, c], i) => (
+              <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-c={f} style={`--c:${c}`} title={n}><span class="sr-only">{n}</span></button>
+            ))}
+            <span class="sw-name mono" id="swName">{colours[0][1]}</span>
+          </div>
+          <a class="btn solid" href="/studio/real/">Open the studio <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+    <ul class="wrap studio-feats mono">
+      <li>Paint &amp; wrap</li><li>Wheels &amp; calipers</li><li>Trim &amp; exhaust</li><li>360° interior</li><li>Live estimate</li>
+    </ul>
+  </section>
+
+  <!-- ============ PROOF (dark) ============ -->
+  <section class="sec dark proof cut" id="proof" aria-labelledby="proof-h">
+    <div class="wrap proof-in">
+      <div class="proof-stat">
+        <b data-count="9000" data-suffix="+">9,000+</b>
+        <span class="mono">Clients served, one car at a time</span>
+      </div>
+      <div>
+        <h2 class="h2" id="proof-h">Why owners <span class="red">come back.</span></h2>
+        <ul class="trust">
+          {trust.map(([t, d], i) => <li class={`rv rv-d${i + 1}`}><span class="mono">0{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}
+        </ul>
+        <a class="btn" href={SITE.reviewUrl} target="_blank" rel="noopener">Read our Google reviews <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINISH · book (film band + light booking panel) ============ -->
+  <section class="sec dark finish cut" id="finish" aria-labelledby="fin-h">
+    <div class="finish-film" aria-hidden="true">
+      <video muted loop playsinline preload="none" poster="/media/v3/finish.jpg" data-src="/media/v3/finish.mp4" data-src-m="/media/v3/finish-m.mp4"></video>
+    </div>
+    <div class="wrap finish-head">
+      <span class="sector mono"><b>FIN</b> Chequered flag</span>
+      <h2 class="mega" id="fin-h"><span class="hl"><span>Bring it</span></span><span class="hl"><span class="red">in.</span></span></h2>
+    </div>
+    <div class="wrap finish-in">
+      <div class="finish-info">
+        <LocationCard />
         <dl class="facts">
           <div><dt class="mono">Address</dt><dd>{SITE.address.street}, {SITE.address.area}, {SITE.address.city}</dd></div>
           <div><dt class="mono">Hours</dt><dd class="open-line">{SITE.hours.open}–{SITE.hours.close}</dd></div>
           <div><dt class="mono">Phone</dt><dd><a href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a></dd></div>
+          <div><dt class="mono">WhatsApp</dt><dd><a href={wa} target="_blank" rel="noopener">Message us</a></dd></div>
         </dl>
       </div>
-      <div class="form-card rv"><LeadForm title="Book a visit" /></div>
+      <div class="form-card"><LeadForm title="Book a visit" /></div>
     </div>
   </section>
+
   </div>
+
+  <!-- lap progress: where you are on the page -->
+  <div class="lap-bar" aria-hidden="true"><b id="lapBar"></b>{sectors.map(([s], i) => <span style={`--i:${i}`} data-s={s}>{s}</span>)}</div>
 </Base>
 
 <script>
@@ -255,232 +273,228 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
 </script>
 
 <style>
-  /* ---------- tokens for the home page ---------- */
-  .stack{--white:#F2F2F0;--ink-t:#111214;--grey-t:#5B5E64;--r:clamp(22px,3vw,36px);
-    --disp:'Archivo Variable','Archivo','Hanken Grotesk Variable',system-ui,sans-serif;position:relative}
-  .pnl{position:relative;overflow:clip}
-  .pnl.dark{background:#0A0A0B;color:var(--paper)}
-  .pnl.light{background:var(--white);color:var(--ink-t)}
-  /* each panel slides up over the one before it */
-  .pnl + .pnl{margin-top:calc(var(--r) * -1);border-radius:var(--r) var(--r) 0 0;box-shadow:0 -30px 60px rgba(0,0,0,.35)}
-  .pnl:nth-child(1){z-index:1}.pnl:nth-child(2){z-index:2}.pnl:nth-child(3){z-index:3}.pnl:nth-child(4){z-index:4}.pnl:nth-child(5){z-index:5}.pnl:nth-child(6){z-index:6}.pnl:nth-child(7){z-index:7}
-  .pnl-in{position:relative;will-change:transform}
-  .light .pnl-in,.dark:not(.hero):not(.bay) .pnl-in{padding-top:clamp(96px,12vw,170px);padding-bottom:clamp(96px,12vw,170px)}
+  /* ---------------------------------------------------------------- tokens */
+  .lap{--white:#F2F1EE;--ink-t:#0E0F11;--grey-t:#55585E;--cut:clamp(40px,7vw,110px);position:relative}
+  .sec{position:relative}
+  .dark{background:#09090A;color:#EDEEF0}
+  .light{background:var(--white);color:var(--ink-t);
+    --ink:#F2F1EE;--graphite:#FFFFFF;--line:rgba(14,15,17,.1);--line-2:rgba(14,15,17,.18);--steel:#6A6D73;--fog:#3D4046;--paper:#0E0F11;--ice:#DC3A26}
+  /* the wing cut: every section after the hero starts on the logo's slant, with a red blade on the edge */
+  .cut{margin-top:calc(var(--cut) * -1);clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 100%);padding-top:calc(var(--cut) + clamp(72px,9vw,140px));z-index:1}
+  .cut::before{content:"";position:absolute;left:0;right:0;top:5px;height:var(--cut);background:linear-gradient(to bottom right,transparent calc(50% - 3px),var(--red) calc(50% - 3px),var(--red) calc(50% + 3px),transparent calc(50% + 3px));transform:scaleX(var(--blade,0));transform-origin:left;transition:transform 1.1s var(--ease-io);z-index:3;pointer-events:none}
+  .cut.in-view::before{--blade:1}
+  .sec:not(.hero){padding-bottom:clamp(110px,12vw,190px)}
 
-  .mega{font-family:var(--disp);font-stretch:68%;font-variation-settings:"wdth" 68;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:.86;font-size:clamp(52px,9.2vw,168px);margin:0}
-  .mega .red,.red{color:var(--red)}
-  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--fog)}
-  .kicker b{color:var(--red);font-weight:500}
-  .head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,4vw,80px);align-items:end;margin-bottom:clamp(40px,6vw,84px)}
-  .lede-l{margin:0;color:var(--grey-t);font-size:clamp(17px,1.3vw,20px);line-height:1.55;max-width:44ch}
-  .lede-d{margin:0;color:var(--fog);font-size:clamp(17px,1.3vw,20px);line-height:1.55;max-width:44ch}
-  .light .btn{border-color:rgba(17,18,20,.2);color:var(--ink-t)}
+  .mega{font-family:var(--disp);font-variation-settings:"wdth" 64;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:.84;font-size:clamp(56px,10vw,184px);margin:0}
+  .mega .hl{display:block;overflow:hidden;padding-bottom:.04em}
+  .mega .hl>span{display:block;transform:translateY(105%) skewY(4deg);transition:transform 1.1s var(--ease)}
+  .mega.in .hl>span,.mega .hl>span.in{transform:none}
+  .mega.in .hl:nth-child(2)>span{transition-delay:.08s}
+  .red{color:var(--red)}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#C9CCD2}
+  .kicker b{color:var(--red)}
+  .sector{display:inline-flex;align-items:center;gap:10px;font-size:11px;color:inherit;opacity:.8;margin-bottom:22px}
+  .sector b{display:inline-block;padding:4px 8px;background:var(--red);color:#fff;font-weight:600;transform:skewX(-14deg)}
+  .lede-l{margin:0;color:var(--grey-t);font-size:clamp(17px,1.3vw,20px);line-height:1.55;max-width:46ch}
+  .light .btn{border-color:rgba(14,15,17,.22);color:var(--ink-t)}
   .light .btn::after{background:var(--ink-t)}
-  .light .btn:hover{color:var(--white);border-color:var(--ink-t)}
+  .light .btn:hover{color:var(--white)}
+  .light .btn.solid{color:#fff;border-color:var(--red)}
+  .btn.glass{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 
-  /* ---------- hero ---------- */
-  .hero{min-height:100svh}
-  .hero .pnl-in{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end}
-  .hero-media{position:absolute;inset:0;overflow:hidden}
-  .hero-vid{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transform-origin:50% 60%}
-  .hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0A0A0B 0%,rgba(10,10,11,.55) 34%,rgba(10,10,11,.12) 62%,rgba(10,10,11,.5) 100%),linear-gradient(90deg,rgba(10,10,11,.6),rgba(10,10,11,0) 60%)}
-  /* a little film grain so the footage reads as footage, not as a render */
-  .grain{position:absolute;inset:-50%;z-index:1;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
-  @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
-  .hero-in{position:relative;z-index:2;padding-top:calc(var(--hdr) + 60px)}
-  .hero-t{font-size:clamp(54px,7.6vw,136px);margin:16px 0 22px;max-width:12ch}
-  .hero-h1{font-size:clamp(16px,1.25vw,19px);font-weight:400;line-height:1.55;color:var(--fog);max-width:44ch;margin:0}
-  .hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-  .hero-meta{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);margin:clamp(36px,6vh,70px) auto 0;padding-top:16px;padding-bottom:calc(var(--r) + 22px);border-top:1px solid rgba(255,255,255,.16)}
-  .hero-meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
-  .hero-meta dd{margin:6px 0 0;font-size:clamp(16px,1.6vw,22px);font-weight:400}
-  .cue{position:absolute;z-index:2;right:var(--pad);bottom:calc(var(--r) + 30px);width:1px;height:56px;background:rgba(255,255,255,.18);overflow:hidden}
-  .cue i{position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--paper);animation:cue 2.2s var(--ease-io) infinite}
-  @keyframes cue{to{top:100%}}
+  /* ---------------------------------------------------------------- start lights */
+  .lights{position:fixed;inset:0;z-index:120;background:#060607;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .5s .1s,visibility .5s .1s}
+  :global(html.run-lights) .lights{display:flex}
+  .lights.out{opacity:0;visibility:hidden}
+  .lights-row{display:flex;gap:clamp(10px,2vw,22px);padding:18px clamp(14px,2.4vw,26px);background:#111214;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .lights-row span{display:grid;gap:clamp(8px,1.4vw,14px)}
+  .lights-row i{width:clamp(34px,6vw,64px);aspect-ratio:1;border-radius:50%;background:#1d0b09;box-shadow:inset 0 2px 6px rgba(0,0,0,.8);transition:background .08s,box-shadow .08s}
+  .lights-row span.on i{background:radial-gradient(circle at 40% 35%,#ff8a74,#f0482f 35%,#a81d0f 75%);box-shadow:0 0 30px 6px rgba(240,72,47,.55),inset 0 -3px 6px rgba(0,0,0,.35)}
+  .lights-t{color:#6E727A;font-size:10px}
 
-  /* ---------- bay: pinned, scroll scrubs the footage ---------- */
-  .bay{height:340vh}
-  .bay-stick{position:sticky;top:0;height:100svh;overflow:hidden}
-  .bay-cv{position:absolute;inset:0;width:100%;height:100%}
-  .bay-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.75) 0%,rgba(10,10,11,0) 28%,rgba(10,10,11,0) 55%,rgba(10,10,11,.92) 100%)}
-  .bay-ui{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding-top:calc(var(--hdr) + 40px);padding-bottom:calc(var(--r) + 28px)}
-  .bay-top{display:flex;flex-direction:column;gap:14px}
-  .bay-h{font-size:clamp(48px,8vw,140px)}
-  .bay-steps{list-style:none;margin:0;padding:0;align-self:end;position:relative;min-height:170px;max-width:520px}
-  .bay-steps li{position:absolute;left:0;right:0;bottom:0;opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-  .bay-steps li.on{opacity:1;transform:none}
-  .bay-steps .mono{color:var(--red)}
-  .bay-steps h3{font-family:var(--disp);font-variation-settings:"wdth" 75;font-weight:700;font-size:clamp(26px,2.6vw,40px);line-height:1;text-transform:uppercase;margin:12px 0 10px}
-  .bay-steps p{margin:0;color:var(--fog);font-size:16px;line-height:1.55;max-width:44ch}
-  .bay-bar{display:block;height:2px;margin-top:26px;background:rgba(255,255,255,.14)}
-  .bay-bar b{display:block;height:100%;width:100%;background:var(--red);transform-origin:left;transform:scaleX(0)}
+  /* ---------------------------------------------------------------- hero */
+  .hero{height:190svh;background:#09090A}
+  .hero-blade{position:absolute;inset:0;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:0}
+  .hero-stick{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+  .hero-film{position:absolute;inset:0;overflow:hidden;background:#09090A;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);will-change:clip-path}
+  .hero-vid{width:100%;height:100%;object-fit:cover}
+  .hero-film::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,9,10,.92) 0%,rgba(9,9,10,.35) 38%,rgba(9,9,10,0) 60%),linear-gradient(90deg,rgba(9,9,10,.55),rgba(9,9,10,0) 55%)}
+  .grain{position:absolute;inset:-50%;z-index:1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
+  .hero-in{position:relative;z-index:2;color:#fff;padding-bottom:clamp(20px,3vh,36px)}
+  .hero-t{margin:14px 0 20px;font-size:clamp(76px,13vw,240px)}
+  .hero-h1{font-size:clamp(16px,1.2vw,19px);font-weight:400;line-height:1.55;color:#D5D7DB;max-width:52ch;margin:0}
+  .hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  /* timing tower along the bottom */
+  .timing{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding-bottom:22px;color:#fff}
+  .timing a{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 10px;padding:14px 14px 0 0;border-top:1px solid rgba(255,255,255,.22);position:relative}
+  .timing .s{color:var(--red);font-weight:600}
+  .timing .l{font-size:14px;color:#D5D7DB}
+  .timing .bar{grid-column:1/-1;height:2px;position:absolute;left:0;right:0;top:-1px}
+  .timing .bar b{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:left;animation:sector 1s var(--ease-io) forwards;animation-delay:calc(1.6s + var(--i) * .18s)}
+  :global(html:not(.run-lights)) .timing .bar b{animation-delay:calc(.3s + var(--i) * .18s)}
+  .timing a:hover .l{color:#fff}
+  @keyframes sector{to{transform:scaleX(1)}}
 
-  /* ---------- services ---------- */
-  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px)}
-  .card{display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 0 rgba(17,18,20,.06),0 24px 60px -30px rgba(17,18,20,.35)}
-  .card-media{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;background:#1a1b1e}
-  .card-media video{width:100%;height:100%;object-fit:cover;transform:scale(1.02);transition:transform 1.2s var(--ease)}
-  .card:hover .card-media video{transform:scale(1.07)}
-  .card-n{position:absolute;left:16px;top:14px;color:#fff;font-size:11px;mix-blend-mode:difference}
+  /* ---------------------------------------------------------------- S1 power */
+  .power{height:320svh;padding:0!important}
+  .power-stick{position:sticky;top:0;height:100svh;overflow:hidden}
+  .power-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .power-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,9,10,.85) 0%,rgba(9,9,10,0) 34%,rgba(9,9,10,0) 55%,rgba(9,9,10,.9) 100%)}
+  .power-ui{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding-top:calc(var(--hdr) + 36px);padding-bottom:32px}
+  .power .mega{font-size:clamp(52px,8.4vw,150px)}
+  .power-steps{list-style:none;margin:0;padding:0;align-self:end;position:relative;min-height:150px;max-width:460px}
+  .power-steps li{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .6s var(--ease)}
+  .power-steps li.on{opacity:1;transform:none}
+  .power-steps .mono{color:var(--red)}
+  .power-steps h3{font-size:clamp(24px,2.4vw,34px);font-weight:600;letter-spacing:-.015em;margin:8px 0 6px}
+  .power-steps p{margin:0;color:#B9BDC4}
+  .power-bar{display:block;height:2px;background:rgba(255,255,255,.15);margin-top:24px}
+  .power-bar b{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:left}
+
+  /* dyno (kept from v2) */
+  .dyno-sec{padding-top:clamp(40px,5vw,80px)}
+  .dyno{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,2fr);gap:clamp(20px,3vw,48px);border-top:1px solid rgba(255,255,255,.1);padding-top:clamp(28px,3vw,44px)}
+  .dyno-tabs{display:grid;gap:6px;align-content:start}
+  .dyno-tabs button{display:grid;grid-template-columns:32px 1fr;grid-template-areas:"i t" "b b";gap:8px 10px;text-align:left;padding:14px 16px;border-radius:6px;background:rgba(255,255,255,.03);border:1px solid transparent;transition:background .3s,border-color .3s}
+  .dyno-tabs button[aria-selected="true"]{background:rgba(220,58,38,.1);border-color:rgba(220,58,38,.5)}
+  .st-i{grid-area:i;color:#6E727A;padding-top:3px}
+  .st-t{grid-area:t;display:grid}.st-t b{font-weight:600}.st-t small{color:#8A8F98;font-size:13px}
+  .st-bar{grid-area:b;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+  .st-bar i{display:block;height:100%;width:var(--w);background:#6E727A}
+  [aria-selected="true"] .st-bar i{background:var(--red)}
+  .st-note{color:#6E727A;font-size:10px;margin:10px 0 0;line-height:1.6}
+  .dyno-chart{position:relative;min-width:0}
+  .dyno-read b{font-family:var(--disp);font-variation-settings:"wdth" 70;font-weight:800;text-transform:uppercase;font-size:clamp(36px,4vw,64px);line-height:1}
+  .dyno-read p{color:#B9BDC4;margin:6px 0 16px}
+  .dyno-plot{position:relative;height:clamp(220px,26vw,360px)}
+  .dyno-plot svg{width:100%;height:100%;overflow:visible}
+  .grid line{stroke:rgba(255,255,255,.07);stroke-width:1;vector-effect:non-scaling-stroke}
+  .ghost{fill:none;stroke:#6E727A;stroke-width:1.5;stroke-dasharray:4 5;vector-effect:non-scaling-stroke}
+  .curve{fill:none;stroke:var(--red);stroke-width:2.5;vector-effect:non-scaling-stroke}
+  .peak-l{stroke:rgba(220,58,38,.5);stroke-dasharray:2 4;vector-effect:non-scaling-stroke}
+  .peak{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center}
+  .peak i{width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px rgba(220,58,38,.22)}
+  .peak em{position:absolute;bottom:16px;font-style:normal;font-size:10px;color:var(--red)}
+  .legend{position:absolute;right:0;top:-6px;display:flex;align-items:center;gap:8px;color:#8A8F98;font-size:10px}
+  .legend i{display:inline-block;width:14px;height:2px}
+  .lg-s{background:#6E727A}.lg-t{background:var(--red);margin-left:8px}
+  .ax-x{display:flex;justify-content:space-between;color:#6E727A;font-size:10px;margin-top:10px}
+  .dyno-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding-top:24px;border-top:1px solid rgba(255,255,255,.08)}
+  .dyno-foot p{margin:0;color:#B9BDC4;max-width:52ch}
+  .dyno-foot .acts{display:flex;flex-wrap:wrap;gap:10px}
+
+  /* ---------------------------------------------------------------- PIT */
+  .pit-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,90px);align-items:center;margin-bottom:clamp(48px,6vw,90px)}
+  .pit .mega{margin-bottom:24px}
+  .choose{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:30px}
+  .choose .mono{flex-basis:100%;color:var(--grey-t);font-size:10px;margin-bottom:2px}
+  .choose a{display:grid;padding:12px 18px;border-radius:6px;background:#fff;box-shadow:0 0 0 1px rgba(14,15,17,.1);font-weight:600;transition:box-shadow .25s,transform .3s var(--ease)}
+  .choose a small{font-weight:400;color:var(--grey-t);font-size:12px}
+  .choose a:hover{box-shadow:0 0 0 2px var(--red);transform:translateY(-2px)}
+  .pit-film{margin:0;position:relative;aspect-ratio:16/10;overflow:hidden;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);background:#ddd}
+  .pit-film video{width:100%;height:100%;object-fit:cover}
+  .pit-film figcaption{position:absolute;left:9%;bottom:14px;color:#fff;font-size:10px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.6vw,24px)}
+  .card{background:#fff;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(14,15,17,.06)}
+  .card-media{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#111}
+  .card-media video{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+  .card:hover .card-media video{transform:scale(1.05)}
+  .card-n{position:absolute;left:14px;top:12px;color:#fff;padding:3px 7px;background:var(--red);transform:skewX(-14deg)}
   .card-b{padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
-  .card-b > .mono{color:var(--grey-t);font-size:10px}
-  .card-b h3{font-family:var(--disp);font-variation-settings:"wdth" 75;font-weight:800;font-size:clamp(24px,2vw,32px);line-height:1;text-transform:uppercase;margin:0}
-  .card-b p{margin:0;color:var(--grey-t);font-size:15px;line-height:1.55}
-  .card-b ul{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid rgba(17,18,20,.1)}
-  .card-b li a{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(17,18,20,.1);font-size:15px;color:var(--ink-t);transition:color .25s,padding .3s var(--ease)}
-  .card-b li a::after{content:"→";color:var(--grey-t)}
-  .card-b li a:hover{color:var(--red);padding-left:6px}
-  .more{margin-top:auto;padding-top:12px;font-weight:500;color:var(--red)}
+  .card-b>.mono{color:var(--grey-t);font-size:10px}
+  .card-b h3{margin:0;font-size:24px;font-weight:600;letter-spacing:-.015em}
+  .card-b ul{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:4px}
+  .card-b li a{color:var(--grey-t);font-size:15px}
+  .card-b li a:hover{color:var(--red)}
+  .more{margin-top:auto;font-weight:600;font-size:15px;color:var(--red)}
 
-  /* ---------- performance ---------- */
-  .pwr-bg{position:absolute;inset:0;opacity:.32}
-  .pwr-bg video{width:100%;height:100%;object-fit:cover}
-  .pwr-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0A0A0B 0%,rgba(10,10,11,.72) 30%,rgba(10,10,11,.86) 70%,#0A0A0B 100%)}
-  .dyno{display:grid;grid-template-columns:minmax(260px,.42fr) minmax(0,1fr);gap:0;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:rgba(12,12,14,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
-  .dyno-tabs{display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.08);padding:10px}
-  .dyno-tabs button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:10px;align-items:center;text-align:left;padding:18px 16px;border-radius:14px;color:var(--steel);transition:background .3s,color .3s}
-  .dyno-tabs button:hover{background:rgba(255,255,255,.04);color:var(--fog)}
-  .dyno-tabs button[aria-selected="true"]{background:var(--paper);color:var(--ink)}
-  .st-i{font-size:11px}
-  .dyno-tabs button[aria-selected="true"] .st-i{color:var(--red)}
-  .st-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-  .st-t b{font-family:var(--disp);font-variation-settings:"wdth" 72;font-weight:800;font-size:24px;text-transform:uppercase;line-height:1}
-  .st-t small{font-size:12px;opacity:.75;text-align:right}
-  .st-bar{grid-column:1/-1;height:3px;border-radius:3px;background:rgba(127,127,127,.22);overflow:hidden}
-  .st-bar i{display:block;height:100%;width:var(--w);background:currentColor;opacity:.5}
-  .dyno-tabs button[aria-selected="true"] .st-bar i{background:var(--red);opacity:1}
-  .st-note{margin:auto 0 0;padding:16px 16px 8px;font-size:9px;line-height:1.6;color:var(--steel)}
-  .dyno-chart{position:relative;padding:clamp(18px,2.4vw,34px) clamp(18px,2.4vw,34px) 18px}
-  .dyno-read{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:8px}
-  .dyno-read b{font-family:var(--disp);font-variation-settings:"wdth" 68;font-weight:900;text-transform:uppercase;font-size:clamp(40px,4.6vw,76px);line-height:.85}
-  .dyno-read p{margin:0;color:var(--fog);font-size:15px}
-  .dyno-plot{position:relative;height:clamp(240px,26vw,380px);margin-top:10px}
-  .dyno-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .dyno-plot .grid line{stroke:rgba(255,255,255,.06);stroke-width:1;vector-effect:non-scaling-stroke}
-  .dyno-plot .ghost{fill:none;stroke:rgba(255,255,255,.42);stroke-width:1.5;stroke-dasharray:5 7;vector-effect:non-scaling-stroke}
-  .dyno-plot .curve{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 12px rgba(220,58,38,.7))}
-  .dyno-plot .peak-l{stroke:rgba(255,255,255,.25);stroke-width:1;stroke-dasharray:2 5;vector-effect:non-scaling-stroke}
-  .peak{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none}
-  .peak i{display:block;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(220,58,38,.35),0 0 24px 6px rgba(220,58,38,.6)}
-  .peak em{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);font-style:normal;font-size:9px;color:var(--paper);white-space:nowrap}
-  .ax-y{position:absolute;left:-2px;top:-4px;font-size:9px;color:var(--steel)}
-  .legend{position:absolute;right:0;top:-6px;display:flex;align-items:center;gap:8px;font-size:9px;color:var(--steel)}
-  .legend i{display:inline-block;width:18px;height:2px}
-  .lg-s{background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 4px,transparent 4px 7px)}
-  .lg-t{background:var(--red);margin-left:10px}
-  .ax-x{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:9px;color:var(--steel)}
-  .dyno-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:20px clamp(18px,2.4vw,34px);border-top:1px solid rgba(255,255,255,.08)}
-  .dyno-foot p{margin:0;max-width:54ch;color:var(--fog);font-size:15px}
-  .acts{display:flex;flex-wrap:wrap;gap:10px}
+  /* ---------------------------------------------------------------- S2 skin */
+  .skin{min-height:100svh;overflow:hidden}
+  .skin-bg{position:absolute;inset:0}
+  .skin-bg video{width:100%;height:100%;object-fit:cover;opacity:.75}
+  .skin-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,9,10,.92) 0%,rgba(9,9,10,.6) 45%,rgba(9,9,10,.15) 100%),linear-gradient(0deg,rgba(9,9,10,.8),transparent 40%)}
+  .skin-in{position:relative;z-index:2}
+  .skin-list{list-style:none;margin:clamp(36px,5vw,70px) 0 0;padding:0;max-width:820px;border-top:1px solid rgba(255,255,255,.16)}
+  .skin-list li{border-bottom:1px solid rgba(255,255,255,.16)}
+  .skin-list a{display:grid;grid-template-columns:44px minmax(150px,.7fr) 1fr 28px;align-items:center;gap:6px 18px;padding:20px 0;transition:padding .4s var(--ease)}
+  .skin-list .n{color:var(--red)}
+  .skin-list .t{font-size:clamp(20px,2vw,28px);font-weight:600;letter-spacing:-.015em}
+  .skin-list .d{color:#B9BDC4;font-size:15px}
+  .skin-list .go{color:var(--red);opacity:0;transform:translateX(-8px);transition:.35s var(--ease)}
+  .skin-list a:hover{padding-left:10px}
+  .skin-list a:hover .go{opacity:1;transform:none}
 
-  /* ---------- proof ---------- */
-  .proof-top{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,96px);align-items:stretch}
-  .proof-fig{position:relative;margin:0;border-radius:22px;overflow:hidden;min-height:clamp(420px,46vw,640px);background:#111}
-  .proof-fig video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .proof-fig::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,8,9,.88) 0%,rgba(8,8,9,.2) 46%,rgba(8,8,9,0) 70%)}
-  .proof-fig figcaption{position:absolute;z-index:1;left:clamp(20px,2.4vw,34px);right:clamp(20px,2.4vw,34px);bottom:clamp(20px,2.4vw,30px);color:#fff}
-  .proof-fig b{display:block;font-family:var(--disp);font-variation-settings:"wdth" 62;font-weight:900;font-size:clamp(76px,9vw,150px);line-height:.82;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-  .proof-fig .mono{display:block;margin-top:14px;color:rgba(255,255,255,.72)}
-  .proof-copy{display:flex;flex-direction:column;justify-content:center}
-  .proof-copy .mega{font-size:clamp(48px,6.4vw,112px)}
-  .trust{list-style:none;margin:34px 0 30px;padding:0;border-top:1px solid rgba(17,18,20,.12)}
-  .trust li{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:20px 0;border-bottom:1px solid rgba(17,18,20,.12)}
+  /* ---------------------------------------------------------------- S3 studio */
+  .studio-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,80px);align-items:end;margin-bottom:clamp(36px,5vw,70px)}
+  .studio-win{padding:0 var(--pad)}
+  .studio-frame{position:relative;max-width:1680px;margin:0 auto;aspect-ratio:16/9;max-height:88svh;overflow:hidden;background:#050506;border-radius:10px;transform:scale(var(--s,.86));transition:transform .2s linear}
+  .st-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s var(--ease)}
+  .st-img.on{opacity:1}
+  .studio-ui{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:clamp(14px,2vw,28px);background:linear-gradient(0deg,rgba(0,0,0,.7),transparent);color:#fff}
+  .swatches{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .swatches button{width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:box-shadow .25s}
+  .swatches button[aria-checked="true"]{box-shadow:0 0 0 2px #000,0 0 0 4px #fff}
+  .sw-name{font-size:10px;margin-left:6px;min-width:12ch}
+  .studio-feats{list-style:none;display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;color:var(--grey-t);font-size:11px}
+  .studio-feats li::before{content:"";display:inline-block;width:10px;height:2px;background:var(--red);margin-right:10px;vertical-align:middle;transform:skewX(-20deg)}
+
+  /* ---------------------------------------------------------------- proof */
+  .proof-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,90px);align-items:start}
+  .proof-stat b{display:block;font-family:var(--disp);font-variation-settings:"wdth" 64;font-weight:800;font-size:clamp(90px,15vw,260px);line-height:.85;color:var(--red)}
+  .proof-stat .mono{color:#8A8F98}
+  .trust{list-style:none;margin:28px 0 34px;padding:0;border-top:1px solid rgba(255,255,255,.12)}
+  .trust li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.12)}
   .trust .mono{color:var(--red);padding-top:4px}
-  .trust h3{font-size:20px;font-weight:600;margin:0 0 4px;color:var(--ink-t)}
-  .trust p{margin:0;color:var(--grey-t);font-size:15px;line-height:1.55}
-  .proof-copy .btn{align-self:flex-start}
-  .strip{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:clamp(12px,1.4vw,20px);margin-top:clamp(56px,8vw,110px);align-items:end}
-  .strip figure{margin:0}
-  .strip video{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#ddd}
-  .strip figure:nth-child(2) video{aspect-ratio:1/1}
-  .strip figcaption{margin-top:12px;color:var(--grey-t)}
+  .trust h3{margin:0 0 4px;font-size:20px;font-weight:600}
+  .trust p{margin:0;color:#B9BDC4}
 
+  /* ---------------------------------------------------------------- finish */
+  .finish{padding-top:0!important;overflow:hidden}
+  .finish-film{position:relative;height:clamp(380px,72svh,760px);overflow:hidden}
+  .finish-film video{width:100%;height:100%;object-fit:cover}
+  .finish-film::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#09090A 0%,rgba(9,9,10,.2) 45%,rgba(9,9,10,.35) 100%)}
+  .finish-head{position:relative;z-index:2;margin-top:clamp(-260px,-22svh,-140px)}
+  .finish-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,72px);align-items:start;margin-top:clamp(40px,5vw,72px)}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin:26px 0 0}
+  .facts dt{color:#8A8F98;font-size:10px}
+  .facts dd{margin:4px 0 0}
+  .facts a:hover{color:var(--red)}
+  .form-card{background:var(--white);color:var(--ink-t);border-radius:8px;padding:clamp(22px,3vw,40px);
+    --ink:#F2F1EE;--graphite:#FFFFFF;--line:rgba(14,15,17,.1);--line-2:rgba(14,15,17,.2);--steel:#6A6D73;--fog:#3D4046;--paper:#0E0F11;--ice:#DC3A26}
 
-  /* ---------- every system: pinned, scroll walks round the car ---------- */
-  .sys{height:520vh}
-  .sys-stick{position:sticky;top:0;height:100svh;overflow:hidden}
-  .sys-view{position:absolute;inset:0;overflow:hidden}
-  .sys-frame{position:absolute;left:50%;top:54%;width:max(100vw,165svh);aspect-ratio:16/9;transform:translate(-50%,-50%) scale(1);transition:transform 1.4s var(--ease-out,cubic-bezier(.16,1,.3,1)),transform-origin 1.4s var(--ease-out,cubic-bezier(.16,1,.3,1))}
-  .sys-frame img{width:100%;height:100%;object-fit:cover;display:block}
-  .sys-frame.zoom{transform:translate(-50%,-50%) scale(1.1)}
-  .sys-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.85) 0%,rgba(10,10,11,0) 30%,rgba(10,10,11,0) 62%,rgba(10,10,11,.9) 100%),linear-gradient(90deg,rgba(10,10,11,.55),rgba(10,10,11,0) 45%)}
-  .sys-pts{position:absolute;inset:0}
-  .sys-pt{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;background:none;cursor:pointer;z-index:2}
-  .sys-pt i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 4px rgba(255,255,255,.14);transition:transform .5s cubic-bezier(.2,.9,.25,1.18),background .3s,box-shadow .4s}
-  .sys-pt i::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(255,255,255,.35);animation:sysPing 2.4s ease-out infinite}
-  .sys-pt span{position:absolute;left:30px;top:50%;transform:translate(-6px,-50%);white-space:nowrap;padding:6px 10px;border-radius:999px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(10,10,11,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);opacity:0;transition:opacity .35s,transform .45s}
-  .sys-pt:hover span,.sys-pt.on span{opacity:1;transform:translate(0,-50%)}
-  .sys-pt.on i{background:var(--red);transform:scale(1.35);box-shadow:0 0 0 6px rgba(228,38,44,.22),0 0 26px 6px rgba(228,38,44,.55)}
-  .sys-pt.on i::after{border-color:rgba(228,38,44,.7)}
-  .sys-pt:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:50%}
-  @keyframes sysPing{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}
-  .sys-ui{position:relative;z-index:3;height:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding-top:calc(var(--hdr) + 40px);padding-bottom:calc(var(--r) + 34px);pointer-events:none}
-  .sys-ui a,.sys-ui button{pointer-events:auto}
-  .sys-top .mega{font-size:clamp(48px,6.6vw,120px);margin-top:14px}
-  .sys-card{flex:0 0 auto;margin-top:8px;width:min(400px,100%);padding:22px 24px 18px;border-radius:22px;background:rgba(14,15,18,.5);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08),0 30px 60px -30px rgba(0,0,0,.8)}
-  .sys-list{list-style:none;margin:0;padding:0;display:grid}
-  .sys-item{grid-area:1/1;opacity:0;transform:translateY(12px);transition:opacity .45s,transform .6s cubic-bezier(.16,1,.3,1);pointer-events:none}
-  .sys-item.on{opacity:1;transform:none;pointer-events:auto}
-  .sys-item .mono{font-size:10px;letter-spacing:.16em;color:var(--steel)}
-  .sys-item h3{margin:8px 0 6px;font-family:var(--disp);font-variation-settings:"wdth" 72;font-weight:800;text-transform:uppercase;font-size:clamp(30px,2.6vw,40px);line-height:.95}
-  .sys-item p{margin:0 0 14px;color:var(--fog);font-size:15px;line-height:1.5}
-  .sys-item a{color:#fff;font-size:14px;font-weight:500;border-bottom:1px solid var(--red);padding-bottom:2px}
-  .sys-bar{display:block;height:2px;margin-top:18px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
-  .sys-bar b{display:block;height:100%;background:var(--red);transform-origin:0 50%;transform:scaleX(0)}
-  @media (max-width:700px){
-    .sys{height:460vh}
-    .sys-ui{flex-direction:column;justify-content:space-between}
-    .sys-frame{top:48%;width:130vw;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
-    .sys-pt span{display:none}
-    .sys-card{width:100%;margin-top:0}
-  }
-
-  /* ---------- visit on white ---------- */
-  .visit .form-card{background:#fff;border:1px solid rgba(17,18,20,.08);box-shadow:0 40px 80px -50px rgba(0,0,0,.4)}
-  .visit .facts dt{color:var(--grey-t)}
-  .visit .facts dd,.visit .facts dd a{color:var(--ink-t)}
-
-  /* ---------- visit ---------- */
-  .visit-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,110px)}
-  .visit .mega{margin-bottom:28px}
-  .map{aspect-ratio:16/10;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
-  .map iframe{width:100%;height:100%;border:0;filter:grayscale(1) invert(.92) contrast(.9)}
-  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0 0}
-  .facts dt{color:var(--steel);font-size:10px}
-  .facts dd{margin:6px 0 0;color:var(--fog);font-size:15px}
-  .form-card{padding:clamp(22px,3vw,40px);border-radius:20px;background:#141518;border:1px solid rgba(255,255,255,.08);align-self:start}
+  /* ---------------------------------------------------------------- lap bar */
+  .lap-bar{position:fixed;right:18px;top:50%;z-index:40;height:46vh;width:2px;transform:translateY(-50%);background:rgba(128,128,128,.25);mix-blend-mode:difference;opacity:0;transition:opacity .4s}
+  :global(html.scrolled) .lap-bar{opacity:1}
+  .lap-bar b{position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;transform:scaleY(var(--p,0));transform-origin:top}
+  .lap-bar span{position:absolute;right:10px;top:calc(var(--i) * 25%);transform:translateY(-50%);font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#fff}
 
   @media (max-width: 1000px){
-    .head,.proof-top,.visit-in{grid-template-columns:1fr}
+    .pit-top,.studio-head,.proof-in,.finish-in{grid-template-columns:1fr}
     .cards{grid-template-columns:1fr}
-    .card{display:grid;grid-template-columns:42% 1fr}
-    .card-media{aspect-ratio:auto;min-height:100%}
     .dyno{grid-template-columns:1fr}
-    .dyno-tabs{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}
-    .dyno-tabs button{flex:1 1 45%}
-    .st-note{flex-basis:100%;padding-top:10px}
-    .proof-fig{min-height:420px}
+    .dyno-tabs{grid-template-columns:1fr 1fr}
+    .lap-bar{display:none}
   }
-  @media (max-width: 640px){
-    .hero-t{font-size:clamp(48px,14.5vw,72px)}
-    .hero-meta{grid-template-columns:1fr 1fr}
-    .hero-meta div:nth-child(2){display:none}
-    .hero-acts .btn{flex:1;justify-content:center}
-    .card{display:flex}
-    .card-media{aspect-ratio:16/10;min-height:0;height:auto}
-    .strip{grid-template-columns:1fr 1fr}
-    .strip figure:nth-child(2){margin-top:18%}
-    .strip figure:nth-child(3){display:none}
+  @media (max-width: 720px){
+    .timing{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .timing a{grid-template-columns:1fr;padding-right:6px}
+    .timing .l{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hero-acts .btn{height:44px;padding:0 18px}
+    .skin-list a{grid-template-columns:32px 1fr 20px}
+    .skin-list .d{grid-column:2/3}
+    .skin-list .go{opacity:1;transform:none;grid-row:1}
+    .studio-frame{aspect-ratio:4/5;max-height:none;border-radius:8px}
+    .studio-ui{flex-direction:column;align-items:stretch}
+    .studio-ui .btn{justify-content:center}
     .facts{grid-template-columns:1fr}
-    .bay{height:300vh}
-    .bay-steps{min-height:190px}
-    .dyno-tabs button{padding:14px 12px}
-    .st-t{flex-direction:column;gap:4px}
-    .st-t small{text-align:left}
-    .legend{display:none}
-    .strip{grid-template-columns:1fr 1fr}
-    .strip figure:nth-child(3){display:none}
-    .cue{display:none}
+    .dyno-tabs{grid-template-columns:1fr}
   }
-  @media (prefers-reduced-motion: reduce){ .grain{animation:none} }
+  @media (prefers-reduced-motion: reduce){
+    .mega .hl>span{transform:none}
+    .hero{height:auto}.hero-stick{position:relative}
+    .power{height:auto}.power-stick{position:relative}
+    .power-steps{min-height:0}.power-steps li{position:static;opacity:1;transform:none;margin-bottom:18px}
+    .studio-frame{transform:none}
+    .grain{animation:none}
+  }
 </style>

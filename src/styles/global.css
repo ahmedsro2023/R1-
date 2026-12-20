@@ -4,7 +4,7 @@
   --ink:#050506; --ink-2:#0A0A0C; --graphite:#111215; --graphite-2:#17181C;
   --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
   --steel:#8A8F98; --fog:#B9BDC4; --paper:#EDEEF0;
-  --ice:#CFE0FF; --ice-dim:rgba(207,224,255,.14);
+  --ice:#F0482F; --ice-dim:rgba(220,58,38,.14);
   --disp:'Archivo Variable','Archivo','Hanken Grotesk Variable',system-ui,sans-serif;
   --r:clamp(22px,3vw,36px);
   --red:#DC3A26; --red-hi:#F0482F;
@@ -37,7 +37,7 @@ main,.ft{position:relative;z-index:1}
 .sec,.phero{background:transparent}
 /* soft light that follows the pointer on desktop */
 @media (hover:hover) and (pointer:fine){
-  body::after{content:"";position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(circle,rgba(207,224,255,.07),transparent 65%);transform:translate(var(--mx,-999px),var(--my,-999px));transition:transform .25s var(--ease)}
+  body::after{content:"";position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(circle,rgba(220,58,38,.06),transparent 65%);transform:translate(var(--mx,-999px),var(--my,-999px));transition:transform .25s var(--ease)}
 }
 
 /* ---------- type ---------- */
@@ -64,7 +64,7 @@ main,.ft{position:relative;z-index:1}
 .btn.solid{background:var(--red);border-color:var(--red);color:#fff}
 .btn.solid::after{background:var(--red-hi)}
 .btn.solid:hover{color:#fff;border-color:var(--red-hi)}
-.btn.ice{border-color:rgba(207,224,255,.4);color:var(--ice)}
+.btn.ice{border-color:rgba(220,58,38,.55);color:var(--ice)}
 .btn.ice::after{background:var(--ice)}
 .btn.ice:hover{color:var(--ink);border-color:var(--ice)}
 .btn.sm{height:40px;padding:0 16px;font-size:14px}
@@ -135,14 +135,13 @@ main,.ft{position:relative;z-index:1}
 .form-done{display:none;padding:28px;border:1px solid var(--line-2);border-radius:18px;background:var(--graphite)}
 .form-done.on{display:block}
 
-/* ---------- page transition curtain ---------- */
-.curtain{position:fixed;inset:0;z-index:150;pointer-events:none;display:grid;grid-template-columns:repeat(5,1fr)}
-.curtain i{background:var(--ink-2);transform:scaleY(0);transform-origin:top;border-right:1px solid rgba(207,224,255,.06)}
-.curtain.out i{transform:scaleY(1);transition:transform .5s var(--ease-io)}
-.curtain.out i:nth-child(2){transition-delay:.04s}.curtain.out i:nth-child(3){transition-delay:.08s}.curtain.out i:nth-child(4){transition-delay:.12s}.curtain.out i:nth-child(5){transition-delay:.16s}
-html.arrive .curtain i{transform:scaleY(1);transform-origin:bottom;animation:lift .7s var(--ease-io) .05s forwards}
-html.arrive .curtain i:nth-child(2){animation-delay:.09s}html.arrive .curtain i:nth-child(3){animation-delay:.13s}html.arrive .curtain i:nth-child(4){animation-delay:.17s}html.arrive .curtain i:nth-child(5){animation-delay:.21s}
-@keyframes lift{to{transform:scaleY(0)}}
+/* ---------- page transition: a slanted dark panel led by a red blade (the wing cut) ---------- */
+.curtain{position:fixed;inset:0;z-index:150;pointer-events:none;overflow:hidden}
+.curtain i{display:none}
+.curtain i:first-child{display:block;position:absolute;left:-30vw;width:160vw;top:-10%;bottom:-10%;background:#09090A;box-shadow:18px 0 0 var(--red);transform:translateX(-170vw) skewX(-16deg)}
+.curtain.out i:first-child{transform:translateX(0) skewX(-16deg);transition:transform .55s var(--ease-io)}
+html.arrive .curtain i:first-child{transform:translateX(0) skewX(-16deg);animation:lift .75s var(--ease-io) .05s forwards}
+@keyframes lift{to{transform:translateX(175vw) skewX(-16deg)}}
 
 @media (max-width: 900px){
   body{font-size:16px}
@@ -164,7 +163,7 @@ html.arrive .curtain i:nth-child(2){animation-delay:.09s}html.arrive .curtain i:
    Light panels flip the colour tokens, so every component inverts on its own.
    ===================================================================== */
 main > section{position:relative;background:#0A0A0B}
-main > section + section{margin-top:calc(var(--r) * -1);border-radius:var(--r) var(--r) 0 0;box-shadow:0 -30px 60px rgba(0,0,0,.3)}
+main > section + section{--cut:clamp(28px,4.5vw,72px);margin-top:calc(var(--cut) * -1);padding-top:calc(var(--cut) + clamp(56px,8vw,120px));clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 100%)}
 main > section:nth-of-type(even),.pnl.light{
   --ink:#F2F2F0; --ink-2:#ECECEA; --graphite:#FFFFFF; --graphite-2:#F7F7F5;
   --line:rgba(17,18,20,.1); --line-2:rgba(17,18,20,.18);
@@ -172,7 +171,7 @@ main > section:nth-of-type(even),.pnl.light{
   --ice:#DC3A26; --ice-dim:rgba(220,58,38,.1);
   background:#F2F2F0;color:#111214}
 main > section:last-child{padding-bottom:calc(clamp(88px,12vw,180px) + var(--r))}
-.ft{position:relative;margin-top:calc(var(--r) * -1);border-radius:var(--r) var(--r) 0 0;background:#0A0A0B;z-index:2}
+.ft{position:relative;--cut:clamp(28px,4.5vw,72px);margin-top:calc(var(--cut) * -1);padding-top:calc(var(--cut) + clamp(48px,5vw,80px))!important;clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 100%);background:#09090A;z-index:2}
 
 /* ---------- page hero: real footage behind a big condensed title ---------- */
 .phero{min-height:78svh;display:flex;align-items:flex-end;border-bottom:0;background:#0A0A0B}
@@ -182,6 +181,9 @@ main > section:last-child{padding-bottom:calc(clamp(88px,12vw,180px) + var(--r))
 .phero .wrap{position:relative;z-index:1;width:100%}
 .phero .display{font-size:clamp(46px, 6.4vw, 116px)}
 .phero .lede{color:#B9BDC4}
+.phero::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:clamp(28px,4.5vw,72px);background:linear-gradient(to bottom right,transparent calc(50% - 3px),var(--red) calc(50% - 3px),var(--red) calc(50% + 3px),transparent calc(50% + 3px));z-index:2;pointer-events:none}
+.phero .display{font-variation-settings:"wdth" 64}
+.phero .crumbs{color:#8A8F98}
 .grain{position:absolute;inset:-50%;z-index:1;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 @media (prefers-reduced-motion: reduce){ .grain{animation:none} }
