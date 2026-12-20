@@ -126,3 +126,6 @@ Reference still for car consistency: `public/media/v3/ref-car.jpg` (Higgsfield m
 - Bug fixed: choose() wrote S[k]=v after every branch (broke star off / arrays).
 - site-v3: 'measured.' readable over the red wing; new service films repair.mp4 (job a1741c73…) and body.mp4 (job 8739df4d…). Power film job cea07256… was queued.
 - NEXT: modifications on the rear view (needs rear photos per wheel/trim/exhaust, ~9 images), then more angles for a full 360.
+- Rear view now carries the mods: r-wheel1-4(+mask), r-wheel0-mask (factory calipers), r-exhaust1-2(+mask), r-exhaust0-mask, r-blackpack/r-nickel/r-chrome, r-trim-mask (R handles/strip, G steps, B windows). loadPart(kind,k,rear) + needParts(); gunmetal trim has no rear photo yet (shows factory on the back). Jobs: rear batch d2dfa444…, 311b1d9c…, cc455a1b…, 1426b95e…, 310eb4b8…, 075f8a22…, 89eb9e84…, 30cfd047…, deace8e7….
+- site-v3: all three service films replaced (power job cea07256…).
+- NEXT: more angles for a full exterior 360 (~11 images per angle).

@@ -348,7 +348,7 @@ const AMB = [ { k:'off', name:'Off', hex:'#2a2a2c' }, { k:'white', name:'White',
 const EXTRA = { starlight:9500, ambient:3500 };
 const CARBON = [ { k:'mirror', name:'Mirror caps', sub:'Front view', p:2800, box:[62.865,26.759,8.542,12.315] }, { k:'lip', name:'Front lip + intakes', sub:'Front view', p:6500, box:[16.042,55.463,36.667,26.296] },
   { k:'spare', name:'Spare wheel cover', sub:'Rear view', p:3900, box:[17.5,27.593,13.698,25.278], rear:true } ];
-const TINT = [ { k:'factory', name:'Factory', sub:'Clear glass', v:0 }, { k:'t50', name:'50%', sub:'Light', v:.35 }, { k:'t35', name:'35%', sub:'Medium', v:.55 }, { k:'t20', name:'20%', sub:'Dark', v:.75 }, { k:'t5', name:'5%', sub:'Limo', v:.92 } ];
+const TINT = [ { k:'factory', name:'Factory', sub:'Clear glass', v:0 }, { k:'t50', name:'50%', sub:'Light', v:.3 }, { k:'t35', name:'35%', sub:'Medium', v:.5 }, { k:'t20', name:'20%', sub:'Dark', v:.72 }, { k:'t5', name:'5%', sub:'Limo', v:1 } ];
 const PPF = [ { k:'none', name:'None', sub:'Factory paint' }, { k:'front', name:'Front end', sub:'Bonnet, bumper, wings' }, { k:'full', name:'Full gloss', sub:'Whole car, invisible' }, { k:'satin', name:'Full satin', sub:'Turns gloss to satin' } ];
 const CER = [ { k:'none', name:'None', sub:'—' }, { k:'two', name:'Ceramic 2 yr', sub:'Gloss and easy wash' }, { k:'five', name:'Ceramic 5 yr', sub:'Top layer, longest' } ];
 const STAGE = [ { k:'s0', name:'Stock', sub:'585 hp · 850 Nm', hp:585, nm:850, p:0 }, { k:'s1', name:'Stage 1', sub:'Software only', hp:720, nm:1000, p:1 }, { k:'s2', name:'Stage 2', sub:'Software + downpipes', hp:800, nm:1100, p:2 } ];
@@ -419,11 +419,11 @@ const canvas = $('#gl');
 const gl = canvas.getContext('webgl', { premultipliedAlpha:false, antialias:false, preserveDrawingBuffer:true });
 const X = { draw:() => {}, T:{}, U:{}, meta:{} };
 canvas.style.opacity = 0;
-const UNITS = ['tG','tM','tO','tMap','tW','tWM','tCr','tTM','tSt','tE','tEM'];
+const UNITS = ['tG','tM','tO','tMap','tW','tWM','tCr','tTM','tSt','tGl','tE','tEM'];
 const EX_OK = gl && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= UNITS.length;
 if (gl){
   const FS = `precision highp float;varying vec2 uv;
-  uniform sampler2D tG,tM,tO,tMap,tW,tWM,tCr,tTM,tSt${EX_OK ? ',tE,tEM' : ''};uniform float trOn,stOn;
+  uniform sampler2D tG,tM,tO,tMap,tW,tWM,tCr,tTM,tSt,tGl${EX_OK ? ',tE,tEM' : ''};uniform float glOn;uniform float trOn,stOn;
   uniform vec3 col,cal;uniform vec4 wt,tr,st,ex,hs;uniform float fin,off,dmax,tn,hl;
   const vec3 LW=vec3(.2126,.7152,.0722);
   vec3 L(vec3 c){return pow(c,vec3(2.2));}
@@ -447,12 +447,14 @@ if (gl){
     float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m);b=max(b-off*(G-O),0.);vec3 o=b+col*D*m;
     vec3 k=clamp(dot(o,LW)/.075*cal,0.,1.);o=mix(o,k,cm*step(0.,cal.r));
     // window tint: darken the glass, keep the bay's reflections on it
-    float wn=tm.b*(1.-a);vec3 hv=max(o-vec3(.035),0.)*.9;o=mix(o,mix(o,hv,tn),wn);
+    float wn=smoothstep(.08,.45,tm.b)*(1.-a),ws=1.-smoothstep(.6,.9,tm.b);float t2=mix(tn,min(tn,.35),ws);
+    vec3 Cg=mix(o,L(texture2D(tGl,uv).rgb),glOn);float ol=dot(o,LW);vec3 dk=o*(.12+.88*smoothstep(.04,.4,ol))*.8;
+    vec3 gt=t2<.6?mix(Cg,o,t2/.6):mix(o,dk,(t2-.6)/.4);o=mix(o,gt,wn);
     // spotlight: the part that changed stays lit, the rest of the photo dims for a moment
     float emr=${EX_OK ? 'em.r' : '0.'};float mk=clamp(dot(hs,vec4(a*(1.-cm*hs.y),cm,tm.r+tm.g,emr)),0.,1.);o*=mix(1.,.28,hl*(1.-mk));
     gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);}`;
   const pr = program(gl, FS), U = X.U, T = X.T;
-  [...UNITS, 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn','hs','hl'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  [...UNITS, 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn','hs','hl','glOn'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
   UNITS.forEach((n, i) => U[n] && gl.uniform1i(U[n], i));
   T.blank = makeTex(gl, null);
   const files = [`g63/black-on${SFX}.webp`, `g63/matte-on${SFX}.webp`, `g63/lights-off${SFX}.webp`, `g63/maps${SFX}.png`, `g63/wheel0-mask${SFX}.png`, `g63/exhaust0-mask${SFX}.png`];
@@ -471,7 +473,7 @@ if (gl){
         const mk = rp('photo', 'mask'), ph = k => (rp('photo', k) && rp('photo', k).c), tr = find(TRIM, S.trim), st = find(STEP, S.step);
         const tc = tr.src && ph(tr.src), sc = st.src && ph(st.src);
         bind('tCr', tc || T.rg); bind('tSt', sc || T.rg); bind('tTM', mk && mk.c || T.blank);
-        gl.uniform1f(U.trOn, tc && mk ? 1 : 0); gl.uniform1f(U.stOn, sc && mk ? 1 : 0); }
+        gl.uniform1f(U.trOn, tc && mk ? 1 : 0); gl.uniform1f(U.stOn, sc && mk ? 1 : 0); bind('tGl', T.rgl || T.rg); gl.uniform1f(U.glOn, T.rgl ? 1 : 0); }
       else {
         bind('tG', T.g); bind('tM', T.m); bind('tO', T.o); bind('tMap', T.map);
         const w = PARTS.wheel[S.wheel] || PARTS.wheel.factory, e = PARTS.tips[S.tips] || PARTS.tips.factory;
@@ -479,12 +481,14 @@ if (gl){
         const ph = k => (PARTS.photo[k] && PARTS.photo[k].c) || T.g, tr = find(TRIM, S.trim), st = find(STEP, S.step);
         bind('tCr', tr.src ? ph(tr.src) : T.g); bind('tSt', st.src ? ph(st.src) : T.g); bind('tTM', PARTS.photo.mask && PARTS.photo.mask.c || T.blank);
         gl.uniform1f(U.trOn, tr.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0); gl.uniform1f(U.stOn, st.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0);
+        bind('tGl', T.gl || T.g); gl.uniform1f(U.glOn, T.gl ? 1 : 0);
       }
       const v = view; gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
       gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform1f(U.tn, find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? X.meta.rdmax : X.meta.dmax);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); drawLoupe(); };
     X.draw(); canvas.style.opacity = 1; window.__ready = true;
     loadPart('photo', 'mask').then(() => X.draw());
+    load(`g63/glass${SFX}.webp`).then(i => { T.gl = makeTex(gl, i); X.draw(); });
     // warm the part photos so the first pick is instant
     setTimeout(() => { WHEELS.filter(w => w.n).forEach(w => loadPart('wheel', w.k)); ['mask','chrome','nickel','gun','blackpack'].forEach(k => loadPart('photo', k)); TIPS.filter(t => t.n).forEach(t => loadPart('tips', t.k)); }, 1200);
   }).catch(e => { console.error(e); canvas.remove(); });
@@ -507,6 +511,7 @@ function needParts(){
   const r = S.angle === 'rear', ps = [loadPart('photo', 'mask', r)];
   if (S.wheel !== 'factory') ps.push(loadPart('wheel', S.wheel, r)); if (S.tips !== 'factory') ps.push(loadPart('tips', S.tips, r));
   [find(TRIM, S.trim).src, find(STEP, S.step).src].filter(Boolean).forEach(k => ps.push(loadPart('photo', k, r)));
+  if (r && !X.T.rgl) ps.push(load(`g63/r-glass${SFX}.webp`).then(i => { X.T.rgl = makeTex(gl, i); }));
   if (r && !X.T.rw0) ps.push(Promise.all([load(`g63/r-wheel0-mask${SFX}.png`), load(`g63/r-exhaust0-mask${SFX}.png`)]).then(([a, b]) => { X.T.rw0 = makeTex(gl, a); X.T.re0 = makeTex(gl, b); }));
   return Promise.all(ps);
 }
