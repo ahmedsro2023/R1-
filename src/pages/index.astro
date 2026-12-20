@@ -451,7 +451,7 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
   /* ---------------------------------------------------------------- finish */
   .finish{padding-top:0!important;overflow:hidden}
   .finish-film{position:relative;height:clamp(380px,72svh,760px);overflow:hidden}
-  .finish-film video{width:100%;height:100%;object-fit:cover}
+  .finish-film video{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
   .finish-film::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#09090A 0%,rgba(9,9,10,.2) 45%,rgba(9,9,10,.35) 100%)}
   .finish-head{position:relative;z-index:2;margin-top:clamp(-260px,-22svh,-140px)}
   .finish-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,72px);align-items:start;margin-top:clamp(40px,5vw,72px)}
@@ -480,9 +480,9 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
     .timing a{grid-template-columns:1fr;padding-right:6px}
     .timing .l{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .hero-acts .btn{height:44px;padding:0 18px}
-    .skin-list a{grid-template-columns:32px 1fr 20px}
-    .skin-list .d{grid-column:2/3}
-    .skin-list .go{opacity:1;transform:none;grid-row:1}
+    .skin-list a{grid-template-columns:32px 1fr 20px;grid-template-areas:"n t go" "n d go";row-gap:4px}
+    .skin-list .n{grid-area:n;align-self:start;padding-top:6px}.skin-list .t{grid-area:t}.skin-list .d{grid-area:d}
+    .skin-list .go{grid-area:go;opacity:1;transform:none}
     .studio-frame{aspect-ratio:4/5;max-height:none;border-radius:8px}
     .studio-ui{flex-direction:column;align-items:stretch}
     .studio-ui .btn{justify-content:center}
