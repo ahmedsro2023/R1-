@@ -27,6 +27,10 @@ Read this first, then continue the work. Reply to Ahmed in Egyptian Arabic, shor
 - g63/maps.png: R = gloss shading (sqrt, ×dmax), G = paint mask, B = matte shading. Shading came from a pixel-aligned white twin of the black master (Higgsfield seedream_5_5 edit, aligned with ECC).
 - Wheels: wheelN.webp (photo of the car on that wheel) + wheelN-mask.png (R alpha, G caliper, B rim). wheel0-mask = calipers of the factory wheels. Finishes tint the rim; floor reflections blend toward the original.
 - Interior: int-black/int-ivory + int-maps.png (R shading, G leather mask); leather colours in code.
+- Trim: chrome.webp (aligned chrome twin) + trim-mask.png (R handles/strip, G running boards); finishes tint the chrome.
+- Exhaust: exhaust1/2.webp + masks (R alpha, G metal); exhaust0-mask = factory tips. Lights off = lights-off.webp (only the lamps from the off photo).
+- Interior: 360° panorama (pano-ivory/black.webp 4096×1756 + pano-shade.jpg), own WebGL canvas #pano, drag/pinch to look around.
+- Colour changes use a 2D snapshot canvas (#shot) wiped away over the new frame.
 - Service prices: SERVICE_PRICE in the page (null = "Price by R one") — waiting for R one's table per cylinder count.
 
 ## Photo G63 (older notes)
