@@ -206,8 +206,7 @@ body.zok .zbtn{display:block}
 body.zoom .zbtn{background:var(--paper);color:var(--ink)}
 /* desktop: menu on the right, slides away when idle, pin keeps it */
 @media (min-width:821px){
-  body.app .frame{left:calc(50% - var(--panel) * .5)}
-  body.app.tuck .frame,body.app.inside .frame{left:50%}
+  body.app .frame{left:50%}
   .pin{display:grid!important;place-items:center;position:absolute;top:14px;right:14px;z-index:3;width:30px;height:30px;border:0;border-radius:50%;cursor:pointer;background:var(--chip);color:var(--fog);font-size:14px}
   body.pin .pin{background:var(--paper);color:var(--ink)}
   .ph{padding-right:54px}
@@ -552,7 +551,7 @@ function zoomApply(){
   const free = document.body.classList.contains('tuck') || innerWidth <= 820 ? innerWidth : innerWidth - $('#panel').offsetWidth - 16;
   const tx = free / 2, ty = innerWidth <= 820 ? innerHeight * .31 : innerHeight / 2;
   const B = document.body.classList, mob = innerWidth <= 820, pw = $('#panel').offsetWidth;
-  const cx = mob || B.contains('tuck') || B.contains('inside') ? innerWidth / 2 : innerWidth / 2 - pw / 2, cy = fr.offsetTop;   // where the frame centre settles
+  const cx = innerWidth / 2, cy = fr.offsetTop;   // where the frame centre settles
   const px = cx - W / 2 + sp[0] * k, py = cy - H / 2 + sp[1] * k;
   const z = Math.max(1.35, Math.min(2.2, innerHeight * .42 / (sp[2] * k)));
   fr.style.setProperty('--zs', z); fr.style.setProperty('--zx', (tx - cx - (px - cx) * z) + 'px'); fr.style.setProperty('--zy', (ty - cy - (py - cy) * z) + 'px');
