@@ -1,77 +1,88 @@
 ---
+// Site header (v3): logo · inline nav on desktop · Book + Menu. One row, one hairline when scrolled.
 import { SITE } from '../data/site';
 const { announce = false } = Astro.props;
+const nav = [
+  ['Services', '/services/'],
+  ['Tuning', '/service/vehicle-tuning/'],
+  ['Studio', '/studio/real/'],
+  ['About', '/about/'],
+  ['Contact', '/contact/'],
+];
 ---
 {announce && (
-  <a class="announce" href="/studio/" id="announce">
-    <span class="mono"><b>New</b> · R one Build Studio</span>
-    <span class="txt">Build your car in 3D, see the price, then book.</span>
-    <span class="go">Open the Studio <span aria-hidden="true">→</span></span>
+  <a class="announce" href="/studio/real/" id="announce">
+    <span class="mono"><b>New</b> R one Studio</span>
+    <span class="txt">Try colours, wheels and trims on a real G63, then book.</span>
+    <span class="go">Open the studio <span aria-hidden="true">→</span></span>
   </a>
 )}
 <header class:list={['hdr', { 'has-announce': announce }]} id="hdr">
   <a class="logo" href="/" aria-label="R one Performance, home">
     <img src="/brand/logo.svg" alt="R one Performance" width="200" height="101">
   </a>
-  <div class="status mono" id="openStatus" aria-live="polite"><i></i><span>{SITE.hours.open}–{SITE.hours.close} · Umm Ramool</span></div>
+  <nav class="hnav" aria-label="Primary">
+    {nav.map(([l, h]) => <a href={h} data-nav={h}>{l}</a>)}
+  </nav>
   <div class="right">
-    <a class="btn sm studio-btn" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener" aria-label="WhatsApp R one">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
-      <span>WhatsApp</span>
-    </a>
+    <span class="status mono" id="openStatus" aria-live="polite"><i></i><span>{SITE.hours.open}–{SITE.hours.close}</span></span>
     <a class="btn solid sm book-btn" href="/contact/">Book</a>
-    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
       <span class="lbl mono"><span>Menu</span><span>Close</span></span>
-      <span class="bars" aria-hidden="true"><i></i><i></i></span>
+      <span class="burger" aria-hidden="true"><i></i><i></i></span>
     </button>
   </div>
 </header>
 
 <style>
-  .announce{position:fixed;top:0;left:0;right:0;z-index:61;height:38px;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 var(--pad);background:linear-gradient(90deg,#0d0f14,#141924 50%,#0d0f14);border-bottom:1px solid rgba(207,224,255,.14);font-size:13px;color:var(--fog);transition:transform .5s var(--ease)}
-  .announce .mono{color:var(--ice);font-size:10px}
-  .announce .mono b{display:inline-block;padding:2px 7px;margin-right:4px;border-radius:999px;background:var(--ice);color:var(--ink);font-weight:500}
-  .announce .go{color:var(--paper);font-weight:500}
-  .announce:hover .go{color:var(--ice)}
-  .announce::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:30%;background:linear-gradient(90deg,transparent,var(--ice),transparent);animation:sweep 4.5s var(--ease-io) infinite}
-  @keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(430%)}}
+  .announce{position:fixed;top:0;left:0;right:0;z-index:61;height:36px;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 var(--pad);background:var(--red);font-size:13px;color:#fff;transition:transform .5s var(--ease)}
+  .announce .mono{font-size:10px}
+  .announce .mono b{display:inline-block;padding:2px 7px;margin-right:6px;border-radius:2px;background:#fff;color:var(--red);font-weight:600}
+  .announce .go{font-weight:600}
   :global(html.scrolled) .announce,:global(html.menu-open) .announce{transform:translateY(-100%)}
 
-  .hdr{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--hdr);display:flex;align-items:center;gap:20px;padding:0 var(--pad);transition:transform .5s var(--ease),background .4s,border-color .4s,top .5s var(--ease);border-bottom:1px solid transparent}
-  .hdr.has-announce{top:38px}
-  :global(html.scrolled) .hdr{top:0;background:rgba(5,5,6,.72);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-color:var(--line)}
+  .hdr{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--hdr);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;padding:0 var(--pad);transition:transform .5s var(--ease),background .4s,top .5s var(--ease),box-shadow .4s}
+  .hdr.has-announce{top:36px}
+  :global(html.scrolled) .hdr{top:0;background:rgba(8,8,9,.78);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 1px 0 rgba(255,255,255,.07)}
   :global(html.hide-hdr:not(.menu-open)) .hdr{transform:translateY(-100%)}
-  :global(html.menu-open) .hdr{background:transparent!important;border-color:transparent!important;backdrop-filter:none!important;top:0}
-  .logo{display:block;width:118px;flex:none}
+  :global(html.menu-open) .hdr{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;top:0}
+  .logo{display:block;width:104px}
   .logo img{width:100%;height:auto}
-  .status{display:flex;align-items:center;gap:10px;color:var(--steel);font-size:10px;margin-left:clamp(8px,3vw,48px)}
-  .status i{width:7px;height:7px;border-radius:50%;background:var(--steel);box-shadow:0 0 0 0 rgba(85,214,137,.0)}
-  :global(.status.open) i{background:#55D689;animation:pulse 2.4s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(85,214,137,.45)}70%{box-shadow:0 0 0 8px rgba(85,214,137,0)}100%{box-shadow:0 0 0 0 rgba(85,214,137,0)}}
-  .right{margin-left:auto;display:flex;align-items:center;gap:10px}
-  .menu-btn{display:flex;align-items:center;gap:14px;height:40px;padding:0 6px 0 16px;border-radius:999px;border:1px solid var(--line-2);transition:border-color .3s}
-  .menu-btn:hover{border-color:var(--paper)}
-  .menu-btn .lbl{display:grid;height:14px;overflow:hidden;line-height:14px}
+
+  .hnav{justify-self:center;display:flex;gap:4px}
+  .hnav a{position:relative;padding:8px 14px;font-size:14px;font-weight:500;color:#C9CCD2;transition:color .25s}
+  .hnav a::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--red);transform:scaleX(0) skewX(-20deg);transform-origin:left;transition:transform .4s var(--ease)}
+  .hnav a:hover,.hnav a[aria-current]{color:#fff}
+  .hnav a:hover::after,.hnav a[aria-current]::after{transform:scaleX(1) skewX(-20deg)}
+  :global(html.menu-open) .hnav{opacity:0;pointer-events:none}
+
+  .right{display:flex;align-items:center;gap:12px}
+  .status{display:flex;align-items:center;gap:8px;color:#8A8F98;font-size:10px;margin-right:6px}
+  .status i{width:6px;height:6px;border-radius:50%;background:#8A8F98}
+  :global(.status.open) i{background:#55D689;box-shadow:0 0 0 3px rgba(85,214,137,.18)}
+  .menu-btn{display:flex;align-items:center;gap:12px;height:40px;padding:0 4px 0 14px;border-radius:999px;background:rgba(255,255,255,.08);transition:background .3s}
+  .menu-btn:hover{background:rgba(255,255,255,.16)}
+  .menu-btn .lbl{display:grid;height:14px;overflow:hidden;line-height:14px;color:#fff}
   .menu-btn .lbl span{grid-area:1/1;transition:transform .5s var(--ease)}
   .menu-btn .lbl span:last-child{transform:translateY(110%)}
   .menu-btn[aria-expanded="true"] .lbl span:first-child{transform:translateY(-110%)}
   .menu-btn[aria-expanded="true"] .lbl span:last-child{transform:none}
-  .bars{position:relative;width:28px;height:28px;border-radius:50%;background:var(--paper)}
-  .bars i{position:absolute;left:8px;right:8px;height:1.5px;background:var(--ink);transition:transform .5s var(--ease)}
-  .bars i:first-child{top:11px}.bars i:last-child{top:15.5px}
-  .menu-btn[aria-expanded="true"] .bars i:first-child{transform:translateY(2.25px) rotate(45deg)}
-  .menu-btn[aria-expanded="true"] .bars i:last-child{transform:translateY(-2.25px) rotate(-45deg)}
-  @media (max-width: 1000px){ .status{display:none} }
+  /* two equal bars, centred in a 32px circle; they cross into an X */
+  .burger{position:relative;width:32px;height:32px;border-radius:50%;background:#fff}
+  .burger i{position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;background:#0A0A0B;border-radius:1px;transition:transform .45s var(--ease)}
+  .burger i:first-child{transform:translateY(-3px)}
+  .burger i:last-child{transform:translateY(3px)}
+  .menu-btn[aria-expanded="true"] .burger i:first-child{transform:rotate(45deg)}
+  .menu-btn[aria-expanded="true"] .burger i:last-child{transform:rotate(-45deg)}
+
+  @media (max-width: 1100px){ .hnav{display:none} .hdr{grid-template-columns:auto 1fr} .right{justify-self:end} }
   @media (max-width: 720px){
     .announce{justify-content:space-between;gap:10px;font-size:12px}
     .announce .txt{display:none}
-    .book-btn{display:none}
-    .studio-btn span{display:none}
-    .studio-btn{width:40px;padding:0;justify-content:center}
+    .status{display:none}
     .menu-btn .lbl{display:none}
-    .menu-btn{padding:0 5px;border:0}
-    .bars{width:34px;height:34px}
-    .bars i{left:10px;right:10px}.bars i:first-child{top:14px}.bars i:last-child{top:18.5px}
-    .logo{width:96px}
+    .menu-btn{padding:0;background:none}
+    .burger{width:40px;height:40px}
+    .logo{width:88px}
   }
 </style>
