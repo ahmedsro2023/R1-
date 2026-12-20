@@ -120,6 +120,15 @@ body.inside .shade{background:linear-gradient(180deg,rgba(5,5,6,.6) 0%,rgba(5,5,
 .wcard span{display:block;margin-top:2px;font-size:10.5px;line-height:1.35;color:var(--dim)}
 .wcard[aria-pressed="true"]{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px var(--paper)}
 body.inside .frame{left:50%}
+.tab,.pin{display:none}
+body.inside .pin{display:grid;place-items:center;position:absolute;top:14px;right:14px;z-index:3;width:28px;height:28px;border:0;border-radius:50%;cursor:pointer;background:var(--chip);color:var(--fog);font-size:13px}
+body.pin .pin{background:var(--paper);color:var(--ink)}
+body.inside .ph{padding-right:52px}
+body.tuck .panel{transform:translateX(calc(100% - 30px))}
+body.tuck .panel:hover,body.tuck .panel:focus-within,body.tuck.open .panel{transform:none}
+body.tuck .tab{display:block;position:absolute;left:0;top:0;bottom:0;width:30px;border:0;background:transparent;cursor:pointer;z-index:2}
+body.tuck .tab i{position:absolute;left:12px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:4px;background:rgba(255,255,255,.5)}
+body.tuck .panel:hover .tab,body.tuck.open .tab{pointer-events:none;opacity:0}
 .note{font-size:11.5px;line-height:1.5;color:var(--dim);margin:6px 0 0}
 .foot{padding:14px 18px 16px;border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.18)}
 .lines{margin:0 0 10px;font-size:12px;color:var(--fog);max-height:84px;overflow-y:auto}
@@ -143,6 +152,14 @@ body.inside .frame{left:50%}
   .card{padding:14px 16px}
   .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:min(58svh,560px);border-radius:26px;transform:translateY(calc(100% + 30px))}
   .hint{display:none}
+  body.tuck:not(.open) #pano{height:100svh;-webkit-mask-image:none;mask-image:none}
+  body.tuck .panel{transform:translateY(calc(100% - 58px))}
+  body.tuck .panel:hover{transform:translateY(calc(100% - 58px))}
+  body.tuck.open .panel{transform:none}
+  body.tuck .tab{left:0;right:0;top:0;bottom:auto;width:auto;height:58px}
+  body.tuck .tab i{left:50%;top:10px;width:44px;height:4px;margin:0 0 0 -22px}
+  body.tuck .panel:hover .tab{pointer-events:auto;opacity:1}
+  body.tuck.open .tab{pointer-events:auto;opacity:1;height:30px}
   #pano{height:48svh;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
@@ -181,6 +198,8 @@ body.inside .frame{left:50%}
 </section>
 
 <aside class="panel" id="panel" aria-label="Configure">
+  <button class="tab" id="tab" type="button" aria-label="Show the menu"><i></i></button>
+  <button class="pin" id="pinBtn" type="button" title="Keep the menu open" aria-label="Keep the menu open">⟂</button>
   <div class="ph">
     <div class="modes" role="group" aria-label="Visit type">
       <button type="button" data-mode="service">Service</button>
@@ -244,8 +263,8 @@ const WFIN = [
 const TRIM = [   // door handles + belt strip
   { k:'black', name:'Gloss Black', hex:'#121214', factory:true },
   { k:'chrome', name:'Chrome', hex:'#d9dcdf', t:[1,1,1], g:0 },
-  { k:'nickel', name:'Satin Nickel', hex:'#b9b2a4', t:[.72,.68,.6], g:.25 },
-  { k:'gun', name:'Gunmetal', hex:'#55595f', t:[.2,.21,.23], g:.3 } ];
+  { k:'nickel', name:'Satin Nickel', hex:'#a89a80', t:[.6,.52,.38], g:.08 },
+  { k:'gun', name:'Gunmetal', hex:'#3f4348', t:[.1,.11,.13], g:.2 } ];
 const STEP = [   // running boards
   { k:'alu', name:'Aluminium', hex:'#a9adb1', factory:true },
   { k:'chrome', name:'Chrome', hex:'#d9dcdf', t:[1,1,1], g:0 },
@@ -259,6 +278,7 @@ const TIPFIN = [
   { k:'black', name:'Black Chrome', hex:'#1b1c1f', t:[.06,.06,.065], g:.5 },
   { k:'titanium', name:'Burnt Titanium', hex:'#5d4f86', t:[.42,.33,.62], g:.35 },
   { k:'carbon', name:'Carbon Black', hex:'#222224', t:[.035,.035,.038], g:.2 } ];
+const IVIEW = [ { k:'pano', name:'360°', sub:'Sit inside, look around' }, { k:'door', name:'Door view', sub:'Driver door open' } ];
 const LEATHER = [
   { k:'ivory', name:'Ivory', hex:'#e8e2d4', factory:true },
   { k:'black', name:'Black', hex:'#151515', black:true },
@@ -281,7 +301,7 @@ const AIRF = [ { k:'std', name:'As in package', sub:'Clean or replace' }, { k:'p
 const SERVICE_PRICE = { minor:null, major:null, silver:null, perfOil:null, perfAir:null };
 
 const S = { mode:null, dept:'paint', colour:'obsidian', finish:'gloss', method:'wrap', cal:'red', wheel:'factory', wfin:'silver',
-  trim:'black', step:'alu', tips:'factory', tipfin:'chrome', leather:'ivory', lights:true, pkg:'minor', oil:'oem', air:'std' };
+  trim:'black', step:'alu', tips:'factory', tipfin:'chrome', leather:'ivory', iview:'pano', lights:true, pkg:'minor', oil:'oem', air:'std' };
 const find = (list, k) => list.find(x => x.k === k);
 
 /* ---------------- exterior: WebGL recolour on the photograph ----------------
@@ -423,24 +443,25 @@ function panoInit(){
   if (P.ready) return P.ready;
   pgl = pc.getContext('webgl', { antialias:false });
   if (!pgl) return (P.ready = Promise.reject());
-  const FS = `precision highp float;varying vec2 uv;uniform sampler2D tK,tI,tS;uniform vec3 col;uniform float fin,dmax,yaw,pitch,tx,ty,vcov;
+  const FS = `precision highp float;varying vec2 uv;uniform sampler2D tK,tI,tS;uniform vec3 col;uniform float fin,dmax,yaw,pitch,tx,ty,vcov,fl,ca,ia;
   vec3 L(vec3 c){return pow(c,vec3(2.2));}
   void main(){vec2 n=vec2(uv.x*2.-1.,1.-uv.y*2.);vec3 d=normalize(vec3(n.x*tx,n.y*ty,-1.));
     float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp-d.z*sp,d.y*sp+d.z*cp);
     float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy-d.z*sy,d.y,d.x*sy+d.z*cy);
     float lon=atan(d.x,-d.z),lat=asin(clamp(d.y,-1.,1.));
     vec2 t=vec2(fract(.5+lon/6.2831853),clamp(.5-lat/vcov,0.,1.));
-    vec3 K=L(texture2D(tK,t).rgb),I=L(texture2D(tI,t).rgb);float s=texture2D(tS,t).r;float D=s*s*dmax,m=clamp((D-.04)/.1,0.,1.);
+    if(fl>.5){vec2 sc=ca>ia?vec2(1.,ia/ca):vec2(ca/ia,1.);t=.5+(uv-.5)*sc;}
+    vec3 K=L(texture2D(tK,t).rgb),I=L(texture2D(tI,t).rgb);float s=texture2D(tS,t).r;float D=s*s*dmax,m=smoothstep(.06,.1,s);
     vec3 o=mix(I,K+col*D,m*(1.-fin));gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);}`;
   const pr = program(pgl, FS);
-  ['tK','tI','tS','col','fin','dmax','yaw','pitch','tx','ty','vcov'].forEach(n => P.U[n] = pgl.getUniformLocation(pr, n));
+  ['tK','tI','tS','col','fin','dmax','yaw','pitch','tx','ty','vcov','fl','ca','ia'].forEach(n => P.U[n] = pgl.getUniformLocation(pr, n));
   ['tK','tI','tS'].forEach((n, i) => pgl.uniform1i(P.U[n], i));
   const repeatX = t => { pgl.bindTexture(pgl.TEXTURE_2D, t); pgl.texParameteri(pgl.TEXTURE_2D, pgl.TEXTURE_WRAP_S, pgl.CLAMP_TO_EDGE); };
-  P.ready = Promise.all([load('g63/pano-black.webp'), load('g63/pano-ivory.webp'), load('g63/pano-shade.jpg')]).then(imgs => {
-    imgs.forEach((img, i) => { pgl.activeTexture(pgl.TEXTURE0 + i); P.T[i] = makeTex(pgl, img); repeatX(P.T[i]); });
-    pgl.uniform1f(P.U.dmax, X.meta.pdmax || .77); pgl.uniform1f(P.U.vcov, PANO_V);
-    window.__panoReady = true;
-  });
+  const view = (k, i, sh, dm, aspect) => Promise.all([load(k), load(i), load(sh)]).then(imgs => ({ T: imgs.map(img => { const t = makeTex(pgl, img); repeatX(t); return t; }), dmax: dm, ia: aspect }));
+  P.ready = Promise.all([
+    view('g63/pano-black.webp', 'g63/pano-ivory.webp', 'g63/pano-shade.jpg', X.meta.pdmax || .81, 4096 / 1756),
+    view(`g63/int-black${SFX}.webp`, `g63/int-ivory${SFX}.webp`, 'g63/int-shade.jpg', X.meta.idmax || .87, 16 / 9),
+  ]).then(([pano, door]) => { P.views = { pano, door }; pgl.uniform1f(P.U.vcov, PANO_V); window.__panoReady = true; });
   return P.ready;
 }
 function panoSize(){ const r = Math.min(devicePixelRatio || 1, 2); pc.width = Math.round(pc.clientWidth * r); pc.height = Math.round(pc.clientHeight * r); if (pgl) pgl.viewport(0, 0, pc.width, pc.height); }
@@ -448,10 +469,12 @@ function panoDraw(){
   if (!pgl || !window.__panoReady) return;
   const a = pc.width / pc.height, f = a < 1 ? P.hfov * .62 : P.hfov, tx = Math.tan(f / 2), ty = tx / a;   // portrait screens: narrower across, taller up and down
   const lim = PANO_V / 2 - Math.atan(ty) - .02; P.pitch = Math.max(-lim, Math.min(lim, P.pitch));
+  const vw = P.views[S.iview]; vw.T.forEach((t, i) => { pgl.activeTexture(pgl.TEXTURE0 + i); pgl.bindTexture(pgl.TEXTURE_2D, t); });
+  pgl.uniform1f(P.U.dmax, vw.dmax); pgl.uniform1f(P.U.fl, S.iview === 'door' ? 1 : 0); pgl.uniform1f(P.U.ca, pc.width / pc.height); pgl.uniform1f(P.U.ia, vw.ia);
   const U = P.U; pgl.uniform1f(U.yaw, P.yaw); pgl.uniform1f(U.pitch, P.pitch); pgl.uniform1f(U.tx, tx); pgl.uniform1f(U.ty, ty);
   pgl.uniform3fv(U.col, P.col); pgl.uniform1f(U.fin, P.fin); pgl.drawArrays(pgl.TRIANGLE_STRIP, 0, 4);
 }
-function panoLoop(){ cancelAnimationFrame(P.raf); const tick = () => { if (scene !== 'int') return; if (P.auto && !REDUCE) P.yaw += .0012; panoDraw(); P.raf = requestAnimationFrame(tick); }; tick(); }
+function panoLoop(){ cancelAnimationFrame(P.raf); const tick = () => { if (scene !== 'int') return; if (P.auto && !REDUCE && S.iview === 'pano') P.yaw += .0012; panoDraw(); P.raf = requestAnimationFrame(tick); }; tick(); }
 function panoLeather(){
   const l = find(LEATHER, S.leather), to = l.factory || l.black ? [0,0,0] : toLin(l.hex), fto = l.factory ? 1 : 0;
   const from = P.col.slice(), ffrom = P.fin, t0 = performance.now();
@@ -461,7 +484,7 @@ function panoLeather(){
 }
 // look around: drag, pinch or scroll to zoom
 let drag = null; const pinch = new Map();
-pc.addEventListener('pointerdown', e => { P.auto = false; pc.setPointerCapture(e.pointerId); pinch.set(e.pointerId, [e.clientX, e.clientY]); drag = { x:e.clientX, y:e.clientY, yaw:P.yaw, pitch:P.pitch, f:P.hfov, d:0 }; });
+pc.addEventListener('pointerdown', e => { if (S.iview !== 'pano') return; P.auto = false; pc.setPointerCapture(e.pointerId); pinch.set(e.pointerId, [e.clientX, e.clientY]); drag = { x:e.clientX, y:e.clientY, yaw:P.yaw, pitch:P.pitch, f:P.hfov, d:0 }; });
 pc.addEventListener('pointermove', e => {
   if (!drag) return; pinch.set(e.pointerId, [e.clientX, e.clientY]);
   if (pinch.size === 2){ const [a, b] = [...pinch.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (!drag.d) drag.d = d; P.hfov = Math.max(.9, Math.min(1.9, drag.f * drag.d / d)); return; }
@@ -471,14 +494,19 @@ const up = e => { pinch.delete(e.pointerId); if (!pinch.size) drag = null; };
 pc.addEventListener('pointerup', up); pc.addEventListener('pointercancel', up);
 pc.addEventListener('wheel', e => { e.preventDefault(); P.auto = false; P.hfov = Math.max(.9, Math.min(1.9, P.hfov * (1 + e.deltaY * .001))); }, { passive:false });
 addEventListener('resize', () => { if (scene === 'int') panoSize(); });
+new ResizeObserver(() => { if (scene === 'int') { panoSize(); panoDraw(); } }).observe(pc);
 
 let scene = 'ext';
+// in the 360° view the panel moves out of the way: a tab stays at the edge, hover or tap brings it back
+function tuck(){ document.body.classList.toggle('tuck', scene === 'int' && S.iview === 'pano' && !document.body.classList.contains('pin')); }
+$('#panel').addEventListener('click', e => { if (e.target.closest('#pinBtn')) { document.body.classList.toggle('pin'); tuck(); return; }
+  if (e.target.closest('#tab')) document.body.classList.toggle('open'); });
 function setScene(sc){
   if (sc === scene) return;
   if (sc === 'int'){
     panoInit().then(() => { scene = 'int'; panoSize(); if (innerWidth < innerHeight && P.pitch > -.2) P.pitch = -.22; P.col = target_leather(); P.fin = find(LEATHER, S.leather).factory ? 1 : 0; P.auto = true; panoLoop();
-      document.body.classList.add('inside'); updateTitle(); }).catch(() => {});
-  } else { scene = 'ext'; document.body.classList.remove('inside'); updateTitle(); }
+      document.body.classList.add('inside'); tuck(); updateTitle(); }).catch(() => {});
+  } else { scene = 'ext'; document.body.classList.remove('inside', 'open'); tuck(); updateTitle(); }
 }
 const target_leather = () => { const l = find(LEATHER, S.leather); return l.factory || l.black ? [0,0,0] : toLin(l.hex); };
 
@@ -522,7 +550,8 @@ function renderPane(){
   }
   if (S.dept === 'interior'){
     const l = find(LEATHER, S.leather);
-    h = `<h3>Interior</h3><p class="lede">Sit inside: drag to look around, pinch or scroll to zoom. Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept.</p>
+    h = `<h3>Interior</h3><p class="lede">${S.iview === 'pano' ? 'Drag to look around, pinch or scroll to zoom. ' : ''}Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept.</p>
+      <div class="grp"><div class="lbl">View</div>${opts('iview', IVIEW)}</div>
       <div class="grp"><div class="lbl">Leather <em>${l.name}${l.factory ? ' · as shown' : ''}</em></div>${swatches('leather', LEATHER)}</div>
       <p class="note">Leather samples are at the workshop to see and feel before we start.</p>`;
   }
@@ -550,7 +579,7 @@ function choose(k, v){
   if (k === 'wheel' || k === 'tips') loadPart(k, v).then(() => { reveal(() => { S[k] = v; }); after(); });
   else if (k === 'trim' || k === 'step') loadPart('chrome', 'on').then(() => { look(); after(); });
   else if (LOOK.includes(k)) { look(); updateTitle(); after(); }
-  else { S[k] = v; if (k === 'leather') { panoLeather(); updateTitle(); } after(); }
+  else { S[k] = v; if (k === 'leather') { panoLeather(); updateTitle(); } if (k === 'iview') tuck(); after(); }
 }
 function renderDepts(){
   const list = deptsFor(S.mode); if (!list.find(d => d[0] === S.dept)) S.dept = list[0][0];
