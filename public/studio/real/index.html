@@ -120,15 +120,6 @@ body.inside .shade{background:linear-gradient(180deg,rgba(5,5,6,.6) 0%,rgba(5,5,
 .wcard span{display:block;margin-top:2px;font-size:10.5px;line-height:1.35;color:var(--dim)}
 .wcard[aria-pressed="true"]{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px var(--paper)}
 body.inside .frame{left:50%}
-.tab,.pin{display:none}
-body.inside .pin{display:grid;place-items:center;position:absolute;top:14px;right:14px;z-index:3;width:28px;height:28px;border:0;border-radius:50%;cursor:pointer;background:var(--chip);color:var(--fog);font-size:13px}
-body.pin .pin{background:var(--paper);color:var(--ink)}
-body.inside .ph{padding-right:52px}
-body.tuck .panel{transform:translateX(calc(100% - 30px))}
-body.tuck .panel:hover,body.tuck .panel:focus-within,body.tuck.open .panel{transform:none}
-body.tuck .tab{display:block;position:absolute;left:0;top:0;bottom:0;width:30px;border:0;background:transparent;cursor:pointer;z-index:2}
-body.tuck .tab i{position:absolute;left:12px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:4px;background:rgba(255,255,255,.5)}
-body.tuck .panel:hover .tab,body.tuck.open .tab{pointer-events:none;opacity:0}
 .frame .sign{position:absolute;inset:auto;left:59.896%;top:0%;width:40.104%;height:66.667%;object-fit:fill;pointer-events:none}
 body.rear .frame .sign{display:none}
 .frame .sign.lit{mix-blend-mode:screen}
@@ -186,14 +177,7 @@ body.app:not(.inside) .angles{display:flex}
   .hint{display:none}
   .angles{left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 126px);bottom:auto}
   .cmpbtn{left:auto;right:16px;top:calc(31% + 20vw);bottom:auto;font-size:12px;padding:8px 12px}
-  body.tuck:not(.open) #pano{height:100svh;-webkit-mask-image:none;mask-image:none}
-  body.tuck .panel{transform:translateY(calc(100% - 58px))}
-  body.tuck .panel:hover{transform:translateY(calc(100% - 58px))}
-  body.tuck.open .panel{transform:none}
-  body.tuck .tab{left:0;right:0;top:0;bottom:auto;width:auto;height:58px}
-  body.tuck .tab i{left:50%;top:10px;width:44px;height:4px;margin:0 0 0 -22px}
-  body.tuck .panel:hover .tab{pointer-events:auto;opacity:1}
-  body.tuck.open .tab{pointer-events:auto;opacity:1;height:30px}
+  body.shut #pano{height:100svh;-webkit-mask-image:none;mask-image:none}
   #pano{height:48svh;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
 }
 
@@ -204,18 +188,23 @@ body.zoom .frame canvas{cursor:zoom-out}
 .zbtn{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(166px,calc(env(safe-area-inset-bottom) + 166px));display:none}
 body.zok .zbtn{display:block}
 body.zoom .zbtn{background:var(--paper);color:var(--ink)}
-/* desktop: menu on the right, slides away when idle, pin keeps it */
-@media (min-width:821px){
-  body.app .frame{left:50%}
-  .pin{display:grid!important;place-items:center;position:absolute;top:14px;right:14px;z-index:3;width:30px;height:30px;border:0;border-radius:50%;cursor:pointer;background:var(--chip);color:var(--fog);font-size:14px}
-  body.pin .pin{background:var(--paper);color:var(--ink)}
-  .ph{padding-right:54px}
-  body.app .panel{transition:transform .7s var(--out) 1.4s}
-  body.app.tuck .panel{transform:translateX(calc(100% - 34px))}
-  body.app.tuck .panel:hover,body.app.tuck .panel:focus-within,body.app.tuck.open .panel{transform:none;transition-delay:0s}
-  body.app.tuck .tab{display:block;position:absolute;left:0;top:0;bottom:0;width:34px;border:0;background:transparent;cursor:pointer;z-index:2;transition:opacity .3s}
-  body.app.tuck .tab i{position:absolute;left:13px;top:50%;width:4px;height:48px;margin-top:-24px;border-radius:4px;background:rgba(255,255,255,.55)}
-  body.app.tuck .panel:hover .tab,body.app.tuck.open .tab{pointer-events:none;opacity:0}
+/* menu hide/show tab, like a browser side panel: click to tuck the menu away, click again to bring it back */
+body.app .frame{left:50%}
+.htab{display:none;position:fixed;z-index:13;top:50%;right:calc(var(--panel) + 16px);width:26px;height:86px;margin-top:-43px;border:0;border-radius:14px 0 0 14px;cursor:pointer;color:var(--paper);font-size:18px;line-height:1;
+  background:var(--g-fill),rgba(18,19,23,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 var(--g-edge-hi),inset 0 0 0 1px var(--g-edge);transition:right .55s var(--out),bottom .55s var(--out),background .2s}
+.htab:hover{background:var(--g-fill),rgba(40,41,46,.7)}
+.htab span{display:inline-block;transition:transform .4s var(--out)}
+body.app .htab{display:block}
+body.app .panel{transition:transform .55s var(--out)}
+body.app.shut .panel{transform:translateX(calc(100% + 24px))}
+body.app.shut .htab{right:0}
+body.shut .htab span{transform:rotate(180deg)}
+@media (max-width:820px){
+  .htab{top:auto;margin:0;right:auto;left:50%;bottom:calc(min(58svh,560px) + 8px);width:84px;height:24px;margin-left:-42px;border-radius:14px 14px 0 0;font-size:15px}
+  .htab span{transform:rotate(90deg)}
+  body.shut .htab span{transform:rotate(-90deg)}
+  body.app.shut .panel{transform:translateY(calc(100% + 30px))}
+  body.app.shut .htab{bottom:0}
 }
 @media (max-width:820px){ .lines{max-height:44px;margin-bottom:6px} .share{margin-bottom:8px} .share button{height:30px} .zbtn{left:16px;bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 172px);font-size:12px;padding:8px 12px} }
 /* performance chart, rev button, share row */
@@ -272,8 +261,6 @@ body.zoom .zbtn{background:var(--paper);color:var(--ink)}
 </section>
 
 <aside class="panel" id="panel" aria-label="Configure">
-  <button class="tab" id="tab" type="button" aria-label="Show the menu"><i></i></button>
-  <button class="pin" id="pinBtn" type="button" title="Pin the menu open" aria-label="Pin the menu open">📌</button>
   <div class="ph">
     <div class="modes" role="group" aria-label="Visit type">
       <button type="button" data-mode="service">Service</button>
@@ -292,6 +279,7 @@ body.zoom .zbtn{background:var(--paper);color:var(--ink)}
     </div>
   </div>
 </aside>
+<button class="htab" id="htab" type="button" aria-label="Hide or show the menu" title="Hide / show the menu"><span>›</span></button>
 <div class="toast" id="toast"></div>
 <p class="hint">Photographic preview of this G 63. Colours are matched to the film or paint we use; the exact code is confirmed at the workshop.</p>
 <button class="skip glass-btn" id="skip" type="button">Skip intro</button>
@@ -430,7 +418,7 @@ const EX_OK = gl && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= UNITS.length;
 if (gl){
   const FS = `precision highp float;varying vec2 uv;
   uniform sampler2D tG,tM,tO,tMap,tW,tWM,tCr,tTM,tSt${EX_OK ? ',tE,tEM' : ''};uniform float trOn,stOn;
-  uniform vec3 col,cal;uniform vec4 wt,tr,st,ex;uniform float fin,off,dmax,tn;
+  uniform vec3 col,cal;uniform vec4 wt,tr,st,ex,hs;uniform float fin,off,dmax,tn,hl;
   const vec3 LW=vec3(.2126,.7152,.0722);
   vec3 L(vec3 c){return pow(c,vec3(2.2));}
   vec3 tint(vec3 W,vec4 t){return mix(W*t.rgb,W,smoothstep(.3,.95,dot(W,LW))*t.a);}
@@ -453,10 +441,12 @@ if (gl){
     float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m);b=max(b-off*(G-O),0.);vec3 o=b+col*D*m;
     vec3 k=clamp(dot(o,LW)/.075*cal,0.,1.);o=mix(o,k,cm*step(0.,cal.r));
     // window tint: darken the glass, keep the bay's reflections on it
-    float wn=tm.b*(1.-a);vec3 hl=max(o-vec3(.035),0.)*.9;o=mix(o,mix(o,hl,tn),wn);
+    float wn=tm.b*(1.-a);vec3 hv=max(o-vec3(.035),0.)*.9;o=mix(o,mix(o,hv,tn),wn);
+    // spotlight: the part that changed stays lit, the rest of the photo dims for a moment
+    float emr=${EX_OK ? 'em.r' : '0.'};float mk=clamp(dot(hs,vec4(a*(1.-cm*hs.y),cm,tm.r+tm.g,emr)),0.,1.);o*=mix(1.,.28,hl*(1.-mk));
     gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);}`;
   const pr = program(gl, FS), U = X.U, T = X.T;
-  [...UNITS, 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  [...UNITS, 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn','hs','hl'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
   UNITS.forEach((n, i) => U[n] && gl.uniform1i(U[n], i));
   T.blank = makeTex(gl, null);
   const files = [`g63/black-on${SFX}.webp`, `g63/matte-on${SFX}.webp`, `g63/lights-off${SFX}.webp`, `g63/maps${SFX}.png`, `g63/wheel0-mask${SFX}.png`, `g63/exhaust0-mask${SFX}.png`];
@@ -481,7 +471,7 @@ if (gl){
         gl.uniform1f(U.trOn, tr.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0); gl.uniform1f(U.stOn, st.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0);
       }
       const v = view; gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
-      gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.tn, rear ? 0 : find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? X.meta.rdmax : X.meta.dmax);
+      gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, rear ? 0 : HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform1f(U.tn, rear ? 0 : find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? X.meta.rdmax : X.meta.dmax);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); drawLoupe(); };
     X.draw(); canvas.style.opacity = 1; window.__ready = true;
     loadPart('photo', 'mask').then(() => X.draw());
@@ -542,13 +532,20 @@ function setLights(){
 const SPOT = { exhaust:[1440, 752, 150], trim:[1300, 560, 330], calipers:[1150, 790, 210], wheels:[1135, 805, 330] };
 const NAMES = { exhaust:'exhaust', trim:'trim', calipers:'calipers', wheels:'wheel' };
 let zoomOn = false;
+const HL = { v:0, t:0 }, HS = { wheels:[1,0,0,0], calipers:[0,1,0,0], trim:[0,0,1,0], exhaust:[0,0,0,1] };
+function pulse(){
+  if (!HS[S.dept] || REDUCE) return; const t0 = performance.now(); HL.t = t0;
+  const f = t => { if (HL.t !== t0) return; const e = (t - t0) / 1000;
+    HL.v = e < .35 ? e / .35 : e < 1.7 ? 1 : Math.max(0, 1 - (e - 1.7) / .8); X.draw(); if (e < 2.5) requestAnimationFrame(f); else { HL.v = 0; X.draw(); } };
+  requestAnimationFrame(f);
+}
 function drawLoupe(){}
 function zoomApply(){
   const fr = $('#frame'), sp = SPOT[S.dept], on = zoomOn && !!sp && S.angle === 'front' && scene === 'ext';
   document.body.classList.toggle('zoom', on);
   if (!on) return;
   const W = fr.offsetWidth, H = fr.offsetHeight, k = W / 1920;
-  const free = document.body.classList.contains('tuck') || innerWidth <= 820 ? innerWidth : innerWidth - $('#panel').offsetWidth - 16;
+  const free = document.body.classList.contains('shut') || innerWidth <= 820 ? innerWidth : innerWidth - $('#panel').offsetWidth - 16;
   const tx = free / 2, ty = innerWidth <= 820 ? innerHeight * .31 : innerHeight / 2;
   const B = document.body.classList, mob = innerWidth <= 820, pw = $('#panel').offsetWidth;
   const cx = innerWidth / 2, cy = fr.offsetTop;   // where the frame centre settles
@@ -562,17 +559,12 @@ function loupeState(){
   $('#zBtn').textContent = zoomOn && ok ? '⊖ Zoom out' : '⊕ Zoom on ' + (NAMES[S.dept] || 'part');
   zoomApply();
 }
-$('#zBtn').onclick = () => { zoomOn = !zoomOn; loupeState(); };
+$('#zBtn').onclick = () => { zoomOn = !zoomOn; loupeState(); if (zoomOn) setTimeout(pulse, 700); };
 $('#frame').addEventListener('click', () => { if (document.body.classList.contains('zoom')) { zoomOn = false; loupeState(); } });
 addEventListener('resize', zoomApply);
 
-/* desktop: the menu slides to the right edge when not in use; the pin keeps it out */
-let idleT = 0;
-function idleTuck(){
-  if (innerWidth <= 820) return;
-  clearTimeout(idleT);
-  idleT = setTimeout(() => { if (document.body.classList.contains('app') && !document.body.classList.contains('pin')) { document.body.classList.add('tuck'); setTimeout(zoomApply, 50); } }, 3500);
-}
+/* the menu tab: hide / show by hand, never by itself */
+$('#htab').onclick = () => { document.body.classList.toggle('shut'); setTimeout(zoomApply, 60); };
 
 /* ---------------- before / after: the factory car on the left of a handle you drag ---------------- */
 const cmp = $('#cmp'), cctx = cmp.getContext('2d'), bar = $('#cmpbar');
@@ -662,11 +654,7 @@ new ResizeObserver(() => { if (scene === 'int') { panoSize(); panoDraw(); } }).o
 
 let scene = 'ext';
 // in the 360° view the panel moves out of the way: a tab stays at the edge, hover or tap brings it back
-function tuck(){ const pin = document.body.classList.contains('pin');
-  if (innerWidth > 820) { if (pin) { clearTimeout(idleT); document.body.classList.remove('tuck'); } else idleTuck(); return; }
-  document.body.classList.toggle('tuck', scene === 'int' && S.iview === 'pano' && !pin); }
-$('#panel').addEventListener('click', e => { if (e.target.closest('#pinBtn')) { document.body.classList.toggle('pin'); tuck(); setTimeout(zoomApply, 50); return; }
-  if (e.target.closest('#tab')) document.body.classList.toggle('open'); });
+function tuck(){}
 function setScene(sc){
   if (sc === scene) return;
   if (sc === 'int'){
@@ -768,6 +756,7 @@ function renderPane(){
 const LOOK = ['colour','finish','cal','wfin','trim','step','tipfin','tint','ppf'];
 function choose(k, v){
   if (S[k] === v) return;
+  if (document.body.classList.contains('zoom') && ['wheel','wfin','cal','trim','step','tips','tipfin'].includes(k)) setTimeout(pulse, 650);
   const after = () => { renderPane(); renderFoot(); };
   const look = () => reveal(() => { S[k] = v; Object.assign(view, target()); });
   if (k === 'wheel' || k === 'tips') loadPart(k, v).then(() => { reveal(() => { S[k] = v; }); after(); });
