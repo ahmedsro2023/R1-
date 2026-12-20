@@ -78,3 +78,11 @@ Read this first, then continue the work. Reply to Ahmed in Egyptian Arabic, shor
 4. (done: loupe) Exhaust zoom.
 
 NOTE: Higgsfield free Seedance video (seedance_2_6, up to 30 s, 720p/1080p) runs until 26 Dec 2026 — use it for the website videos.
+
+## Done 2026-12-20 (fifth pass, studio)
+- Menu back on the right; slides to the edge after ~3.5 s idle, hover/touch the edge to bring it back; 📌 pin keeps it open (car re-centres when hidden).
+- Loupe removed → focus zoom: "⊕ Zoom on exhaust/trim/calipers/wheel" glides the whole photo onto the part (SPOT table), tap again or click the car to zoom out.
+- Intro re-made with Seedance video_edit (job b8cdd566-c772-41d0-974b-eea014ef3cf3): a real backlit R1 sign on the back wall that flickers on, red glow on wall/floor. Configurator overlay sign-lit.webp re-extracted from the edited last frame (ECC-aligned, car masked); sign-unlit.png removed; sign hidden on rear angle.
+- Interior 360 + door view: shading maps rebuilt from the black/ivory pair (no JPEG speckle), leather mask from (ivory-black)/ivory ratio → no ivory patches/scratches on sills; pdmax/idmax updated in maps.json.
+- New: Tint & PPF dept (tint 50/35/20/5% drawn on the glass via trim-mask B channel; PPF front/full/satin — satin changes the look; ceramic), Performance dept (Stock/Stage 1/Stage 2 power & torque bars, engine sound via studio/js/engine.js, exhaust valve options), Share link (?b= build in URL) and Save card (1080x1350 JPG, native share on phones).
+- Still to do: carbon parts (mirror caps, bonnet vents) need 1 AI image each (~1.5 credits) — waiting for OK. Tint price is a placeholder (900).

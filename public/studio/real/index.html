@@ -129,7 +129,8 @@ body.tuck .panel:hover,body.tuck .panel:focus-within,body.tuck.open .panel{trans
 body.tuck .tab{display:block;position:absolute;left:0;top:0;bottom:0;width:30px;border:0;background:transparent;cursor:pointer;z-index:2}
 body.tuck .tab i{position:absolute;left:12px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:4px;background:rgba(255,255,255,.5)}
 body.tuck .panel:hover .tab,body.tuck.open .tab{pointer-events:none;opacity:0}
-.frame .sign{position:absolute;inset:auto;left:71.875%;top:0%;width:27.083%;height:30.556%;object-fit:fill;pointer-events:none}
+.frame .sign{position:absolute;inset:auto;left:59.896%;top:0%;width:40.104%;height:66.667%;object-fit:fill;pointer-events:none}
+body.rear .frame .sign{display:none}
 .frame .sign.lit{mix-blend-mode:screen}
 .sign.lit{mix-blend-mode:screen;opacity:0}
 body.ready .sign.lit{animation:signOn 2.2s steps(1,end) .4s forwards,signIdle 11s 3s infinite}
@@ -243,7 +244,6 @@ body.zoom .zbtn{background:var(--paper);color:var(--ink)}
     <canvas id="gl"></canvas>
     <canvas id="shot"></canvas>
     <i id="wipeline"></i>
-    <img class="sign un" src="g63/sign-unlit.png" alt="">
     <img class="sign lit" id="signLit" src="g63/sign-lit.webp" alt="">
     <canvas id="cmp"></canvas>
     <div class="cmpbar" id="cmpbar"><span>Factory</span><i></i><span>Your build</span></div>
@@ -773,7 +773,7 @@ function choose(k, v){
   const look = () => reveal(() => { S[k] = v; Object.assign(view, target()); });
   if (k === 'wheel' || k === 'tips') loadPart(k, v).then(() => { reveal(() => { S[k] = v; }); after(); });
   else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); Promise.all([loadPart('photo', 'mask'), o.src ? loadPart('photo', o.src) : 0]).then(() => { look(); after(); }); }
-  else if (k === 'angle') { reveal(() => { S.angle = v; }); after(); }
+  else if (k === 'angle') { reveal(() => { S.angle = v; document.body.classList.toggle('rear', v === 'rear'); }); after(); }
   else if (k === 'cer' || k === 'stage') { S[k] = v; after(); }
   else if (k === 'valve') { S[k] = v; engineSound(v); after(); }
   else if (k === 'star' || k === 'amb') { S[k] = k === 'star' ? v === 'on' : v; panoLights(); after(); }
