@@ -109,3 +109,10 @@ Reference still for car consistency: `public/media/v3/ref-car.jpg` (Higgsfield m
 - Finish film: the car passes very quickly (about half a second); the gantry logo carries the shot. Could be regenerated if he wants a longer pass.
 - Tyre sidewall in skin.mp4 reads "Pirelli" (tyre brand, not a car maker) — fine unless he wants zero brand text.
 - Check on a real phone: scrubbing smoothness of power-s-m.mp4 and the lights intro timing.
+## Done 2026-12-20 (fifth pass, studio)
+- Menu back on the right; slides to the edge after ~3.5 s idle, hover/touch the edge to bring it back; 📌 pin keeps it open (car re-centres when hidden).
+- Loupe removed → focus zoom: "⊕ Zoom on exhaust/trim/calipers/wheel" glides the whole photo onto the part (SPOT table), tap again or click the car to zoom out.
+- Intro re-made with Seedance video_edit (job b8cdd566-c772-41d0-974b-eea014ef3cf3): a real backlit R1 sign on the back wall that flickers on, red glow on wall/floor. Configurator overlay sign-lit.webp re-extracted from the edited last frame (ECC-aligned, car masked); sign-unlit.png removed; sign hidden on rear angle.
+- Interior 360 + door view: shading maps rebuilt from the black/ivory pair (no JPEG speckle), leather mask from (ivory-black)/ivory ratio → no ivory patches/scratches on sills; pdmax/idmax updated in maps.json.
+- New: Tint & PPF dept (tint 50/35/20/5% drawn on the glass via trim-mask B channel; PPF front/full/satin — satin changes the look; ceramic), Performance dept (Stock/Stage 1/Stage 2 power & torque bars, engine sound via studio/js/engine.js, exhaust valve options), Share link (?b= build in URL) and Save card (1080x1350 JPG, native share on phones).
+- Still to do: carbon parts (mirror caps, bonnet vents) need 1 AI image each (~1.5 credits) — waiting for OK. Tint price is a placeholder (900).
