@@ -158,6 +158,15 @@ body.cmp .cmpbtn{background:var(--paper);color:var(--ink)}
 .sw[data-f="satin"] button::after,.sw button.fs::after{background:url(g63/chip-rs.png) center/cover;mix-blend-mode:screen}
 .sw[data-f="matte"] button::after,.sw button.fm::after{background:url(g63/chip-rm.png) center/cover;mix-blend-mode:screen}
 .sw:is([data-f="gloss"],[data-f="satin"],[data-f="matte"]) button::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.4);z-index:1}
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.looks button{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:0;border-radius:14px;padding:10px;cursor:pointer;background:var(--chip);color:var(--paper);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s,box-shadow .2s}
+.looks button:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.looks button[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--paper)}
+.looks .chip{grid-row:1/3;position:relative;width:40px;height:40px;border-radius:11px;overflow:hidden;background:url(g63/chip-d.png) center/cover,var(--c);background-blend-mode:multiply}
+.looks .chip.mt{background-image:url(g63/chip-dm.png)}
+.looks .chip::after{content:"";position:absolute;inset:0;background:url(g63/chip-rg.png) center/cover;mix-blend-mode:screen}
+.looks .chip[data-f="satin"]::after{background-image:url(g63/chip-rs.png)}.looks .chip[data-f="matte"]::after{background-image:url(g63/chip-rm.png)}
+.looks b{font-size:13px;font-weight:600}.looks span{font-size:11px;line-height:1.35;color:var(--fog)}
 .sw button:hover{transform:translateY(-2px)}
 .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #15161a,0 0 0 4px var(--paper)}
 .angles{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px));display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(20,20,22,.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
@@ -844,6 +853,7 @@ function renderPane(){
   const p = $('#pane'); let h = '';
   if (S.dept === 'paint'){
     h = `<h3>Paint</h3><p class="lede">Every colour is drawn on this car's own photograph, with the bay's reflections kept as they are.</p>
+      <div class="grp"><div class="lbl">Start from a look <em>one tap, then change anything</em></div><div class="looks">${LOOKS.map(l => `<button type="button" data-look="${l.k}" aria-pressed="${S.look === l.k && Object.entries(l.set).every(([a, b]) => S[a] === b)}"><i class="chip${l.metal ? ' mt' : ''}" data-f="${l.f}" style="--c:${l.hex}"></i><b>${l.name}</b><span>${l.sub}</span></button>`).join('')}</div></div>
       <div class="grp">${lbl('Colour', find(COLOURS, S.colour))}${swatches('colour', COLOURS, S.finish)}</div>
       <div class="grp">${lbl('Roof', find(ROOF, S.roof))}${swatches('roof', ROOF, S.finish)}<p class="note">Contrast roof in film. Tap <b>Roof</b> under the car to see it from above.</p></div>
       <div class="grp"><div class="lbl">Finish</div>${opts('finish', FINISH)}</div>
@@ -913,7 +923,14 @@ function renderPane(){
   }
   h = h.replace(/^\s*(<h3>[\s\S]*?<\/h3>)\s*(<p class="lede">[\s\S]*?<\/p>)/, '<div class="head">$1$2</div>');
   p.innerHTML = h;
-  p.querySelectorAll('[data-k]').forEach(b => b.onclick = () => choose(b.dataset.k, b.dataset.v));
+  p.querySelectorAll('[data-look]').forEach(b => b.onclick = () => applyLook(b.dataset.look));
+  // desktop: resting the pointer on a colour shows it on the car; moving away puts it back
+  const PREV = ['colour','roof','cal','pcol','wfin','tipfin'], hov = matchMedia('(hover:hover) and (pointer:fine)').matches; let pv = null;
+  const unprev = () => { if (!pv) return; S[pv.k] = pv.v; pv = null; Object.assign(view, target()); X.draw && X.draw(); };
+  p.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k, v = b.dataset.v;
+    b.onclick = () => { unprev(); choose(k, v); };
+    if (hov && gl && PREV.includes(k) && b.closest('.sw')) { b.onmouseenter = () => { if (S[k] === v || scene !== 'ext') return; unprev(); pv = { k, v:S[k] }; S[k] = v; Object.assign(view, target()); X.draw(); };
+      b.onmouseleave = unprev; } });
   const rv = p.querySelector('#revBtn');
   if (rv){ let held = 0;
     rv.onpointerdown = async e => { e.preventDefault(); if (!engOn()) { await engineStart(S.valve); rv.textContent = 'Hold to rev · tap again to stop'; held = -1; return; } held = performance.now(); engineThrottle(true); };
@@ -925,6 +942,18 @@ function renderPane(){
   if (S.dept !== 'perf' && engOn()) engineStop();
   setScene(S.dept === 'interior' ? 'int' : 'ext');
   loupeState();
+}
+const LOOKS = [
+  { k:'stealth', name:'Stealth', sub:'Matte black, satin black wheels, 20% tint', hex:'#141415', f:'matte', set:{ colour:'obsidian', finish:'matte', roof:'body', ppf:'none', wheel:'w6', wjob:'new', wfin:'satblack', trim:'black', cal:'red', tint:'x20' } },
+  { k:'desert', name:'Desert', sub:'Desert Sand satin, bronze wheels', hex:'#c6b593', f:'satin', metal:1, set:{ colour:'sand', finish:'satin', roof:'body', ppf:'none', wheel:'w3', wjob:'new', wfin:'bronze', trim:'black', cal:'black', tint:'x35' } },
+  { k:'track', name:'Track', sub:'Nardo Grey, gunmetal wheels, Stage 1', hex:'#7f8180', f:'gloss', set:{ colour:'nardo', finish:'gloss', roof:'black', ppf:'none', wheel:'w5', wjob:'new', wfin:'gun', trim:'black', cal:'yellow', tint:'x55', stage:'s1' } },
+  { k:'arctic', name:'Arctic', sub:'Polar White, polished wheels, blue calipers', hex:'#f1f1ef', f:'gloss', set:{ colour:'polar', finish:'gloss', roof:'body', ppf:'none', wheel:'w7', wjob:'new', wfin:'polish', trim:'black', cal:'blue', tint:'x35' } } ];
+function applyLook(id){
+  const L = find(LOOKS, id); if (!L) return; const r = ALT(), tr = find(TRIM, L.set.trim);
+  if (SPIN.f > 0) { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); $('#alab').textContent = ANG.front.name; }
+  Promise.all([loadPart('wheel', L.set.wheel, r), loadPart('photo', 'mask', r), tr.src ? loadPart('photo', tr.src, r) : 0]).then(() => {
+    reveal(() => { Object.assign(S, { stage:'s0' }, L.set, { look:id }); Object.assign(view, target()); });
+    updateTitle(); renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); setTimeout(pulse, 900); });
 }
 const LOOK = ['pcol','colour','roof','finish','cal','wfin','trim','step','tipfin','tint','ppf'];
 function choose(k, v){
