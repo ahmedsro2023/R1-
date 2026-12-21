@@ -30,6 +30,7 @@ export const PRICES = {
   forged:{ base:16500, size:[0, 1500, 3200, 5200], twoTone:2400, lip:900 },   // R one Forged set of 4: base, extra per inch, options
   caliper:1200,                            // caliper paint
   chromeDelete:2200,                       // chrome delete
+  roof:1800,                               // roof in a contrast colour (wrap)
   exhaust:{ stock:0, sport:6500, race:9500 },
   // vinyl stripes, by layout
   stripes:{ none:0, twin:1800, single:1500, side:1200 },
