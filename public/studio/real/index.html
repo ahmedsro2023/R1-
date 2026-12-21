@@ -167,6 +167,7 @@ body.cmp .cmpbtn{background:var(--paper);color:var(--ink)}
 .looks .chip::after{content:"";position:absolute;inset:0;background:url(g63/chip-rg.png) center/cover;mix-blend-mode:screen}
 .looks .chip[data-f="satin"]::after{background-image:url(g63/chip-rs.png)}.looks .chip[data-f="matte"]::after{background-image:url(g63/chip-rm.png)}
 .looks b{font-size:13px;font-weight:600}.looks span{font-size:11px;line-height:1.35;color:var(--fog)}
+.seg.many{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
 .sw button:hover{transform:translateY(-2px)}
 .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #15161a,0 0 0 4px var(--paper)}
 .angles{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px));display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(20,20,22,.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
@@ -239,7 +240,6 @@ body.shut .htab span{transform:rotate(180deg)}
   body.app.shut .htab{bottom:0}
 }
 @media (max-width:560px){
-  .seg.many{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
   .depts{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
   .depts.end{-webkit-mask-image:none;mask-image:none}
 }
@@ -701,10 +701,10 @@ function carbonOv(){
 }
 
 /* ---------------- focus zoom: where each part sits in the photo (x, y, size in photo pixels) ---------------- */
-const SPOT = { exhaust:[1440, 752, 150], trim:[1300, 560, 330], calipers:[1150, 790, 210], wheels:[1135, 805, 330] };
-const NAMES = { exhaust:'exhaust', trim:'trim', calipers:'calipers', wheels:'wheel' };
+const SPOT = { perf:[1440, 752, 150], exhaust:[1440, 752, 150], trim:[1300, 560, 330], calipers:[1150, 790, 210], wheels:[1135, 805, 330] };
+const NAMES = { perf:'exhaust', exhaust:'exhaust', trim:'trim', calipers:'calipers', wheels:'wheel' };
 let zoomOn = false;
-const HL = { v:0, t:0 }, HS = { wheels:[1,0,0,0], calipers:[0,1,0,0], trim:[0,0,1,0], exhaust:[0,0,0,1] }, HS2 = { paint:[1,0], protect:[0,1] };
+const HL = { v:0, t:0 }, HS = { wheels:[1,1,0,0], perf:[0,0,0,1], calipers:[0,1,0,0], trim:[0,0,1,0], exhaust:[0,0,0,1] }, HS2 = { paint:[1,0], protect:[0,1] };
 function pulse(){
   if (!(HS[S.dept] || HS2[S.dept]) || REDUCE) return; const t0 = performance.now(); HL.t = t0;
   const f = t => { if (HL.t !== t0) return; const e = (t - t0) / 1000;
@@ -840,7 +840,7 @@ function setScene(sc){
 const target_leather = () => { const l = find(LEATHER, S.leather); return l.factory || l.black ? [0,0,0] : toLin(l.hex); };
 
 /* ---------------- panel ---------------- */
-const DEPTS = { mods:[['paint','Paint'],['wheels','Wheels'],['trim','Trim'],['exhaust','Exhaust'],['calipers','Calipers'],['interior','Interior'],['protect','Tint & PPF'],['perf','Performance'],['lights','Lights']], service:[['service','Service']] };
+const DEPTS = { mods:[['paint','Paint'],['wheels','Wheels'],['trim','Trim'],['perf','Exhaust & power'],['protect','Tint & PPF'],['interior','Interior']], service:[['service','Service']] };
 const deptsFor = m => m === 'both' ? [...DEPTS.service, ...DEPTS.mods] : DEPTS[m];
 const swatches = (k, list, f = 'gloss') => `<div class="sw" data-f="${f}" role="group">${list.map(o => `<button type="button" class="${o.metal ? 'mt' : ''}${o.fin === 1 ? ' fm' : o.fin === .5 ? ' fs' : ''}" style="--c:${o.hex}" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" aria-label="${o.name}" title="${o.name}"></button>`).join('')}</div>`;
 const opts = (k, list) => `<div class="seg${list.length > 4 ? ' many' : ''}">${list.map(o => `<button class="opt" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${o.on ?? S[k] === o.k}"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
@@ -864,23 +864,15 @@ function renderPane(){
     h = `<h3>Wheels</h3><p class="lede">R one Forged, 22 inch, made to order and fitted to your hubs. Shown on this car in the bay.</p>
       <div class="grp">${lbl('Job', find(WJOB, S.wjob))}${opts('wjob', WJOB)}</div>
       ${S.wjob === 'refinish' ? `<p class="note">We refinish your factory wheels in the colour you pick: same design, size and fitment. Send us a photo of any kerb damage.</p>` : `<div class="grp"><div class="lbl">Design <em>${w.code ? w.code + ' · ' : ''}${w.name}</em></div>${cards('wheel', WHEELS.filter(o => !o.more), 'wheel-icon')}<details class="more"><summary>More designs</summary>${cards('wheel', WHEELS.filter(o => o.more), 'wheel-icon')}</details></div>
-      ${w.factory ? '' : `<div class="grp">${lbl('Size', find(WSIZE, S.wsize))}${opts('wsize', WSIZE)}<p class="note">Size is a preference: we check fitment to your hubs, brakes and arches first.</p></div>`}${!w.factory && SPIN.meta && !SP_HAVE['w' + w.n] ? '<p class="note">This design shows on the photo angles; the 360 turn is being added.</p>' : ''}`}
-      ${w.factory && S.wjob !== 'refinish' ? '' : `<div class="grp"><div class="lbl">Finish <em>${find(WFIN, S.wfin).code} · ${find(WFIN, S.wfin).name}</em></div>${swatches('wfin', WFIN, 'metal')}</div><p class="note">${S.wjob === 'refinish' ? `Refinish, set of 4, from ${AED(price(PRICES.rim))}. The preview keeps your factory wheels; we show a finish sample at the workshop.` : `Set of 4 from ${AED(price(PRICES.forged.base))}. Fitment checked to your hubs and brakes before we machine.`}</p>`}`;
+      ${!w.factory && SPIN.meta && !SP_HAVE['w' + w.n] ? '<p class="note">This design shows on the photo angles; the 360 turn is being added.</p>' : ''}`}
+      ${w.factory && S.wjob !== 'refinish' ? '' : `<div class="grp"><div class="lbl">Finish <em>${find(WFIN, S.wfin).code} · ${find(WFIN, S.wfin).name}</em></div>${swatches('wfin', WFIN, 'metal')}</div><p class="note">${S.wjob === 'refinish' ? `Refinish, set of 4, from ${AED(price(PRICES.rim))}. The preview keeps your factory wheels; we show a finish sample at the workshop.` : `Set of 4 from ${AED(price(PRICES.forged.base))}. Fitment checked to your hubs and brakes before we machine.`}</p>`}
+      <div class="grp">${lbl('Brake calipers', find(CAL, S.cal))}${swatches('cal', CAL)}<p class="note">High-temperature caliper paint, logo re-applied.</p></div>`;
   }
   if (S.dept === 'trim'){
     h = `<h3>Trim</h3><p class="lede">The front grille, door handles and belt strip as one set, the running boards, and carbon parts.</p>
       <div class="grp">${lbl('Grille, handles and strip', find(TRIM, S.trim))}${swatches('trim', TRIM, 'metal')}</div>
       <div class="grp">${lbl('Running boards', find(STEP, S.step))}${swatches('step', STEP, 'metal')}</div>
       <div class="grp"><div class="lbl">Carbon fibre</div>${opts('cf', CARBON.filter(c => !c.cabin).map(c => ({ ...c, on:S.cf.includes(c.k) })))}${S.cf.length ? `<div class="lbl" style="margin-top:12px">Weave finish <em>${find(CFIN, S.cfin).name}</em></div>${opts('cfin', CFIN)}` : ''}</div>`;
-  }
-  if (S.dept === 'exhaust'){
-    h = `<h3>Exhaust</h3><p class="lede">The G 63's side pipes, with new tips welded to your system.</p>
-      <div class="grp"><div class="lbl">Tips <em>${find(TIPS, S.tips).name}</em></div>${cards('tips', TIPS, 'exhaust-icon')}</div>
-      <div class="grp">${lbl('Finish', find(TIPFIN, S.tipfin))}${swatches('tipfin', TIPFIN, 'metal')}</div>`;
-  }
-  if (S.dept === 'calipers'){
-    h = `<h3>Calipers</h3><p class="lede">High-temperature caliper paint, logo re-applied.</p>
-      <div class="grp">${lbl('Colour', find(CAL, S.cal))}${swatches('cal', CAL)}</div>`;
   }
   if (S.dept === 'interior'){
     const l = find(LEATHER, S.leather);
@@ -889,30 +881,26 @@ function renderPane(){
       <div class="grp"><div class="lbl">Leather <em>${l.name}${l.factory ? ' · as shown' : ''}</em></div>${swatches('leather', LEATHER, 'leather')}</div>
       ${S.iview === 'pano' ? `<div class="grp"><div class="lbl">Starlight headliner</div>${opts('star', [{ k:'off', name:'Factory', sub:'Black lining' }, { k:'on', name:'Starlight', sub:'Fibre-optic stars' }]).replace(/data-v="(on|off)" aria-pressed="[a-z]+"/g, (m, v) => `data-v="${v}" aria-pressed="${(v === 'on') === S.star}"`)}</div>
       <div class="grp">${lbl('Ambient lighting', find(AMB, S.amb))}${swatches('amb', AMB, 'light')}</div>` : '<p class="note">Starlight and ambient lighting are shown in the 360° view.</p>'}
-      <div class="grp"><div class="lbl">Cabin carbon</div>${opts('cf', CARBON.filter(c => c.cabin).map(c => ({ ...c, on:S.cf.includes(c.k) })))}</div>
       <p class="note">Leather samples are at the workshop to see and feel before we start.</p>`;
   }
   if (S.dept === 'protect'){
     h = `<h3>Tint & PPF</h3><p class="lede">Window film and paint protection, shown on this car.</p>
-      <div class="grp">${lbl('Window tint', find(TINT, S.tint))}${opts('tint', TINT)}${S.tint === 'factory' ? '' : `<div class="lbl" style="margin-top:12px">Glass</div>${opts('tgrp', TGRP)}`}<p class="note">The windscreen stays clear. We confirm the film shade against current UAE rules for your car before fitting.</p></div>
+      <div class="grp">${lbl('Window tint', find(TINT, S.tint))}${opts('tint', TINT)}<p class="note">The windscreen stays clear. We confirm the film shade against current UAE rules for your car before fitting.</p></div>
       <div class="grp">${lbl('Paint protection film', find(PPF, S.ppf))}${opts('ppf', PPF)}${S.ppf === 'colour' ? `<div class="lbl" style="margin-top:12px">Film colour <em>${find(PCOL, S.pcol).code} · ${find(PCOL, S.pcol).name}</em></div>${swatches('pcol', PCOL.filter(o => !o.more), 'gloss')}<details class="more"${find(PCOL, S.pcol).more ? ' open' : ''}><summary>More colours (P19–P33)</summary>${swatches('pcol', PCOL.filter(o => o.more), 'gloss')}</details><p class="note">${find(PCOL, S.pcol).film}. Screen colours are close, not exact: you see the real sample before we confirm.</p>` : ''}</div>
       <div class="grp">${lbl('Ceramic coating', find(CER, S.cer))}${opts('cer', CER)}</div>`;
   }
   if (S.dept === 'perf'){
     const st = find(STAGE, S.stage), base = STAGE[0], mx = 1200;
     const bar = (lab, v, b, unit) => `<div class="pbar"><span>${lab}</span><div><i style="width:${b / mx * 100}%"></i><b style="width:${v / mx * 100}%"></b></div><em>${v} ${unit}${v > b ? ` <small>+${v - b}</small>` : ''}</em></div>`;
-    h = `<h3>Performance</h3><p class="lede">ECU tuning on the dyno for the 4.0 V8 biturbo, with the sound to match.</p>
+    h = `<h3>Exhaust & power</h3><p class="lede">ECU tuning on the dyno for the 4.0 V8 biturbo, new tips on the side pipes, and the sound to match.</p>
       <div class="grp">${lbl('Tune', st)}${opts('stage', STAGE)}</div>
       <div class="grp perf">${bar('Power', st.hp, base.hp, 'hp')}${bar('Torque', st.nm, base.nm, 'Nm')}<p class="note src">${st.p ? 'Estimate for a healthy car. R one confirms it with data logs before and after.' : 'Factory figure (Mercedes-AMG).'}</p></div>
-      <div class="grp">${lbl('Intake', find(INTAKE, S.intake))}${opts('intake', INTAKE)}</div>
-      <div class="grp">${lbl('Downpipes', find(DPIPE, S.dpipe))}${opts('dpipe', DPIPE)}${S.stage === 's2' && S.dpipe === 'stock' ? '<p class="note">Stage 2 needs downpipes: we check what is fitted first.</p>' : ''}</div>
+${S.stage === 's2' ? '<p class="note">Stage 2 includes a check of the downpipes fitted to your car.</p>' : ''}
+      <div class="grp"><div class="lbl">Tips <em>${find(TIPS, S.tips).name}</em></div>${cards('tips', TIPS, 'exhaust-icon')}</div>
+      <div class="grp">${lbl('Tip finish', find(TIPFIN, S.tipfin))}${swatches('tipfin', TIPFIN, 'metal')}</div>
       <div class="grp">${lbl('Exhaust sound', find(VALVE, S.valve))}${opts('valve', VALVE)}
         <button class="rev" id="revBtn" type="button">${engOn() ? 'Hold to rev · tap again to stop' : '▶ Start the engine'}</button></div>
       <p class="note">Every package is subject to a technical check of your car. <a href="https://wa.me/${WA}?text=${encodeURIComponent(`Hello R one, I'd like to ask about ${st.p ? st.name + ' (' + st.sub.toLowerCase() + ')' : 'tuning'} for my Mercedes-AMG G 63 4.0 V8 biturbo.`)}" style="color:var(--paper)">Ask about ${st.p ? st.name : 'tuning'} →</a> · <a href="/tuning-calculator/?car=g63&stage=${S.stage}" style="color:var(--paper)">Calculator</a></p>`;
-  }
-  if (S.dept === 'lights'){
-    h = `<h3>Lights</h3><p class="lede">See the car with the headlights on or off.</p>
-      <button class="toggle" type="button" data-toggle="lights" aria-pressed="${S.lights}"><span>Headlights ${S.lights ? 'on' : 'off'}</span><i></i></button>`;
   }
   if (S.dept === 'service'){
     h = `<h3>Service</h3><p class="lede">G 63 · 4.0 V8 biturbo · <b>8 cylinders</b>. Genuine parts, done on the Mercedes schedule.</p>
@@ -979,7 +967,7 @@ function choose(k, v){
   else { S[k] = v; if (k === 'leather') { panoLeather(); updateTitle(); } if (k === 'iview') tuck(); after(); }
 }
 function renderDepts(){
-  const list = deptsFor(S.mode); if (!list.find(d => d[0] === S.dept)) S.dept = list[0][0];
+  const list = deptsFor(S.mode); S.dept = { calipers:'wheels', exhaust:'perf', lights:'paint' }[S.dept] || S.dept; if (!list.find(d => d[0] === S.dept)) S.dept = list[0][0];
   $('#depts').innerHTML = list.map(([k, n]) => `<button type="button" data-d="${k}" aria-pressed="${S.dept === k}">${n}</button>`).join('');
   { const d = $('#depts'), on = d.querySelector('[aria-pressed="true"]'); const fix = () => d.classList.toggle('end', d.scrollLeft + d.clientWidth >= d.scrollWidth - 4); d.onscroll = fix; if (on && d.scrollWidth > d.clientWidth) { const x = d.scrollLeft + on.getBoundingClientRect().left - d.getBoundingClientRect().left - (d.clientWidth - on.offsetWidth) / 2; d.scrollTo({ left: Math.max(0, x), behavior: 'smooth' }); } setTimeout(fix, 400); fix(); }
   $('#depts').querySelectorAll('button').forEach(b => b.onclick = () => { if (S.dept === b.dataset.d) { document.body.classList.toggle('shut'); return; } document.body.classList.remove('shut'); S.dept = b.dataset.d; renderDepts(); renderPane(); });
@@ -997,21 +985,19 @@ function lines(){
     if (!isStock() && S.ppf !== 'colour') L.push([`${c.name}, ${S.finish} ${S.method}`, price(PRICES[S.method][S.finish] || PRICES[S.method].gloss)]);
     if (S.roof !== 'body') L.push([`Roof in ${find(ROOF, S.roof).name}`, price(PRICES.roof || 1800)]);
     if (S.wjob === 'refinish') L.push([`Refinish factory wheels, ${find(WFIN, S.wfin).name}`, price(PRICES.rim)]);
-    else if (S.wheel !== 'factory') { const w = find(WHEELS, S.wheel); L.push([`R one Forged ${w.code} ${w.name}, ${find(WFIN, S.wfin).code} ${find(WFIN, S.wfin).name}, ${find(WSIZE, S.wsize).name} (fitment check)`, price(PRICES.forged.base)]); }
+    else if (S.wheel !== 'factory') { const w = find(WHEELS, S.wheel); L.push([`R one Forged ${w.code} ${w.name}, ${find(WFIN, S.wfin).code} ${find(WFIN, S.wfin).name}, 22 inch (fitment check)`, price(PRICES.forged.base)]); }
     if (S.trim !== 'factory') L.push([`${find(TRIM, S.trim).name} grille, handles and strip`, price(PRICES.chromeDelete)]);
     if (S.step !== 'alu') L.push([`${find(STEP, S.step).name} running boards`, price(PRICES.chromeDelete)]);
     if (S.tips !== 'factory') L.push([`${find(TIPS, S.tips).name} exhaust tips`, price(S.tips === 'oval' ? PRICES.tips.oval : PRICES.tips.quad)]);
     if (S.tipfin !== 'chrome') L.push([`${find(TIPFIN, S.tipfin).name} tip finish`, price(PRICES.tipFinish[S.tipfin] || PRICES.tipFinish.black)]);
     if (S.cal !== 'red') L.push([`${find(CAL, S.cal).name} calipers`, price(PRICES.caliper)]);
-    if (S.tint !== 'factory') L.push([`${find(TINT, S.tint).name} tint, ${find(TGRP, S.tgrp).name.toLowerCase()}`, price(PRICES.tint.t70 || 900)]);
+    if (S.tint !== 'factory') L.push([`${find(TINT, S.tint).name} tint, sides + rear`, price(PRICES.tint.t70 || 900)]);
     if (S.ppf === 'colour') { const pf = find(PCOL, S.pcol); L.push([`${pf.code} colour PPF ${pf.name}, full exterior (${pf.film})`, (pf.film.startsWith('R one') || pf.custom) ? null : price(PRICES.ppf.colour || PRICES.ppf.matte)]); }
     else if (S.ppf !== 'none') L.push([`PPF, ${find(PPF, S.ppf).name.toLowerCase()}`, price(PRICES.ppf[S.ppf === 'satin' ? 'matte' : S.ppf])]);
     if (S.cer !== 'none') L.push([find(CER, S.cer).name + ' coating', price(PRICES.ceramic[S.cer])]);
     if (S.stage !== 's0') { const st = find(STAGE, S.stage); L.push([`${st.name} ECU tune (${st.sub.toLowerCase()})`, price(PRICES.stage[st.p])]); if (st.p === 2 && S.dpipe === 'stock') L.push(['Downpipe check before Stage 2', null]); }
     if (S.valve !== 'stock') L.push([find(VALVE, S.valve).name + ' exhaust', price(PRICES.exhaust[S.valve])]);
-    if (S.intake !== 'stock') L.push([find(INTAKE, S.intake).sub.split(' · ')[0] + ' ' + find(INTAKE, S.intake).name.toLowerCase(), null]);
-    if (S.dpipe !== 'stock') L.push([find(DPIPE, S.dpipe).sub.split(' · ')[0] + ' ' + find(DPIPE, S.dpipe).name.toLowerCase(), null]);
-    S.cf.forEach(k => { const c = find(CARBON, k); L.push([`${c.code} carbon ${c.name.toLowerCase()}, ${find(CFIN, S.cfin).name.toLowerCase()}`, price(c.p)]); });
+    S.cf.filter(k => !find(CARBON, k).cabin).forEach(k => { const c = find(CARBON, k); L.push([`${c.code} carbon ${c.name.toLowerCase()}, ${find(CFIN, S.cfin).name.toLowerCase()}`, price(c.p)]); });
     if (S.star) L.push(['Starlight headliner', price(EXTRA.starlight)]);
     if (S.amb !== 'off') L.push([`${find(AMB, S.amb).name} ambient lighting`, price(EXTRA.ambient)]);
     if (S.leather !== 'ivory') L.push([`${find(LEATHER, S.leather).name} Nappa interior`, price(PRICES.seat)]);
@@ -1069,7 +1055,7 @@ function spinTo(f){
     let pos = SPIN.f, vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinTo(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
 angleUI();
 /* tap the car: open the section for the part under the finger, and light that part for a moment */
-{ const PART = [null, 'calipers', 'wheels', 'exhaust', 'trim', 'protect', 'paint'], fr = $('#frame'); let d0 = null;
+{ const PART = [null, 'wheels', 'wheels', 'perf', 'trim', 'protect', 'paint'], fr = $('#frame'); let d0 = null;
   fr.addEventListener('pointerdown', e => { d0 = [e.clientX, e.clientY, performance.now()]; });
   fr.addEventListener('click', e => {
     const b = document.body.classList; if (!d0 || !X.pick || scene !== 'ext' || S.mode === 'service' || b.contains('zoom') || b.contains('cmp') || S.angle === 'top') return;
