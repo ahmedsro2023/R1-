@@ -155,6 +155,7 @@ body.cmp .cmpbtn{background:var(--paper);color:var(--ink)}
 .angles{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px));display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(20,20,22,.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 body.app:not(.inside) .angles{display:flex}
 .angles button{border:0;border-radius:999px;padding:8px 14px;font-size:12.5px;cursor:pointer;background:transparent;color:var(--fog)}
+.more{margin-top:10px}.more summary{cursor:pointer;font-size:12px;color:var(--fog);padding:6px 0}
 .angles .topv{margin-left:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .angles button[aria-pressed="true"]{background:var(--paper);color:var(--ink);font-weight:600}
 .angles{align-items:center}.angles .arr{width:34px;height:34px;padding:0;font-size:20px;line-height:1;color:var(--paper)}.angles .arr:hover{background:rgba(255,255,255,.12)}
@@ -165,6 +166,7 @@ body.turning canvas#c{cursor:grabbing}
 .lines{margin:0 0 10px;font-size:12px;color:var(--fog);max-height:84px;overflow-y:auto}
 .lines div{display:flex;justify-content:space-between;gap:10px;line-height:1.7}
 .lines div span:last-child{color:var(--paper);white-space:nowrap}
+.lines small{color:var(--fog);font-size:10px;margin-right:3px}.lines .tbc{font-style:normal;color:#e9b44c}.lines .vat{border-top:1px solid rgba(255,255,255,.1);margin-top:4px;padding-top:4px}
 .tot{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tot small{display:block;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .tot b{font:700 20px Hanken,sans-serif}
@@ -328,17 +330,26 @@ const CAL = [
   { k:'silver', name:'Silver', hex:'#c4c6c8' }, { k:'black', name:'Black', hex:'#1a1a1b' }, { k:'bronze', name:'Bronze', hex:'#9a6e3e' } ];
 const WHEELS = [
   { k:'factory', name:'Factory AMG', sub:'Gloss black 22"', factory:true, n:0 },
-  { k:'w1', name:'Split Six', sub:'Six split spokes, concave', n:1 },
-  { k:'w2', name:'Mesh Twenty', sub:'Twenty fine spokes', n:2 },
-  { k:'w3', name:'Dish Five', sub:'Five spokes, deep lip', n:3 },
-  { k:'w4', name:'Turbine Ten', sub:'Ten curved spokes', n:4 } ];
+  { k:'w3', code:'W01', name:'Straight five', sub:'Five broad arms, brake on show', n:3 },
+  { k:'w5', code:'W02', name:'Twin five', sub:'Five close pairs, hub to rim', n:5 },
+  { k:'w1', code:'W03', name:'Split Y', sub:'Stems that fork towards the rim', n:1 },
+  { k:'w6', code:'W04', name:'Ten spoke', sub:'Ten slender arms, open star', n:6 },
+  { k:'w7', code:'W05', name:'Cross mesh', sub:'Diamond lattice, polished lip', n:7 },
+  { k:'w8', code:'W06', name:'Turbine', sub:'Swept blades, directional', n:8 },
+  { k:'w2', code:'W08', name:'Fine split', sub:'Twenty fine split spokes', n:2, more:true },
+  { k:'w4', code:'W10', name:'Curve five', sub:'Five curved split arms', n:4, more:true } ];
+const WSIZE = [ { k:'d20', name:'20 inch', sub:'Taller sidewall' }, { k:'d21', name:'21 inch', sub:'In between' }, { k:'d22', name:'22 inch', sub:'Shown here' } ];
+const WJOB = [ { k:'new', name:'New forged set', sub:'R one Forged, made to order' }, { k:'refinish', name:'Refinish mine', sub:'Keep the factory design' } ];
 // metal finishes: a multiplier on a bright chrome/silver photo (linear light) and how much shine survives
 const WFIN = [
-  { k:'silver', name:'Brushed Silver', hex:'#c9cbcd', t:null },
-  { k:'black', name:'Gloss Black', hex:'#151517', t:[.03,.03,.032], g:.55 },
-  { k:'gun', name:'Gunmetal', hex:'#4c5056', t:[.12,.125,.14], g:.15 },
-  { k:'bronze', name:'Bronze', hex:'#8a6238', t:[.42,.27,.14], g:.3 },
-  { k:'champ', name:'Champagne', hex:'#c9b48c', t:[.85,.72,.5], g:.2 } ];
+  { k:'silver', code:'F04', name:'Brushed Silver', hex:'#c9cbcd', t:null },
+  { k:'black', code:'F01', name:'Gloss Black', hex:'#151517', t:[.03,.03,.032], g:.55 },
+  { k:'satblack', code:'F02', name:'Satin Black', hex:'#202022', t:[.04,.04,.042], g:.1 },
+  { k:'gun', code:'F03', name:'Gunmetal', hex:'#4c5056', t:[.12,.125,.14], g:.15 },
+  { k:'bronze', code:'F05', name:'Satin Bronze', hex:'#8a6238', t:[.42,.27,.14], g:.3 },
+  { k:'twotone', code:'F06', name:'Machined Two-tone', hex:'#9a9c9f', t:[.05,.05,.055], g:1 },
+  { k:'champ', code:'F07', name:'Champagne', hex:'#c9b48c', t:[.85,.72,.5], g:.2 },
+  { k:'polish', code:'F08', name:'Polished Silver', hex:'#e6e8ea', t:[1.25,1.25,1.27], g:.6 } ];
 const TRIM = [   // front grille + door handles + belt strip; each finish is its own photograph
   { k:'factory', name:'Factory', hex:'#c9ccd0', factory:true },
   { k:'black', name:'Night Black', hex:'#121214', src:'blackpack' },
@@ -356,7 +367,8 @@ const AMB = [ { k:'off', name:'Off', hex:'#2a2a2c' }, { k:'white', name:'White',
 const EXTRA = { starlight:9500, ambient:3500 };
 const CARBON = [ { k:'mirror', name:'Mirror caps', sub:'Front view', p:2800, box:[62.865,26.759,8.542,12.315] }, { k:'lip', name:'Front lip + intakes', sub:'Front view', p:6500, box:[16.042,55.463,36.667,26.296] },
   { k:'spare', name:'Spare wheel cover', sub:'Rear view', p:3900, box:[17.5,27.593,13.698,25.278], rear:true } ];
-const TINT = [ { k:'factory', name:'Factory', sub:'Clear glass', v:0 }, { k:'t50', name:'50%', sub:'Light', v:.3 }, { k:'t35', name:'35%', sub:'Medium', v:.5 }, { k:'t20', name:'20%', sub:'Dark', v:.72 }, { k:'t5', name:'5%', sub:'Limo', v:1 } ];
+const TINT = [ { k:'factory', name:'Factory', sub:'Clear glass', v:0 }, { k:'x70', name:'XPEL XR Plus 70', sub:'VLT 67%', v:.25 }, { k:'x55', name:'XPEL XR Plus 55', sub:'VLT 57%', v:.4 }, { k:'x35', name:'XPEL XR Plus 35', sub:'VLT 38%', v:.6 }, { k:'x20', name:'XPEL XR Plus 20', sub:'VLT 18%', v:.8 } ];
+const TGRP = [ { k:'all', name:'Sides + rear', sub:'Front doors, rear doors, rear glass' }, { k:'rear', name:'Rear only', sub:'Rear doors and rear glass' } ];
 const PPF = [ { k:'none', name:'None', sub:'Factory paint' }, { k:'front', name:'Front end', sub:'Bonnet, bumper, wings' }, { k:'full', name:'Full gloss', sub:'Whole car, invisible' }, { k:'satin', name:'Full satin', sub:'Turns gloss to satin' } ];
 const CER = [ { k:'none', name:'None', sub:'—' }, { k:'two', name:'Ceramic 2 yr', sub:'Gloss and easy wash' }, { k:'five', name:'Ceramic 5 yr', sub:'Top layer, longest' } ];
 const STAGE = [ { k:'s0', name:'Stock', sub:'585 hp · 850 Nm', hp:585, nm:850, p:0 }, { k:'s1', name:'Stage 1', sub:'Software only', hp:720, nm:1000, p:1 }, { k:'s2', name:'Stage 2', sub:'Software + downpipes', hp:800, nm:1100, p:2 } ];
@@ -392,8 +404,8 @@ const AIRF = [ { k:'std', name:'As in package', sub:'Clean or replace' }, { k:'p
 // service prices come from R one per cylinder count; null = shown as "price by R one"
 const SERVICE_PRICE = { minor:null, major:null, silver:null, perfOil:null, perfAir:null };
 
-const S = { mode:null, dept:'paint', colour:'obsidian', roof:'body', finish:'gloss', method:'wrap', cal:'red', wheel:'factory', wfin:'silver',
-  trim:'factory', step:'alu', tips:'factory', tipfin:'chrome', leather:'ivory', iview:'pano', angle:'front', star:false, amb:'off', lights:true, pkg:'minor', oil:'oem', air:'std', tint:'factory', ppf:'none', cer:'none', stage:'s0', valve:'stock', cf:[] };
+const S = { mode:null, dept:'paint', colour:'obsidian', roof:'body', finish:'gloss', method:'wrap', cal:'red', wheel:'factory', wfin:'silver', wjob:'new', wsize:'d22',
+  trim:'factory', step:'alu', tips:'factory', tipfin:'chrome', leather:'ivory', iview:'pano', angle:'front', star:false, amb:'off', lights:true, pkg:'minor', oil:'oem', air:'std', tint:'factory', tgrp:'all', ppf:'none', cer:'none', stage:'s0', valve:'stock', cf:[] };
 const find = (list, k) => list.find(x => x.k === k);
 
 /* ---------------- exterior: WebGL recolour on the photograph ----------------
@@ -455,7 +467,7 @@ if (gl){
     float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m);b=max(b-off*(G-O),0.);vec3 pc=col;${EX_OK ? 'pc=mix(col,rf.rgb,texture2D(tRf,uv).r*rf.a);' : ''}vec3 o=b+pc*D*m;
     vec3 k=clamp(dot(o,LW)/.075*cal,0.,1.);o=mix(o,k,cm*step(0.,cal.r));
     // window tint: darken the glass, keep the bay's reflections on it
-    float wn=smoothstep(.08,.45,tm.b)*(1.-a),ws=1.-smoothstep(.6,.9,tm.b);float t2=mix(tn,min(tn,.35),ws);
+    float wn=smoothstep(.08,.45,tm.b)*(1.-a),ws=1.-smoothstep(.6,.9,tm.b);float t2=tn*(1.-ws);
     vec3 Cg=mix(o,L(texture2D(tGl,uv).rgb),glOn);float ol=dot(o,LW);vec3 dk=o*(.12+.88*smoothstep(.04,.4,ol))*.8;
     vec3 gt=t2<.6?mix(Cg,o,t2/.6):mix(o,dk,(t2-.6)/.4);o=mix(o,gt,wn);
     // spotlight: the part that changed stays lit, the rest of the photo dims for a moment
@@ -524,7 +536,7 @@ const RING = ['front','nose','left','side','rear','back'];
 /* ---------- 360° spin: 36 photographed frames around the car; frame 0 is the master shot ---------- */
 const SPIN = { n:36, f:0, meta:null, img:{}, tex:{}, layers:{}, ready:false };
 const SP_LAYERS = () => { const L = ['b','map']; if (find(FINISH, S.finish).v > 0) L.push('m');
-  if (S.wheel !== 'factory') L.push(find(WHEELS, S.wheel).n ? 'w' + find(WHEELS, S.wheel).n : null, find(WHEELS, S.wheel).n ? 'w' + find(WHEELS, S.wheel).n + 'm' : null); else L.push('w0m');
+  const wn = find(WHEELS, S.wheel).n; if (S.wheel !== 'factory' && SP_HAVE['w' + wn]) L.push('w' + wn, 'w' + wn + 'm'); else L.push('w0m');
   if (SP_HAVE.tm) L.push('tm'); if (S.roof !== 'body' && SP_HAVE.rf) L.push('rf');
   const tr = find(TRIM, S.trim).src, st = find(STEP, S.step).src; [tr, st].forEach(k => { if (k && SP_HAVE[k]) L.push(k); });
   const tn = find(TIPS, S.tips).n; if (tn && SP_HAVE['e' + tn]) L.push('e' + tn, 'e' + tn + 'm'); else if (SP_HAVE.e0m) L.push('e0m');
@@ -779,7 +791,7 @@ const deptsFor = m => m === 'both' ? [...DEPTS.service, ...DEPTS.mods] : DEPTS[m
 const swatches = (k, list, f = 'gloss') => `<div class="sw" data-f="${f}" role="group">${list.map(o => `<button type="button" style="--c:${o.hex}" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" aria-label="${o.name}" title="${o.name}"></button>`).join('')}</div>`;
 const opts = (k, list) => `<div class="seg">${list.map(o => `<button class="opt" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${o.on ?? S[k] === o.k}"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
 const cards = (k, list, icon) => `<div class="wgrid">${list.map(o => `<button class="wcard" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}"><img src="g63/${icon}-${o.n}.webp" alt="" loading="lazy"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
-const svcPrice = k => SERVICE_PRICE[k] == null ? 'Price by R one' : AED(SERVICE_PRICE[k]);
+const svcPrice = k => SERVICE_PRICE[k] == null ? 'To confirm' : AED(SERVICE_PRICE[k]);
 const isStock = () => find(COLOURS, S.colour).factory && S.finish === 'gloss';
 const lbl = (t, o) => `<div class="lbl">${t} <em>${o.name}${o.factory ? ' · factory' : ''}</em></div>`;
 
@@ -795,8 +807,10 @@ function renderPane(){
   if (S.dept === 'wheels'){
     const w = find(WHEELS, S.wheel);
     h = `<h3>Wheels</h3><p class="lede">R one Forged, 22 inch, made to order and fitted to your hubs. Shown on this car in the bay.</p>
-      <div class="grp"><div class="lbl">Design <em>${w.name}</em></div>${cards('wheel', WHEELS, 'wheel-icon')}</div>
-      ${w.factory ? '' : `<div class="grp">${lbl('Finish', find(WFIN, S.wfin))}${swatches('wfin', WFIN, 'metal')}</div><p class="note">Set of 4 from ${AED(price(PRICES.forged.base))}. Fitment checked to your hubs and brakes before we machine.</p>`}`;
+      <div class="grp">${lbl('Job', find(WJOB, S.wjob))}${opts('wjob', WJOB)}</div>
+      ${S.wjob === 'refinish' ? `<p class="note">We refinish your factory wheels in the colour you pick: same design, size and fitment. Send us a photo of any kerb damage.</p>` : `<div class="grp"><div class="lbl">Design <em>${w.code ? w.code + ' · ' : ''}${w.name}</em></div>${cards('wheel', WHEELS.filter(o => !o.more), 'wheel-icon')}<details class="more"><summary>More designs</summary>${cards('wheel', WHEELS.filter(o => o.more), 'wheel-icon')}</details></div>
+      ${w.factory ? '' : `<div class="grp">${lbl('Size', find(WSIZE, S.wsize))}${opts('wsize', WSIZE)}<p class="note">Size is a preference: we check fitment to your hubs, brakes and arches first.</p></div>`}${!w.factory && SPIN.meta && !SP_HAVE['w' + w.n] ? '<p class="note">This design shows on the photo angles; the 360 turn is being added.</p>' : ''}`}
+      ${w.factory && S.wjob !== 'refinish' ? '' : `<div class="grp"><div class="lbl">Finish <em>${find(WFIN, S.wfin).code} · ${find(WFIN, S.wfin).name}</em></div>${swatches('wfin', WFIN, 'metal')}</div><p class="note">${S.wjob === 'refinish' ? `Refinish, set of 4, from ${AED(price(PRICES.rim))}. The preview keeps your factory wheels; we show a finish sample at the workshop.` : `Set of 4 from ${AED(price(PRICES.forged.base))}. Fitment checked to your hubs and brakes before we machine.`}</p>`}`;
   }
   if (S.dept === 'trim'){
     h = `<h3>Trim</h3><p class="lede">The front grille, door handles and belt strip as one set, the running boards, and carbon parts.</p>
@@ -824,7 +838,7 @@ function renderPane(){
   }
   if (S.dept === 'protect'){
     h = `<h3>Tint & PPF</h3><p class="lede">Window film and paint protection, shown on this car.</p>
-      <div class="grp">${lbl('Window tint', find(TINT, S.tint))}${opts('tint', TINT)}<p class="note">UAE limit: 50% on the windscreen. Darker film is fitted on the side and rear glass.</p></div>
+      <div class="grp">${lbl('Window tint', find(TINT, S.tint))}${opts('tint', TINT)}${S.tint === 'factory' ? '' : `<div class="lbl" style="margin-top:12px">Glass</div>${opts('tgrp', TGRP)}`}<p class="note">The windscreen stays clear. We confirm the film shade against current UAE rules for your car before fitting.</p></div>
       <div class="grp">${lbl('Paint protection film', find(PPF, S.ppf))}${opts('ppf', PPF)}</div>
       <div class="grp">${lbl('Ceramic coating', find(CER, S.cer))}${opts('cer', CER)}</div>`;
   }
@@ -871,12 +885,14 @@ function choose(k, v){
   const after = () => { renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); };
   if (SPIN.f > 0 && ['trim','step','tips','tipfin','cf','lights'].includes(k)) { const f0 = SPIN.f, dir = f0 > SPIN.n / 2 ? SPIN.n : 0; let j = 0; const back = () => { j++; spinTo(f0 + (dir - f0) * j / 14); if (j < 14) requestAnimationFrame(back); }; back(); }
   const look = () => reveal(() => { S[k] = v; Object.assign(view, target()); });
+  if (k === 'wheel' && v !== 'factory') S.wjob = 'new';
   if (k === 'wheel' || k === 'tips') loadPart(k, v, ALT()).then(() => { reveal(() => { S[k] = v; }); after(); });
   else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); const r = ALT(); Promise.all([loadPart('photo', 'mask', r), o.src ? loadPart('photo', o.src, r) : 0]).then(() => { look(); after(); }); }
   else if (k === 'angle') { const was = S.angle; S.angle = v; needParts().then(() => { S.angle = was; reveal(() => { S.angle = v; document.body.classList.toggle('rear', v !== 'front'); }); carbonOv(); angleUI(); after(); }); }
   else if (k === 'cf') { const on = !S.cf.includes(v), c = find(CARBON, v); S.cf = on ? [...S.cf, v] : S.cf.filter(x => x !== v);
     if (on && (c.rear ? S.angle !== 'rear' : S.angle !== 'front')) { choose('angle', c.rear ? 'rear' : 'front'); }
     carbonOv(); after(); }
+  else if (k === 'wjob') { if (v === 'refinish' && S.wheel !== 'factory') { S.wjob = v; choose('wheel', 'factory'); return; } S[k] = v; after(); }
   else if (k === 'cer' || k === 'stage') { S[k] = v; after(); }
   else if (k === 'valve') { S[k] = v; engineSound(v); after(); }
   else if (k === 'star' || k === 'amb') { S[k] = k === 'star' ? v === 'on' : v; panoLights(); after(); }
@@ -900,16 +916,17 @@ function lines(){
     const c = find(COLOURS, S.colour);
     if (!isStock()) L.push([`${c.name}, ${S.finish} ${S.method}`, price(PRICES[S.method][S.finish] || PRICES[S.method].gloss)]);
     if (S.roof !== 'body') L.push([`Roof in ${find(ROOF, S.roof).name}`, price(PRICES.roof || 1800)]);
-    if (S.wheel !== 'factory') L.push([`R one Forged ${find(WHEELS, S.wheel).name}, ${find(WFIN, S.wfin).name}`, price(PRICES.forged.base)]);
+    if (S.wjob === 'refinish') L.push([`Refinish factory wheels, ${find(WFIN, S.wfin).name}`, price(PRICES.rim)]);
+    else if (S.wheel !== 'factory') { const w = find(WHEELS, S.wheel); L.push([`R one Forged ${w.code} ${w.name}, ${find(WFIN, S.wfin).code} ${find(WFIN, S.wfin).name}, ${find(WSIZE, S.wsize).name} (fitment check)`, price(PRICES.forged.base)]); }
     if (S.trim !== 'factory') L.push([`${find(TRIM, S.trim).name} grille, handles and strip`, price(PRICES.chromeDelete)]);
     if (S.step !== 'alu') L.push([`${find(STEP, S.step).name} running boards`, price(PRICES.chromeDelete)]);
     if (S.tips !== 'factory') L.push([`${find(TIPS, S.tips).name} exhaust tips`, price(S.tips === 'oval' ? PRICES.tips.oval : PRICES.tips.quad)]);
     if (S.tipfin !== 'chrome') L.push([`${find(TIPFIN, S.tipfin).name} tip finish`, price(PRICES.tipFinish[S.tipfin] || PRICES.tipFinish.black)]);
     if (S.cal !== 'red') L.push([`${find(CAL, S.cal).name} calipers`, price(PRICES.caliper)]);
-    if (S.tint !== 'factory') L.push([`${find(TINT, S.tint).name} window tint`, price(900)]);
+    if (S.tint !== 'factory') L.push([`${find(TINT, S.tint).name} tint, ${find(TGRP, S.tgrp).name.toLowerCase()}`, price(PRICES.tint.t70 || 900)]);
     if (S.ppf !== 'none') L.push([`PPF, ${find(PPF, S.ppf).name.toLowerCase()}`, price(PRICES.ppf[S.ppf === 'satin' ? 'matte' : S.ppf])]);
     if (S.cer !== 'none') L.push([find(CER, S.cer).name + ' coating', price(PRICES.ceramic[S.cer])]);
-    if (S.stage !== 's0') L.push([`${find(STAGE, S.stage).name} ECU tune`, price(PRICES.stage[find(STAGE, S.stage).p])]);
+    if (S.stage !== 's0') { const st = find(STAGE, S.stage); L.push([`${st.name} ECU tune (${st.sub.toLowerCase()})`, price(PRICES.stage[st.p])]); if (st.p === 2) L.push(['Downpipe check before Stage 2', null]); }
     if (S.valve !== 'stock') L.push([find(VALVE, S.valve).name + ' exhaust', price(PRICES.exhaust[S.valve])]);
     S.cf.forEach(k => { const c = find(CARBON, k); L.push([`Carbon ${c.name.toLowerCase()}`, price(c.p)]); });
     if (S.star) L.push(['Starlight headliner', price(EXTRA.starlight)]);
@@ -918,14 +935,22 @@ function lines(){
   }
   return { L, svc };
 }
+/* one quote, used by the panel, the WhatsApp message and the saved card */
+function quote(){
+  const { L, svc } = lines(), priced = L.filter(l => l[1] != null), sub = priced.reduce((a, l) => a + l[1], 0), vat = Math.round(sub * VAT);
+  return { L, svc, sub, vat, total: sub + vat, tbc: L.filter(l => l[1] == null).length + svc.filter(s => s[1] === 'To confirm').length };
+}
+const lineAmt = l => l[1] == null ? '<em class="tbc">To confirm</em>' : `<small>from</small> ${AED(l[1])}`;
 function renderFoot(){
-  const { L, svc } = lines(), sub = L.reduce((a, l) => a + l[1], 0);
-  $('#lines').innerHTML = [...svc.map(s => `<div><span>${s[0]}</span><span>${s[1]}</span></div>`), ...L.map(l => `<div><span>${l[0]}</span><span>${AED(l[1])}</span></div>`)].join('') || '<div><span>Pick what you need</span><span></span></div>';
-  $('#totLbl').textContent = S.mode === 'service' ? 'Service' : S.mode === 'both' ? 'Upgrades · service on booking' : 'Estimate incl. VAT';
-  $('#tot').textContent = S.mode === 'service' ? 'On booking' : AED(sub * (1 + VAT));
+  const Q = quote(), { L, svc } = Q;
+  $('#lines').innerHTML = [...svc.map(s => `<div><span>${s[0]}</span><span>${s[1] === 'To confirm' ? '<em class="tbc">To confirm</em>' : s[1]}</span></div>`), ...L.map(l => `<div><span>${l[0]}</span><span>${lineAmt(l)}</span></div>`),
+    ...(L.some(l => l[1] != null) ? [`<div class="vat"><span>Subtotal ${AED(Q.sub)} + VAT 5%</span><span>${AED(Q.vat)}</span></div>`] : [])].join('') || '<div><span>Pick what you need</span><span></span></div>';
+  $('#totLbl').textContent = S.mode === 'service' ? 'Service' : (S.mode === 'both' ? 'Upgrades · service on booking' : 'Estimate incl. VAT') + (Q.tbc ? ` · ${Q.tbc} to confirm` : '');
+  $('#tot').textContent = S.mode === 'service' ? 'On booking' : AED(Q.total);
   $('#send').textContent = S.mode === 'service' ? 'Book service →' : 'Send to R one →';
   const msg = ['Hello R one, I would like to book my Mercedes-AMG G 63.', `Visit: ${{ service:'Service', mods:'Modifications', both:'Service + modifications' }[S.mode]}`,
-    ...svc.map(s => `• ${s[0]}`), ...L.map(l => `• ${l[0]} (est. ${AED(l[1])})`)].join('\n');
+    ...svc.map(s => `• ${s[0]}${s[1] === 'To confirm' ? ' (to confirm)' : ''}`), ...L.map(l => `• ${l[0]} (${l[1] == null ? 'to confirm' : 'from ' + AED(l[1])})`),
+    ...(L.some(l => l[1] != null) ? [`Estimate: ${AED(Q.sub)} + VAT ${AED(Q.vat)} = ${AED(Q.total)}`] : []), ...(Q.tbc ? ['Items marked "to confirm" are priced after R one checks the car.'] : [])].join('\n');
   $('#send').href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
 }
 function setMode(m){
@@ -976,7 +1001,7 @@ else {
   setTimeout(done, 14000);
 }
 /* ---------------- save & share: the build lives in the link; a picture card for WhatsApp ---------------- */
-const KEEP = ['cf','mode','colour','roof','finish','method','cal','wheel','wfin','trim','step','tips','tipfin','leather','star','amb','tint','ppf','cer','stage','valve','pkg','oil','air'];
+const KEEP = ['cf','mode','colour','roof','finish','method','cal','wheel','wfin','wjob','wsize','trim','step','tips','tipfin','leather','star','amb','tint','tgrp','ppf','cer','stage','valve','pkg','oil','air'];
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); };
 function buildLink(){
   const o = {}; KEEP.forEach(k => o[k] = S[k]);
@@ -995,8 +1020,8 @@ $('#cardBtn').onclick = async () => {
   const g = x.createLinearGradient(0, 600, 0, 780); g.addColorStop(0, 'rgba(10,10,11,0)'); g.addColorStop(1, '#0a0a0b'); x.fillStyle = g; x.fillRect(0, 600, W, 180);
   x.fillStyle = '#fff'; x.font = '700 64px Hanken, sans-serif'; x.fillText('G 63', 64, 830);
   x.fillStyle = '#ef5038'; x.font = '700 30px Hanken, sans-serif'; x.fillText($('#ttl').textContent.toUpperCase(), 64, 876);
-  const { L, svc } = lines(); let y = 950; x.font = '400 28px Hanken, sans-serif';
-  [...svc.map(s => [s[0], s[1]]), ...L.map(l => [l[0], AED(l[1])])].slice(0, 8).forEach(([a, b]) => { x.fillStyle = 'rgba(255,255,255,.75)'; x.fillText(a, 64, y); x.fillStyle = '#fff'; x.textAlign = 'right'; x.fillText(b, W - 64, y); x.textAlign = 'left'; y += 46; });
+  const Q = quote(), { L, svc } = Q; let y = 950; x.font = '400 28px Hanken, sans-serif';
+  [...svc.map(s => [s[0], s[1]]), ...L.map(l => [l[0], l[1] == null ? 'To confirm' : 'from ' + AED(l[1])]), ...(L.some(l => l[1] != null) ? [['VAT 5% on ' + AED(Q.sub), AED(Q.vat)]] : [])].slice(0, 8).forEach(([a, b]) => { x.fillStyle = 'rgba(255,255,255,.75)'; x.fillText(a, 64, y); x.fillStyle = '#fff'; x.textAlign = 'right'; x.fillText(b, W - 64, y); x.textAlign = 'left'; y += 46; });
   x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(64, H - 150, W - 128, 2);
   x.fillStyle = '#fff'; x.font = '700 40px Hanken, sans-serif'; x.fillText($('#tot').textContent, 64, H - 80);
   x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '400 24px Hanken, sans-serif'; x.textAlign = 'right'; x.fillText('R one Performance · Dubai', W - 64, H - 84); x.textAlign = 'left';
@@ -1007,6 +1032,7 @@ $('#cardBtn').onclick = async () => {
 function applyLink(){
   let o; try { o = JSON.parse(decodeURIComponent(escape(atob(q.get('b'))))); } catch (e) { return false; }
   KEEP.forEach(k => { if (o[k] !== undefined && k !== 'mode') S[k] = o[k]; });
+  if (!TINT.find(t => t.k === S.tint)) S.tint = { t50:'x55', t35:'x35', t20:'x20', t5:'x20' }[S.tint] || 'factory';
   const wait = () => window.__ready ? go() : setTimeout(wait, 200);
   const go = () => { const ps = []; if (S.wheel !== 'factory') ps.push(loadPart('wheel', S.wheel)); if (S.tips !== 'factory') ps.push(loadPart('tips', S.tips));
     [find(TRIM, S.trim).src, find(STEP, S.step).src].filter(Boolean).forEach(k => ps.push(loadPart('photo', k)));
