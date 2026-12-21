@@ -310,7 +310,7 @@ body.shut .htab span{transform:rotate(180deg)}
   <div class="pane" id="pane"></div>
   <div class="foot">
     <div class="lines" id="lines"></div>
-    <div class="share"><button type="button" id="shareBtn">🔗 Share link</button><button type="button" id="cardBtn">🖼 Save card</button></div>
+    <div class="share"><button type="button" id="shareBtn">🔗 Share link</button><button type="button" id="cardBtn">🖼 Save card</button><button type="button" id="pdfBtn">📄 PDF</button></div>
     <div class="tot">
       <div><small id="totLbl">Estimate</small><b id="tot">AED 0</b></div>
       <a class="cta" id="send" href="#" target="_blank" rel="noopener">Send to R one →</a>
@@ -1130,6 +1130,104 @@ else if (q.get('mode')) setMode(q.get('mode'));
 window.__spin = f => spinTo(f); window.__spinF = () => SPIN.f; window.__S = S; window.__set = (k, v) => choose(k, v); window.__dept = d => { S.dept = d; renderDepts(); renderPane(); };
 window.__lights = on => { S.lights = on; setLights(); };
 window.__P = P;
+/* ---------- build sheet as a PDF: every choice explained, prices where we have them ---------- */
+const loadScript = src => new Promise((ok, no) => { if (window.jspdf) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const toJpeg = (src, w, h, bg = '#0a0a0b') => new Promise(ok => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = w || im.naturalWidth; c.height = h || im.naturalHeight; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .9)); }; im.onerror = () => ok(null); im.src = src; });
+function buildSpec(){
+  const c = find(COLOURS, S.colour), fin = find(FINISH, S.finish), rf = find(ROOF, S.roof), pf = S.ppf === 'colour' && find(PCOL, S.pcol);
+  const w = find(WHEELS, S.wheel), wf = find(WFIN, S.wfin), tr = find(TRIM, S.trim), st = find(STEP, S.step), stg = find(STAGE, S.stage), tp = find(TIPS, S.tips), tf = find(TIPFIN, S.tipfin), vl = find(VALVE, S.valve);
+  const tn = find(TINT, S.tint), pp = find(PPF, S.ppf), ce = find(CER, S.cer), le = find(LEATHER, S.leather), am = find(AMB, S.amb);
+  const cf = S.cf.filter(k => !find(CARBON, k).cabin).map(k => find(CARBON, k));
+  // [label, value, what it means, changed?, swatch]
+  return [
+    ['Paint', [
+      pf ? ['Colour', `${pf.code} ${pf.name} colour PPF`, `${pf.film || 'Coloured paint protection film'} over the whole body. Changes the colour and protects the factory paint; fully removable.`, true, pf.hex]
+         : ['Colour', c.name + (c.factory ? ' (factory)' : ''), c.factory ? 'The colour the car has today.' : `Full colour change in ${c.name}${c.metal ? ', a metallic finish' : ''}.`, !c.factory, c.hex],
+      pf ? null : ['Finish', fin.name, fin.sub + '.', S.finish !== 'gloss'],
+      ['Roof', rf.factory ? 'Same as body' : rf.name, rf.factory ? 'Roof stays the body colour.' : `Contrast roof in ${rf.name}, done in film.`, !rf.factory, rf.factory ? null : rf.hex],
+      (!pf && !c.factory) || S.finish !== 'gloss' ? ['How it is done', find(METHOD, S.method).name, S.method === 'wrap' ? 'Premium cast film, fully removable. The factory paint underneath stays protected.' : 'Panels prepared, painted and clear-coated in the booth.', true] : null ]],
+    ['Wheels and brakes', [
+      S.wjob === 'refinish' ? ['Wheels', 'Refinish factory wheels', 'Your factory AMG wheels refinished: same design, size and fitment.', true]
+        : ['Wheels', w.factory ? 'Factory AMG 22"' : `R one Forged ${w.code} ${w.name}`, w.factory ? 'The wheels on the car today.' : `${w.sub}. Forged to order, 22 inch, fitment checked against your hubs, brakes and arches.`, !w.factory, null, w.n],
+      w.factory && S.wjob !== 'refinish' ? null : ['Wheel finish', `${wf.code} ${wf.name}`, 'Finish applied to the whole wheel face.', true, wf.hex],
+      ['Brake calipers', find(CAL, S.cal).name + (find(CAL, S.cal).factory ? ' (factory)' : ''), find(CAL, S.cal).factory ? 'Factory AMG caliper colour.' : 'High-temperature caliper paint, logo re-applied.', !find(CAL, S.cal).factory, find(CAL, S.cal).hex] ]],
+    ['Exterior trim', [
+      ['Grille, handles and belt strip', tr.name, tr.factory ? 'As supplied by Mercedes-AMG.' : `Front grille, door handles and belt strip finished in ${tr.name} as one set.`, !tr.factory, tr.factory ? null : tr.hex],
+      ['Running boards', st.name, st.factory ? 'As supplied by Mercedes-AMG.' : `Running boards finished in ${st.name}.`, !st.factory, st.factory ? null : st.hex],
+      ...cf.map(p => ['Carbon fibre', `${p.code} ${p.name}`, `Real carbon fibre, ${find(CFIN, S.cfin).name.toLowerCase()}.`, true]) ]],
+    ['Exhaust and power', [
+      ['ECU tune', stg.name, stg.p ? `${stg.sub}. About ${stg.hp} hp and ${stg.nm} Nm (factory ${STAGE[0].hp} hp, ${STAGE[0].nm} Nm). Estimate for a healthy car; confirmed with data logs before and after.${stg.p === 2 ? ' Includes a check of the downpipes fitted.' : ''}` : `Factory ${STAGE[0].hp} hp and ${STAGE[0].nm} Nm.`, !!stg.p],
+      ['Exhaust tips', tp.name, tp.factory ? 'Factory AMG side pipes.' : `${tp.sub}, welded to your side pipes.`, !tp.factory],
+      ['Tip finish', tf.name, tf.factory ? 'Factory polished tips.' : `Tips finished in ${tf.name}.`, !tf.factory, tf.factory ? null : tf.hex],
+      ['Exhaust sound', vl.name, vl.sub + '.', S.valve !== 'stock'] ]],
+    ['Glass and protection', [
+      ['Window tint', tn.name, tn.v ? `${tn.sub} on the side and rear glass. The windscreen stays clear; shade checked against current UAE rules before fitting.` : 'Factory clear glass.', !!tn.v],
+      ['Paint protection film', pp.name, pp.sub + '.', S.ppf !== 'none'],
+      ['Ceramic coating', ce.name, S.cer === 'none' ? 'No coating.' : ce.sub + '.', S.cer !== 'none'] ]],
+    ['Interior', [
+      ['Leather', le.name + (le.factory ? ' (factory)' : ''), le.factory ? 'The leather the car has today.' : 'Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept.', !le.factory, le.hex],
+      ['Starlight headliner', S.star ? 'Starlight' : 'Factory', S.star ? 'Fibre-optic stars in the headliner.' : 'Black factory lining.', !!S.star],
+      ['Ambient lighting', am.name, S.amb === 'off' ? 'Factory ambient lighting.' : `Ambient lighting set to ${am.name.toLowerCase()}.`, S.amb !== 'off', S.amb === 'off' ? null : am.hex] ]]
+  ].map(([t, rows]) => [t, rows.filter(Boolean)]);
+}
+async function makePdf(){
+  toast('Preparing your PDF…');
+  await loadScript('/studio/js/vendor/jspdf.umd.min.js');
+  const { jsPDF } = window.jspdf, d = new jsPDF({ unit:'mm', format:'a4' }), W = 210, H = 297, M = 16;
+  const clean = s => String(s).replace(/→/g, '>').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/≈/g, '~');
+  const red = [220, 58, 38], ink = [16, 16, 18], grey = [110, 110, 112], line = [228, 228, 226];
+  const ref = 'G63-' + Date.now().toString(36).toUpperCase().slice(-6), date = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  const logo = await toJpeg('/brand/logo-red.png', 600, 302, '#0a0a0b');
+  const shot = scene === 'ext' ? canvas.toDataURL('image/jpeg', .9) : null;
+  // cover band: the car as configured
+  d.setFillColor(10, 10, 11); d.rect(0, 0, W, 132, 'F');
+  if (shot) d.addImage(shot, 'JPEG', 0, 14, W, W * canvas.height / canvas.width, '', 'FAST');
+  d.setFillColor(10, 10, 11); d.rect(0, 0, W, 14, 'F');
+  if (logo) d.addImage(logo, 'JPEG', M, 3.5, 16, 8);
+  d.setTextColor(255, 255, 255); d.setFont('helvetica', 'normal'); d.setFontSize(8); d.text(clean(`Build ${ref}  ·  ${date}`), W - M, 9, { align:'right' });
+  let y = 132 + 12;
+  d.setTextColor(...ink); d.setFont('helvetica', 'bold'); d.setFontSize(24); d.text('Mercedes-AMG G 63', M, y);
+  d.setTextColor(...red); d.setFontSize(13); d.text(clean($('#ttl').textContent.toUpperCase()), M, y + 7);
+  d.setTextColor(...grey); d.setFont('helvetica', 'normal'); d.setFontSize(9); d.text('Your build at R one Performance, Dubai. Every change is listed below with what it means.', M, y + 13);
+  y += 22;
+  const ensure = h => { if (y + h > H - 18) { d.addPage(); y = 18; } };
+  const spec = buildSpec(), wheelIcon = S.wheel !== 'factory' && S.wjob !== 'refinish' ? await toJpeg(`g63/wheel-icon-${find(WHEELS, S.wheel).n}.webp`, 240, 240) : null;
+  for (const [title, rows] of spec) {
+    ensure(18); d.setDrawColor(...line); d.setLineWidth(.3); d.line(M, y, W - M, y); y += 6;
+    d.setTextColor(...red); d.setFont('helvetica', 'bold'); d.setFontSize(8); d.text(title.toUpperCase(), M, y, { charSpace:.6 }); y += 5;
+    for (const [lab, val, note, ch, hex, wn] of rows) {
+      const nw = W - M * 2 - 50 - (wn && wheelIcon ? 24 : 0), nl = d.setFontSize(8.5).splitTextToSize(clean(note), nw), h = Math.max(wn && wheelIcon ? 18 : 9, 5 + nl.length * 3.8);
+      ensure(h);
+      d.setFont('helvetica', 'normal'); d.setFontSize(9); d.setTextColor(...grey); d.text(clean(lab), M, y + 3.5);
+      let vx = M + 50;
+      if (hex) { const [r, g, b] = hex.match(/\w\w/g).map(v => parseInt(v, 16)); d.setFillColor(r, g, b); d.setDrawColor(200, 200, 200); d.roundedRect(vx, y + .6, 4, 4, .8, .8, 'FD'); vx += 6; }
+      if (ch) { d.setFillColor(...red); d.circle(M + 47, y + 2.6, .9, 'F'); }
+      d.setFont('helvetica', 'bold'); d.setFontSize(10); d.setTextColor(...(ch ? ink : grey)); d.text(clean(val), vx, y + 3.8);
+      d.setFont('helvetica', 'normal'); d.setFontSize(8.5); d.setTextColor(...grey); d.text(nl, M + 50, y + 8.2);
+      if (wn && wheelIcon) d.addImage(wheelIcon, 'JPEG', W - M - 18, y - 1, 18, 18);
+      y += h + 2;
+    }
+    y += 2;
+  }
+  // estimate
+  const Q = quote(), { L } = Q;
+  ensure(30 + L.length * 6); d.setDrawColor(...line); d.line(M, y, W - M, y); y += 6;
+  d.setTextColor(...red); d.setFont('helvetica', 'bold'); d.setFontSize(8); d.text('ESTIMATE', M, y, { charSpace:.6 }); y += 6;
+  if (!L.length) { d.setFont('helvetica', 'normal'); d.setFontSize(9); d.setTextColor(...grey); d.text('No changes picked yet.', M, y); y += 6; }
+  L.forEach(l => { const t = d.setFont('helvetica', 'normal').setFontSize(9).splitTextToSize(clean(l[0]), W - M * 2 - 40); ensure(t.length * 4.2 + 2); d.setTextColor(...ink); d.text(t, M, y);
+    d.setTextColor(...(l[1] == null ? grey : ink)); d.text(l[1] == null ? 'Price on request' : 'from ' + AED(l[1]), W - M, y, { align:'right' }); y += t.length * 4.2 + 1.8; });
+  if (L.some(l => l[1] != null)) { y += 2; d.setTextColor(...grey); d.text(`Subtotal ${AED(Q.sub)} + VAT 5% ${AED(Q.vat)}`, M, y); d.setFont('helvetica', 'bold'); d.setFontSize(14); d.setTextColor(...ink); d.text(AED(Q.total), W - M, y + 1, { align:'right' }); y += 8; }
+  d.setFont('helvetica', 'normal'); d.setFontSize(8); d.setTextColor(...grey);
+  const fine = d.splitTextToSize('Prices are estimates from R one and are confirmed after a technical check of your car. Items without a price are quoted on inspection. Colours are shown on a photograph of a G 63 and matched to the film or paint we use; the exact code is confirmed at the workshop.', W - M * 2);
+  ensure(fine.length * 3.6 + 16); y += 2; d.text(fine, M, y); y += fine.length * 3.6 + 4;
+  d.setTextColor(...ink); d.text('Open this build again: ', M, y); d.setTextColor(...red); d.textWithLink('studio link', M + d.getTextWidth('Open this build again: '), y, { url:buildLink() });
+  d.setTextColor(...ink); d.text(`WhatsApp R one: +${WA}`, W - M, y, { align:'right' }); d.link(W - M - 50, y - 3, 50, 4, { url:`https://wa.me/${WA}` });
+  const n = d.getNumberOfPages(); for (let i = 1; i <= n; i++) { d.setPage(i); d.setFontSize(7); d.setTextColor(...grey); d.text(`R one Performance · Dubai  ·  ${ref}  ·  ${i}/${n}`, W / 2, H - 8, { align:'center' }); }
+  const blob = d.output('blob'), file = new File([blob], `R-one-G63-build-${ref}.pdf`, { type:'application/pdf' });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files:[file] })) { try { await navigator.share({ files:[file], title:'My G 63 build at R one' }); return; } catch (e) {} }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast('PDF saved');
+}
+$('#pdfBtn').onclick = () => makePdf().catch(e => { console.error(e); toast('Could not make the PDF, please try again'); });
 /* ---------- menu directions under review: ?skin=showroom (A) and ?skin=garage (B) ---------- */
 { const sk = new URLSearchParams(location.search).get('skin'), A = sk === 'showroom', B = sk === 'garage';
   if (A || B) {
