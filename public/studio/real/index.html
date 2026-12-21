@@ -553,7 +553,7 @@ const SP_LAYERS = () => { const L = ['b','map']; if (find(FINISH, S.finish).v > 
   const tr = find(TRIM, S.trim).src, st = find(STEP, S.step).src; [tr, st].forEach(k => { if (k && SP_HAVE[k]) L.push(k); });
   const tn = find(TIPS, S.tips).n; if (tn && SP_HAVE['e' + tn]) L.push('e' + tn, 'e' + tn + 'm'); else if (SP_HAVE.e0m) L.push('e0m');
   return [...new Set(L.filter(Boolean))]; };
-const SP_HAVE = { blackpack:true, rf:true, tm:true, w5:true, w5m:true, w1:true, w1m:true, w2:true, w2m:true, w4:true, w4m:true, w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
+const SP_HAVE = { blackpack:true, rf:true, tm:true, w5:true, w5m:true, w7:true, w7m:true, w1:true, w1m:true, w2:true, w2m:true, w4:true, w4m:true, w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
 function spImg(layer, i){
   const key = layer + i; if (SPIN.img[key]) return SPIN.img[key];
   const ext = /^(map|w\dm|w0m|tm|rf|e\dm|e0m)$/.test(layer) ? 'webp' : 'jpg';
@@ -904,6 +904,7 @@ function choose(k, v){
   if (SPIN.f > 0 && !inSpin && !(k === 'cf' && find(CARBON, v).cabin) && ['trim','step','tips','tipfin','cf','lights'].includes(k)) { const f0 = SPIN.f, dir = f0 > SPIN.n / 2 ? SPIN.n : 0; let j = 0; const back = () => { j++; spinTo(f0 + (dir - f0) * j / 14); if (j < 14) requestAnimationFrame(back); }; back(); }
   const look = () => reveal(() => { S[k] = v; Object.assign(view, target()); });
   if (k === 'wheel' && v !== 'factory') S.wjob = 'new';
+  if (k === 'wheel' && SPIN.f > 0 && v !== 'factory' && !SP_HAVE['w' + find(WHEELS, v).n]) { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); $('#alab').textContent = ANG.front.name; }
   if (k === 'wheel' || k === 'tips') loadPart(k, v, ALT()).then(() => { reveal(() => { S[k] = v; }); after(); });
   else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); const r = ALT(); Promise.all([loadPart('photo', 'mask', r), o.src ? loadPart('photo', o.src, r) : 0]).then(() => { look(); after(); }); }
   else if (k === 'angle') { const was = S.angle; S.angle = v; needParts().then(() => { S.angle = was; reveal(() => { S.angle = v; document.body.classList.toggle('rear', v !== 'front'); }); carbonOv(); angleUI(); after(); }); }
@@ -981,9 +982,10 @@ function setMode(m){
 }
 /* turning the car: arrows, the dots, a horizontal drag on the photo, or the arrow keys */
 function angleUI(){ $('#alab').textContent = SPIN.f ? Math.round(SPIN.f * 10) + '°' : ANG[S.angle].name; $('#adots').innerHTML = ''; }
+const spinOK = () => !!SPIN.meta && (S.wheel === 'factory' || !!SP_HAVE['w' + find(WHEELS, S.wheel).n]);
 function turn(d){
-  if (SPIN.meta) { const t0 = SPIN.f, t1 = t0 + d * 3; let k = 0; const step = () => { k++; spinTo(t0 + (t1 - t0) * k / 6); if (k < 6) requestAnimationFrame(step); }; step(); return; }
-  const k = RING[(RING.indexOf(S.angle) + d + RING.length) % RING.length];
+  if (spinOK()) { const t0 = SPIN.f, t1 = t0 + d * 3; let k = 0; const step = () => { k++; spinTo(t0 + (t1 - t0) * k / 6); if (k < 6) requestAnimationFrame(step); }; step(); return; }
+  const k = RING[((RING.indexOf(S.angle) < 0 ? 0 : RING.indexOf(S.angle)) + d + RING.length) % RING.length];
   if (k !== 'front' && S.dept === 'lights') { S.dept = 'paint'; renderDepts(); renderPane(); }
   document.body.classList.remove('cmp'); zoomOn = false; choose('angle', k);
 }
@@ -1000,7 +1002,7 @@ function spinTo(f){
   carbonOv(); X.draw(); $('#alab').textContent = f ? Math.round(f * 360 / SPIN.n) + '°' : ANG.front.name;
 }
 { let x0 = null, f0 = 0, v = 0, lx = 0, lt = 0, raf = 0; const fr = $('#frame'), PX = 14;
-  fr.addEventListener('pointerdown', e => { if (scene !== 'ext' || document.body.classList.contains('zoom') || document.body.classList.contains('cmp') || !SPIN.meta) return; cancelAnimationFrame(raf); x0 = e.clientX; f0 = SPIN.f; lx = x0; lt = performance.now(); v = 0; document.body.classList.add('turning'); });
+  fr.addEventListener('pointerdown', e => { if (scene !== 'ext' || document.body.classList.contains('zoom') || document.body.classList.contains('cmp') || !spinOK()) return; cancelAnimationFrame(raf); x0 = e.clientX; f0 = SPIN.f; lx = x0; lt = performance.now(); v = 0; document.body.classList.add('turning'); });
   addEventListener('pointermove', e => { if (x0 === null) return; const now = performance.now(); v = (e.clientX - lx) / Math.max(8, now - lt); lx = e.clientX; lt = now; spinTo(f0 - (e.clientX - x0) / PX); });
   addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning');
     let pos = SPIN.f, vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinTo(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
