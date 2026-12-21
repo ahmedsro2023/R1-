@@ -181,6 +181,10 @@ body.turning canvas#c{cursor:grabbing}
 .cta{height:44px;padding:0 18px;border:0;border-radius:999px;display:flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;background:linear-gradient(180deg,#ef5038,#c92e1b);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 24px -10px rgba(220,58,38,.8)}
 .hint{position:fixed;z-index:10;left:clamp(16px,3vw,40px);bottom:max(22px,env(safe-area-inset-bottom));max-width:280px;font-size:12px;line-height:1.5;color:var(--dim);opacity:0;transition:opacity .8s .3s}
 .app .hint{opacity:1}
+.taphint{position:fixed;z-index:12;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 110px);transform:translate(-50%,-6px);margin:0;padding:9px 16px;border-radius:999px;font-size:12.5px;color:#fff;background:rgba(20,20,22,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;white-space:nowrap}
+.taphint.on{opacity:1;transform:translate(-50%,0)}
+body:not(.app) .taphint,body.inside .taphint{display:none}
+@media (max-width:820px){.taphint{top:auto;bottom:calc(59svh + 10px);font-size:12px;padding:8px 14px}}
 
 @media (max-width:820px){
   :root{--panel:0px}
@@ -306,6 +310,7 @@ body.shut .htab span{transform:rotate(180deg)}
 </aside>
 <button class="htab" id="htab" type="button" aria-label="Hide or show the menu" title="Hide / show the menu"><span>›</span></button>
 <div class="toast" id="toast"></div>
+<p class="taphint" id="taphint">Tap any part of the car to change it</p>
 <p class="hint">Photographic preview of this G 63. Colours are matched to the film or paint we use; the exact code is confirmed at the workshop.</p>
 <button class="skip glass-btn" id="skip" type="button">Skip intro</button>
 <div class="angles" role="group" aria-label="Turn the car"><button type="button" class="arr" data-d="-1" aria-label="Turn left">‹</button><span class="alab" id="alab">Front ¾</span><span class="adots" id="adots"></span><button type="button" class="arr" data-d="1" aria-label="Turn right">›</button><button type="button" class="topv" data-a="top" aria-pressed="false">Roof</button></div>
@@ -477,7 +482,7 @@ const EX_OK = gl && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= UNITS.length;
 if (gl){
   const FS = `precision highp float;varying vec2 uv;
   uniform sampler2D tG,tM,tO,tMap,tW,tWM,tCr,tTM,tSt,tGl${EX_OK ? ',tE,tEM,tRf' : ''};uniform vec4 rf;uniform float glOn;uniform float trOn,stOn;
-  uniform vec3 col,cal;uniform vec4 wt,tr,st,ex,hs;uniform float fin,off,dmax,tn,hl;
+  uniform vec3 col,cal;uniform vec4 wt,tr,st,ex,hs;uniform vec2 hs2;uniform float fin,off,dmax,tn,hl,pick;
   const vec3 LW=vec3(.2126,.7152,.0722);
   vec3 L(vec3 c){return pow(c,vec3(2.2));}
   vec3 tint(vec3 W,vec4 t){return mix(W*t.rgb,W,smoothstep(.3,.95,dot(W,LW))*t.a);}
@@ -504,10 +509,11 @@ if (gl){
     vec3 Cg=mix(o,L(texture2D(tGl,uv).rgb),glOn);float ol=dot(o,LW);vec3 dk=o*(.12+.88*smoothstep(.04,.4,ol))*.8;
     vec3 gt=t2<.6?mix(Cg,o,t2/.6):mix(o,dk,(t2-.6)/.4);o=mix(o,gt,wn);
     // spotlight: the part that changed stays lit, the rest of the photo dims for a moment
-    float emr=${EX_OK ? 'em.r' : '0.'};float mk=clamp(dot(hs,vec4(a*(1.-cm*hs.y),cm,tm.r+tm.g,emr)),0.,1.);o*=mix(1.,.28,hl*(1.-mk));
+    float emr=${EX_OK ? 'em.r' : '0.'};float mk=clamp(dot(hs,vec4(a*(1.-cm*hs.y),cm,tm.r+tm.g,emr))+hs2.x*m*(1.-a)*(1.-wn)+hs2.y*wn,0.,1.);
+    if(pick>.5){float id=cm>.5?1.:a>.5?2.:emr>.5?3.:(tm.r+tm.g)>.5?4.:wn>.5?5.:m>.4?6.:0.;gl_FragColor=vec4(id/255.,0.,0.,1.);return;}o*=mix(1.,.28,hl*(1.-mk));
     gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);}`;
   const pr = program(gl, FS), U = X.U, T = X.T;
-  [...UNITS, 'rf', 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn','hs','hl','glOn'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  [...UNITS, 'rf', 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn','hs','hs2','hl','pick','glOn'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
   UNITS.forEach((n, i) => U[n] && gl.uniform1i(U[n], i));
   T.blank = makeTex(gl, null);
   const files = [`g63/black-on${SFX}.webp`, `g63/matte-on${SFX}.webp`, `g63/lights-off${SFX}.webp`, `g63/maps${SFX}.png`, `g63/wheel0-mask${SFX}.png`, `g63/exhaust0-mask${SFX}.png`];
@@ -525,7 +531,7 @@ if (gl){
         if (!spBind(gl, bind, T)) return;
         gl.uniform1f(U.trOn, SPIN.on.tr ? 1 : 0); gl.uniform1f(U.stOn, SPIN.on.st ? 1 : 0); gl.uniform1f(U.glOn, 0);
         const v = view; gl.uniform4fv(U.rf, v.rf); gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
-        gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, 0); gl.uniform4fv(U.hs, [0,0,0,0]); { const tv = find(TINT, S.tint).v; gl.uniform1f(U.tn, tv ? .6 + .4 * tv : 0); } gl.uniform1f(U.off, 0); gl.uniform1f(U.dmax, SPIN.meta.dmax);
+        gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform2fv(U.hs2, HS2[S.dept] || [0,0]); { const tv = find(TINT, S.tint).v; gl.uniform1f(U.tn, tv ? .6 + .4 * tv : 0); } gl.uniform1f(U.off, 0); gl.uniform1f(U.dmax, SPIN.meta.dmax);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return; }
       const A = ALT() && ANG[S.angle].t, rear = !!A, ak = S.angle;
       if (A){ bind('tG', A.g); bind('tM', A.m); bind('tO', A.g); bind('tMap', A.map);
@@ -545,8 +551,12 @@ if (gl){
         bind('tGl', T.gl || T.g); gl.uniform1f(U.glOn, T.gl ? 1 : 0); bind('tRf', T.rf || T.blank);
       }
       const v = view; gl.uniform4fv(U.rf, v.rf); gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
-      gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform1f(U.tn, find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? (ak === 'rear' ? X.meta.rdmax : X.meta[ak + 'dmax']) : X.meta.dmax);
+      gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform2fv(U.hs2, HS2[S.dept] || [0,0]); gl.uniform1f(U.tn, find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? (ak === 'rear' ? X.meta.rdmax : X.meta[ak + 'dmax']) : X.meta.dmax);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); drawLoupe(); };
+    // which part of the car is under a point: one off-screen pass that writes a part id instead of the photo
+    X.pick = (nx, ny) => { gl.uniform1f(U.pick, 1); X.draw(); const px = new Uint8Array(4);
+      gl.readPixels(Math.round(nx * (canvas.width - 1)), Math.round((1 - ny) * (canvas.height - 1)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.uniform1f(U.pick, 0); X.draw(); return px[0]; };
     X.draw(); canvas.style.opacity = 1; window.__ready = true;
     loadPart('photo', 'mask').then(() => X.draw());
     load(`g63/glass${SFX}.webp`).then(i => { T.gl = makeTex(gl, i); X.draw(); });
@@ -685,9 +695,9 @@ function carbonOv(){
 const SPOT = { exhaust:[1440, 752, 150], trim:[1300, 560, 330], calipers:[1150, 790, 210], wheels:[1135, 805, 330] };
 const NAMES = { exhaust:'exhaust', trim:'trim', calipers:'calipers', wheels:'wheel' };
 let zoomOn = false;
-const HL = { v:0, t:0 }, HS = { wheels:[1,0,0,0], calipers:[0,1,0,0], trim:[0,0,1,0], exhaust:[0,0,0,1] };
+const HL = { v:0, t:0 }, HS = { wheels:[1,0,0,0], calipers:[0,1,0,0], trim:[0,0,1,0], exhaust:[0,0,0,1] }, HS2 = { paint:[1,0], protect:[0,1] };
 function pulse(){
-  if (!HS[S.dept] || REDUCE) return; const t0 = performance.now(); HL.t = t0;
+  if (!(HS[S.dept] || HS2[S.dept]) || REDUCE) return; const t0 = performance.now(); HL.t = t0;
   const f = t => { if (HL.t !== t0) return; const e = (t - t0) / 1000;
     HL.v = e < .35 ? e / .35 : e < 1.7 ? 1 : Math.max(0, 1 - (e - 1.7) / .8); X.draw(); if (e < 2.5) requestAnimationFrame(f); else { HL.v = 0; X.draw(); } };
   requestAnimationFrame(f);
@@ -1029,6 +1039,21 @@ function spinTo(f){
   addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning');
     let pos = SPIN.f, vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinTo(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
 angleUI();
+/* tap the car: open the section for the part under the finger, and light that part for a moment */
+{ const PART = [null, 'calipers', 'wheels', 'exhaust', 'trim', 'protect', 'paint'], fr = $('#frame'); let d0 = null;
+  fr.addEventListener('pointerdown', e => { d0 = [e.clientX, e.clientY, performance.now()]; });
+  fr.addEventListener('click', e => {
+    const b = document.body.classList; if (!d0 || !X.pick || scene !== 'ext' || S.mode === 'service' || b.contains('zoom') || b.contains('cmp') || S.angle === 'top') return;
+    if (Math.hypot(e.clientX - d0[0], e.clientY - d0[1]) > 8 || performance.now() - d0[2] > 600) return;
+    if (e.target.closest('button, a, .angles, .cmpbar')) return;
+    const r = canvas.getBoundingClientRect(), k = Math.max(r.width / canvas.width, r.height / canvas.height);
+    const nx = (e.clientX - r.left - (r.width - canvas.width * k) / 2) / (canvas.width * k), ny = (e.clientY - r.top - (r.height - canvas.height * k) / 2) / (canvas.height * k);
+    if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
+    const d = PART[X.pick(nx, ny)]; if (!d) return;
+    if (S.mode === 'service') setMode('mods');
+    b.remove('shut'); S.dept = d; renderDepts(); renderPane(); pulse(); try { localStorage.setItem('r1tap', '1'); } catch (_) {}
+    $('#taphint')?.classList.remove('on'); }); }
+setTimeout(() => { let seen = false; try { seen = localStorage.getItem('r1tap'); } catch (_) {} const h = $('#taphint'); if (!seen && h && S.mode !== 'service') { h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 6000); } }, 2500);
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
 /* ---------------- intro: the car drives into the dark bay ---------------- */
