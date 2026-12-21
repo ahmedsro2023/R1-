@@ -150,6 +150,14 @@ body.cmp .cmpbtn{background:var(--paper);color:var(--ink)}
 .sw[data-f="matte"] button::after{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.16))}
 .sw[data-f="metal"] button::after{background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,rgba(0,0,0,.05) 1px 3px),linear-gradient(140deg,rgba(255,255,255,.45),rgba(255,255,255,0) 50%,rgba(0,0,0,.32))}
 .sw[data-f="leather"] button::after{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.22),transparent 55%),repeating-radial-gradient(circle at 40% 40%,rgba(0,0,0,.05) 0 1px,transparent 1px 3px)}
+/* real paint chips: colour x panel shading, studio reflections screened on top */
+.sw:is([data-f="gloss"],[data-f="satin"],[data-f="matte"]) button{width:44px;height:44px;border-radius:12px;background:url(g63/chip-d.png) center/cover,var(--c);background-blend-mode:multiply}
+.sw:is([data-f="gloss"],[data-f="satin"],[data-f="matte"]){grid-template-columns:repeat(auto-fill,44px);gap:10px}
+.sw:is([data-f="gloss"],[data-f="satin"],[data-f="matte"]) button.mt{background-image:url(g63/chip-dm.png)}
+.sw[data-f="gloss"] button::after{background:url(g63/chip-rg.png) center/cover;mix-blend-mode:screen}
+.sw[data-f="satin"] button::after,.sw button.fs::after{background:url(g63/chip-rs.png) center/cover;mix-blend-mode:screen}
+.sw[data-f="matte"] button::after,.sw button.fm::after{background:url(g63/chip-rm.png) center/cover;mix-blend-mode:screen}
+.sw:is([data-f="gloss"],[data-f="satin"],[data-f="matte"]) button::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.4);z-index:1}
 .sw button:hover{transform:translateY(-2px)}
 .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #15161a,0 0 0 4px var(--paper)}
 .angles{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px));display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(20,20,22,.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
@@ -216,6 +224,11 @@ body.shut .htab span{transform:rotate(180deg)}
   body.shut .htab span{transform:rotate(-90deg)}
   body.app.shut .panel{transform:translateY(calc(100% + 30px))}
   body.app.shut .htab{bottom:0}
+}
+@media (max-width:560px){
+  .seg.many{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
+  .depts{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+  .depts.end{-webkit-mask-image:none;mask-image:none}
 }
 @media (max-width:820px){ .lines{max-height:44px;margin-bottom:6px} .share{margin-bottom:8px} .share button{height:30px} .zbtn{left:16px;bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 172px);font-size:12px;padding:8px 12px} }
 /* performance chart, rev button, share row */
@@ -313,14 +326,14 @@ const price = v => Math.round(v * MULT / 50) * 50;
 const COLOURS = [
   { k:'obsidian', name:'Obsidian Black', hex:'#0d0d0e', factory:true },
   { k:'polar',    name:'Polar White',    hex:'#f1f1ef' },
-  { k:'silver',   name:'Iridium Silver', hex:'#b6b8ba' },
+  { k:'silver', metal:1,   name:'Iridium Silver', hex:'#b6b8ba' },
   { k:'nardo',    name:'Nardo Grey',     hex:'#7f8180' },
-  { k:'gunmetal', name:'Gunmetal',       hex:'#4a4d50' },
-  { k:'sand',     name:'Desert Sand',    hex:'#c6b593' },
+  { k:'gunmetal', metal:1, name:'Gunmetal',       hex:'#4a4d50' },
+  { k:'sand', metal:1,     name:'Desert Sand',    hex:'#c6b593' },
   { k:'olive',    name:'Olive Green',    hex:'#4b5340' },
-  { k:'navy',     name:'Midnight Blue',  hex:'#1b2a4e' },
-  { k:'carmine',  name:'Carmine Red',    hex:'#8e0f16' },
-  { k:'bronze',   name:'Bronze',         hex:'#86684a' },
+  { k:'navy', metal:1,     name:'Midnight Blue',  hex:'#1b2a4e' },
+  { k:'carmine', metal:1,  name:'Carmine Red',    hex:'#8e0f16' },
+  { k:'bronze', metal:1,   name:'Bronze',         hex:'#86684a' },
 ];
 const ROOF = [ { k:'body', name:'Same as body', hex:'#555', factory:true }, { k:'black', name:'Gloss Black', hex:'#0d0d0e' }, { k:'white', name:'Polar White', hex:'#f1f1ef' }, { k:'silver', name:'Iridium Silver', hex:'#b6b8ba' }, { k:'carmine', name:'Carmine Red', hex:'#8e0f16' } ];
 const FINISH = [ { k:'gloss', name:'Gloss', sub:'Mirror clear coat', v:0 }, { k:'satin', name:'Satin', sub:'Soft sheen', v:.5 }, { k:'matte', name:'Matte', sub:'Flat, no shine', v:1 } ];
@@ -810,8 +823,8 @@ const target_leather = () => { const l = find(LEATHER, S.leather); return l.fact
 /* ---------------- panel ---------------- */
 const DEPTS = { mods:[['paint','Paint'],['wheels','Wheels'],['trim','Trim'],['exhaust','Exhaust'],['calipers','Calipers'],['interior','Interior'],['protect','Tint & PPF'],['perf','Performance'],['lights','Lights']], service:[['service','Service']] };
 const deptsFor = m => m === 'both' ? [...DEPTS.service, ...DEPTS.mods] : DEPTS[m];
-const swatches = (k, list, f = 'gloss') => `<div class="sw" data-f="${f}" role="group">${list.map(o => `<button type="button" style="--c:${o.hex}" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" aria-label="${o.name}" title="${o.name}"></button>`).join('')}</div>`;
-const opts = (k, list) => `<div class="seg">${list.map(o => `<button class="opt" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${o.on ?? S[k] === o.k}"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
+const swatches = (k, list, f = 'gloss') => `<div class="sw" data-f="${f}" role="group">${list.map(o => `<button type="button" class="${o.metal ? 'mt' : ''}${o.fin === 1 ? ' fm' : o.fin === .5 ? ' fs' : ''}" style="--c:${o.hex}" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" aria-label="${o.name}" title="${o.name}"></button>`).join('')}</div>`;
+const opts = (k, list) => `<div class="seg${list.length > 4 ? ' many' : ''}">${list.map(o => `<button class="opt" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${o.on ?? S[k] === o.k}"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
 const cards = (k, list, icon) => `<div class="wgrid">${list.map(o => `<button class="wcard" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}"><img src="g63/${icon}-${o.n}.webp" alt="" loading="lazy"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
 const svcPrice = k => SERVICE_PRICE[k] == null ? 'To confirm' : AED(SERVICE_PRICE[k]);
 const isStock = () => find(COLOURS, S.colour).factory && S.finish === 'gloss';
@@ -855,7 +868,7 @@ function renderPane(){
       <div class="grp"><div class="lbl">View</div>${opts('iview', IVIEW)}</div>
       <div class="grp"><div class="lbl">Leather <em>${l.name}${l.factory ? ' · as shown' : ''}</em></div>${swatches('leather', LEATHER, 'leather')}</div>
       ${S.iview === 'pano' ? `<div class="grp"><div class="lbl">Starlight headliner</div>${opts('star', [{ k:'off', name:'Factory', sub:'Black lining' }, { k:'on', name:'Starlight', sub:'Fibre-optic stars' }]).replace(/data-v="(on|off)" aria-pressed="[a-z]+"/g, (m, v) => `data-v="${v}" aria-pressed="${(v === 'on') === S.star}"`)}</div>
-      <div class="grp">${lbl('Ambient lighting', find(AMB, S.amb))}${swatches('amb', AMB, 'matte')}</div>` : '<p class="note">Starlight and ambient lighting are shown in the 360° view.</p>'}
+      <div class="grp">${lbl('Ambient lighting', find(AMB, S.amb))}${swatches('amb', AMB, 'light')}</div>` : '<p class="note">Starlight and ambient lighting are shown in the 360° view.</p>'}
       <div class="grp"><div class="lbl">Cabin carbon</div>${opts('cf', CARBON.filter(c => c.cabin).map(c => ({ ...c, on:S.cf.includes(c.k) })))}</div>
       <p class="note">Leather samples are at the workshop to see and feel before we start.</p>`;
   }
@@ -929,6 +942,7 @@ function choose(k, v){
 function renderDepts(){
   const list = deptsFor(S.mode); if (!list.find(d => d[0] === S.dept)) S.dept = list[0][0];
   $('#depts').innerHTML = list.map(([k, n]) => `<button type="button" data-d="${k}" aria-pressed="${S.dept === k}">${n}</button>`).join('');
+  { const d = $('#depts'), on = d.querySelector('[aria-pressed="true"]'); const fix = () => d.classList.toggle('end', d.scrollLeft + d.clientWidth >= d.scrollWidth - 4); d.onscroll = fix; if (on && d.scrollWidth > d.clientWidth) { const x = d.scrollLeft + on.getBoundingClientRect().left - d.getBoundingClientRect().left - (d.clientWidth - on.offsetWidth) / 2; d.scrollTo({ left: Math.max(0, x), behavior: 'smooth' }); } setTimeout(fix, 400); fix(); }
   $('#depts').querySelectorAll('button').forEach(b => b.onclick = () => { if (S.dept === b.dataset.d) { document.body.classList.toggle('shut'); return; } document.body.classList.remove('shut'); S.dept = b.dataset.d; renderDepts(); renderPane(); });
   document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
 }
