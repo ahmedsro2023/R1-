@@ -135,3 +135,8 @@ Reference still for car consistency: `public/media/v3/ref-car.jpg` (Higgsfield m
 - Built with /home/claude/ang/build.py (+refine.py: per-part local ECC so composites have no seams). Base jobs: nose b43e05e2…, side cc6461e2…, back 162d4833…, left 75a36ffe…; 43 variant jobs listed in /home/claude/ang/jobs.txt.
 - Turn: ‹ › arrows with dots, drag left/right on the photo, or arrow keys. Lights dept stays on the master angle. Carbon overlays only on master (mirror/lip) and rear ¾ (spare). Back view: wheels/trims barely visible, so they stay factory there.
 - Window tint everywhere uses real clear-glass photos (factory = clear, 5% = limo).
+
+## Done 2026-12-21 — real 360° spin
+- Turntable film (Seedance, free) job 3f9c52ba…; frame 0 = master photo. 36 frames in g63/spin/: b_ (base), map_ (R gloss D, G paint mask, B matte D), m_ (matte), w1-4_ + w1-4m_ (wheels + masks), w0m_ (factory calipers), tm_ (B windows). Built by /home/claude/turn/spin.py from video_edit twins: white 8101eadb…, matte 8e27ac3d…, w1 145c879d…, w2 42a03294…, w3 64eec6ef…, w4 260aa4cd….
+- Drag on the car to spin (glides on release), ‹ › arrows step 30°. Paint/matte/wheels/calipers/tint follow; trims, exhaust tips, carbon and lights show on the front (choosing them turns the car back).
+- Tried: clear-glass film (barely changed — unused), nickel trim film (repainted the whole car silver — discarded). Night-black trim film job 736e26b1… was still queued.

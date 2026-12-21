@@ -123,7 +123,7 @@ body.inside .frame{left:50%}
 .frame .sign{position:absolute;inset:auto;left:59.896%;top:0%;width:40.104%;height:66.667%;object-fit:fill;pointer-events:none}
 body.rear .frame .sign,body.spun .frame .sign,body.spun .frame .cf{display:none}
 body.spun .zbtn{display:none!important}
-body.spun .frame{transform:translate(-50%,-50%) scale(.84);-webkit-mask-image:radial-gradient(62% 66% at 50% 52%,#000 70%,transparent);mask-image:radial-gradient(62% 66% at 50% 52%,#000 70%,transparent)}
+body.spun .frame{transform:translate(-50%,-50%) scale(calc(1 - .16*var(--sp,1)));-webkit-mask-image:radial-gradient(62% 66% at 50% 52%,#000 70%,rgba(0,0,0,calc(1 - 3*var(--sp,1))));mask-image:radial-gradient(62% 66% at 50% 52%,#000 70%,rgba(0,0,0,calc(1 - 3*var(--sp,1))))}
 .frame .cf{position:absolute;pointer-events:none;opacity:0;transition:opacity .5s var(--out)}
 .frame .cf.on{opacity:1}
 .frame .sign.lit{mix-blend-mode:screen}
@@ -532,11 +532,19 @@ function spImg(layer, i){
   const im = new Image(); im.decoding = 'async'; im.src = `g63/spin/${layer}_${String(i).padStart(2, '0')}.${ext}`;
   SPIN.img[key] = im; im.onload = () => { if (SPIN.f === i) X.draw(); }; return im;
 }
+/* full-size photo for the frame you stop on (desktop): the light 960 set plays while turning */
+const SP_HD = /^(b|m|w\d)$/;
+function spHd(layer, i){
+  const key = 'hd' + layer + i; if (SPIN.img[key]) return SPIN.img[key];
+  const im = new Image(); im.decoding = 'async'; im.src = `g63/spin/hd/${layer}_${String(i).padStart(2, '0')}.jpg`;
+  SPIN.img[key] = im; im.onload = () => { if (SPIN.f === i && SPIN.hd) X.draw(); }; return im;
+}
+const spPick = (l, i) => { if (SPIN.hd && SP_HD.test(l)) { const h = spHd(l, i); if (h.complete && h.naturalWidth) return h; } return spImg(l, i); };
 function spPreload(){ const L = SP_LAYERS().filter(l => SP_HAVE[l]); for (let i = 1; i < SPIN.n; i++) L.forEach(l => spImg(l, i)); }
 function spBind(gl, bind, T){
   const i = SPIN.f, L = SP_LAYERS().filter(l => SP_HAVE[l]);
   for (const l of L){ const im = spImg(l, i); if (!im.complete || !im.naturalWidth) return false; }
-  for (const l of L){ const im = spImg(l, i); if (SPIN.layers[l] === im) continue;
+  for (const l of L){ const im = spPick(l, i); if (SPIN.layers[l] === im) continue;
     if (!SPIN.tex[l]) SPIN.tex[l] = makeTex(gl, im); else { gl.bindTexture(gl.TEXTURE_2D, SPIN.tex[l]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); }
     SPIN.layers[l] = im; }
   const t = SPIN.tex, b = t.b, wn = S.wheel !== 'factory' && find(WHEELS, S.wheel).n, hasW = wn && SP_HAVE['w' + wn];
@@ -933,7 +941,9 @@ addEventListener('keydown', e => { if (scene !== 'ext' || /INPUT|TEXTAREA|SELECT
 function spinTo(f){
   if (!SPIN.meta) return; f = ((Math.round(f) % SPIN.n) + SPIN.n) % SPIN.n; if (f === SPIN.f) return;
   if (S.angle !== 'front') { S.angle = 'front'; document.body.classList.remove('rear'); }
-  SPIN.f = f; document.body.classList.toggle('spun', f > 0); if (f > 0 && document.body.classList.contains('zoom')) { zoomOn = false; loupeState(); }
+  SPIN.f = f; document.body.classList.toggle('spun', f > 0);
+  const dd = Math.min(f, SPIN.n - f); $('#frame').style.setProperty('--sp', Math.min(1, dd / 3).toFixed(3));
+  SPIN.hd = false; clearTimeout(SPIN.hdT); if (!MOB && f > 0) SPIN.hdT = setTimeout(() => { if (SPIN.f !== f) return; SPIN.hd = true; SP_LAYERS().filter(l => SP_HD.test(l) && SP_HAVE[l]).forEach(l => spHd(l, f)); X.draw(); }, 180); if (f > 0 && document.body.classList.contains('zoom')) { zoomOn = false; loupeState(); }
   carbonOv(); X.draw(); $('#alab').textContent = f ? Math.round(f * 360 / SPIN.n) + '°' : ANG.front.name;
 }
 { let x0 = null, f0 = 0, v = 0, lx = 0, lt = 0, raf = 0; const fr = $('#frame'), PX = 14;
