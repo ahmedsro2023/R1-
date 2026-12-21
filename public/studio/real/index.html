@@ -1130,6 +1130,53 @@ else if (q.get('mode')) setMode(q.get('mode'));
 window.__spin = f => spinTo(f); window.__spinF = () => SPIN.f; window.__S = S; window.__set = (k, v) => choose(k, v); window.__dept = d => { S.dept = d; renderDepts(); renderPane(); };
 window.__lights = on => { S.lights = on; setLights(); };
 window.__P = P;
+/* ---------- menu directions under review: ?skin=showroom (A) and ?skin=garage (B) ---------- */
+{ const sk = new URLSearchParams(location.search).get('skin'), A = sk === 'showroom', B = sk === 'garage';
+  if (A || B) {
+    document.body.classList.add(A ? 'sk-a' : 'sk-b');
+    { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'skins.css'; document.head.appendChild(l); }
+    const list = () => deptsFor(S.mode) || [], idx = d => list().findIndex(x => x[0] === d);
+    const MOD = { paint:() => S.colour !== 'obsidian' || S.finish !== 'gloss' || S.roof !== 'body', wheels:() => S.wheel !== 'factory' || S.cal !== 'red' || S.wjob === 'refinish',
+      trim:() => S.trim !== 'factory' || S.step !== 'alu' || S.cf.some(k => !find(CARBON, k).cabin), perf:() => S.stage !== 's0' || S.tips !== 'factory' || S.tipfin !== 'chrome' || S.valve !== 'stock',
+      protect:() => S.tint !== 'factory' || S.ppf !== 'none' || S.cer !== 'none', interior:() => S.leather !== 'ivory' || S.star || S.amb !== 'off' };
+    let lastDept = S.dept, lastTot = null;
+    const go = d => { S.dept = d; document.body.classList.remove('shut'); renderDepts(); renderPane(); $('#pane').scrollTop = 0; };
+    const _rd = renderDepts; renderDepts = function(){ _rd();
+      const nav = $('#depts'), bs = [...nav.querySelectorAll('button')], cur = idx(S.dept);
+      bs.forEach((b, i) => { b.dataset.n = String(i + 1).padStart(2, '0'); if (A && !b.querySelector('span')) b.innerHTML = `<span>${b.textContent}</span>`;
+        b.classList.toggle('done', i < cur); b.classList.toggle('mod', !!(MOD[b.dataset.d] && MOD[b.dataset.d]())); });
+      if (B) { let ink = nav.querySelector('.ink'); if (!ink) { ink = document.createElement('i'); ink.className = 'ink'; nav.prepend(ink); }
+        const on = nav.querySelector('[aria-pressed="true"]'); if (on) requestAnimationFrame(() => { ink.style.width = on.offsetWidth + 'px'; ink.style.transform = `translateX(${on.offsetLeft}px)`; }); } };
+    const tilt = el => { el.classList.add('tiltable');
+      el.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.style.setProperty('--ry', ((x - .5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 10).toFixed(2) + 'deg'); el.style.setProperty('--mx', x * 100 + '%'); el.style.setProperty('--my', y * 100 + '%'); });
+      el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); }); };
+    // what a choice adds to the estimate, worked out with the same quote the footer uses
+    const delta = (k, v) => { if (k === 'cf' || k === 'mode' || S[k] === v) return null; const was = S[k], wj = S.wjob, a = quote(); S[k] = v; if (k === 'wheel' && v !== 'factory') S.wjob = 'new'; const b = quote(); S[k] = was; S.wjob = wj;
+      if (b.tbc > a.tbc && b.total === a.total) return ['tbc', 'To confirm']; const d = b.total - a.total; return d > 0 ? ['', '+' + AED(d)] : d < 0 ? ['', '−' + AED(-d)] : ['inc', 'No extra cost']; };
+    const _rp = renderPane; renderPane = function(){ const from = idx(lastDept), to = idx(S.dept), moved = lastDept !== S.dept; lastDept = S.dept; _rp();
+      const p = $('#pane');
+      if (A && S.mode !== 'service') { const L = list(), i = idx(S.dept), head = p.querySelector('.head');
+        if (head && i >= 0) head.insertAdjacentHTML('afterbegin', `<span class="step">Step ${i + 1} of ${L.length}</span>`);
+        const nx = L[i + 1], bk = L[i - 1];
+        p.insertAdjacentHTML('beforeend', `<div class="nav">${bk ? `<button type="button" class="bk" aria-label="Back to ${bk[1]}">←</button>` : ''}${nx ? `<button type="button" class="nx"><span>Next · ${nx[1]}</span><small>${i + 2}/${L.length}</small></button>` : `<button type="button" class="nx" data-send><span>Review and send</span><small>→</small></button>`}</div>`);
+        p.querySelector('.nav .bk')?.addEventListener('click', () => go(bk[0]));
+        p.querySelector('.nav .nx')?.addEventListener('click', e => { if (e.currentTarget.dataset.send) { $('#lines').scrollIntoView({ behavior:'smooth' }); $('#send').animate([{ transform:'scale(1)' }, { transform:'scale(1.08)' }, { transform:'scale(1)' }], { duration:600 }); } else go(nx[0]); });
+        p.querySelectorAll('.sw').forEach(sw => { const on = sw.querySelector('[aria-pressed="true"]'); const n = document.createElement('div'); n.className = 'swname'; n.textContent = on ? on.getAttribute('aria-label') : '';
+          sw.after(n); sw.querySelectorAll('button').forEach(b => { b.addEventListener('mouseenter', () => n.textContent = b.getAttribute('aria-label')); b.addEventListener('mouseleave', () => n.textContent = on ? on.getAttribute('aria-label') : ''); }); }); }
+      if (B && S.mode !== 'service') {
+        p.querySelectorAll('.opt[data-k], .wcard[data-k]').forEach(b => { const d = delta(b.dataset.k, b.dataset.v); if (d) b.insertAdjacentHTML('beforeend', `<span class="price ${d[0]}">${d[1]}</span>`); });
+        p.querySelectorAll('.opt, .wcard, .looks button').forEach(tilt);
+        p.querySelectorAll('.sw button').forEach(b => { if (!b.querySelector('.nm')) b.insertAdjacentHTML('beforeend', `<span class="nm">${b.getAttribute('aria-label')}</span>`); }); }
+      if (moved && !REDUCE) { p.classList.remove('go-l', 'go-r'); void p.offsetWidth; p.classList.add(to >= from ? 'go-r' : 'go-l'); }
+    };
+    const _rf = renderFoot; renderFoot = function(){ _rf(); const Q = quote(); if (S.mode === 'service' || (!Q.sub && Q.tbc)) { lastTot = Q.total; return; }
+      const el = $('#tot'), to = Q.total, from = lastTot ?? to; lastTot = to;
+      if (from !== to && !REDUCE) { const t0 = performance.now(), dur = 700; const st = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = AED(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st);
+        let bp = $('.tot .bump'); if (!bp) { bp = document.createElement('span'); bp.className = 'bump'; el.after(bp); }
+        bp.textContent = (to > from ? '+' : '−') + AED(Math.abs(to - from)); bp.classList.toggle('dn', to < from); bp.classList.remove('on'); void bp.offsetWidth; bp.classList.add('on'); } };
+    renderDepts(); renderPane(); renderFoot();
+  } }
 </script>
 </body>
 </html>
