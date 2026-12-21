@@ -1,0 +1,92 @@
+/* Two menu directions for review: ?skin=showroom and ?skin=garage. Without the parameter the studio is unchanged. */
+
+/* ---------- shared motion for both directions ---------- */
+:is(.sk-a,.sk-b) .pane.go-r>*{animation:paneR .55s var(--out) both}
+:is(.sk-a,.sk-b) .pane.go-l>*{animation:paneL .55s var(--out) both}
+:is(.sk-a,.sk-b) .pane.go-r>*:nth-child(2),:is(.sk-a,.sk-b) .pane.go-l>*:nth-child(2){animation-delay:.04s}
+:is(.sk-a,.sk-b) .pane.go-r>*:nth-child(3),:is(.sk-a,.sk-b) .pane.go-l>*:nth-child(3){animation-delay:.08s}
+:is(.sk-a,.sk-b) .pane.go-r>*:nth-child(n+4),:is(.sk-a,.sk-b) .pane.go-l>*:nth-child(n+4){animation-delay:.12s}
+@keyframes paneR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes paneL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+:is(.sk-a,.sk-b) .depts{position:relative}
+:is(.sk-a,.sk-b) .depts .ink{position:absolute;left:0;top:12px;height:calc(100% - 12px);border-radius:999px;background:var(--paper);transition:transform .5s var(--spring),width .5s var(--spring);pointer-events:none;z-index:0}
+:is(.sk-a,.sk-b) .depts button{position:relative;z-index:1;transition:color .3s}
+:is(.sk-a,.sk-b) .depts button[aria-pressed="true"]{background:transparent}
+:is(.sk-a,.sk-b) :is(.opt,.wcard,.looks button,.sw button):active{transform:scale(.96)}
+:is(.sk-a,.sk-b) .tot b{font-variant-numeric:tabular-nums}
+.tot .bump{display:inline-block;margin-left:8px;font:600 11px var(--mono);color:#6fdc8c;opacity:0;transform:translateY(4px)}
+.tot .bump.on{animation:bump 1.6s var(--out)}
+.tot .bump.dn{color:#ff8f7a}
+@keyframes bump{0%{opacity:0;transform:translateY(6px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+
+/* ---------- A · Showroom: one step at a time, dark and quiet ---------- */
+.sk-a .panel{border-radius:22px;background:rgba(9,9,11,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 40px 90px -30px rgba(0,0,0,.8)}
+.sk-a .panel::before{background:none}
+.sk-a .ph{padding:16px 20px 6px}
+.sk-a .modes{background:transparent;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);border-radius:0;padding:0}
+.sk-a .modes button{border-radius:0;padding:10px 4px 12px;font-weight:500}
+.sk-a .modes button[aria-pressed="true"]{background:transparent;box-shadow:inset 0 -2px 0 var(--red)}
+.sk-a .depts{padding:14px 20px 4px;gap:0}
+.sk-a .depts .ink{display:none}
+.sk-a .depts button{background:none;box-shadow:none;border-radius:0;padding:6px 12px 14px 0;font-size:11.5px;color:var(--dim);display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:62px}
+.sk-a .depts button::before{content:attr(data-n);font:500 10px var(--mono);letter-spacing:.12em;color:var(--dim)}
+.sk-a .depts button::after{content:"";position:absolute;left:0;right:6px;bottom:6px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);transition:background .4s}
+.sk-a .depts button.done::after{background:rgba(255,255,255,.45)}
+.sk-a .depts button.mod span::after{content:"";display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:var(--red);vertical-align:2px}
+.sk-a .depts button[aria-pressed="true"]{color:var(--paper);font-weight:600}
+.sk-a .depts button[aria-pressed="true"]::before{color:var(--red)}
+.sk-a .depts button[aria-pressed="true"]::after{background:var(--red)}
+.sk-a .pane{padding:12px 20px 20px}
+.sk-a .pane h3{font:700 30px/1.05 Hanken,sans-serif;letter-spacing:-.01em}
+.sk-a .pane .head{margin-bottom:6px}
+.sk-a .step{display:block;margin:0 0 8px;font:500 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.sk-a .grp{padding-top:16px;border-top:1px solid rgba(255,255,255,.06)}
+.sk-a .opt,.sk-a .wcard,.sk-a .looks button{background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:box-shadow .3s,transform .45s var(--spring),background .3s}
+.sk-a .opt:hover,.sk-a .wcard:hover,.sk-a .looks button:hover{background:rgba(255,255,255,.06)}
+.sk-a .opt[aria-pressed="true"],.sk-a .wcard[aria-pressed="true"],.sk-a .looks button[aria-pressed="true"]{background:rgba(255,255,255,.07);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--paper);transform:scale(1.02)}
+.sk-a .opt[aria-pressed="true"] span{color:var(--fog)}
+.sk-a .opt[aria-pressed="true"] b::after,.sk-a .wcard[aria-pressed="true"] b::after{content:" ✓";color:var(--red)}
+.sk-a .sw button[aria-pressed="true"]{transform:scale(1.12)}
+.sk-a .swname{margin-top:10px;font-size:12px;color:var(--fog);min-height:16px;transition:opacity .2s}
+.sk-a .nav{display:flex;gap:8px;margin-top:22px}
+.sk-a .nav button{height:46px;border:0;border-radius:14px;cursor:pointer;font-size:14px;font-weight:600}
+.sk-a .nav .bk{flex:0 0 46px;background:rgba(255,255,255,.06);color:var(--paper)}
+.sk-a .nav .nx{flex:1;display:flex;justify-content:space-between;align-items:center;padding:0 16px;background:var(--paper);color:var(--ink);transition:transform .4s var(--spring)}
+.sk-a .nav .nx small{font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.sk-a .foot{background:rgba(0,0,0,.35)}
+
+/* ---------- B · Garage card: big tactile cards, the price of every choice ---------- */
+.sk-b{--panel:440px}
+.sk-b .panel{border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(16,16,19,.6)}
+.sk-b .panel::before{background:radial-gradient(90% 50% at 100% 0%,rgba(220,58,38,.22),transparent 60%),radial-gradient(70% 40% at 0% 100%,rgba(255,255,255,.08),transparent 60%)}
+.sk-b .depts button{background:transparent;box-shadow:none;padding:9px 15px;font-weight:600}
+.sk-b .depts{padding:12px 18px 4px}
+.sk-b .depts button[aria-pressed="true"]{color:var(--ink)}
+.sk-b .pane h3{font:800 26px/1.1 Hanken,sans-serif}
+.sk-b .lbl{font-size:10px}
+.sk-b .grp{margin-bottom:24px}
+.sk-b .tiltable{position:relative;transform-style:preserve-3d;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0));transition:transform .35s var(--out),box-shadow .3s,background .3s;overflow:hidden}
+.sk-b .tiltable::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 60%)}
+.sk-b .opt{padding:13px 12px 12px;border-radius:16px;background:rgba(255,255,255,.05)}
+.sk-b .opt[aria-pressed="true"],.sk-b .wcard[aria-pressed="true"],.sk-b .looks button[aria-pressed="true"]{background:rgba(220,58,38,.14);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--red),0 14px 30px -16px rgba(220,58,38,.7)}
+.sk-b .opt[aria-pressed="true"] span{color:var(--fog)}
+.sk-b .price{display:block;margin-top:8px;font:600 10.5px var(--mono);letter-spacing:.04em;color:var(--paper);opacity:.85}
+.sk-b .price.inc{color:var(--dim)}
+.sk-b .price.tbc{color:#f3c96b}
+.sk-b .wgrid{grid-template-columns:repeat(2,1fr);gap:10px}
+.sk-b .wcard{padding:10px 10px 12px;border-radius:18px}
+.sk-b .wcard img{border-radius:12px}
+.sk-b .wcard b{font-size:14px}
+.sk-b .wgrid .wcard img{transition:transform .6s var(--out)}
+.sk-b .sw:is([data-f="gloss"],[data-f="satin"],[data-f="matte"],[data-f="metal"],[data-f="leather"],[data-f="light"]){grid-template-columns:repeat(4,1fr);gap:10px}
+.sk-b .sw button{width:auto!important;height:auto!important;aspect-ratio:1.25!important;border-radius:14px!important}
+.sk-b .sw button span.nm{position:absolute;left:8px;bottom:6px;z-index:2;font-size:10px;font-weight:600;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);mix-blend-mode:normal}
+.sk-b .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #15161a,0 0 0 4px var(--red)!important}
+.sk-b .looks button{padding:12px}
+.sk-b .looks .chip{width:44px;height:44px}
+.sk-b .foot{background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.4))}
+.sk-b .tot b{font-size:24px}
+@media (max-width:820px){.sk-b{--panel:0px}.sk-b .sw:is([data-f]){grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){:is(.sk-a,.sk-b) .pane>*{animation:none!important}.sk-b .tiltable{transform:none}}
+@media (hover:hover) and (pointer:fine){.sk-b .tiltable:hover{--ty:-3px}.sk-b .tiltable:hover::before{opacity:1}.sk-b .wgrid .wcard:hover img{transform:scale(1.06) rotate(-8deg)}.sk-a .nav .nx:hover{transform:translateX(3px)}}
+@media (max-width:820px){.tot .bump{display:none}}
