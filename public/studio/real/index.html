@@ -155,6 +155,7 @@ body.cmp .cmpbtn{background:var(--paper);color:var(--ink)}
 .angles{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px));display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(20,20,22,.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 body.app:not(.inside) .angles{display:flex}
 .angles button{border:0;border-radius:999px;padding:8px 14px;font-size:12.5px;cursor:pointer;background:transparent;color:var(--fog)}
+.angles .topv{margin-left:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .angles button[aria-pressed="true"]{background:var(--paper);color:var(--ink);font-weight:600}
 .angles{align-items:center}.angles .arr{width:34px;height:34px;padding:0;font-size:20px;line-height:1;color:var(--paper)}.angles .arr:hover{background:rgba(255,255,255,.12)}
 .alab{min-width:66px;text-align:center;font-size:12.5px;font-weight:600;color:var(--paper)}.adots{display:flex;gap:4px;margin:0 4px}.adots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.3)}.adots i.on{background:var(--paper)}
@@ -292,7 +293,7 @@ body.shut .htab span{transform:rotate(180deg)}
 <div class="toast" id="toast"></div>
 <p class="hint">Photographic preview of this G 63. Colours are matched to the film or paint we use; the exact code is confirmed at the workshop.</p>
 <button class="skip glass-btn" id="skip" type="button">Skip intro</button>
-<div class="angles" role="group" aria-label="Turn the car"><button type="button" class="arr" data-d="-1" aria-label="Turn left">‹</button><span class="alab" id="alab">Front ¾</span><span class="adots" id="adots"></span><button type="button" class="arr" data-d="1" aria-label="Turn right">›</button></div>
+<div class="angles" role="group" aria-label="Turn the car"><button type="button" class="arr" data-d="-1" aria-label="Turn left">‹</button><span class="alab" id="alab">Front ¾</span><span class="adots" id="adots"></span><button type="button" class="arr" data-d="1" aria-label="Turn right">›</button><button type="button" class="topv" data-a="top" aria-pressed="false">Roof</button></div>
 <button class="cmpbtn glass-btn" id="cmpBtn" type="button">⇆ Before / after</button>
 <button class="zbtn glass-btn" id="zBtn" type="button">⊕ Zoom in</button>
 
@@ -319,6 +320,7 @@ const COLOURS = [
   { k:'carmine',  name:'Carmine Red',    hex:'#8e0f16' },
   { k:'bronze',   name:'Bronze',         hex:'#86684a' },
 ];
+const ROOF = [ { k:'body', name:'Same as body', hex:'#555', factory:true }, { k:'black', name:'Gloss Black', hex:'#0d0d0e' }, { k:'white', name:'Polar White', hex:'#f1f1ef' }, { k:'silver', name:'Iridium Silver', hex:'#b6b8ba' }, { k:'carmine', name:'Carmine Red', hex:'#8e0f16' } ];
 const FINISH = [ { k:'gloss', name:'Gloss', sub:'Mirror clear coat', v:0 }, { k:'satin', name:'Satin', sub:'Soft sheen', v:.5 }, { k:'matte', name:'Matte', sub:'Flat, no shine', v:1 } ];
 const METHOD = [ { k:'wrap', name:'Wrap', sub:'Film, removable' }, { k:'paint', name:'Paint', sub:'Full respray' } ];
 const CAL = [
@@ -390,7 +392,7 @@ const AIRF = [ { k:'std', name:'As in package', sub:'Clean or replace' }, { k:'p
 // service prices come from R one per cylinder count; null = shown as "price by R one"
 const SERVICE_PRICE = { minor:null, major:null, silver:null, perfOil:null, perfAir:null };
 
-const S = { mode:null, dept:'paint', colour:'obsidian', finish:'gloss', method:'wrap', cal:'red', wheel:'factory', wfin:'silver',
+const S = { mode:null, dept:'paint', colour:'obsidian', roof:'body', finish:'gloss', method:'wrap', cal:'red', wheel:'factory', wfin:'silver',
   trim:'factory', step:'alu', tips:'factory', tipfin:'chrome', leather:'ivory', iview:'pano', angle:'front', star:false, amb:'off', lights:true, pkg:'minor', oil:'oem', air:'std', tint:'factory', ppf:'none', cer:'none', stage:'s0', valve:'stock', cf:[] };
 const find = (list, k) => list.find(x => x.k === k);
 
@@ -425,11 +427,11 @@ const canvas = $('#gl');
 const gl = canvas.getContext('webgl', { premultipliedAlpha:false, antialias:false, preserveDrawingBuffer:true });
 const X = { draw:() => {}, T:{}, U:{}, meta:{} };
 canvas.style.opacity = 0;
-const UNITS = ['tG','tM','tO','tMap','tW','tWM','tCr','tTM','tSt','tGl','tE','tEM'];
+const UNITS = ['tG','tM','tO','tMap','tW','tWM','tCr','tTM','tSt','tGl','tE','tEM','tRf'];
 const EX_OK = gl && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= UNITS.length;
 if (gl){
   const FS = `precision highp float;varying vec2 uv;
-  uniform sampler2D tG,tM,tO,tMap,tW,tWM,tCr,tTM,tSt,tGl${EX_OK ? ',tE,tEM' : ''};uniform float glOn;uniform float trOn,stOn;
+  uniform sampler2D tG,tM,tO,tMap,tW,tWM,tCr,tTM,tSt,tGl${EX_OK ? ',tE,tEM,tRf' : ''};uniform vec4 rf;uniform float glOn;uniform float trOn,stOn;
   uniform vec3 col,cal;uniform vec4 wt,tr,st,ex,hs;uniform float fin,off,dmax,tn,hl;
   const vec3 LW=vec3(.2126,.7152,.0722);
   vec3 L(vec3 c){return pow(c,vec3(2.2));}
@@ -450,7 +452,7 @@ if (gl){
     vec4 em=texture2D(tEM,uv);vec3 E=L(texture2D(tE,uv).rgb);E=mix(E,tint(E,ex),em.g*step(0.,ex.r));
     G=mix(G,E,em.r);M=mix(M,E,em.r);O=mix(O,E,em.r);` : ''}
     // paint, lights, calipers
-    float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m);b=max(b-off*(G-O),0.);vec3 o=b+col*D*m;
+    float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m);b=max(b-off*(G-O),0.);vec3 pc=col;${EX_OK ? 'pc=mix(col,rf.rgb,texture2D(tRf,uv).r*rf.a);' : ''}vec3 o=b+pc*D*m;
     vec3 k=clamp(dot(o,LW)/.075*cal,0.,1.);o=mix(o,k,cm*step(0.,cal.r));
     // window tint: darken the glass, keep the bay's reflections on it
     float wn=smoothstep(.08,.45,tm.b)*(1.-a),ws=1.-smoothstep(.6,.9,tm.b);float t2=mix(tn,min(tn,.35),ws);
@@ -460,7 +462,7 @@ if (gl){
     float emr=${EX_OK ? 'em.r' : '0.'};float mk=clamp(dot(hs,vec4(a*(1.-cm*hs.y),cm,tm.r+tm.g,emr)),0.,1.);o*=mix(1.,.28,hl*(1.-mk));
     gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);}`;
   const pr = program(gl, FS), U = X.U, T = X.T;
-  [...UNITS, 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn','hs','hl','glOn'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  [...UNITS, 'rf', 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn','hs','hl','glOn'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
   UNITS.forEach((n, i) => U[n] && gl.uniform1i(U[n], i));
   T.blank = makeTex(gl, null);
   const files = [`g63/black-on${SFX}.webp`, `g63/matte-on${SFX}.webp`, `g63/lights-off${SFX}.webp`, `g63/maps${SFX}.png`, `g63/wheel0-mask${SFX}.png`, `g63/exhaust0-mask${SFX}.png`];
@@ -468,6 +470,7 @@ if (gl){
     X.meta = meta; T.g = makeTex(gl, g); T.m = makeTex(gl, m); T.o = makeTex(gl, o); T.map = makeTex(gl, mp);
     setTimeout(() => loadAngle('rear'), 600);
     fetch('g63/spin/spin.json').then(r => r.json()).then(m => { SPIN.meta = m; setTimeout(spPreload, 1500); }).catch(() => {});
+    load(`g63/roof${SFX}.png`).then(im => { T.rf = makeTex(gl, im); X.draw(); }).catch(() => {});
     PARTS.wheel.factory = { c:T.g, m:makeTex(gl, w0) };   // factory wheels = the photo itself; the mask only carries the calipers
     PARTS.tips.factory = { c:T.g, m:makeTex(gl, e0) };
     canvas.width = g.naturalWidth; canvas.height = g.naturalHeight; gl.viewport(0, 0, canvas.width, canvas.height);
@@ -476,7 +479,7 @@ if (gl){
       if (SPIN.f > 0 && SPIN.meta){
         if (!spBind(gl, bind, T)) return;
         gl.uniform1f(U.trOn, SPIN.on.tr ? 1 : 0); gl.uniform1f(U.stOn, SPIN.on.st ? 1 : 0); gl.uniform1f(U.glOn, 0);
-        const v = view; gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
+        const v = view; gl.uniform4fv(U.rf, v.rf); gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
         gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, 0); gl.uniform4fv(U.hs, [0,0,0,0]); { const tv = find(TINT, S.tint).v; gl.uniform1f(U.tn, tv ? .6 + .4 * tv : 0); } gl.uniform1f(U.off, 0); gl.uniform1f(U.dmax, SPIN.meta.dmax);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return; }
       const A = ALT() && ANG[S.angle].t, rear = !!A, ak = S.angle;
@@ -486,7 +489,7 @@ if (gl){
         const mk = rp('photo', 'mask'), ph = k => (rp('photo', k) && rp('photo', k).c), tr = find(TRIM, S.trim), st = find(STEP, S.step);
         const tc = tr.src && ph(tr.src), sc = st.src && ph(st.src);
         bind('tCr', tc || A.g); bind('tSt', sc || A.g); bind('tTM', mk && mk.c || T.blank);
-        gl.uniform1f(U.trOn, tc && mk ? 1 : 0); gl.uniform1f(U.stOn, sc && mk ? 1 : 0); bind('tGl', A.gl || A.g); gl.uniform1f(U.glOn, A.gl ? 1 : 0); }
+        gl.uniform1f(U.trOn, tc && mk ? 1 : 0); gl.uniform1f(U.stOn, sc && mk ? 1 : 0); bind('tGl', A.gl || A.g); gl.uniform1f(U.glOn, A.gl ? 1 : 0); bind('tRf', A.rf || T.blank); }
       else {
         bind('tG', T.g); bind('tM', T.m); bind('tO', T.o); bind('tMap', T.map);
         const w = PARTS.wheel[S.wheel] || PARTS.wheel.factory, e = PARTS.tips[S.tips] || PARTS.tips.factory;
@@ -494,9 +497,9 @@ if (gl){
         const ph = k => (PARTS.photo[k] && PARTS.photo[k].c) || T.g, tr = find(TRIM, S.trim), st = find(STEP, S.step);
         bind('tCr', tr.src ? ph(tr.src) : T.g); bind('tSt', st.src ? ph(st.src) : T.g); bind('tTM', PARTS.photo.mask && PARTS.photo.mask.c || T.blank);
         gl.uniform1f(U.trOn, tr.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0); gl.uniform1f(U.stOn, st.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0);
-        bind('tGl', T.gl || T.g); gl.uniform1f(U.glOn, T.gl ? 1 : 0);
+        bind('tGl', T.gl || T.g); gl.uniform1f(U.glOn, T.gl ? 1 : 0); bind('tRf', T.rf || T.blank);
       }
-      const v = view; gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
+      const v = view; gl.uniform4fv(U.rf, v.rf); gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
       gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform1f(U.tn, find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? (ak === 'rear' ? X.meta.rdmax : X.meta[ak + 'dmax']) : X.meta.dmax);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); drawLoupe(); };
     X.draw(); canvas.style.opacity = 1; window.__ready = true;
@@ -515,20 +518,21 @@ const ANG = {
   left: { name:'Left ¾', fp:'left-', base:'left-on', matte:'left-matte', maps:'left-maps', photos:['mask','blackpack','nickel','chrome'], tips:true },
   side: { name:'Side', fp:'side-', base:'side-on', matte:'side-matte', maps:'side-maps', photos:['mask','blackpack','nickel','chrome'], tips:true },
   rear: { name:'Rear ¾', fp:'r-', base:'rear-on', matte:'rear-matte', maps:'rear-maps', photos:['mask','blackpack','nickel','chrome'], tips:true },
-  back: { name:'Back', fp:'back-', base:'back-on', matte:'back-matte', maps:'back-maps', photos:['mask'], tips:false } };
+  back: { name:'Back', fp:'back-', base:'back-on', matte:'back-matte', maps:'back-maps', photos:['mask'], tips:false },
+  top:  { name:'Roof view', fp:'top-', base:'top-on', matte:'top-matte', maps:'top-maps', photos:['mask','blackpack','nickel','chrome'], tips:false } };
 const RING = ['front','nose','left','side','rear','back'];
 /* ---------- 360° spin: 36 photographed frames around the car; frame 0 is the master shot ---------- */
 const SPIN = { n:36, f:0, meta:null, img:{}, tex:{}, layers:{}, ready:false };
 const SP_LAYERS = () => { const L = ['b','map']; if (find(FINISH, S.finish).v > 0) L.push('m');
   if (S.wheel !== 'factory') L.push(find(WHEELS, S.wheel).n ? 'w' + find(WHEELS, S.wheel).n : null, find(WHEELS, S.wheel).n ? 'w' + find(WHEELS, S.wheel).n + 'm' : null); else L.push('w0m');
-  if (SP_HAVE.tm) L.push('tm');
+  if (SP_HAVE.tm) L.push('tm'); if (S.roof !== 'body' && SP_HAVE.rf) L.push('rf');
   const tr = find(TRIM, S.trim).src, st = find(STEP, S.step).src; [tr, st].forEach(k => { if (k && SP_HAVE[k]) L.push(k); });
   const tn = find(TIPS, S.tips).n; if (tn && SP_HAVE['e' + tn]) L.push('e' + tn, 'e' + tn + 'm'); else if (SP_HAVE.e0m) L.push('e0m');
   return [...new Set(L.filter(Boolean))]; };
-const SP_HAVE = { tm:true, w1:true, w1m:true, w2:true, w2m:true, w4:true, w4m:true, w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
+const SP_HAVE = { rf:true, tm:true, w1:true, w1m:true, w2:true, w2m:true, w4:true, w4m:true, w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
 function spImg(layer, i){
   const key = layer + i; if (SPIN.img[key]) return SPIN.img[key];
-  const ext = /^(map|w\dm|w0m|tm|e\dm|e0m)$/.test(layer) ? 'webp' : 'jpg';
+  const ext = /^(map|w\dm|w0m|tm|rf|e\dm|e0m)$/.test(layer) ? 'webp' : 'jpg';
   const im = new Image(); im.decoding = 'async'; im.src = `g63/spin/${layer}_${String(i).padStart(2, '0')}.${ext}`;
   SPIN.img[key] = im; im.onload = () => { if (SPIN.f === i) X.draw(); }; return im;
 }
@@ -553,7 +557,7 @@ function spBind(gl, bind, T){
   const tr = find(TRIM, S.trim).src, st = find(STEP, S.step).src, tn = find(TIPS, S.tips).n;
   const tro = tr && t[tr] && L.includes(tr), sto = st && t[st] && L.includes(st), eo = tn && L.includes('e' + tn);
   bind('tCr', tro ? t[tr] : b); bind('tSt', sto ? t[st] : b); bind('tTM', L.includes('tm') ? t.tm : T.blank);
-  bind('tE', eo ? t['e' + tn] : b); bind('tEM', eo ? t['e' + tn + 'm'] : (L.includes('e0m') ? t.e0m : T.blank)); bind('tGl', b);
+  bind('tE', eo ? t['e' + tn] : b); bind('tEM', eo ? t['e' + tn + 'm'] : (L.includes('e0m') ? t.e0m : T.blank)); bind('tGl', b); bind('tRf', L.includes('rf') ? t.rf : T.blank);
   SPIN.on = { tr:tro && L.includes('tm'), st:sto && L.includes('tm') };
   return true;
 }
@@ -562,8 +566,8 @@ function loadAngle(k){
   const a = ANG[k]; if (!a.fp || !gl) return Promise.resolve(); if (a.p) return a.p;
   const f = a.fp, T = X.T;
   a.p = Promise.all([load(`g63/${a.base}${SFX}.webp`), load(`g63/${a.matte}${SFX}.webp`), load(`g63/${a.maps}${SFX}.png`), load(`g63/${f}glass${SFX}.webp`).catch(() => null),
-    load(`g63/${f}wheel0-mask${SFX}.png`).catch(() => null), a.tips ? load(`g63/${f}exhaust0-mask${SFX}.png`).catch(() => null) : null])
-    .then(([g, m, mp, gl2, w0, e0]) => { a.t = { g:makeTex(gl, g), m:makeTex(gl, m), map:makeTex(gl, mp), gl:gl2 && makeTex(gl, gl2), w0:w0 && makeTex(gl, w0), e0:e0 && makeTex(gl, e0) }; if (k === 'rear') window.__rearReady = true; });
+    load(`g63/${f}wheel0-mask${SFX}.png`).catch(() => null), a.tips ? load(`g63/${f}exhaust0-mask${SFX}.png`).catch(() => null) : null, load(`g63/${f}roof${SFX}.png`).catch(() => null)])
+    .then(([g, m, mp, gl2, w0, e0, rf]) => { a.t = { g:makeTex(gl, g), m:makeTex(gl, m), map:makeTex(gl, mp), gl:gl2 && makeTex(gl, gl2), w0:w0 && makeTex(gl, w0), e0:e0 && makeTex(gl, e0), rf:rf && makeTex(gl, rf) }; if (k === 'rear') window.__rearReady = true; });
   return a.p;
 }
 function loadPart(kind, k, ang = false){
@@ -586,10 +590,10 @@ function needParts(){
 }
 
 /* what the exterior shader needs for the current choices */
-const view = { col:[0,0,0], cal:[-1,-1,-1], wt:NONE, tr:NONE, st:NONE, ex:NONE, fin:0, off:0 };
+const view = { rf:[0,0,0,0], col:[0,0,0], cal:[-1,-1,-1], wt:NONE, tr:NONE, st:NONE, ex:NONE, fin:0, off:0 };
 function target(){
-  const c = find(COLOURS, S.colour), cl = find(CAL, S.cal);
-  return { col: c.factory ? [0,0,0] : toLin(c.hex), fin: S.ppf === 'satin' ? Math.max(find(FINISH, S.finish).v, .5) : find(FINISH, S.finish).v, cal: cl.factory ? [-1,-1,-1] : toLin(cl.hex),
+  const c = find(COLOURS, S.colour), cl = find(CAL, S.cal), rf = find(ROOF, S.roof);
+  return { rf: rf.factory ? [0,0,0,0] : [...toLin(rf.hex), 1], col: c.factory ? [0,0,0] : toLin(c.hex), fin: S.ppf === 'satin' ? Math.max(find(FINISH, S.finish).v, .5) : find(FINISH, S.finish).v, cal: cl.factory ? [-1,-1,-1] : toLin(cl.hex),
     wt: metal(find(WFIN, S.wfin)), tr: metal(find(TRIM, S.trim)), st: metal(find(STEP, S.step)), ex: metal(find(TIPFIN, S.tipfin)) };
 }
 
@@ -784,6 +788,7 @@ function renderPane(){
   if (S.dept === 'paint'){
     h = `<h3>Paint</h3><p class="lede">Every colour is drawn on this car's own photograph, with the bay's reflections kept as they are.</p>
       <div class="grp">${lbl('Colour', find(COLOURS, S.colour))}${swatches('colour', COLOURS, S.finish)}</div>
+      <div class="grp">${lbl('Roof', find(ROOF, S.roof))}${swatches('roof', ROOF, S.finish)}<p class="note">Contrast roof in film. Tap <b>Roof</b> under the car to see it from above.</p></div>
       <div class="grp"><div class="lbl">Finish</div>${opts('finish', FINISH)}</div>
       ${isStock() ? '' : `<div class="grp"><div class="lbl">How we do it</div>${opts('method', METHOD)}<p class="note">${S.method === 'wrap' ? 'Premium cast film, fully removable. Protects the factory paint underneath.' : 'Panels prepared, painted and clear-coated in the booth.'}</p></div>`}`;
   }
@@ -859,7 +864,7 @@ function renderPane(){
   setScene(S.dept === 'interior' ? 'int' : 'ext');
   loupeState();
 }
-const LOOK = ['colour','finish','cal','wfin','trim','step','tipfin','tint','ppf'];
+const LOOK = ['colour','roof','finish','cal','wfin','trim','step','tipfin','tint','ppf'];
 function choose(k, v){
   if (S[k] === v) return;
   if (document.body.classList.contains('zoom') && ['wheel','wfin','cal','trim','step','tips','tipfin'].includes(k)) setTimeout(pulse, 650);
@@ -894,6 +899,7 @@ function lines(){
   if (S.mode !== 'service'){
     const c = find(COLOURS, S.colour);
     if (!isStock()) L.push([`${c.name}, ${S.finish} ${S.method}`, price(PRICES[S.method][S.finish] || PRICES[S.method].gloss)]);
+    if (S.roof !== 'body') L.push([`Roof in ${find(ROOF, S.roof).name}`, price(PRICES.roof || 1800)]);
     if (S.wheel !== 'factory') L.push([`R one Forged ${find(WHEELS, S.wheel).name}, ${find(WFIN, S.wfin).name}`, price(PRICES.forged.base)]);
     if (S.trim !== 'factory') L.push([`${find(TRIM, S.trim).name} grille, handles and strip`, price(PRICES.chromeDelete)]);
     if (S.step !== 'alu') L.push([`${find(STEP, S.step).name} running boards`, price(PRICES.chromeDelete)]);
@@ -936,6 +942,7 @@ function turn(d){
   document.body.classList.remove('cmp'); zoomOn = false; choose('angle', k);
 }
 document.querySelectorAll('.angles .arr').forEach(b => b.onclick = () => turn(+b.dataset.d));
+$('.angles .topv').onclick = () => { if (S.angle === 'top') { choose('angle', 'front'); return; } if (SPIN.f > 0) { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); } if (S.dept === 'lights') { S.dept = 'paint'; renderDepts(); renderPane(); } document.body.classList.remove('cmp'); zoomOn = false; choose('angle', 'top'); };
 addEventListener('keydown', e => { if (scene !== 'ext' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'ArrowRight') turn(1); });
 /* 360°: drag to spin through the photographed frames; let go and it glides a little, like the cabin view */
 function spinTo(f){
@@ -969,7 +976,7 @@ else {
   setTimeout(done, 14000);
 }
 /* ---------------- save & share: the build lives in the link; a picture card for WhatsApp ---------------- */
-const KEEP = ['cf','mode','colour','finish','method','cal','wheel','wfin','trim','step','tips','tipfin','leather','star','amb','tint','ppf','cer','stage','valve','pkg','oil','air'];
+const KEEP = ['cf','mode','colour','roof','finish','method','cal','wheel','wfin','trim','step','tips','tipfin','leather','star','amb','tint','ppf','cer','stage','valve','pkg','oil','air'];
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); };
 function buildLink(){
   const o = {}; KEEP.forEach(k => o[k] = S[k]);

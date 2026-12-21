@@ -110,3 +110,9 @@ NOTE: Higgsfield free Seedance video (seedance_2_6, up to 30 s, 720p/1080p) runs
 - Turntable film (Seedance, free) job 3f9c52ba…; frame 0 = master photo. 36 frames in g63/spin/: b_ (base), map_ (R gloss D, G paint mask, B matte D), m_ (matte), w1-4_ + w1-4m_ (wheels + masks), w0m_ (factory calipers), tm_ (B windows). Built by /home/claude/turn/spin.py from video_edit twins: white 8101eadb…, matte 8e27ac3d…, w1 145c879d…, w2 42a03294…, w3 64eec6ef…, w4 260aa4cd….
 - Drag on the car to spin (glides on release), ‹ › arrows step 30°. Paint/matte/wheels/calipers/tint follow; trims, exhaust tips, carbon and lights show on the front (choosing them turns the car back).
 - Tried: clear-glass film (barely changed — unused), nickel trim film (repainted the whole car silver — discarded). Night-black trim film job 736e26b1… was still queued.
+
+## Roof view + contrast roof (2026-12-21)
+- New still angle `top` (Roof view): g63/top-* (base, matte, maps, glass, wheel1-4, blackpack/nickel/chrome, trim-mask). Built by /home/claude/ang/build.py top from /home/claude/ang/top/*.png (Seedream edits of job 86b44307…, aligned with altop.py).
+- "Roof" pill in the angle control opens it; arrows go back to the 360 spin.
+- Paint › Roof: Same as body / Gloss Black / Polar White / Iridium Silver / Carmine. Roof masks: g63/{,nose-,left-,side-,r-,back-,top-}roof(-m).png and spin/rf_NN.webp (built by /home/claude/roof/roof2.py, spinroof.py, toproof.py). Shader unit tRf (13th unit, same gate as the exhaust units). Price line uses PRICES.roof (placeholder 1800).
+- Spin quality: spin/hd/ holds 1920 photos (b, m, w1-4) loaded for the frame you stop on (desktop); all spin photos graded to the master still + light sharpen (/home/claude/turn/hd.py).
