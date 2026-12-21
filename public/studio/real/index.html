@@ -365,13 +365,25 @@ const STEP = [   // running boards
 const AMB = [ { k:'off', name:'Off', hex:'#2a2a2c' }, { k:'white', name:'White', hex:'#f2f4ff', c:[1,1,1] }, { k:'red', name:'Red', hex:'#e0262b', c:[1,.08,.06] },
   { k:'blue', name:'Ice Blue', hex:'#3d8bff', c:[.15,.45,1] }, { k:'amber', name:'Amber', hex:'#ffa53a', c:[1,.5,.12] }, { k:'purple', name:'Purple', hex:'#9b4dff', c:[.55,.2,1] } ];
 const EXTRA = { starlight:9500, ambient:3500 };
-const CARBON = [ { k:'mirror', name:'Mirror caps', sub:'Front view', p:2800, box:[62.865,26.759,8.542,12.315] }, { k:'lip', name:'Front lip + intakes', sub:'Front view', p:6500, box:[16.042,55.463,36.667,26.296] },
-  { k:'spare', name:'Spare wheel cover', sub:'Rear view', p:3900, box:[17.5,27.593,13.698,25.278], rear:true } ];
+const CARBON = [ { k:'lip', code:'C04', name:'Front lip + intakes', sub:'C04 · front view', p:6500, box:[16.042,55.463,36.667,26.296] },
+  { k:'mirror', code:'C08', name:'Mirror caps', sub:'C08 · front view', p:2800, box:[62.865,26.759,8.542,12.315] },
+  { k:'side', code:'C09', name:'Side mouldings', sub:'C09 · front view', p:3200, box:[52.031,47.037,18.490,3.056] },
+  { k:'arch', code:'C11', name:'Wheel-arch flares', sub:'C11 · front view', p:5800, box:[51.510,50.370,10.312,14.630] },
+  { k:'spare', code:'C14', name:'Spare wheel cover', sub:'C14 · rear view', p:3900, box:[17.5,27.593,13.698,25.278], rear:true },
+  { k:'dash', code:'C17', name:'Dashboard strip', sub:'C17 · sample at the workshop', p:4200, cabin:true },
+  { k:'console', code:'C18', name:'Centre console', sub:'C18 · sample at the workshop', p:3600, cabin:true } ];
+const CFIN = [ { k:'gloss', name:'Gloss twill', sub:'Clear coat, deep shine' }, { k:'matte', name:'Matte twill', sub:'Satin, no glare' } ];
 const TINT = [ { k:'factory', name:'Factory', sub:'Clear glass', v:0 }, { k:'x70', name:'XPEL XR Plus 70', sub:'VLT 67%', v:.25 }, { k:'x55', name:'XPEL XR Plus 55', sub:'VLT 57%', v:.4 }, { k:'x35', name:'XPEL XR Plus 35', sub:'VLT 38%', v:.6 }, { k:'x20', name:'XPEL XR Plus 20', sub:'VLT 18%', v:.8 } ];
 const TGRP = [ { k:'all', name:'Sides + rear', sub:'Front doors, rear doors, rear glass' }, { k:'rear', name:'Rear only', sub:'Rear doors and rear glass' } ];
-const PPF = [ { k:'none', name:'None', sub:'Factory paint' }, { k:'front', name:'Front end', sub:'Bonnet, bumper, wings' }, { k:'full', name:'Full gloss', sub:'Whole car, invisible' }, { k:'satin', name:'Full satin', sub:'Turns gloss to satin' } ];
+const PPF = [ { k:'none', name:'None', sub:'Factory paint' }, { k:'front', name:'Clear gloss, front', sub:'P01 · bonnet, bumper, wings, mirrors' }, { k:'full', name:'Clear gloss, full', sub:'P01 · every painted panel' }, { k:'satin', name:'Clear satin, full', sub:'P02 · softens the reflections' }, { k:'colour', name:'Colour PPF, full', sub:'P03 · protection with its own colour' } ];
+const PCOL = [ { k:'p11', code:'P11', name:'Piano Black', film:'STEK DYNOblack-gloss', hex:'#0c0c0d', fin:0 }, { k:'p12', code:'P12', name:'Matte Black', film:'STEK DYNOblack-matte', hex:'#141415', fin:1 },
+  { k:'p13', code:'P13', name:'Chalk Grey', film:'STEK DYNOgray', hex:'#8e9192', fin:0 }, { k:'p14', code:'P14', name:'Metallic White', film:'STEK DYNOwhite', hex:'#eceeed', fin:0 },
+  { k:'p15', code:'P15', name:'Racing Green', film:'STEK DYNOgreen (BRG)', hex:'#173d2a', fin:0 }, { k:'p16', code:'P16', name:'Miami Blue', film:'STEK DYNOmiami-blue', hex:'#1f8fd2', fin:0 },
+  { k:'p17', code:'P17', name:'Desert Sand', film:'R one colour request', hex:'#c4b08c', fin:.5 }, { k:'p18', code:'P18', name:'Olive Grey', film:'R one colour request', hex:'#5e6253', fin:.5 } ];
 const CER = [ { k:'none', name:'None', sub:'—' }, { k:'two', name:'Ceramic 2 yr', sub:'Gloss and easy wash' }, { k:'five', name:'Ceramic 5 yr', sub:'Top layer, longest' } ];
 const STAGE = [ { k:'s0', name:'Stock', sub:'585 hp · 850 Nm', hp:585, nm:850, p:0 }, { k:'s1', name:'Stage 1', sub:'Software only', hp:720, nm:1000, p:1 }, { k:'s2', name:'Stage 2', sub:'Software + downpipes', hp:800, nm:1100, p:2 } ];
+const INTAKE = [ { k:'stock', name:'Factory', sub:'AMG airbox' }, { k:'i01', name:'Panel filters', sub:'I01 · in the factory housings' }, { k:'i02', name:'Complete intake', sub:'I02 · matched kit, checked for fit' } ];
+const DPIPE = [ { k:'stock', name:'Factory', sub:'With catalysts' }, { k:'d01', name:'Check what is fitted', sub:'D01 · inspection or part number' }, { k:'d02', name:'Catted downpipes', sub:'D02 · road use, emissions checked' } ];
 const VALVE = [ { k:'stock', name:'Factory', sub:'AMG system' }, { k:'sport', name:'Sport valves', sub:'Louder on demand' }, { k:'race', name:'Straight pipe', sub:'Track only' } ];   // placeholders until R one's prices
 const TIPS = [
   { k:'factory', name:'Factory twin', sub:'AMG side pipes', factory:true, n:0 },
@@ -405,7 +417,7 @@ const AIRF = [ { k:'std', name:'As in package', sub:'Clean or replace' }, { k:'p
 const SERVICE_PRICE = { minor:null, major:null, silver:null, perfOil:null, perfAir:null };
 
 const S = { mode:null, dept:'paint', colour:'obsidian', roof:'body', finish:'gloss', method:'wrap', cal:'red', wheel:'factory', wfin:'silver', wjob:'new', wsize:'d22',
-  trim:'factory', step:'alu', tips:'factory', tipfin:'chrome', leather:'ivory', iview:'pano', angle:'front', star:false, amb:'off', lights:true, pkg:'minor', oil:'oem', air:'std', tint:'factory', tgrp:'all', ppf:'none', cer:'none', stage:'s0', valve:'stock', cf:[] };
+  trim:'factory', step:'alu', tips:'factory', tipfin:'chrome', leather:'ivory', iview:'pano', angle:'front', star:false, amb:'off', lights:true, pkg:'minor', oil:'oem', air:'std', tint:'factory', pcol:'p15', cfin:'gloss', tgrp:'all', ppf:'none', cer:'none', stage:'s0', valve:'stock', intake:'stock', dpipe:'stock', cf:[] };
 const find = (list, k) => list.find(x => x.k === k);
 
 /* ---------------- exterior: WebGL recolour on the photograph ----------------
@@ -541,7 +553,7 @@ const SP_LAYERS = () => { const L = ['b','map']; if (find(FINISH, S.finish).v > 
   const tr = find(TRIM, S.trim).src, st = find(STEP, S.step).src; [tr, st].forEach(k => { if (k && SP_HAVE[k]) L.push(k); });
   const tn = find(TIPS, S.tips).n; if (tn && SP_HAVE['e' + tn]) L.push('e' + tn, 'e' + tn + 'm'); else if (SP_HAVE.e0m) L.push('e0m');
   return [...new Set(L.filter(Boolean))]; };
-const SP_HAVE = { rf:true, tm:true, w1:true, w1m:true, w2:true, w2m:true, w4:true, w4m:true, w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
+const SP_HAVE = { blackpack:true, rf:true, tm:true, w5:true, w5m:true, w1:true, w1m:true, w2:true, w2m:true, w4:true, w4m:true, w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
 function spImg(layer, i){
   const key = layer + i; if (SPIN.img[key]) return SPIN.img[key];
   const ext = /^(map|w\dm|w0m|tm|rf|e\dm|e0m)$/.test(layer) ? 'webp' : 'jpg';
@@ -605,7 +617,8 @@ function needParts(){
 const view = { rf:[0,0,0,0], col:[0,0,0], cal:[-1,-1,-1], wt:NONE, tr:NONE, st:NONE, ex:NONE, fin:0, off:0 };
 function target(){
   const c = find(COLOURS, S.colour), cl = find(CAL, S.cal), rf = find(ROOF, S.roof);
-  return { rf: rf.factory ? [0,0,0,0] : [...toLin(rf.hex), 1], col: c.factory ? [0,0,0] : toLin(c.hex), fin: S.ppf === 'satin' ? Math.max(find(FINISH, S.finish).v, .5) : find(FINISH, S.finish).v, cal: cl.factory ? [-1,-1,-1] : toLin(cl.hex),
+  const pf = S.ppf === 'colour' && find(PCOL, S.pcol);
+  return { rf: rf.factory ? [0,0,0,0] : [...toLin(rf.hex), 1], col: pf ? toLin(pf.hex) : c.factory ? [0,0,0] : toLin(c.hex), fin: pf ? pf.fin : S.ppf === 'satin' ? Math.max(find(FINISH, S.finish).v, .5) : find(FINISH, S.finish).v, cal: cl.factory ? [-1,-1,-1] : toLin(cl.hex),
     wt: metal(find(WFIN, S.wfin)), tr: metal(find(TRIM, S.trim)), st: metal(find(STEP, S.step)), ex: metal(find(TIPFIN, S.tipfin)) };
 }
 
@@ -627,6 +640,7 @@ function reveal(apply){
 function updateTitle(){
   if (scene === 'int') { $('#ttl').textContent = find(LEATHER, S.leather).name + ' leather'; return; }
   const c = find(COLOURS, S.colour), f = find(FINISH, S.finish);
+  if (S.ppf === 'colour') { $('#ttl').textContent = find(PCOL, S.pcol).name + ' PPF'; return; }
   $('#ttl').textContent = (S.finish === 'gloss' ? '' : f.name + ' ') + c.name;
 }
 function setLights(){
@@ -641,7 +655,7 @@ function setLights(){
 /* ---------------- carbon parts: real photographed parts laid over the car (they keep their weave whatever the paint) ---------------- */
 function carbonOv(){
   const L = $('#cfLayer');
-  if (!L.children.length) L.innerHTML = CARBON.map(c => `<img class="cf" data-c="${c.k}" alt="" src="g63/carbon-${c.k}${SFX}.webp" style="left:${c.box[0]}%;top:${c.box[1]}%;width:${c.box[2]}%;height:${c.box[3]}%">`).join('');
+  if (!L.children.length) L.innerHTML = CARBON.filter(c => c.box).map(c => `<img class="cf" data-c="${c.k}" alt="" src="g63/carbon-${c.k}${SFX}.webp" style="left:${c.box[0]}%;top:${c.box[1]}%;width:${c.box[2]}%;height:${c.box[3]}%">`).join('');
   document.querySelectorAll('.angles button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.a === S.angle)));
   L.querySelectorAll('.cf').forEach(im => { const c = find(CARBON, im.dataset.c); im.classList.toggle('on', S.cf.includes(c.k) && (c.rear ? S.angle === 'rear' : S.angle === 'front')); });
 }
@@ -816,7 +830,7 @@ function renderPane(){
     h = `<h3>Trim</h3><p class="lede">The front grille, door handles and belt strip as one set, the running boards, and carbon parts.</p>
       <div class="grp">${lbl('Grille, handles and strip', find(TRIM, S.trim))}${swatches('trim', TRIM, 'metal')}</div>
       <div class="grp">${lbl('Running boards', find(STEP, S.step))}${swatches('step', STEP, 'metal')}</div>
-      <div class="grp"><div class="lbl">Carbon fibre</div>${opts('cf', CARBON.map(c => ({ ...c, on:S.cf.includes(c.k) })))}</div>`;
+      <div class="grp"><div class="lbl">Carbon fibre</div>${opts('cf', CARBON.filter(c => !c.cabin).map(c => ({ ...c, on:S.cf.includes(c.k) })))}${S.cf.length ? `<div class="lbl" style="margin-top:12px">Weave finish <em>${find(CFIN, S.cfin).name}</em></div>${opts('cfin', CFIN)}` : ''}</div>`;
   }
   if (S.dept === 'exhaust'){
     h = `<h3>Exhaust</h3><p class="lede">The G 63's side pipes, with new tips welded to your system.</p>
@@ -834,12 +848,13 @@ function renderPane(){
       <div class="grp"><div class="lbl">Leather <em>${l.name}${l.factory ? ' · as shown' : ''}</em></div>${swatches('leather', LEATHER, 'leather')}</div>
       ${S.iview === 'pano' ? `<div class="grp"><div class="lbl">Starlight headliner</div>${opts('star', [{ k:'off', name:'Factory', sub:'Black lining' }, { k:'on', name:'Starlight', sub:'Fibre-optic stars' }]).replace(/data-v="(on|off)" aria-pressed="[a-z]+"/g, (m, v) => `data-v="${v}" aria-pressed="${(v === 'on') === S.star}"`)}</div>
       <div class="grp">${lbl('Ambient lighting', find(AMB, S.amb))}${swatches('amb', AMB, 'matte')}</div>` : '<p class="note">Starlight and ambient lighting are shown in the 360° view.</p>'}
+      <div class="grp"><div class="lbl">Cabin carbon</div>${opts('cf', CARBON.filter(c => c.cabin).map(c => ({ ...c, on:S.cf.includes(c.k) })))}</div>
       <p class="note">Leather samples are at the workshop to see and feel before we start.</p>`;
   }
   if (S.dept === 'protect'){
     h = `<h3>Tint & PPF</h3><p class="lede">Window film and paint protection, shown on this car.</p>
       <div class="grp">${lbl('Window tint', find(TINT, S.tint))}${opts('tint', TINT)}${S.tint === 'factory' ? '' : `<div class="lbl" style="margin-top:12px">Glass</div>${opts('tgrp', TGRP)}`}<p class="note">The windscreen stays clear. We confirm the film shade against current UAE rules for your car before fitting.</p></div>
-      <div class="grp">${lbl('Paint protection film', find(PPF, S.ppf))}${opts('ppf', PPF)}</div>
+      <div class="grp">${lbl('Paint protection film', find(PPF, S.ppf))}${opts('ppf', PPF)}${S.ppf === 'colour' ? `<div class="lbl" style="margin-top:12px">Film colour <em>${find(PCOL, S.pcol).code} · ${find(PCOL, S.pcol).name}</em></div>${swatches('pcol', PCOL, find(PCOL, S.pcol).fin ? 'matte' : 'gloss')}<p class="note">${find(PCOL, S.pcol).film}. Screen colours are close, not exact: you see the real sample before we confirm.</p>` : ''}</div>
       <div class="grp">${lbl('Ceramic coating', find(CER, S.cer))}${opts('cer', CER)}</div>`;
   }
   if (S.dept === 'perf'){
@@ -847,10 +862,12 @@ function renderPane(){
     const bar = (lab, v, b, unit) => `<div class="pbar"><span>${lab}</span><div><i style="width:${b / mx * 100}%"></i><b style="width:${v / mx * 100}%"></b></div><em>${v} ${unit}${v > b ? ` <small>+${v - b}</small>` : ''}</em></div>`;
     h = `<h3>Performance</h3><p class="lede">ECU tuning on the dyno for the 4.0 V8 biturbo, with the sound to match.</p>
       <div class="grp">${lbl('Tune', st)}${opts('stage', STAGE)}</div>
-      <div class="grp perf">${bar('Power', st.hp, base.hp, 'hp')}${bar('Torque', st.nm, base.nm, 'Nm')}</div>
+      <div class="grp perf">${bar('Power', st.hp, base.hp, 'hp')}${bar('Torque', st.nm, base.nm, 'Nm')}<p class="note src">${st.p ? 'Estimate for a healthy car. R one confirms it with data logs before and after.' : 'Factory figure (Mercedes-AMG).'}</p></div>
+      <div class="grp">${lbl('Intake', find(INTAKE, S.intake))}${opts('intake', INTAKE)}</div>
+      <div class="grp">${lbl('Downpipes', find(DPIPE, S.dpipe))}${opts('dpipe', DPIPE)}${S.stage === 's2' && S.dpipe === 'stock' ? '<p class="note">Stage 2 needs downpipes: we check what is fitted first.</p>' : ''}</div>
       <div class="grp">${lbl('Exhaust sound', find(VALVE, S.valve))}${opts('valve', VALVE)}
         <button class="rev" id="revBtn" type="button">${engOn() ? 'Hold to rev · tap again to stop' : '▶ Start the engine'}</button></div>
-      <p class="note">Typical R one gains for the G 63, confirmed on our dyno before and after. <a href="/tuning-calculator/" style="color:var(--paper)">Tuning calculator →</a></p>`;
+      <p class="note">Every package is subject to a technical check of your car. <a href="https://wa.me/${WA}?text=${encodeURIComponent(`Hello R one, I'd like to ask about ${st.p ? st.name + ' (' + st.sub.toLowerCase() + ')' : 'tuning'} for my Mercedes-AMG G 63 4.0 V8 biturbo.`)}" style="color:var(--paper)">Ask about ${st.p ? st.name : 'tuning'} →</a> · <a href="/tuning-calculator/?car=g63&stage=${S.stage}" style="color:var(--paper)">Calculator</a></p>`;
   }
   if (S.dept === 'lights'){
     h = `<h3>Lights</h3><p class="lede">See the car with the headlights on or off.</p>
@@ -878,19 +895,20 @@ function renderPane(){
   setScene(S.dept === 'interior' ? 'int' : 'ext');
   loupeState();
 }
-const LOOK = ['colour','roof','finish','cal','wfin','trim','step','tipfin','tint','ppf'];
+const LOOK = ['pcol','colour','roof','finish','cal','wfin','trim','step','tipfin','tint','ppf'];
 function choose(k, v){
   if (S[k] === v) return;
   if (document.body.classList.contains('zoom') && ['wheel','wfin','cal','trim','step','tips','tipfin'].includes(k)) setTimeout(pulse, 650);
   const after = () => { renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); };
-  if (SPIN.f > 0 && ['trim','step','tips','tipfin','cf','lights'].includes(k)) { const f0 = SPIN.f, dir = f0 > SPIN.n / 2 ? SPIN.n : 0; let j = 0; const back = () => { j++; spinTo(f0 + (dir - f0) * j / 14); if (j < 14) requestAnimationFrame(back); }; back(); }
+  const inSpin = (k === 'trim' || k === 'step') && (v === 'factory' || v === 'alu' || SP_HAVE[find(k === 'trim' ? TRIM : STEP, v).src]);
+  if (SPIN.f > 0 && !inSpin && !(k === 'cf' && find(CARBON, v).cabin) && ['trim','step','tips','tipfin','cf','lights'].includes(k)) { const f0 = SPIN.f, dir = f0 > SPIN.n / 2 ? SPIN.n : 0; let j = 0; const back = () => { j++; spinTo(f0 + (dir - f0) * j / 14); if (j < 14) requestAnimationFrame(back); }; back(); }
   const look = () => reveal(() => { S[k] = v; Object.assign(view, target()); });
   if (k === 'wheel' && v !== 'factory') S.wjob = 'new';
   if (k === 'wheel' || k === 'tips') loadPart(k, v, ALT()).then(() => { reveal(() => { S[k] = v; }); after(); });
   else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); const r = ALT(); Promise.all([loadPart('photo', 'mask', r), o.src ? loadPart('photo', o.src, r) : 0]).then(() => { look(); after(); }); }
   else if (k === 'angle') { const was = S.angle; S.angle = v; needParts().then(() => { S.angle = was; reveal(() => { S.angle = v; document.body.classList.toggle('rear', v !== 'front'); }); carbonOv(); angleUI(); after(); }); }
   else if (k === 'cf') { const on = !S.cf.includes(v), c = find(CARBON, v); S.cf = on ? [...S.cf, v] : S.cf.filter(x => x !== v);
-    if (on && (c.rear ? S.angle !== 'rear' : S.angle !== 'front')) { choose('angle', c.rear ? 'rear' : 'front'); }
+    if (on && !c.cabin && (c.rear ? S.angle !== 'rear' : S.angle !== 'front')) { choose('angle', c.rear ? 'rear' : 'front'); }
     carbonOv(); after(); }
   else if (k === 'wjob') { if (v === 'refinish' && S.wheel !== 'factory') { S.wjob = v; choose('wheel', 'factory'); return; } S[k] = v; after(); }
   else if (k === 'cer' || k === 'stage') { S[k] = v; after(); }
@@ -914,7 +932,7 @@ function lines(){
   }
   if (S.mode !== 'service'){
     const c = find(COLOURS, S.colour);
-    if (!isStock()) L.push([`${c.name}, ${S.finish} ${S.method}`, price(PRICES[S.method][S.finish] || PRICES[S.method].gloss)]);
+    if (!isStock() && S.ppf !== 'colour') L.push([`${c.name}, ${S.finish} ${S.method}`, price(PRICES[S.method][S.finish] || PRICES[S.method].gloss)]);
     if (S.roof !== 'body') L.push([`Roof in ${find(ROOF, S.roof).name}`, price(PRICES.roof || 1800)]);
     if (S.wjob === 'refinish') L.push([`Refinish factory wheels, ${find(WFIN, S.wfin).name}`, price(PRICES.rim)]);
     else if (S.wheel !== 'factory') { const w = find(WHEELS, S.wheel); L.push([`R one Forged ${w.code} ${w.name}, ${find(WFIN, S.wfin).code} ${find(WFIN, S.wfin).name}, ${find(WSIZE, S.wsize).name} (fitment check)`, price(PRICES.forged.base)]); }
@@ -924,11 +942,14 @@ function lines(){
     if (S.tipfin !== 'chrome') L.push([`${find(TIPFIN, S.tipfin).name} tip finish`, price(PRICES.tipFinish[S.tipfin] || PRICES.tipFinish.black)]);
     if (S.cal !== 'red') L.push([`${find(CAL, S.cal).name} calipers`, price(PRICES.caliper)]);
     if (S.tint !== 'factory') L.push([`${find(TINT, S.tint).name} tint, ${find(TGRP, S.tgrp).name.toLowerCase()}`, price(PRICES.tint.t70 || 900)]);
-    if (S.ppf !== 'none') L.push([`PPF, ${find(PPF, S.ppf).name.toLowerCase()}`, price(PRICES.ppf[S.ppf === 'satin' ? 'matte' : S.ppf])]);
+    if (S.ppf === 'colour') { const pf = find(PCOL, S.pcol); L.push([`${pf.code} colour PPF ${pf.name}, full exterior (${pf.film})`, pf.film.startsWith('R one') ? null : price(PRICES.ppf.colour || PRICES.ppf.matte)]); }
+    else if (S.ppf !== 'none') L.push([`PPF, ${find(PPF, S.ppf).name.toLowerCase()}`, price(PRICES.ppf[S.ppf === 'satin' ? 'matte' : S.ppf])]);
     if (S.cer !== 'none') L.push([find(CER, S.cer).name + ' coating', price(PRICES.ceramic[S.cer])]);
-    if (S.stage !== 's0') { const st = find(STAGE, S.stage); L.push([`${st.name} ECU tune (${st.sub.toLowerCase()})`, price(PRICES.stage[st.p])]); if (st.p === 2) L.push(['Downpipe check before Stage 2', null]); }
+    if (S.stage !== 's0') { const st = find(STAGE, S.stage); L.push([`${st.name} ECU tune (${st.sub.toLowerCase()})`, price(PRICES.stage[st.p])]); if (st.p === 2 && S.dpipe === 'stock') L.push(['Downpipe check before Stage 2', null]); }
     if (S.valve !== 'stock') L.push([find(VALVE, S.valve).name + ' exhaust', price(PRICES.exhaust[S.valve])]);
-    S.cf.forEach(k => { const c = find(CARBON, k); L.push([`Carbon ${c.name.toLowerCase()}`, price(c.p)]); });
+    if (S.intake !== 'stock') L.push([find(INTAKE, S.intake).sub.split(' · ')[0] + ' ' + find(INTAKE, S.intake).name.toLowerCase(), null]);
+    if (S.dpipe !== 'stock') L.push([find(DPIPE, S.dpipe).sub.split(' · ')[0] + ' ' + find(DPIPE, S.dpipe).name.toLowerCase(), null]);
+    S.cf.forEach(k => { const c = find(CARBON, k); L.push([`${c.code} carbon ${c.name.toLowerCase()}, ${find(CFIN, S.cfin).name.toLowerCase()}`, price(c.p)]); });
     if (S.star) L.push(['Starlight headliner', price(EXTRA.starlight)]);
     if (S.amb !== 'off') L.push([`${find(AMB, S.amb).name} ambient lighting`, price(EXTRA.ambient)]);
     if (S.leather !== 'ivory') L.push([`${find(LEATHER, S.leather).name} Nappa interior`, price(PRICES.seat)]);
@@ -1001,7 +1022,7 @@ else {
   setTimeout(done, 14000);
 }
 /* ---------------- save & share: the build lives in the link; a picture card for WhatsApp ---------------- */
-const KEEP = ['cf','mode','colour','roof','finish','method','cal','wheel','wfin','wjob','wsize','trim','step','tips','tipfin','leather','star','amb','tint','tgrp','ppf','cer','stage','valve','pkg','oil','air'];
+const KEEP = ['cf','mode','colour','roof','finish','method','cal','wheel','wfin','wjob','wsize','trim','step','tips','tipfin','leather','star','amb','tint','tgrp','cfin','pcol','ppf','cer','stage','valve','intake','dpipe','pkg','oil','air'];
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); };
 function buildLink(){
   const o = {}; KEEP.forEach(k => o[k] = S[k]);
