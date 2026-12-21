@@ -18,7 +18,7 @@ export const PRICES = {
   // full wrap, by finish
   wrap:  { gloss:6500, metallic:7000, satin:7500, matte:7500, chrome:14000, shift:11000 },
   // paint protection film
-  ppf:   { none:0, front:3500, full:9000, matte:10500 },
+  ppf:   { none:0, front:3500, full:9000, matte:10500, colour:14500 },
   // ceramic coating
   ceramic:{ none:0, two:1800, five:3200 },
   // window tint (30% and 15% are preview-only, never charged)
