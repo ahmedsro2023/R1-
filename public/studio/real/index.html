@@ -379,7 +379,15 @@ const PPF = [ { k:'none', name:'None', sub:'Factory paint' }, { k:'front', name:
 const PCOL = [ { k:'p11', code:'P11', name:'Piano Black', film:'STEK DYNOblack-gloss', hex:'#0c0c0d', fin:0 }, { k:'p12', code:'P12', name:'Matte Black', film:'STEK DYNOblack-matte', hex:'#141415', fin:1 },
   { k:'p13', code:'P13', name:'Chalk Grey', film:'STEK DYNOgray', hex:'#8e9192', fin:0 }, { k:'p14', code:'P14', name:'Metallic White', film:'STEK DYNOwhite', hex:'#eceeed', fin:0 },
   { k:'p15', code:'P15', name:'Racing Green', film:'STEK DYNOgreen (BRG)', hex:'#173d2a', fin:0 }, { k:'p16', code:'P16', name:'Miami Blue', film:'STEK DYNOmiami-blue', hex:'#1f8fd2', fin:0 },
-  { k:'p17', code:'P17', name:'Desert Sand', film:'R one colour request', hex:'#c4b08c', fin:.5 }, { k:'p18', code:'P18', name:'Olive Grey', film:'R one colour request', hex:'#5e6253', fin:.5 } ];
+  { k:'p17', code:'P17', name:'Desert Sand', film:'R one colour request', hex:'#c4b08c', fin:.5 }, { k:'p18', code:'P18', name:'Olive Grey', film:'R one colour request', hex:'#5e6253', fin:.5 },
+  { k:'p19', code:'P19', name:'Midnight Purple', film:'STEK DYNOpurple', hex:'#2c1a45', fin:0, more:true }, { k:'p20', code:'P20', name:'Sapphire Blue', film:'STEK DYNOtanzanite', hex:'#1d2f78', fin:0, more:true },
+  { k:'p21', code:'P21', name:'Bright Red', film:'STEK DYNOred', hex:'#b0141a', fin:0, more:true }, { k:'p22', code:'P22', name:'Metallic Orange', film:'STEK DYNOorange', hex:'#d4561a', fin:0, more:true },
+  { k:'p23', code:'P23', name:'Garnet', film:'Custom sample', hex:'#4a0f1c', fin:0, more:true, custom:true }, { k:'p24', code:'P24', name:'Copper Chestnut', film:'Custom sample', hex:'#6e3a22', fin:0, more:true, custom:true },
+  { k:'p25', code:'P25', name:'Champagne', film:'Custom sample', hex:'#cdb98f', fin:0, more:true, custom:true }, { k:'p26', code:'P26', name:'Rose Gold', film:'Custom sample', hex:'#c88f86', fin:0, more:true, custom:true },
+  { k:'p27', code:'P27', name:'Glacier', film:'Custom sample', hex:'#a9cfe2', fin:0, more:true, custom:true }, { k:'p28', code:'P28', name:'Deep Teal', film:'Custom sample', hex:'#0f5a5e', fin:0, more:true, custom:true },
+  { k:'p29', code:'P29', name:'Mint', film:'Custom sample', hex:'#a9dcc0', fin:0, more:true, custom:true }, { k:'p30', code:'P30', name:'Lime', film:'Custom sample', hex:'#8fd12a', fin:0, more:true, custom:true },
+  { k:'p31', code:'P31', name:'Solar Yellow', film:'Custom sample', hex:'#f2c219', fin:0, more:true, custom:true }, { k:'p32', code:'P32', name:'Lilac', film:'Custom sample', hex:'#b9a3d6', fin:0, more:true, custom:true },
+  { k:'p33', code:'P33', name:'Fuchsia', film:'Custom sample', hex:'#c4196e', fin:0, more:true, custom:true } ];
 const CER = [ { k:'none', name:'None', sub:'—' }, { k:'two', name:'Ceramic 2 yr', sub:'Gloss and easy wash' }, { k:'five', name:'Ceramic 5 yr', sub:'Top layer, longest' } ];
 const STAGE = [ { k:'s0', name:'Stock', sub:'585 hp · 850 Nm', hp:585, nm:850, p:0 }, { k:'s1', name:'Stage 1', sub:'Software only', hp:720, nm:1000, p:1 }, { k:'s2', name:'Stage 2', sub:'Software + downpipes', hp:800, nm:1100, p:2 } ];
 const INTAKE = [ { k:'stock', name:'Factory', sub:'AMG airbox' }, { k:'i01', name:'Panel filters', sub:'I01 · in the factory housings' }, { k:'i02', name:'Complete intake', sub:'I02 · matched kit, checked for fit' } ];
@@ -854,7 +862,7 @@ function renderPane(){
   if (S.dept === 'protect'){
     h = `<h3>Tint & PPF</h3><p class="lede">Window film and paint protection, shown on this car.</p>
       <div class="grp">${lbl('Window tint', find(TINT, S.tint))}${opts('tint', TINT)}${S.tint === 'factory' ? '' : `<div class="lbl" style="margin-top:12px">Glass</div>${opts('tgrp', TGRP)}`}<p class="note">The windscreen stays clear. We confirm the film shade against current UAE rules for your car before fitting.</p></div>
-      <div class="grp">${lbl('Paint protection film', find(PPF, S.ppf))}${opts('ppf', PPF)}${S.ppf === 'colour' ? `<div class="lbl" style="margin-top:12px">Film colour <em>${find(PCOL, S.pcol).code} · ${find(PCOL, S.pcol).name}</em></div>${swatches('pcol', PCOL, find(PCOL, S.pcol).fin ? 'matte' : 'gloss')}<p class="note">${find(PCOL, S.pcol).film}. Screen colours are close, not exact: you see the real sample before we confirm.</p>` : ''}</div>
+      <div class="grp">${lbl('Paint protection film', find(PPF, S.ppf))}${opts('ppf', PPF)}${S.ppf === 'colour' ? `<div class="lbl" style="margin-top:12px">Film colour <em>${find(PCOL, S.pcol).code} · ${find(PCOL, S.pcol).name}</em></div>${swatches('pcol', PCOL.filter(o => !o.more), 'gloss')}<details class="more"${find(PCOL, S.pcol).more ? ' open' : ''}><summary>More colours (P19–P33)</summary>${swatches('pcol', PCOL.filter(o => o.more), 'gloss')}</details><p class="note">${find(PCOL, S.pcol).film}. Screen colours are close, not exact: you see the real sample before we confirm.</p>` : ''}</div>
       <div class="grp">${lbl('Ceramic coating', find(CER, S.cer))}${opts('cer', CER)}</div>`;
   }
   if (S.dept === 'perf'){
@@ -943,7 +951,7 @@ function lines(){
     if (S.tipfin !== 'chrome') L.push([`${find(TIPFIN, S.tipfin).name} tip finish`, price(PRICES.tipFinish[S.tipfin] || PRICES.tipFinish.black)]);
     if (S.cal !== 'red') L.push([`${find(CAL, S.cal).name} calipers`, price(PRICES.caliper)]);
     if (S.tint !== 'factory') L.push([`${find(TINT, S.tint).name} tint, ${find(TGRP, S.tgrp).name.toLowerCase()}`, price(PRICES.tint.t70 || 900)]);
-    if (S.ppf === 'colour') { const pf = find(PCOL, S.pcol); L.push([`${pf.code} colour PPF ${pf.name}, full exterior (${pf.film})`, pf.film.startsWith('R one') ? null : price(PRICES.ppf.colour || PRICES.ppf.matte)]); }
+    if (S.ppf === 'colour') { const pf = find(PCOL, S.pcol); L.push([`${pf.code} colour PPF ${pf.name}, full exterior (${pf.film})`, (pf.film.startsWith('R one') || pf.custom) ? null : price(PRICES.ppf.colour || PRICES.ppf.matte)]); }
     else if (S.ppf !== 'none') L.push([`PPF, ${find(PPF, S.ppf).name.toLowerCase()}`, price(PRICES.ppf[S.ppf === 'satin' ? 'matte' : S.ppf])]);
     if (S.cer !== 'none') L.push([find(CER, S.cer).name + ' coating', price(PRICES.ceramic[S.cer])]);
     if (S.stage !== 's0') { const st = find(STAGE, S.stage); L.push([`${st.name} ECU tune (${st.sub.toLowerCase()})`, price(PRICES.stage[st.p])]); if (st.p === 2 && S.dpipe === 'stock') L.push(['Downpipe check before Stage 2', null]); }
@@ -968,7 +976,7 @@ function renderFoot(){
   $('#lines').innerHTML = [...svc.map(s => `<div><span>${s[0]}</span><span>${s[1] === 'To confirm' ? '<em class="tbc">To confirm</em>' : s[1]}</span></div>`), ...L.map(l => `<div><span>${l[0]}</span><span>${lineAmt(l)}</span></div>`),
     ...(L.some(l => l[1] != null) ? [`<div class="vat"><span>Subtotal ${AED(Q.sub)} + VAT 5%</span><span>${AED(Q.vat)}</span></div>`] : [])].join('') || '<div><span>Pick what you need</span><span></span></div>';
   $('#totLbl').textContent = S.mode === 'service' ? 'Service' : (S.mode === 'both' ? 'Upgrades · service on booking' : 'Estimate incl. VAT') + (Q.tbc ? ` · ${Q.tbc} to confirm` : '');
-  $('#tot').textContent = S.mode === 'service' ? 'On booking' : AED(Q.total);
+  $('#tot').textContent = S.mode === 'service' ? 'On booking' : (!Q.sub && Q.tbc ? 'To confirm' : AED(Q.total));
   $('#send').textContent = S.mode === 'service' ? 'Book service →' : 'Send to R one →';
   const msg = ['Hello R one, I would like to book my Mercedes-AMG G 63.', `Visit: ${{ service:'Service', mods:'Modifications', both:'Service + modifications' }[S.mode]}`,
     ...svc.map(s => `• ${s[0]}${s[1] === 'To confirm' ? ' (to confirm)' : ''}`), ...L.map(l => `• ${l[0]} (${l[1] == null ? 'to confirm' : 'from ' + AED(l[1])})`),
