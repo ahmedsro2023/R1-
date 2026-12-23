@@ -308,6 +308,7 @@ body.tall{--sheet:min(84svh,760px)}
   body.spun .frame,body.spun.rear .frame{top:calc((100svh - var(--sheet)) * .5 + 20px)}
 }
 </style>
+<link rel="stylesheet" href="menu-styles.css">
 </head>
 <body>
 <div class="stage" aria-hidden="true">
@@ -328,6 +329,7 @@ body.tall{--sheet:min(84svh,760px)}
 
 <header class="top">
   <a href="/" aria-label="R one Performance, back to the website"><img src="/brand/logo.svg" alt="R one Performance" width="72" height="36"></a>
+  <div class="mstyle" role="group" aria-label="Menu style"><span>Menu</span><button type="button" data-st="classic">Classic</button><button type="button" data-st="noir">Noir</button><button type="button" data-st="frost">Frost</button></div>
   <a class="glass-btn" href="/studio/?3d">Other cars · 3D studio</a>
 </header>
 
@@ -918,7 +920,7 @@ const cfList = () => `<div class="cfl">${CARBON.filter(c => !c.cabin).map(c => {
 const cards = (k, list, icon) => `<div class="wgrid">${list.map(o => `<button class="wcard" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}"><img src="g63/${icon}-${o.n}.webp" alt="" loading="lazy"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
 const svcPrice = k => SERVICE_PRICE[k] == null ? 'To confirm' : AED(SERVICE_PRICE[k]);
 const isStock = () => find(COLOURS, S.colour).factory && S.finish === 'gloss';
-const lbl = (t, o) => `<div class="lbl">${t} <em>${o.name}${o.factory ? ' · factory' : ''}</em></div>`;
+const lbl = (t, o) => `<div class="lbl">${t} <em>${o.name}${o.factory && o.name !== 'Factory' ? ' · factory' : ''}</em></div>`;
 
 function renderPane(){
   const p = $('#pane'); let h = '';
@@ -1141,6 +1143,12 @@ function spinTo(f){
   addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning');
     let pos = SPIN.f, vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinTo(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
 angleUI();
+/* desktop menu style: classic, noir or frost, remembered in this browser (?menu=noir also works for sharing) */
+{ const pick = st => { document.body.classList.remove('st-noir', 'st-frost'); if (st !== 'classic') document.body.classList.add('st-' + st);
+    document.querySelectorAll('.mstyle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === st))); try { localStorage.setItem('r1menu', st); } catch (_) {} };
+  let st = new URLSearchParams(location.search).get('menu'); if (!st) { try { st = localStorage.getItem('r1menu'); } catch (_) {} }
+  pick(['classic', 'noir', 'frost'].includes(st) ? st : 'classic');
+  document.querySelectorAll('.mstyle button').forEach(b => b.onclick = () => pick(b.dataset.st)); }
 /* phone sheet: tap the handle to grow or shrink, drag it up or down */
 { const g = $('#grab'); let y0 = null;
   const set = t => { document.body.classList.toggle('tall', t); };
