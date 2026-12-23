@@ -168,6 +168,9 @@ body.cmp .cmpbtn{background:var(--paper);color:var(--ink)}
 .looks .chip[data-f="satin"]::after{background-image:url(g63/chip-rs.png)}.looks .chip[data-f="matte"]::after{background-image:url(g63/chip-rm.png)}
 .looks b{font-size:13px;font-weight:600}.looks span{font-size:11px;line-height:1.35;color:var(--fog)}
 .seg.many{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
+.head{position:relative}
+.reset{position:absolute;right:0;top:2px;border:0;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--paper);background:var(--chip);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.reset:hover{background:var(--chip-h)}
 .sw button:hover{transform:translateY(-2px)}
 .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #15161a,0 0 0 4px var(--paper)}
 .angles{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px));display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(20,20,22,.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
@@ -348,6 +351,20 @@ const COLOURS = [
   { k:'navy', metal:1,     name:'Midnight Blue',  hex:'#1b2a4e' },
   { k:'carmine', metal:1,  name:'Carmine Red',    hex:'#8e0f16' },
   { k:'bronze', metal:1,   name:'Bronze',         hex:'#86684a' },
+  { k:'selenite', metal:1, name:'Selenite Grey',  hex:'#5d6165', more:true },
+  { k:'chalk',    name:'Chalk',          hex:'#d6d3ca', more:true },
+  { k:'emerald', metal:1,  name:'Emerald Green',  hex:'#1d4a37', more:true },
+  { k:'brg',      name:'Racing Green',   hex:'#163a2c', more:true },
+  { k:'sage',     name:'Sage Green',     hex:'#8b977c', more:true },
+  { k:'brilliant', metal:1, name:'Brilliant Blue', hex:'#1f4fa6', more:true },
+  { k:'miami',    name:'Miami Blue',     hex:'#1f9fd4', more:true },
+  { k:'yellow',   name:'Sun Yellow',     hex:'#f0bd22', more:true },
+  { k:'orange',   name:'Lava Orange',    hex:'#de5f17', more:true },
+  { k:'amethyst', metal:1, name:'Amethyst Purple', hex:'#4a2a6e', more:true },
+  { k:'pink',     name:'Rose Pink',      hex:'#e489ab', more:true },
+  { k:'magenta', metal:1,  name:'Magenta',        hex:'#b02a6a', more:true },
+  { k:'champagne', metal:1, name:'Champagne Gold', hex:'#b59c6b', more:true },
+  { k:'burgundy', metal:1, name:'Burgundy',       hex:'#5c1422', more:true },
 ];
 const ROOF = [ { k:'body', name:'Same as body', hex:'#555', factory:true }, { k:'black', name:'Gloss Black', hex:'#0d0d0e' }, { k:'white', name:'Polar White', hex:'#f1f1ef' }, { k:'silver', name:'Iridium Silver', hex:'#b6b8ba' }, { k:'carmine', name:'Carmine Red', hex:'#8e0f16' } ];
 const FINISH = [ { k:'gloss', name:'Gloss', sub:'Mirror clear coat', v:0 }, { k:'satin', name:'Satin', sub:'Soft sheen', v:.5 }, { k:'matte', name:'Matte', sub:'Flat, no shine', v:1 } ];
@@ -454,6 +471,10 @@ const SERVICE_PRICE = { minor:null, major:null, silver:null, perfOil:null, perfA
 const S = { mode:null, dept:'paint', colour:'obsidian', roof:'body', finish:'gloss', method:'wrap', cal:'red', wheel:'factory', wfin:'silver', wjob:'new', wsize:'d22',
   trim:'factory', step:'alu', tips:'factory', tipfin:'chrome', leather:'ivory', iview:'pano', angle:'front', star:false, amb:'off', lights:true, pkg:'minor', oil:'oem', air:'std', tint:'factory', pcol:'p15', cfin:'gloss', tgrp:'all', ppf:'none', cer:'none', stage:'s0', valve:'stock', intake:'stock', dpipe:'stock', cf:[] };
 const find = (list, k) => list.find(x => x.k === k);
+const S_DEF = JSON.parse(JSON.stringify(S));
+// keys each section owns, so a section can go back to how the car came
+const DEPT_KEYS = { paint:['colour','finish','roof','method','look'], wheels:['wheel','wjob','wfin','cal'], trim:['trim','step','cf','cfin'], perf:['stage','tips','tipfin','valve'], protect:['tint','ppf','pcol','cer'], interior:['leather','star','amb'] };
+const deptChanged = d => (DEPT_KEYS[d] || []).some(k => k !== 'look' && JSON.stringify(S[k]) !== JSON.stringify(S_DEF[k]));
 
 /* ---------------- exterior: WebGL recolour on the photograph ----------------
    gloss = the black car (its clear coat carries the bay's reflections), matte = the same car in matte,
@@ -854,7 +875,7 @@ function renderPane(){
   if (S.dept === 'paint'){
     h = `<h3>Paint</h3><p class="lede">Every colour is drawn on this car's own photograph, with the bay's reflections kept as they are.</p>
       <div class="grp"><div class="lbl">Start from a look <em>one tap, then change anything</em></div><div class="looks">${LOOKS.map(l => `<button type="button" data-look="${l.k}" aria-pressed="${S.look === l.k && Object.entries(l.set).every(([a, b]) => S[a] === b)}"><i class="chip${l.metal ? ' mt' : ''}" data-f="${l.f}" style="--c:${l.hex}"></i><b>${l.name}</b><span>${l.sub}</span></button>`).join('')}</div></div>
-      <div class="grp">${lbl('Colour', find(COLOURS, S.colour))}${swatches('colour', COLOURS, S.finish)}</div>
+      <div class="grp">${lbl('Colour', find(COLOURS, S.colour))}${swatches('colour', COLOURS.filter(o => !o.more), S.finish)}<details class="more"${find(COLOURS, S.colour).more ? ' open' : ''}><summary>More colours (14): greens, blues, yellow, orange, purple, pink</summary>${swatches('colour', COLOURS.filter(o => o.more), S.finish)}</details></div>
       <div class="grp">${lbl('Roof', find(ROOF, S.roof))}${swatches('roof', ROOF, S.finish)}<p class="note">Contrast roof in film. Tap <b>Roof</b> under the car to see it from above.</p></div>
       <div class="grp"><div class="lbl">Finish</div>${opts('finish', FINISH)}</div>
       ${isStock() ? '' : `<div class="grp"><div class="lbl">How we do it</div>${opts('method', METHOD)}<p class="note">${S.method === 'wrap' ? 'Premium cast film, fully removable. Protects the factory paint underneath.' : 'Panels prepared, painted and clear-coated in the booth.'}</p></div>`}`;
@@ -909,9 +930,10 @@ ${S.stage === 's2' ? '<p class="note">Stage 2 includes a check of the downpipes 
       <div class="grp"><div class="lbl">Air filter</div>${opts('air', AIRF)}</div>
       <p class="note">Service prices are set per engine size and confirmed by R one when you book.</p>`;
   }
-  h = h.replace(/^\s*(<h3>[\s\S]*?<\/h3>)\s*(<p class="lede">[\s\S]*?<\/p>)/, '<div class="head">$1$2</div>');
+  h = h.replace(/^\s*(<h3>[\s\S]*?<\/h3>)\s*(<p class="lede">[\s\S]*?<\/p>)/, `<div class="head">${S.mode !== 'service' && deptChanged(S.dept) ? '<button type="button" class="reset" id="resetDept">↺ Reset</button>' : ''}$1$2</div>`);
   p.innerHTML = h;
-  p.querySelectorAll('[data-look]').forEach(b => b.onclick = () => applyLook(b.dataset.look));
+  p.querySelectorAll('[data-look]').forEach(b => b.onclick = () => b.getAttribute('aria-pressed') === 'true' ? resetKeys(Object.keys(find(LOOKS, b.dataset.look).set).concat('look')) : applyLook(b.dataset.look));
+  const rb = p.querySelector('#resetDept'); if (rb) rb.onclick = () => resetKeys(DEPT_KEYS[S.dept]);
   // desktop: resting the pointer on a colour shows it on the car; moving away puts it back
   const PREV = ['colour','roof','cal','pcol','wfin','tipfin'], hov = matchMedia('(hover:hover) and (pointer:fine)').matches; let pv = null;
   const unprev = () => { if (!pv) return; S[pv.k] = pv.v; pv = null; Object.assign(view, target()); X.draw && X.draw(); };
@@ -943,9 +965,19 @@ function applyLook(id){
     reveal(() => { Object.assign(S, { stage:'s0' }, L.set, { look:id }); Object.assign(view, target()); });
     updateTitle(); renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); setTimeout(pulse, 900); });
 }
+function resetKeys(keys){
+  if (SPIN.f > 0 && keys.some(k => ['trim','step','tips','tipfin','cf'].includes(k))) { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); $('#alab').textContent = ANG.front.name; }
+  reveal(() => { keys.forEach(k => { S[k] = k === 'look' ? undefined : JSON.parse(JSON.stringify(S_DEF[k])); }); Object.assign(view, target()); });
+  if (keys.includes('leather')) panoLeather(); if (keys.includes('amb') || keys.includes('star')) panoLights();
+  carbonOv && carbonOv(); updateTitle(); renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300);
+}
 const LOOK = ['pcol','colour','roof','finish','cal','wfin','trim','step','tipfin','tint','ppf'];
 function choose(k, v){
-  if (S[k] === v) return;
+  if (S[k] === v) {
+    if (k === 'pcol') return choose('ppf', 'none');
+    if (['mode','dept','iview','angle','wsize','tgrp','method','cfin'].includes(k) || S_DEF[k] === undefined || S_DEF[k] === v) return;
+    v = S_DEF[k];
+  }
   if (document.body.classList.contains('zoom') && ['wheel','wfin','cal','trim','step','tips','tipfin'].includes(k)) setTimeout(pulse, 650);
   const after = () => { renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); };
   const inSpin = (k === 'trim' || k === 'step') && (v === 'factory' || v === 'alu' || SP_HAVE[find(k === 'trim' ? TRIM : STEP, v).src]);
