@@ -652,12 +652,12 @@ if (gl){
 /* camera angles around the car. 'front' is the master shot; every other angle has its own photo set (base, matte, maps, glass, parts) */
 const ANG = {
   front:{ name:'Front ¾' },
-  nose: { name:'Front', fp:'nose-', base:'nose-on', matte:'nose-matte', maps:'nose-maps', photos:['mask','blackpack','nickel','chrome'], tips:true },
-  left: { name:'Left ¾', fp:'left-', base:'left-on', matte:'left-matte', maps:'left-maps', photos:['mask','blackpack','nickel','chrome'], tips:true },
-  side: { name:'Side', fp:'side-', base:'side-on', matte:'side-matte', maps:'side-maps', photos:['mask','blackpack','nickel','chrome'], tips:true },
-  rear: { name:'Rear ¾', fp:'r-', base:'rear-on', matte:'rear-matte', maps:'rear-maps', photos:['mask','blackpack','nickel','chrome'], tips:true },
+  nose: { name:'Front', fp:'nose-', base:'nose-on', matte:'nose-matte', maps:'nose-maps', photos:['mask','blackpack','nickel','chrome','gun'], tips:true },
+  left: { name:'Left ¾', fp:'left-', base:'left-on', matte:'left-matte', maps:'left-maps', photos:['mask','blackpack','nickel','chrome','gun'], tips:true },
+  side: { name:'Side', fp:'side-', base:'side-on', matte:'side-matte', maps:'side-maps', photos:['mask','blackpack','nickel','chrome','gun'], tips:true },
+  rear: { name:'Rear ¾', fp:'r-', base:'rear-on', matte:'rear-matte', maps:'rear-maps', photos:['mask','blackpack','nickel','chrome','gun'], tips:true },
   back: { name:'Back', fp:'back-', base:'back-on', matte:'back-matte', maps:'back-maps', photos:['mask'], tips:false },
-  top:  { name:'Roof view', fp:'top-', base:'top-on', matte:'top-matte', maps:'top-maps', photos:['mask','blackpack','nickel','chrome'], tips:false } };
+  top:  { name:'Roof view', fp:'top-', base:'top-on', matte:'top-matte', maps:'top-maps', photos:['mask','blackpack','nickel','chrome','gun'], tips:false } };
 const RING = ['front','nose','left','side','rear','back'];
 /* ---------- 360° spin: 36 photographed frames around the car; frame 0 is the master shot ---------- */
 const SPIN = { n:36, f:0, meta:null, img:{}, tex:{}, layers:{}, ready:false };
