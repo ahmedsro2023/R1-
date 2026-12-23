@@ -22,6 +22,7 @@ button{font:inherit;color:inherit}
 /* ---------- the bay ---------- */
 .stage{position:fixed;inset:0;overflow:hidden;background:#050506}
 .frame{position:absolute;left:50%;top:50%;width:max(100vw,177.78svh);aspect-ratio:16/9;transform:translate(-50%,-50%);transition:left 1s var(--out)}
+#frame{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 body.app .frame{left:calc(50% - var(--panel) * .5)}
 .frame canvas,.frame img,.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .frame canvas{transition:opacity .4s}
@@ -204,6 +205,7 @@ body:not(.app) .taphint,body.inside .taphint{display:none}
   .frame{width:134vw;top:31%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
   body.app .frame{left:50%}
   body.rear .frame{width:112vw;transition:width .6s var(--out),left 1s var(--out)}
+  body.spun .frame,body.spun.rear .frame{width:104vw;top:29%;transition:width .5s var(--out),top .5s var(--out),left 1s var(--out)}
   .stage{background:radial-gradient(120% 50% at 50% 30%,#1a1a1c,#050506 70%)}
   .title{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
   .title h1{font-size:34px}
@@ -351,6 +353,7 @@ const COLOURS = [
   { k:'navy', metal:1,     name:'Midnight Blue',  hex:'#1b2a4e' },
   { k:'carmine', metal:1,  name:'Carmine Red',    hex:'#8e0f16' },
   { k:'bronze', metal:1,   name:'Bronze',         hex:'#86684a' },
+  { k:'burgundy', metal:1, name:'Burgundy',       hex:'#5c1422' },
   { k:'selenite', metal:1, name:'Selenite Grey',  hex:'#5d6165', more:true },
   { k:'chalk',    name:'Chalk',          hex:'#d6d3ca', more:true },
   { k:'emerald', metal:1,  name:'Emerald Green',  hex:'#1d4a37', more:true },
@@ -364,7 +367,6 @@ const COLOURS = [
   { k:'pink',     name:'Rose Pink',      hex:'#e489ab', more:true },
   { k:'magenta', metal:1,  name:'Magenta',        hex:'#b02a6a', more:true },
   { k:'champagne', metal:1, name:'Champagne Gold', hex:'#b59c6b', more:true },
-  { k:'burgundy', metal:1, name:'Burgundy',       hex:'#5c1422', more:true },
 ];
 const ROOF = [ { k:'body', name:'Same as body', hex:'#555', factory:true }, { k:'black', name:'Gloss Black', hex:'#0d0d0e' }, { k:'white', name:'Polar White', hex:'#f1f1ef' }, { k:'silver', name:'Iridium Silver', hex:'#b6b8ba' }, { k:'carmine', name:'Carmine Red', hex:'#8e0f16' } ];
 const FINISH = [ { k:'gloss', name:'Gloss', sub:'Mirror clear coat', v:0 }, { k:'satin', name:'Satin', sub:'Soft sheen', v:.5 }, { k:'matte', name:'Matte', sub:'Flat, no shine', v:1 } ];
@@ -454,6 +456,7 @@ const LEATHER = [
   { k:'saddle', name:'Saddle Brown', hex:'#7a4a2a' },
   { k:'espresso', name:'Espresso', hex:'#3e2a20' },
   { k:'red', name:'Classic Red', hex:'#8a1a1c' },
+  { k:'burgundy', name:'Burgundy', hex:'#4e1620' },
   { k:'titanium', name:'Titanium Grey', hex:'#6e6e6c' } ];
 // service packages for a V8 (8 cylinders), from R one's Mercedes service card
 const MINOR = ['Engine oil','Oil filter','Air filter clean','Brake clean','Brake fluid top-up','Coolant top-up','AC system check','Health inspection','All lights check','Computer diagnostics','Car wash'];
@@ -614,7 +617,7 @@ const SP_LAYERS = () => { const L = ['b','map']; if (find(FINISH, S.finish).v > 
   const tr = find(TRIM, S.trim).src, st = find(STEP, S.step).src; [tr, st].forEach(k => { if (k && SP_HAVE[k]) L.push(k); });
   const tn = find(TIPS, S.tips).n; if (tn && SP_HAVE['e' + tn]) L.push('e' + tn, 'e' + tn + 'm'); else if (SP_HAVE.e0m) L.push('e0m');
   return [...new Set(L.filter(Boolean))]; };
-const SP_HAVE = { blackpack:true, rf:true, tm:true, w5:true, w5m:true, w7:true, w7m:true, w8:true, w8m:true, w6:true, w6m:true, w1:true, w1m:true, w2:true, w2m:true, w4:true, w4m:true, w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
+const SP_HAVE = { blackpack:true, chrome:true, nickel:true, gun:true, rf:true, tm:true, w5:true, w5m:true, w7:true, w7m:true, w8:true, w8m:true, w6:true, w6m:true, w1:true, w1m:true, w2:true, w2m:true, w4:true, w4m:true, w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
 function spImg(layer, i){
   const key = layer + i; if (SPIN.img[key]) return SPIN.img[key];
   const ext = /^(map|w\dm|w0m|tm|rf|e\dm|e0m)$/.test(layer) ? 'webp' : 'jpg';
@@ -875,7 +878,7 @@ function renderPane(){
   if (S.dept === 'paint'){
     h = `<h3>Paint</h3><p class="lede">Every colour is drawn on this car's own photograph, with the bay's reflections kept as they are.</p>
       <div class="grp"><div class="lbl">Start from a look <em>one tap, then change anything</em></div><div class="looks">${LOOKS.map(l => `<button type="button" data-look="${l.k}" aria-pressed="${S.look === l.k && Object.entries(l.set).every(([a, b]) => S[a] === b)}"><i class="chip${l.metal ? ' mt' : ''}" data-f="${l.f}" style="--c:${l.hex}"></i><b>${l.name}</b><span>${l.sub}</span></button>`).join('')}</div></div>
-      <div class="grp">${lbl('Colour', find(COLOURS, S.colour))}${swatches('colour', COLOURS.filter(o => !o.more), S.finish)}<details class="more"${find(COLOURS, S.colour).more ? ' open' : ''}><summary>More colours (14): greens, blues, yellow, orange, purple, pink</summary>${swatches('colour', COLOURS.filter(o => o.more), S.finish)}</details></div>
+      <div class="grp">${lbl('Colour', find(COLOURS, S.colour))}${swatches('colour', COLOURS.filter(o => !o.more), S.finish)}<details class="more"${find(COLOURS, S.colour).more ? ' open' : ''}><summary>More colours (13): greens, blues, yellow, orange, purple, pink</summary>${swatches('colour', COLOURS.filter(o => o.more), S.finish)}</details></div>
       <div class="grp">${lbl('Roof', find(ROOF, S.roof))}${swatches('roof', ROOF, S.finish)}<p class="note">Contrast roof in film. Tap <b>Roof</b> under the car to see it from above.</p></div>
       <div class="grp"><div class="lbl">Finish</div>${opts('finish', FINISH)}</div>
       ${isStock() ? '' : `<div class="grp"><div class="lbl">How we do it</div>${opts('method', METHOD)}<p class="note">${S.method === 'wrap' ? 'Premium cast film, fully removable. Protects the factory paint underneath.' : 'Panels prepared, painted and clear-coated in the booth.'}</p></div>`}`;
@@ -1083,6 +1086,7 @@ function spinTo(f){
 { let x0 = null, f0 = 0, v = 0, lx = 0, lt = 0, raf = 0; const fr = $('#frame'), PX = 14;
   fr.addEventListener('pointerdown', e => { if (scene !== 'ext' || document.body.classList.contains('zoom') || document.body.classList.contains('cmp') || !spinOK()) return; cancelAnimationFrame(raf); x0 = e.clientX; f0 = SPIN.f; lx = x0; lt = performance.now(); v = 0; document.body.classList.add('turning'); });
   addEventListener('pointermove', e => { if (x0 === null) return; const now = performance.now(); v = (e.clientX - lx) / Math.max(8, now - lt); lx = e.clientX; lt = now; spinTo(f0 - (e.clientX - x0) / PX); });
+  addEventListener('pointercancel', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning'); });
   addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning');
     let pos = SPIN.f, vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinTo(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
 angleUI();
