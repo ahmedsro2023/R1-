@@ -1,0 +1,81 @@
+/* Menu styles for desktop. Classic is the base stylesheet; Noir and Frost are layered on top.
+   Picked from the switcher in the header and remembered per browser. Phones always use the sheet. */
+
+.mstyle{display:none}
+@media (min-width:821px){
+  .mstyle{pointer-events:auto;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,22,.4);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+  .mstyle span{padding:0 8px 0 10px;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .mstyle button{border:0;border-radius:999px;padding:6px 12px;cursor:pointer;background:none;color:var(--fog);font-size:12px;font-weight:600;transition:background .25s,color .25s}
+  .mstyle button[aria-pressed="true"]{background:#fff;color:#0b0b0c}
+  header.top{gap:10px}
+  header.top .glass-btn{margin-left:auto}
+
+  /* shared calm: no coloured glow, thin hairlines, one accent (white) */
+  body:is(.st-noir,.st-frost) .panel::before{display:none}
+  body:is(.st-noir,.st-frost) .cta{background:#fff;color:#0b0b0c;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+  body:is(.st-noir,.st-frost) .cta:hover{background:#f2f2f2}
+
+  /* ---------------- NOIR: smoked glass, sections as a quiet column on the left ---------------- */
+  body.st-noir{--panel:470px}
+  body.st-noir .panel{top:84px;right:20px;bottom:20px;border-radius:22px;display:grid;grid-template-columns:132px 1fr;grid-template-rows:auto 1fr auto;
+    background:rgba(9,9,11,.52);backdrop-filter:blur(40px) saturate(140%);-webkit-backdrop-filter:blur(40px) saturate(140%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 40px 100px -40px rgba(0,0,0,.9)}
+  body.st-noir .panel>.grab{display:none}
+  body.st-noir .ph{grid-column:1;grid-row:1;padding:22px 0 0 20px}
+  body.st-noir .modes{display:flex;flex-direction:column;gap:2px;padding:0;background:none;box-shadow:none;border-radius:0}
+  body.st-noir .modes button{text-align:left;padding:5px 0;border-radius:0;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.38);background:none}
+  body.st-noir .modes button[aria-pressed="true"]{background:none;box-shadow:none;color:#fff}
+  body.st-noir .depts{grid-column:1;grid-row:2/4;flex-direction:column;gap:0;padding:26px 0 20px 20px;overflow:visible;-webkit-mask-image:none;mask-image:none;border-right:1px solid rgba(255,255,255,.07)}
+  body.st-noir .depts button{position:relative;text-align:left;background:none;box-shadow:none;border-radius:0;padding:11px 14px 11px 0;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.42);transition:color .25s}
+  body.st-noir .depts button:hover{color:rgba(255,255,255,.8)}
+  body.st-noir .depts button[aria-pressed="true"]{background:none;color:#fff;font-weight:600}
+  body.st-noir .depts button[aria-pressed="true"]::after{content:"";position:absolute;right:-1px;top:9px;bottom:9px;width:2px;border-radius:2px;background:#fff}
+  body.st-noir .pane{grid-column:2;grid-row:1/3;padding:24px 24px 18px}
+  body.st-noir .foot{grid-column:2;grid-row:3;padding:16px 24px 20px;background:none;border-top:1px solid rgba(255,255,255,.07)}
+  body.st-noir .pane h3{font:600 26px/1.05 Hanken,sans-serif;letter-spacing:-.01em}
+  body.st-noir .pane .lede{color:rgba(255,255,255,.5)}
+  body.st-noir .lbl{color:rgba(255,255,255,.38)}
+  body.st-noir :is(.opt,.wcard,.looks button,.fins button,.cfl button,.pkg,.toggle){background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+  body.st-noir :is(.opt,.wcard,.looks button,.fins button,.cfl button,.pkg,.toggle):hover{background:rgba(255,255,255,.05)}
+  body.st-noir :is(.opt,.wcard,.looks button,.fins button,.cfl button,.pkg)[aria-pressed="true"]{background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 0 0 0 1px #fff}
+  body.st-noir .opt[aria-pressed="true"] span{color:rgba(255,255,255,.6)}
+  body.st-noir .cfl button[aria-pressed="true"] u,body.st-noir .toggle[aria-pressed="true"] i{background:#fff}
+  body.st-noir .cfl button[aria-pressed="true"] u::after,body.st-noir .toggle[aria-pressed="true"] i::after{background:#0b0b0c}
+  body.st-noir .reset{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  body.st-noir .share button{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+  body.st-noir .htab{right:calc(var(--panel) + 20px)}
+
+  /* ---------------- FROST: white frosted glass, black type ---------------- */
+  body.st-frost{--panel:400px}
+  body.st-frost .panel{top:84px;right:20px;bottom:20px;border-radius:26px;color:#0e0e10;
+    --paper:#0e0e10;--ink:#ffffff;--fog:rgba(14,14,16,.62);--dim:rgba(14,14,16,.44);--chip:rgba(14,14,16,.045);--chip-h:rgba(14,14,16,.085);
+    background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(255,255,255,.52));backdrop-filter:blur(36px) saturate(170%);-webkit-backdrop-filter:blur(36px) saturate(170%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.55),0 40px 100px -40px rgba(0,0,0,.85)}
+  body.st-frost .panel>.grab{display:none}
+  body.st-frost .modes{background:rgba(14,14,16,.06);box-shadow:none}
+  body.st-frost .modes button{color:rgba(14,14,16,.55)}
+  body.st-frost .modes button[aria-pressed="true"]{background:#fff;color:#0e0e10;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  body.st-frost .depts button{background:transparent;box-shadow:inset 0 0 0 1px rgba(14,14,16,.1);color:rgba(14,14,16,.6)}
+  body.st-frost .depts button[aria-pressed="true"]{background:#0e0e10;color:#fff;box-shadow:none}
+  body.st-frost .pane{scrollbar-color:rgba(14,14,16,.2) transparent}
+  body.st-frost .pane h3{font:700 26px/1.05 Hanken,sans-serif;letter-spacing:-.01em}
+  body.st-frost :is(.opt,.wcard,.looks button,.fins button,.cfl button,.pkg,.toggle){background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(14,14,16,.08)}
+  body.st-frost :is(.opt,.wcard,.looks button,.fins button,.cfl button,.pkg,.toggle):hover{background:rgba(255,255,255,.85)}
+  body.st-frost :is(.opt,.wcard,.looks button,.fins button,.cfl button,.pkg)[aria-pressed="true"]{background:#0e0e10;color:#fff;box-shadow:0 12px 26px -14px rgba(0,0,0,.6)}
+  body.st-frost :is(.opt,.wcard,.looks button,.fins button,.cfl button)[aria-pressed="true"] :is(span,small,em){color:rgba(255,255,255,.65)}
+  body.st-frost .fins button[aria-pressed="true"] span{color:#fff}
+  body.st-frost .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px #0e0e10!important}
+  body.st-frost .cfl u,body.st-frost .toggle i{background:rgba(14,14,16,.16)}
+  body.st-frost .cfl button[aria-pressed="true"] u,body.st-frost .toggle[aria-pressed="true"] i{background:#fff}
+  body.st-frost .cfl button[aria-pressed="true"] u::after{background:#0e0e10}
+  body.st-frost .pbar div{background:rgba(14,14,16,.08)}
+  body.st-frost .pbar div i{border-color:rgba(14,14,16,.6)}
+  body.st-frost .rev{color:#fff}
+  body.st-frost .reset{background:#fff;box-shadow:inset 0 0 0 1px rgba(14,14,16,.1)}
+  body.st-frost .foot{background:rgba(255,255,255,.45);border-top:1px solid rgba(14,14,16,.07)}
+  body.st-frost .share button{background:#fff;color:#0e0e10;box-shadow:inset 0 0 0 1px rgba(14,14,16,.08)}
+  body.st-frost .cta{background:#0e0e10;color:#fff}
+  body.st-frost .cta:hover{background:#26262a}
+  body.st-frost details.more summary{color:rgba(14,14,16,.6)}
+  body.st-frost .htab{right:calc(var(--panel) + 20px);background:rgba(255,255,255,.7);color:#0e0e10}
+}
