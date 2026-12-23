@@ -79,3 +79,71 @@
   body.st-frost details.more summary{color:rgba(14,14,16,.6)}
   body.st-frost .htab{right:calc(var(--panel) + 20px);background:rgba(255,255,255,.7);color:#0e0e10}
 }
+
+/* ---------------- PINS: no side panel. Hotspots on the car itself, a small card opens beside the part you touch,
+   the build and price live in one capsule at the bottom ---------------- */
+.pins,.capsule{display:none}
+@media (min-width:821px){
+  body.st-pins{--panel:0px}
+  body.st-pins .htab,body.st-pins .taphint{display:none!important}
+  body.st-pins.app .pins{display:block}
+  .pins{position:fixed;inset:0;z-index:13;pointer-events:none}
+  .pin{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:9px;transform:translate(-11px,-11px);border:0;background:none;padding:0;cursor:pointer;color:#fff;transition:opacity .4s var(--out),transform .5s var(--out)}
+  .pin i{position:relative;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+  .pin i::after{content:"";position:absolute;left:7px;top:7px;width:8px;height:8px;border-radius:50%;background:#fff}
+  .pin i::before{content:"";position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.5);animation:pinPulse 2.6s var(--out) infinite}
+  @keyframes pinPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+  .pin b{padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;background:rgba(12,12,14,.42);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);opacity:.92;transition:background .25s,color .25s}
+  .pin small{font-weight:500;opacity:.6;margin-left:6px}
+  .pin:hover b,.pin.on b{background:#fff;color:#0b0b0c;opacity:1}
+  .pin.on i{background:#fff}.pin.on i::after{background:#0b0b0c}
+  .pins.docked .pin{position:static;transform:none;margin:0 0 8px}
+  .pins.docked{inset:auto;left:clamp(16px,3vw,40px);top:200px;display:flex;flex-direction:column;align-items:flex-start}
+  body.st-pins:not(.app) .pins{display:none}
+
+  /* the card beside the part */
+  body.st-pins .panel{top:var(--py,120px);left:var(--px,auto);right:auto;bottom:auto;width:360px;max-height:min(68vh,620px);border-radius:22px;
+    background:rgba(10,10,12,.58);backdrop-filter:blur(34px) saturate(150%);-webkit-backdrop-filter:blur(34px) saturate(150%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 40px 90px -30px rgba(0,0,0,.9);
+    opacity:0;transform:translateY(8px) scale(.98);pointer-events:none;transition:opacity .35s var(--out),transform .45s var(--out)}
+  body.st-pins.app.popen .panel{opacity:1;transform:none;pointer-events:auto}
+  body.st-pins .panel>.grab,body.st-pins .panel .ph,body.st-pins .panel .depts,body.st-pins .panel .foot{display:none}
+  body.st-pins .pane{padding:18px 18px 16px}
+  body.st-pins .pane h3{font:600 22px/1.1 Hanken,sans-serif;padding-right:90px}
+  body.st-pins .pane .lede{font-size:12px}
+  body.st-pins .pclose{display:block}
+  .pclose{display:none;position:absolute;z-index:4;right:12px;top:12px;width:30px;height:30px;border:0;border-radius:50%;cursor:pointer;color:#fff;font-size:15px;background:rgba(255,255,255,.1)}
+  .pclose:hover{background:rgba(255,255,255,.2)}
+  body.st-pins .reset{right:42px;top:-2px}
+  body.st-pins :is(.opt,.wcard,.looks button,.fins button,.cfl button,.pkg){background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+  body.st-pins :is(.opt,.wcard,.looks button,.fins button,.cfl button,.pkg)[aria-pressed="true"]{background:rgba(255,255,255,.95);color:#0b0b0c;box-shadow:none}
+  body.st-pins :is(.opt,.wcard,.looks button,.fins button,.cfl button)[aria-pressed="true"] :is(span,small,em){color:rgba(11,11,12,.6)}
+  body.st-pins .fins button[aria-pressed="true"] span{color:#0b0b0c}
+  body.st-pins .wgrid{grid-template-columns:repeat(3,1fr)}
+
+  /* the capsule: mode, what you built, price, actions */
+  body.st-pins.app .capsule{display:flex}
+  .capsule{position:fixed;z-index:12;left:50%;bottom:22px;transform:translateX(-50%);align-items:center;gap:6px;padding:6px;max-width:min(1040px,94vw);border-radius:999px;
+    background:rgba(10,10,12,.55);backdrop-filter:blur(30px) saturate(150%);-webkit-backdrop-filter:blur(30px) saturate(150%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 30px 70px -30px rgba(0,0,0,.9)}
+  .capsule .cm{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.06)}
+  .capsule .cm button{border:0;border-radius:999px;padding:8px 12px;cursor:pointer;background:none;color:rgba(255,255,255,.55);font-size:12px;font-weight:600}
+  .capsule .cm button[aria-pressed="true"]{background:#fff;color:#0b0b0c}
+  .capsule .cs{min-width:0;max-width:360px;padding:0 10px;font-size:12px;line-height:1.35;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .capsule .ct{padding:0 12px 0 4px;text-align:right;white-space:nowrap}
+  .capsule .ct small{display:block;font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+  .capsule .ct b{font:700 17px Hanken,sans-serif;color:#fff}
+  .capsule .ci{width:38px;height:38px;border:0;border-radius:50%;cursor:pointer;background:rgba(255,255,255,.08);color:#fff;font-size:15px}
+  .capsule .ci:hover{background:rgba(255,255,255,.16)}
+  .capsule .cg{height:42px;padding:0 18px;border:0;border-radius:999px;display:flex;align-items:center;cursor:pointer;text-decoration:none;font-size:13.5px;font-weight:700;background:#fff;color:#0b0b0c;white-space:nowrap}
+  body.st-pins .angles{bottom:96px}
+  body.st-pins .cmpbtn{left:auto;right:clamp(16px,3vw,40px);bottom:96px}
+  body.st-pins .zbtn{bottom:144px}
+  body.st-pins .hint{display:none}
+}
+@media (min-width:821px){
+  body.st-pins.popen .pins{z-index:11}
+  body.st-pins.popen .pin:not(.on){opacity:.45}
+  .pins.docked{top:250px}
+  body.st-pins .pane{padding-top:20px}
+  body.st-pins .pane .head{padding-right:38px}
+}
