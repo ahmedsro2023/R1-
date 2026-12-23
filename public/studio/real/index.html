@@ -1149,9 +1149,9 @@ function spinTo(f){
 angleUI();
 /* desktop menu style: classic, noir or frost, remembered in this browser (?menu=noir also works for sharing) */
 { const pick = st => { document.body.classList.remove('st-noir', 'st-frost', 'st-pins', 'popen'); if (st !== 'classic') document.body.classList.add('st-' + st);
-    document.querySelectorAll('.mstyle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === st))); try { localStorage.setItem('r1menu', st); } catch (_) {} };
-  let st = new URLSearchParams(location.search).get('menu'); if (!st) { try { st = localStorage.getItem('r1menu'); } catch (_) {} }
-  pick(['classic', 'noir', 'frost', 'pins'].includes(st) ? st : 'classic');
+    document.querySelectorAll('.mstyle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === st))); try { localStorage.setItem('r1menu2', st); } catch (_) {} };
+  let st = new URLSearchParams(location.search).get('menu'); if (!st) { try { st = localStorage.getItem('r1menu2'); } catch (_) {} }
+  pick(['classic', 'noir', 'frost', 'pins'].includes(st) ? st : 'pins');
   document.querySelectorAll('.mstyle button').forEach(b => b.onclick = () => pick(b.dataset.st)); }
 /* phone sheet: tap the handle to grow or shrink, drag it up or down */
 { const g = $('#grab'); let y0 = null;
