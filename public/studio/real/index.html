@@ -404,19 +404,19 @@ const COLOURS = [
   { k:'carmine', metal:1,  name:'Carmine Red',    hex:'#8e0f16' },
   { k:'bronze', metal:1,   name:'Bronze',         hex:'#86684a' },
   { k:'burgundy', metal:1, name:'Burgundy',       hex:'#5c1422' },
-  { k:'selenite', metal:1, name:'Selenite Grey',  hex:'#5d6165', more:true },
-  { k:'chalk',    name:'Chalk',          hex:'#d6d3ca', more:true },
-  { k:'emerald', metal:1,  name:'Emerald Green',  hex:'#1d4a37', more:true },
-  { k:'brg',      name:'Racing Green',   hex:'#163a2c', more:true },
-  { k:'sage',     name:'Sage Green',     hex:'#8b977c', more:true },
-  { k:'brilliant', metal:1, name:'Brilliant Blue', hex:'#1f4fa6', more:true },
-  { k:'miami',    name:'Miami Blue',     hex:'#1f9fd4', more:true },
-  { k:'yellow',   name:'Sun Yellow',     hex:'#f0bd22', more:true },
-  { k:'orange',   name:'Lava Orange',    hex:'#de5f17', more:true },
-  { k:'amethyst', metal:1, name:'Amethyst Purple', hex:'#4a2a6e', more:true },
-  { k:'pink',     name:'Rose Pink',      hex:'#e489ab', more:true },
-  { k:'magenta', metal:1,  name:'Magenta',        hex:'#b02a6a', more:true },
-  { k:'champagne', metal:1, name:'Champagne Gold', hex:'#b59c6b', more:true },
+  { k:'selenite', metal:1, name:'Selenite Grey',  hex:'#5d6165' },
+  { k:'chalk',    name:'Chalk',          hex:'#d6d3ca' },
+  { k:'emerald', metal:1,  name:'Emerald Green',  hex:'#1d4a37' },
+  { k:'brg',      name:'Racing Green',   hex:'#163a2c' },
+  { k:'sage',     name:'Sage Green',     hex:'#8b977c' },
+  { k:'brilliant', metal:1, name:'Brilliant Blue', hex:'#1f4fa6' },
+  { k:'miami',    name:'Miami Blue',     hex:'#1f9fd4' },
+  { k:'yellow',   name:'Sun Yellow',     hex:'#f0bd22' },
+  { k:'orange',   name:'Lava Orange',    hex:'#de5f17' },
+  { k:'amethyst', metal:1, name:'Amethyst Purple', hex:'#4a2a6e' },
+  { k:'pink',     name:'Rose Pink',      hex:'#e489ab' },
+  { k:'magenta', metal:1,  name:'Magenta',        hex:'#b02a6a' },
+  { k:'champagne', metal:1, name:'Champagne Gold', hex:'#b59c6b' },
 ];
 const ROOF = [ { k:'body', name:'Same as body', hex:'#555', factory:true }, { k:'black', name:'Gloss Black', hex:'#0d0d0e' }, { k:'white', name:'Polar White', hex:'#f1f1ef' }, { k:'silver', name:'Iridium Silver', hex:'#b6b8ba' }, { k:'carmine', name:'Carmine Red', hex:'#8e0f16' } ];
 const FINISH = [ { k:'gloss', name:'Gloss', sub:'Mirror clear coat', v:0 }, { k:'satin', name:'Satin', sub:'Soft sheen', v:.5 }, { k:'matte', name:'Matte', sub:'Flat, no shine', v:1 } ];
@@ -932,8 +932,7 @@ function renderPane(){
   if (S.dept === 'paint'){
     h = `<h3>Paint</h3><p class="lede">Every colour is drawn on this car's own photograph, with the bay's reflections kept as they are.</p>
       <div class="grp"><div class="lbl">Start from a look <em>one tap, then change anything</em></div><div class="looks">${LOOKS.map(l => `<button type="button" data-look="${l.k}" aria-pressed="${S.look === l.k && Object.entries(l.set).every(([a, b]) => S[a] === b)}"><i class="chip${l.metal ? ' mt' : ''}" data-f="${l.f}" style="--c:${l.hex}"></i><b>${l.name}</b><span>${l.sub}</span></button>`).join('')}</div></div>
-      <div class="grp">${lbl('Colour', find(COLOURS, S.colour))}${swatches('colour', COLOURS.filter(o => !o.more), S.finish)}<details class="more"${find(COLOURS, S.colour).more ? ' open' : ''}><summary>More colours (13): greens, blues, yellow, orange, purple, pink</summary>${swatches('colour', COLOURS.filter(o => o.more), S.finish)}</details></div>
-      <div class="grp">${lbl('Roof', find(ROOF, S.roof))}${swatches('roof', ROOF, S.finish)}<p class="note">Contrast roof in film. Tap <b>Roof</b> under the car to see it from above.</p></div>
+      <div class="grp">${lbl('Colour', find(COLOURS, S.colour))}${swatches('colour', COLOURS, S.finish)}</div>
       <div class="grp"><div class="lbl">Finish</div>${opts('finish', FINISH)}</div>
       ${isStock() ? '' : `<div class="grp"><div class="lbl">How we do it</div>${opts('method', METHOD)}<p class="note">${S.method === 'wrap' ? 'Premium cast film, fully removable. Protects the factory paint underneath.' : 'Panels prepared, painted and clear-coated in the booth.'}</p></div>`}`;
   }
@@ -1012,7 +1011,7 @@ ${S.stage === 's2' ? '<p class="note">Stage 2 includes a check of the downpipes 
 const LOOKS = [
   { k:'stealth', name:'Stealth', sub:'Matte black, satin black wheels, 20% tint', hex:'#141415', f:'matte', set:{ colour:'obsidian', finish:'matte', roof:'body', ppf:'none', wheel:'w6', wjob:'new', wfin:'satblack', trim:'black', cal:'red', tint:'x20' } },
   { k:'desert', name:'Desert', sub:'Desert Sand satin, bronze wheels', hex:'#c6b593', f:'satin', metal:1, set:{ colour:'sand', finish:'satin', roof:'body', ppf:'none', wheel:'w3', wjob:'new', wfin:'bronze', trim:'black', cal:'black', tint:'x35' } },
-  { k:'track', name:'Track', sub:'Nardo Grey, gunmetal wheels, Stage 1', hex:'#7f8180', f:'gloss', set:{ colour:'nardo', finish:'gloss', roof:'black', ppf:'none', wheel:'w5', wjob:'new', wfin:'gun', trim:'black', cal:'yellow', tint:'x55', stage:'s1' } },
+  { k:'track', name:'Track', sub:'Nardo Grey, gunmetal wheels, Stage 1', hex:'#7f8180', f:'gloss', set:{ colour:'nardo', finish:'gloss', roof:'body', ppf:'none', wheel:'w5', wjob:'new', wfin:'gun', trim:'black', cal:'yellow', tint:'x55', stage:'s1' } },
   { k:'arctic', name:'Arctic', sub:'Polar White, polished wheels, blue calipers', hex:'#f1f1ef', f:'gloss', set:{ colour:'polar', finish:'gloss', roof:'body', ppf:'none', wheel:'w7', wjob:'new', wfin:'polish', trim:'black', cal:'blue', tint:'x35' } } ];
 function applyLook(id){
   const L = find(LOOKS, id); if (!L) return; const r = ALT(), tr = find(TRIM, L.set.trim);
@@ -1194,7 +1193,7 @@ else {
   setTimeout(done, 14000);
 }
 /* ---------------- save & share: the build lives in the link; a picture card for WhatsApp ---------------- */
-const KEEP = ['cf','mode','colour','roof','finish','method','cal','wheel','wfin','wjob','wsize','trim','step','tips','tipfin','leather','star','amb','tint','tgrp','cfin','pcol','ppf','cer','stage','valve','intake','dpipe','pkg','oil','air'];
+const KEEP = ['cf','mode','colour','finish','method','cal','wheel','wfin','wjob','wsize','trim','step','tips','tipfin','leather','star','amb','tint','tgrp','cfin','pcol','ppf','cer','stage','valve','intake','dpipe','pkg','oil','air'];
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); };
 function buildLink(){
   const o = {}; KEEP.forEach(k => o[k] = S[k]);
@@ -1252,7 +1251,6 @@ function buildSpec(){
       pf ? ['Colour', `${pf.code} ${pf.name} colour PPF`, `${pf.film || 'Coloured paint protection film'} over the whole body. Changes the colour and protects the factory paint; fully removable.`, true, pf.hex]
          : ['Colour', c.name + (c.factory ? ' (factory)' : ''), c.factory ? 'The colour the car has today.' : `Full colour change in ${c.name}${c.metal ? ', a metallic finish' : ''}.`, !c.factory, c.hex],
       pf ? null : ['Finish', fin.name, fin.sub + '.', S.finish !== 'gloss'],
-      ['Roof', rf.factory ? 'Same as body' : rf.name, rf.factory ? 'Roof stays the body colour.' : `Contrast roof in ${rf.name}, done in film.`, !rf.factory, rf.factory ? null : rf.hex],
       (!pf && !c.factory) || S.finish !== 'gloss' ? ['How it is done', find(METHOD, S.method).name, S.method === 'wrap' ? 'Premium cast film, fully removable. The factory paint underneath stays protected.' : 'Panels prepared, painted and clear-coated in the booth.', true] : null ]],
     ['Wheels and brakes', [
       S.wjob === 'refinish' ? ['Wheels', 'Refinish factory wheels', 'Your factory AMG wheels refinished: same design, size and fitment.', true]
