@@ -170,8 +170,30 @@ body.cmp .cmpbtn{background:var(--paper);color:var(--ink)}
 .looks b{font-size:13px;font-weight:600}.looks span{font-size:11px;line-height:1.35;color:var(--fog)}
 .seg.many{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
 .head{position:relative}
+.resetall{display:block;margin:0 0 6px auto;border:0;background:none;color:var(--fog);font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+.resetall:hover{color:var(--paper)}
 .reset{position:absolute;right:0;top:2px;border:0;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--paper);background:var(--chip);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .reset:hover{background:var(--chip-h)}
+.fins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.fins button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px 9px;border:0;border-radius:14px;cursor:pointer;background:var(--chip);color:var(--fog);font-size:11px;line-height:1.2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s,box-shadow .2s,color .2s}
+.fins button i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(255,255,255,0) 38%),linear-gradient(135deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:inset 0 -2px 4px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.4)}
+.fins button:hover{background:var(--chip-h)}
+.fins button[aria-pressed="true"]{color:var(--paper);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--paper)}
+.cfl{display:flex;flex-direction:column;gap:6px}
+.cfl button{display:grid;grid-template-columns:34px 1fr auto 34px;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:14px;cursor:pointer;text-align:left;background:var(--chip);color:var(--paper);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s,box-shadow .2s}
+.cfl button:hover{background:var(--chip-h)}
+.cfl .cw{width:34px;height:34px;border-radius:9px;background:repeating-linear-gradient(45deg,#2b2c2f 0 4px,#121315 4px 8px),#1a1b1d;background-blend-mode:normal;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.cfl span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cfl b{font-size:13px;font-weight:600}
+.cfl small{font-size:11px;color:var(--fog)}
+.cfl em{font-style:normal;font-size:11.5px;color:var(--fog);white-space:nowrap}
+.cfl u{justify-self:end;position:relative;width:34px;height:20px;border-radius:999px;background:rgba(255,255,255,.14);transition:background .25s}
+.cfl u::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .3s var(--spring)}
+.cfl button[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--paper)}
+.cfl button[aria-pressed="true"] em{color:var(--paper)}
+.cfl button[aria-pressed="true"] u{background:var(--red)}
+.cfl button[aria-pressed="true"] u::after{transform:translateX(14px)}
+@media (max-width:420px){.fins{gap:6px}.fins button{font-size:10px}.fins button i{width:30px;height:30px}.cfl button{grid-template-columns:30px 1fr auto 34px;gap:8px}.cfl em{font-size:10.5px}}
 .sw button:hover{transform:translateY(-2px)}
 .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #15161a,0 0 0 4px var(--paper)}
 .angles{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px));display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(20,20,22,.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
@@ -198,7 +220,7 @@ body.turning canvas#c{cursor:grabbing}
 .taphint{position:fixed;z-index:12;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 110px);transform:translate(-50%,-6px);margin:0;padding:9px 16px;border-radius:999px;font-size:12.5px;color:#fff;background:rgba(20,20,22,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;white-space:nowrap}
 .taphint.on{opacity:1;transform:translate(-50%,0)}
 body:not(.app) .taphint,body.inside .taphint{display:none}
-@media (max-width:820px){.taphint{top:auto;bottom:calc(59svh + 10px);font-size:12px;padding:8px 14px}}
+@media (max-width:820px){.taphint{top:auto;bottom:calc(var(--sheet) + 22px);font-size:12px;padding:8px 14px}}
 
 @media (max-width:820px){
   :root{--panel:0px}
@@ -211,7 +233,7 @@ body:not(.app) .taphint,body.inside .taphint{display:none}
   .title h1{font-size:34px}
   .entry .cards{grid-template-columns:1fr;gap:8px}
   .card{padding:14px 16px}
-  .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:min(58svh,560px);border-radius:26px;transform:translateY(calc(100% + 30px))}
+  .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:var(--sheet);border-radius:24px;transition:transform .55s var(--out),height .45s var(--out);transform:translateY(calc(100% + 30px))}
   .hint{display:none}
   .angles{left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 126px);bottom:auto}
   .cmpbtn{left:auto;right:16px;top:calc(31% + 20vw);bottom:auto;font-size:12px;padding:8px 12px}
@@ -238,7 +260,7 @@ body.app.shut .panel{transform:translateX(calc(100% + 24px))}
 body.app.shut .htab{right:0}
 body.shut .htab span{transform:rotate(180deg)}
 @media (max-width:820px){
-  .htab{top:auto;margin:0;right:auto;left:50%;bottom:calc(min(58svh,560px) + 8px);width:84px;height:24px;margin-left:-42px;border-radius:14px 14px 0 0;font-size:15px}
+  .htab{top:auto;margin:0;right:auto;left:50%;bottom:calc(var(--sheet) + 8px);width:84px;height:24px;margin-left:-42px;border-radius:14px 14px 0 0;font-size:15px}
   .htab span{transform:rotate(90deg)}
   body.shut .htab span{transform:rotate(-90deg)}
   body.app.shut .panel{transform:translateY(calc(100% + 30px))}
@@ -265,6 +287,26 @@ body.shut .htab span{transform:rotate(180deg)}
 .toast{position:fixed;z-index:30;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;padding:10px 16px;border-radius:999px;background:rgba(20,20,22,.85);color:#fff;font-size:13px;transition:.35s var(--out);pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+
+/* phone: the menu is a sheet. Compact by default so the car keeps most of the screen; pull up (or tap the handle) for the full menu */
+:root{--sheet:min(44svh,420px)}
+body.tall{--sheet:min(84svh,760px)}
+.grab{display:none}
+@media (max-width:820px){
+  .grab{display:block;position:absolute;z-index:3;left:50%;top:0;width:120px;height:22px;margin-left:-60px;border:0;background:none;cursor:grab;touch-action:none}
+  .grab::after{content:"";position:absolute;left:50%;top:8px;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(255,255,255,.35)}
+  .panel .ph{padding-top:16px}
+  .modes button{padding:7px 4px;font-size:12px}
+  .depts{padding-top:8px}
+  .pane h3{font-size:20px}.pane .lede{font-size:12px;margin-bottom:10px}
+  body:not(.tall) .lines,body:not(.tall) .resetall{display:none}
+  .share{gap:6px;margin-bottom:8px}.share button{height:30px;font-size:11px}
+  .foot{padding-top:10px}
+  .tot b{font-size:20px}
+  body:not(.tall) .pane .lede{display:none}
+  .frame{top:calc((100svh - var(--sheet)) * .5 + 20px)}
+  body.spun .frame,body.spun.rear .frame{top:calc((100svh - var(--sheet)) * .5 + 20px)}
+}
 </style>
 </head>
 <body>
@@ -304,6 +346,7 @@ body.shut .htab span{transform:rotate(180deg)}
 </section>
 
 <aside class="panel" id="panel" aria-label="Configure">
+  <button type="button" class="grab" id="grab" aria-label="Show more or less of the menu"></button>
   <div class="ph">
     <div class="modes" role="group" aria-label="Visit type">
       <button type="button" data-mode="service">Service</button>
@@ -868,6 +911,10 @@ const DEPTS = { mods:[['paint','Paint'],['wheels','Wheels'],['trim','Trim'],['pe
 const deptsFor = m => m === 'both' ? [...DEPTS.service, ...DEPTS.mods] : DEPTS[m];
 const swatches = (k, list, f = 'gloss') => `<div class="sw" data-f="${f}" role="group">${list.map(o => `<button type="button" class="${o.metal ? 'mt' : ''}${o.fin === 1 ? ' fm' : o.fin === .5 ? ' fs' : ''}" style="--c:${o.hex}" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" aria-label="${o.name}" title="${o.name}"></button>`).join('')}</div>`;
 const opts = (k, list) => `<div class="seg${list.length > 4 ? ' many' : ''}">${list.map(o => `<button class="opt" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${o.on ?? S[k] === o.k}"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
+// named metal chips: the finish, its look and its name, so nothing has to be guessed
+const finChips = (k, list) => `<div class="fins" role="group">${list.map(o => `<button type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" style="--c:${o.hex}"><i></i><span>${o.factory ? 'Factory' : o.name}</span></button>`).join('')}</div>`;
+// carbon parts as switches with the price on each line
+const cfList = () => `<div class="cfl">${CARBON.filter(c => !c.cabin).map(c => { const on = S.cf.includes(c.k); return `<button type="button" data-k="cf" data-v="${c.k}" aria-pressed="${on}"><i class="cw"></i><span><b>${c.name}</b><small>${c.code} · shown in the ${c.rear ? 'rear' : 'front'} view</small></span><em>${c.p ? '+' + AED(c.p) : 'To confirm'}</em><u></u></button>`; }).join('')}</div>`;
 const cards = (k, list, icon) => `<div class="wgrid">${list.map(o => `<button class="wcard" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}"><img src="g63/${icon}-${o.n}.webp" alt="" loading="lazy"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
 const svcPrice = k => SERVICE_PRICE[k] == null ? 'To confirm' : AED(SERVICE_PRICE[k]);
 const isStock = () => find(COLOURS, S.colour).factory && S.finish === 'gloss';
@@ -894,9 +941,9 @@ function renderPane(){
   }
   if (S.dept === 'trim'){
     h = `<h3>Trim</h3><p class="lede">The front grille, door handles and belt strip as one set, the running boards, and carbon parts.</p>
-      <div class="grp">${lbl('Grille, handles and strip', find(TRIM, S.trim))}${swatches('trim', TRIM, 'metal')}</div>
-      <div class="grp">${lbl('Running boards', find(STEP, S.step))}${swatches('step', STEP, 'metal')}</div>
-      <div class="grp"><div class="lbl">Carbon fibre</div>${opts('cf', CARBON.filter(c => !c.cabin).map(c => ({ ...c, on:S.cf.includes(c.k) })))}${S.cf.length ? `<div class="lbl" style="margin-top:12px">Weave finish <em>${find(CFIN, S.cfin).name}</em></div>${opts('cfin', CFIN)}` : ''}</div>`;
+      <div class="grp">${lbl('Grille, handles and strip', find(TRIM, S.trim))}${finChips('trim', TRIM)}</div>
+      <div class="grp">${lbl('Running boards', find(STEP, S.step))}${finChips('step', STEP)}</div>
+      <div class="grp"><div class="lbl">Carbon fibre <em>${S.cf.filter(k => !find(CARBON, k).cabin).length ? S.cf.filter(k => !find(CARBON, k).cabin).length + ' picked' : 'tap to add'}</em></div>${cfList()}${S.cf.length ? `<div class="lbl" style="margin-top:12px">Weave finish <em>${find(CFIN, S.cfin).name}</em></div>${opts('cfin', CFIN)}` : ''}</div>`;
   }
   if (S.dept === 'interior'){
     const l = find(LEATHER, S.leather);
@@ -973,6 +1020,7 @@ function resetKeys(keys){
   reveal(() => { keys.forEach(k => { S[k] = k === 'look' ? undefined : JSON.parse(JSON.stringify(S_DEF[k])); }); Object.assign(view, target()); });
   if (keys.includes('leather')) panoLeather(); if (keys.includes('amb') || keys.includes('star')) panoLights();
   carbonOv && carbonOv(); updateTitle(); renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300);
+  setTimeout(() => { updateTitle(); renderPane(); renderFoot(); }, 700);
 }
 const LOOK = ['pcol','colour','roof','finish','cal','wfin','trim','step','tipfin','tint','ppf'];
 function choose(k, v){
@@ -1049,6 +1097,9 @@ function renderFoot(){
   const Q = quote(), { L, svc } = Q;
   $('#lines').innerHTML = [...svc.map(s => `<div><span>${s[0]}</span><span>${s[1] === 'To confirm' ? '<em class="tbc">To confirm</em>' : s[1]}</span></div>`), ...L.map(l => `<div><span>${l[0]}</span><span>${lineAmt(l)}</span></div>`),
     ...(L.some(l => l[1] != null) ? [`<div class="vat"><span>Subtotal ${AED(Q.sub)} + VAT 5%</span><span>${AED(Q.vat)}</span></div>`] : [])].join('') || '<div><span>Pick what you need</span><span></span></div>';
+  { const any = S.mode !== 'service' && Object.keys(DEPT_KEYS).some(deptChanged); let rb = $('#resetAll');
+    if (any && !rb) { rb = document.createElement('button'); rb.type = 'button'; rb.id = 'resetAll'; rb.className = 'resetall'; rb.textContent = '↺ Back to the car as it came'; $('#lines').before(rb); rb.onclick = () => resetKeys([...new Set(Object.values(DEPT_KEYS).flat())]); }
+    if (rb) rb.hidden = !any; }
   $('#totLbl').textContent = S.mode === 'service' ? 'Service' : (S.mode === 'both' ? 'Upgrades · service on booking' : 'Estimate incl. VAT') + (Q.tbc ? ` · ${Q.tbc} to confirm` : '');
   $('#tot').textContent = S.mode === 'service' ? 'On booking' : (!Q.sub && Q.tbc ? 'To confirm' : AED(Q.total));
   $('#send').textContent = S.mode === 'service' ? 'Book service →' : 'Send to R one →';
@@ -1090,6 +1141,15 @@ function spinTo(f){
   addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning');
     let pos = SPIN.f, vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinTo(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
 angleUI();
+/* phone sheet: tap the handle to grow or shrink, drag it up or down */
+{ const g = $('#grab'); let y0 = null;
+  const set = t => { document.body.classList.toggle('tall', t); };
+  g.addEventListener('pointerdown', e => { y0 = e.clientY; g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointerup', e => { if (y0 === null) return; const dy = e.clientY - y0; y0 = null;
+    if (Math.abs(dy) < 8) set(!document.body.classList.contains('tall'));
+    else if (dy < 0) { document.body.classList.remove('shut'); set(true); }
+    else if (document.body.classList.contains('tall')) set(false); else document.body.classList.add('shut'); });
+  $('#pane').addEventListener('scroll', () => { const p = $('#pane'); if (MOB && p.scrollTop > 60 && !document.body.classList.contains('tall')) set(true); }, { passive:true }); }
 /* tap the car: open the section for the part under the finger, and light that part for a moment */
 { const PART = [null, 'wheels', 'wheels', 'perf', 'trim', 'protect', 'paint'], fr = $('#frame'); let d0 = null;
   fr.addEventListener('pointerdown', e => { d0 = [e.clientX, e.clientY, performance.now()]; });
