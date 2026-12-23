@@ -286,7 +286,7 @@ body.shut .htab span{transform:rotate(180deg)}
 .share button:hover{background:var(--chip-h)}
 .toast{position:fixed;z-index:30;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;padding:10px 16px;border-radius:999px;background:rgba(20,20,22,.85);color:#fff;font-size:13px;transition:.35s var(--out);pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@media (min-width:821px){body:not(.st-pins) .toast{left:calc(50% - var(--panel) * .5)}body.st-pins .toast{bottom:96px}}
+@media (min-width:821px){.toast{left:calc(50% - var(--panel) * .5)}}
 @media (max-width:820px){.toast{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 70px);transform:translate(-50%,-10px)}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 
@@ -310,7 +310,6 @@ body.tall{--sheet:min(84svh,760px)}
   body.spun .frame,body.spun.rear .frame{top:calc((100svh - var(--sheet)) * .5 + 20px)}
 }
 </style>
-<link rel="stylesheet" href="menu-styles.css">
 </head>
 <body>
 <div class="stage" aria-hidden="true">
@@ -331,7 +330,6 @@ body.tall{--sheet:min(84svh,760px)}
 
 <header class="top">
   <a href="/" aria-label="R one Performance, back to the website"><img src="/brand/logo.svg" alt="R one Performance" width="72" height="36"></a>
-  <div class="mstyle" role="group" aria-label="Menu style"><span>Menu</span><button type="button" data-st="classic">Classic</button><button type="button" data-st="noir">Noir</button><button type="button" data-st="frost">Frost</button><button type="button" data-st="pins">On the car</button></div>
   <a class="glass-btn" href="/studio/?3d">Other cars · 3D studio</a>
 </header>
 
@@ -349,8 +347,6 @@ body.tall{--sheet:min(84svh,760px)}
   </div>
 </section>
 
-<div class="pins" id="pins"></div>
-<div class="capsule" id="capsule"><div class="cm" id="cm"></div><div class="cs" id="cs"></div><div class="ct"><small>Estimate</small><b id="ctot">AED 0</b></div><button type="button" class="ci" id="cShare" title="Share link" aria-label="Share link">🔗</button><button type="button" class="ci" id="cPdf" title="Download PDF" aria-label="Download PDF">📄</button><a class="cg" id="cSend" href="#" target="_blank" rel="noopener">Send to R one →</a></div>
 <aside class="panel" id="panel" aria-label="Configure">
   <button type="button" class="grab" id="grab" aria-label="Show more or less of the menu"></button>
   <button type="button" class="pclose" id="pclose" aria-label="Close">✕</button>
@@ -575,7 +571,7 @@ if (gl){
     // wheels
     vec4 wm=texture2D(tWM,uv);vec3 W=L(texture2D(tW,uv).rgb);float a=wm.r,cm=0.;
     if(wt.r>=0.){float rim=wm.b/max(a,.001),rf=clamp(1.-rim-wm.g/max(a,.001),0.,1.);vec3 Wt=tint(W,wt);vec3 Wr=G+(W-G)*clamp(wt.rgb*1.4,0.,1.);W=mix(W,Wt,rim);W=mix(W,Wr,rf);}
-    G=mix(G,W,a);M=mix(M,W,a);O=mix(O,W,a);cm=wm.g*a;
+    G=mix(G,W,a);M=mix(M,W,a*(1.-m));O=mix(O,W,a);cm=wm.g*a;
     // handles, strip and running boards
     vec3 C=L(texture2D(tCr,uv).rgb);vec3 tm=texture2D(tTM,uv).rgb;
     float kt=tm.r*trOn,ks=tm.g*stOn;
@@ -583,7 +579,7 @@ if (gl){
     G=mix(G,Ct,kt);M=mix(M,Ct,kt);O=mix(O,Ct,kt);G=mix(G,Cs,ks);M=mix(M,Cs,ks);O=mix(O,Cs,ks);
     ${EX_OK ? `// exhaust tips
     vec4 em=texture2D(tEM,uv);vec3 E=L(texture2D(tE,uv).rgb);E=mix(E,tint(E,ex),em.g*step(0.,ex.r));
-    G=mix(G,E,em.r);M=mix(M,E,em.r);O=mix(O,E,em.r);` : ''}
+    G=mix(G,E,em.r);M=mix(M,E,em.r*(1.-m));O=mix(O,E,em.r);` : ''}
     // paint, lights, calipers
     float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m);b=max(b-off*(G-O),0.);vec3 pc=col;${EX_OK ? 'pc=mix(col,rf.rgb,texture2D(tRf,uv).r*rf.a);' : ''}vec3 o=b+pc*D*m;
     vec3 k=clamp(dot(o,LW)/.075*cal,0.,1.);o=mix(o,k,cm*step(0.,cal.r));
@@ -1146,12 +1142,6 @@ function spinTo(f){
   addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning');
     let pos = SPIN.f, vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinTo(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
 angleUI();
-/* desktop menu style: classic, noir or frost, remembered in this browser (?menu=noir also works for sharing) */
-{ const pick = st => { document.body.classList.remove('st-noir', 'st-frost', 'st-pins', 'popen'); if (st !== 'classic') document.body.classList.add('st-' + st);
-    document.querySelectorAll('.mstyle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === st))); try { localStorage.setItem('r1menu2', st); } catch (_) {} };
-  let st = new URLSearchParams(location.search).get('menu'); if (!st) { try { st = localStorage.getItem('r1menu2'); } catch (_) {} }
-  pick(['classic', 'noir', 'frost', 'pins'].includes(st) ? st : 'pins');
-  document.querySelectorAll('.mstyle button').forEach(b => b.onclick = () => pick(b.dataset.st)); }
 /* phone sheet: tap the handle to grow or shrink, drag it up or down */
 { const g = $('#grab'); let y0 = null;
   const set = t => { document.body.classList.toggle('tall', t); };
@@ -1341,48 +1331,6 @@ async function makePdf(){
 }
 $('#pdfBtn').onclick = () => makePdf().catch(e => { console.error(e); toast('Could not make the PDF, please try again'); });
 
-/* "On the car" menu: hotspots on the parts, a card beside the part, the build in a capsule */
-{ const PINS = [ ['paint','Paint',760,330], ['protect','Tint & PPF',930,250], ['trim','Trim',560,470], ['wheels','Wheels',1080,790], ['perf','Exhaust & power',1440,752], ['interior','Interior',1380,300] ];
-  const box = $('#pins'), on = () => document.body.classList.contains('st-pins') && !MOB;
-  box.innerHTML = PINS.map(([d, n]) => `<button type="button" class="pin" data-d="${d}"><i></i><b>${n}</b></button>`).join('');
-  const toScreen = (x, y) => { const r = canvas.getBoundingClientRect(), k = Math.max(r.width / canvas.width, r.height / canvas.height), q = canvas.width / 1920;
-    return [r.left + (r.width - canvas.width * k) / 2 + x * q * k, r.top + (r.height - canvas.height * k) / 2 + y * q * k]; };
-  let anchor = null;
-  const place = () => { if (!on()) return; const docked = scene !== 'ext' || S.angle !== 'front' || SPIN.f > 0 || document.body.classList.contains('zoom') || S.mode === 'service';
-    box.classList.toggle('docked', docked);
-    box.querySelectorAll('.pin').forEach((b, i) => { const p = PINS[i]; b.classList.toggle('on', document.body.classList.contains('popen') && S.dept === p[0]);
-      b.hidden = S.mode === 'service' || !S.mode ? true : !(deptsFor(S.mode) || []).find(d => d[0] === p[0]);
-      if (!docked) { const [x, y] = toScreen(p[2], p[3]); b.style.left = x + 'px'; b.style.top = y + 'px'; } else { b.style.left = b.style.top = ''; } });
-    const pn = $('#panel'); if (!document.body.classList.contains('popen')) return;
-    let ax = innerWidth * .62, ay = innerHeight * .2;
-    if (anchor) { [ax, ay] = anchor(); }
-    const w = 360, h = Math.min(pn.offsetHeight || 500, innerHeight * .68), gap = 34;
-    let x = ax + gap; if (x + w > innerWidth - 20) x = ax - gap - w; x = Math.max(20, Math.min(innerWidth - w - 20, x));
-    let y = Math.max(80, Math.min(innerHeight - h - 100, ay - 120));
-    pn.style.setProperty('--px', x + 'px'); pn.style.setProperty('--py', y + 'px'); };
-  const open = (d, anc) => { S.dept = d; anchor = anc; document.body.classList.remove('shut'); document.body.classList.add('popen'); renderDepts(); renderPane(); $('#pane').scrollTop = 0; place(); try { pulse(); } catch (_) {} };
-  const close = () => { document.body.classList.remove('popen'); place(); };
-  box.addEventListener('click', e => { const b = e.target.closest('.pin'); if (!b) return; e.stopPropagation();
-    if (document.body.classList.contains('popen') && S.dept === b.dataset.d) return close();
-    const i = PINS.findIndex(p => p[0] === b.dataset.d); open(b.dataset.d, () => { if (box.classList.contains('docked')) { const r = b.getBoundingClientRect(); return [r.right, r.top + 60]; } return toScreen(PINS[i][2], PINS[i][3]); }); });
-  $('#pclose').onclick = close;
-  $('#panel').addEventListener('click', e => { if (!on()) return; const b = e.target.closest('[data-k],[data-look],.wcard'); if (!b || b.closest('details') && b.tagName === 'SUMMARY') return;
-    if (['mode','iview','wjob'].includes(b.dataset.k)) return; setTimeout(close, 380); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && on()) close(); });
-  // tapping a part of the car opens its card right there
-  $('#frame').addEventListener('click', e => { if (!on()) return; const x = e.clientX, y = e.clientY;
-    setTimeout(() => { if (window.__tapHit && performance.now() - window.__tapHit < 300) { document.body.classList.add('popen'); anchor = () => [x, y]; place(); } else if (!e.target.closest('button,a')) close(); }, 30); });
-  // capsule: modes, short build line, price, actions
-  const cm = $('#cm'); cm.innerHTML = [['service','Service'],['mods','Modifications'],['both','Both']].map(([k, n]) => `<button type="button" data-m="${k}">${n}</button>`).join('');
-  cm.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { document.querySelector(`.modes [data-mode="${b.dataset.m}"]`)?.click(); setTimeout(place, 50); } });
-  $('#cShare').onclick = () => $('#shareBtn').click(); $('#cPdf').onclick = () => $('#pdfBtn').click();
-  const sync = () => { if (!on()) return; cm.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.mode)));
-    const Q = quote(); $('#cs').textContent = S.mode === 'service' ? 'Service on the Mercedes schedule' : (Q.L.length ? Q.L.map(l => l[0].split(',')[0]).join(' · ') : 'Tap a point on the car to start');
-    $('#ctot').textContent = $('#tot').textContent; $('#cSend').href = $('#send').href; $('#cSend').textContent = $('#send').textContent; };
-  const _rf = renderFoot; renderFoot = function(){ _rf(); sync(); };
-  setInterval(() => { if (on()) { place(); } }, 250); addEventListener('resize', place);
-  document.querySelectorAll('.mstyle button').forEach(b => b.addEventListener('click', () => { document.body.classList.remove('popen'); setTimeout(() => { place(); sync(); }, 60); }));
-  setTimeout(() => { place(); sync(); }, 300); }
 </script>
 </body>
 </html>
