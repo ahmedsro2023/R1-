@@ -947,9 +947,8 @@ function renderPane(){
       <div class="grp">${lbl('Brake calipers', find(CAL, S.cal))}${swatches('cal', CAL)}<p class="note">High-temperature caliper paint, logo re-applied.</p></div>`;
   }
   if (S.dept === 'trim'){
-    h = `<h3>Trim</h3><p class="lede">The front grille, door handles and belt strip as one set, the running boards, and carbon parts.</p>
-      <div class="grp">${lbl('Grille, handles and strip', find(TRIM, S.trim))}${finChips('trim', TRIM)}</div>
-      <div class="grp">${lbl('Running boards', find(STEP, S.step))}${finChips('step', STEP)}</div>
+    h = `<h3>Trim</h3><p class="lede">Grille, handles, belt strip and running boards in one matching finish, plus carbon parts.</p>
+      <div class="grp">${lbl('Trim finish', find(TRIM, S.trim))}${finChips('trim', TRIM)}<p class="note">One finish for the whole set: front grille, door handles, belt strip and running boards.</p></div>
       <div class="grp"><div class="lbl">Carbon fibre <em>${S.cf.filter(k => !find(CARBON, k).cabin).length ? S.cf.filter(k => !find(CARBON, k).cabin).length + ' picked' : 'tap to add'}</em></div>${cfList()}${S.cf.length ? `<div class="lbl" style="margin-top:12px">Weave finish <em>${find(CFIN, S.cfin).name}</em></div>${opts('cfin', CFIN)}` : ''}</div>`;
   }
   if (S.dept === 'interior'){
@@ -1019,7 +1018,7 @@ function applyLook(id){
   const L = find(LOOKS, id); if (!L) return; const r = ALT(), tr = find(TRIM, L.set.trim);
   if (SPIN.f > 0) { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); $('#alab').textContent = ANG.front.name; }
   Promise.all([loadPart('wheel', L.set.wheel, r), loadPart('photo', 'mask', r), tr.src ? loadPart('photo', tr.src, r) : 0]).then(() => {
-    reveal(() => { Object.assign(S, { stage:'s0' }, L.set, { look:id }); Object.assign(view, target()); });
+    reveal(() => { Object.assign(S, { stage:'s0' }, L.set, { look:id }); S.step = S.trim === 'factory' ? 'alu' : S.trim; Object.assign(view, target()); });
     updateTitle(); renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); setTimeout(pulse, 900); });
 }
 function resetKeys(keys){
@@ -1040,7 +1039,7 @@ function choose(k, v){
   const after = () => { renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); };
   const inSpin = (k === 'trim' || k === 'step') && (v === 'factory' || v === 'alu' || SP_HAVE[find(k === 'trim' ? TRIM : STEP, v).src]);
   if (SPIN.f > 0 && !inSpin && !(k === 'cf' && find(CARBON, v).cabin) && ['trim','step','tips','tipfin','cf','lights'].includes(k)) { const f0 = SPIN.f, dir = f0 > SPIN.n / 2 ? SPIN.n : 0; let j = 0; const back = () => { j++; spinTo(f0 + (dir - f0) * j / 14); if (j < 14) requestAnimationFrame(back); }; back(); }
-  const look = () => reveal(() => { S[k] = v; Object.assign(view, target()); });
+  const look = () => reveal(() => { S[k] = v; if (k === 'trim') S.step = v === 'factory' ? 'alu' : v; Object.assign(view, target()); });
   if (k === 'wheel' && v !== 'factory') S.wjob = 'new';
   if (k === 'wheel' && SPIN.f > 0 && v !== 'factory' && !SP_HAVE['w' + find(WHEELS, v).n]) { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); $('#alab').textContent = ANG.front.name; }
   if (k === 'wheel' || k === 'tips') loadPart(k, v, ALT()).then(() => { reveal(() => { S[k] = v; }); after(); });
