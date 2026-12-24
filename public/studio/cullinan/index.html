@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cullinan in the bay · R one Studio</title>
+<meta name="description" content="Walk into the R one bay, turn the Cullinan through 360° and try paint colours on the real car.">
+<link rel="icon" href="/brand/mark.svg">
+<style>
+@font-face{font-family:Archivo;src:url(../real/fonts/archivo-latin-wdth-normal.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Hanken;src:url(../real/fonts/hanken-grotesk-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--red:#DC3A26;--ink:#08080a;--fog:#8e8e94;--line:rgba(255,255,255,.1);--panel:400px;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:#fff;font-family:Hanken,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.disp{font-family:Archivo,sans-serif;font-stretch:72%;font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+.mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em}
+
+/* stage */
+#stage{position:fixed;inset:0;touch-action:pan-y;cursor:grab;user-select:none}
+#stage.drag{cursor:grabbing}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .45s var(--ease)}
+#c2{opacity:0}
+.shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,8,10,.6),rgba(8,8,10,0) 30%),linear-gradient(180deg,rgba(8,8,10,.5),rgba(8,8,10,0) 18%),linear-gradient(0deg,rgba(8,8,10,.75),rgba(8,8,10,0) 26%)}
+.bigname{position:fixed;left:3vw;top:9vh;font-size:clamp(90px,15vw,260px);line-height:.8;opacity:0;pointer-events:none;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.14);transition:opacity 1.2s var(--ease),transform 1.4s var(--ease);transform:translateY(30px)}
+body.on .bigname{opacity:1;transform:none}
+
+/* top bar */
+.top{position:fixed;left:0;right:0;top:0;height:72px;display:flex;align-items:center;gap:22px;padding:0 28px;z-index:5;opacity:0;transform:translateY(-12px);transition:.8s var(--ease) .1s}
+body.on .top{opacity:1;transform:none}
+.top img{height:28px}
+.top nav{display:flex;gap:4px;margin:0 auto;background:rgba(18,18,20,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:99px;padding:4px}
+.top nav a{color:#c9c9ce;text-decoration:none;font-size:13px;padding:8px 16px;border-radius:99px}
+.top nav a.on{background:#fff;color:#000;font-weight:600}
+.top .book{background:var(--red);color:#fff;text-decoration:none;font-weight:600;font-size:13px;padding:10px 18px;border-radius:99px}
+.top .snd{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:#ccc}
+
+/* hero text */
+.hero{position:fixed;left:3vw;top:112px;z-index:4;max-width:400px;opacity:0;transform:translateY(16px);transition:.9s var(--ease) .25s}
+body.on .hero{opacity:1;transform:none}
+.hero small{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--fog)}
+.hero h1{font-size:clamp(46px,4.4vw,76px);line-height:.86;margin:6px 0 12px}
+.hero p{color:#c9c9ce;font-size:14px;line-height:1.5;max-width:300px}
+.odo{display:inline-flex;align-items:baseline;gap:6px;margin-bottom:10px}
+.odo .d{display:inline-block;height:1em;overflow:hidden;font-size:34px;line-height:1}
+.odo .d span{display:block;transition:transform 1.6s var(--ease)}
+.odo em{font-style:normal;font-size:13px;color:var(--fog);letter-spacing:.14em}
+
+/* angle bar */
+.angles{position:fixed;left:3vw;bottom:34px;z-index:4;display:flex;align-items:center;gap:4px;background:rgba(18,18,20,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:99px;padding:4px;opacity:0;transition:.8s var(--ease) .4s}
+body.on .angles{opacity:1}
+.angles button{font-size:13px;color:#bdbdc2;padding:9px 15px;border-radius:99px;white-space:nowrap}
+.angles button.on{background:#fff;color:#000;font-weight:600}
+.angles .hint{font-size:12px;color:var(--fog);padding:0 12px 0 8px;white-space:nowrap}
+.ruler{position:fixed;left:3vw;right:calc(var(--panel) + 4vw);bottom:96px;height:18px;z-index:3;pointer-events:none;opacity:0;transition:opacity .8s var(--ease) .5s}
+body.on .ruler{opacity:1}
+.ruler i{position:absolute;bottom:0;width:1px;height:6px;background:rgba(255,255,255,.25)}
+.ruler i.l{height:12px;background:rgba(255,255,255,.5)}
+.ruler b{position:absolute;bottom:-2px;width:2px;height:18px;background:var(--red);transition:left .12s linear}
+.ruler span{position:absolute;bottom:20px;font-size:11px;color:var(--fog);transform:translateX(-50%)}
+
+/* panel */
+.panel{position:fixed;top:88px;right:24px;bottom:24px;width:var(--panel);z-index:5;background:rgba(14,14,16,.72);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateX(40px);transition:.9s var(--ease) .15s}
+body.on .panel{opacity:1;transform:none}
+.pin{padding:24px 26px 0;overflow:auto;flex:1;scrollbar-width:none}
+.pin::-webkit-scrollbar{display:none}
+.panel .st>*{opacity:0;transform:translateY(10px);transition:.6s var(--ease)}
+body.on .panel .st>*{opacity:1;transform:none}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--fog)}
+.pname{font-size:40px;line-height:.95;margin:6px 0 8px}
+.plede{font-size:14px;line-height:1.5;color:#b9b9bf}
+.sec{margin-top:24px}
+.sec h3{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--fog);font-weight:600;margin-bottom:12px}
+.sec h3 em{font-style:normal;font-size:14px;letter-spacing:0;text-transform:none;color:#fff;font-weight:600}
+.sws{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:44px;height:44px;border-radius:50%;position:relative;box-shadow:inset 0 -7px 12px rgba(0,0,0,.4),inset 0 6px 9px rgba(255,255,255,.2),0 0 0 1px rgba(255,255,255,.12);transition:transform .25s var(--ease),box-shadow .25s}
+.sw::after{content:"";position:absolute;inset:5px 10px 52% 10px;border-radius:50% 50% 40% 40%;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0))}
+.sw:hover{transform:translateY(-2px)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px #0e0e10,0 0 0 4px #fff,inset 0 -7px 12px rgba(0,0,0,.4)}
+.sw[disabled]{opacity:.35;cursor:progress}
+.sw .ld{position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:#fff;animation:sp 1s linear infinite;display:none}
+.sw.busy .ld{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.specs{width:100%;border-collapse:collapse;font-size:14px}
+.specs td{padding:10px 0;border-top:1px solid var(--line)}
+.specs td:last-child{text-align:right;font-weight:600}
+.specs td:first-child{color:#a9a9af}
+.tog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tog button{padding:11px 0;border-radius:12px;border:1px solid var(--line);font-size:13px;color:#cfcfd4}
+.tog button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.foot{padding:16px 26px 22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.foot small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fog)}
+.foot b{font-size:15px;white-space:nowrap;display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.foot a{margin-left:auto;background:var(--red);color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:13px 20px;border-radius:99px;white-space:nowrap}
+.foot .nav{display:flex;gap:6px}
+.foot .nav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line)}
+.note{font-size:12px;color:var(--fog);margin-top:10px;line-height:1.5}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:20;background:#000;transition:opacity .7s var(--ease)}
+#intro video{width:100%;height:100%;object-fit:cover}
+#intro.out{opacity:0;pointer-events:none}
+#skip{position:absolute;right:28px;bottom:28px;font-size:13px;padding:10px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+#intro .tap{position:absolute;inset:0;display:none;place-items:center}
+#intro .tap button{padding:16px 26px;border-radius:99px;background:#fff;color:#000;font-weight:600}
+.load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;color:var(--fog);letter-spacing:.2em;z-index:2}
+.back{position:fixed;left:3vw;top:84px;z-index:4;font-size:13px;color:#c9c9ce;opacity:0;transition:.8s var(--ease) .3s}
+body.on .back{opacity:1}
+
+@media (max-width:820px){
+  :root{--panel:100%}
+  .top{height:58px;padding:0 14px;gap:10px}.top img{height:22px}.top nav{display:none}.top .book{margin-left:auto;padding:8px 14px}
+  .bigname{font-size:28vw;top:70px}
+  .hero{display:none}
+  #stage canvas{height:58svh}
+  .shade{background:linear-gradient(0deg,rgba(8,8,10,1) 40%,rgba(8,8,10,0) 50%)}
+  .angles{left:12px;right:12px;bottom:auto;top:calc(58svh - 54px);overflow-x:auto;scrollbar-width:none}.angles .hint{display:none}
+  .ruler{display:none}
+  .panel{top:58svh;left:0;right:0;bottom:0;width:auto;border-radius:20px 20px 0 0;border-bottom:0}
+  .pin{padding:18px 18px 0}.pname{font-size:30px}.plede{display:none}.sec{margin-top:16px}
+  .sw{width:40px;height:40px}
+  .foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom))}.foot .nav{display:none}
+  .back{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="intro" aria-label="Intro film">
+  <video id="iv" playsinline muted preload="auto"></video>
+  <div class="tap"><button id="tapPlay" type="button">Enter the bay</button></div>
+  <button id="skip" type="button">Skip intro</button>
+</div>
+
+<div id="stage" aria-label="The car. Drag to turn it."><canvas id="c1"></canvas><canvas id="c2"></canvas></div>
+<div class="shade"></div>
+<div class="load mono" id="load">LOADING THE BAY</div>
+
+<header class="top">
+  <a href="/"><img src="/brand/logo.svg" alt="R one Performance"></a>
+  <nav><a href="/studio/real/">G 63 studio</a><a class="on" href="/studio/cullinan/">Cullinan</a><a href="/services/">Services</a></nav>
+  <button class="snd" id="snd" type="button" aria-label="Sound off" title="Sound">♪</button>
+  <a class="book" href="https://wa.me/971000000000" target="_blank" rel="noopener">Book a visit</a>
+</header>
+
+<a class="back" href="#" id="replay">↺ Replay the entrance</a>
+
+<section class="hero">
+  <div class="odo" id="odo" aria-label="571 PS"></div>
+  <small>Rolls-Royce</small>
+  <h1 class="disp">Cullinan</h1>
+  <p>Pick a colour on the right, then turn the car to see it from every side.</p>
+</section>
+
+<div class="ruler" id="ruler"></div>
+<div class="angles" id="angles" role="group" aria-label="Views"></div>
+
+<aside class="panel" aria-label="Configure">
+  <div class="pin st">
+    <div class="eyebrow">Rolls-Royce · in the R one bay</div>
+    <div class="pname disp">Cullinan</div>
+    <p class="plede">Colour changes in premium cast film or a full respray, done at the workshop in Al Quoz.</p>
+    <div class="sec"><h3>Paint <em id="cname">Arctic White</em></h3><div class="sws" id="sws"></div>
+      <p class="note">Shown on the real car. The exact code is matched at the workshop.</p></div>
+    <div class="sec"><h3>How we do it <em id="mname">Wrap</em></h3>
+      <div class="tog" id="method"><button type="button" data-v="wrap" aria-pressed="true">Wrap</button><button type="button" data-v="ppf" aria-pressed="false">Colour PPF</button><button type="button" data-v="paint" aria-pressed="false">Respray</button></div></div>
+    <div class="sec"><h3>The car</h3>
+      <table class="specs"><tr><td>Engine</td><td>6.75 L twin-turbo V12</td></tr><tr><td>Power</td><td>571 PS</td></tr><tr><td>Torque</td><td>850 Nm</td></tr><tr><td>0–100 km/h</td><td>5.2 s</td></tr><tr><td>Top speed</td><td>250 km/h</td></tr><tr><td>Drive</td><td>All-wheel drive</td></tr></table></div>
+    <div style="height:18px"></div>
+  </div>
+  <div class="foot">
+    <div class="nav"><button type="button" id="prev" aria-label="Turn left">‹</button><button type="button" id="next" aria-label="Turn right">›</button></div>
+    <div><small>Your pick</small><b id="pick">Arctic White · Wrap</b></div>
+    <a id="send" href="#" target="_blank" rel="noopener">Send to R one →</a>
+  </div>
+</aside>
+
+<script>
+const $ = s => document.querySelector(s);
+const MOB = matchMedia('(max-width:820px)').matches, REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N = 72, DIR = MOB ? 'fm' : 'f';
+const COLOURS = [
+  { k:'white', name:'Arctic White', hex:'#f1f1ee' },
+  { k:'black', name:'Black Diamond', hex:'#0d0d10' },
+  { k:'silver', name:'Jubilee Silver', hex:'#b9bcbf' },
+  { k:'tungsten', name:'Darkest Tungsten', hex:'#3c3f43' },
+  { k:'blue', name:'Salamanca Blue', hex:'#14244a' },
+  { k:'red', name:'Bohemian Red', hex:'#5e0d16' } ];
+const ANGLES = [ { name:'Three-quarter', f:0 }, { name:'Front', f:8 }, { name:'Side', f:25 }, { name:'Rear ¾', f:34 }, { name:'Rear', f:40 }, { name:'Other side', f:58 } ];
+const METHOD = { wrap:'Wrap', ppf:'Colour PPF', paint:'Respray' };
+const S = { c:'white', f:0, m:'wrap' };
+let HAVE = { white:true };
+
+/* frames */
+const IMG = {};
+const img = (c, i) => { const k = c + i; if (IMG[k]) return IMG[k]; const im = new Image(); im.decoding = 'async'; im.src = `${DIR}/${c}_${String(i).padStart(2, '0')}.webp`; im.onload = () => { if (c === S.c && i === S.f) draw(); }; return IMG[k] = im; };
+const preload = c => new Promise(res => { let n = 0; for (let i = 0; i < N; i++){ const im = img(c, i); const done = () => { if (++n === N) res(); }; if (im.complete) done(); else { im.addEventListener('load', done, { once:true }); im.addEventListener('error', done, { once:true }); } } });
+const c1 = $('#c1'), c2 = $('#c2'), x1 = c1.getContext('2d'), x2 = c2.getContext('2d');
+function fit(cv){ const r = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth * r, h = cv.clientHeight * r; if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; } }
+const off = document.createElement('canvas'), ox = off.getContext('2d');
+function paint(ctx, cv, im){ if (!im || !im.complete || !im.naturalWidth) return false; fit(cv);
+  const W = cv.width, H = cv.height, r = cv.width / cv.clientWidth, iw = im.naturalWidth, ih = im.naturalHeight;
+  // backdrop: the same bay, soft and dark, so the car can sit smaller in the free space
+  const sc = Math.max(W / iw, H / ih); ctx.filter = 'blur(' + Math.round(22 * r) + 'px) brightness(.55)';
+  ctx.drawImage(im, (W - iw * sc) / 2, (H - ih * sc) / 2, iw * sc, ih * sc); ctx.filter = 'none';
+  const aw = MOB ? W : W - (400 + 48) * r, ah = MOB ? H : H - 60 * r;
+  const s = Math.min(aw / iw, ah / ih) * (MOB ? 1.18 : 1.04), w = iw * s, h = ih * s, x = (aw - w) / 2, y = MOB ? (H - h) / 2 + 18 * r : (H - h) / 2 + 22 * r;
+  off.width = Math.round(w); off.height = Math.round(h); ox.globalCompositeOperation = 'source-over'; ox.drawImage(im, 0, 0, off.width, off.height);
+  ox.globalCompositeOperation = 'destination-in';
+  const fx = ox.createLinearGradient(0, 0, off.width, 0); fx.addColorStop(0, 'rgba(0,0,0,0)'); fx.addColorStop(.09, '#000'); fx.addColorStop(.91, '#000'); fx.addColorStop(1, 'rgba(0,0,0,0)');
+  ox.fillStyle = fx; ox.fillRect(0, 0, off.width, off.height);
+  const fy = ox.createLinearGradient(0, 0, 0, off.height); fy.addColorStop(0, 'rgba(0,0,0,0)'); fy.addColorStop(.12, '#000'); fy.addColorStop(.9, '#000'); fy.addColorStop(1, 'rgba(0,0,0,0)');
+  ox.fillStyle = fy; ox.fillRect(0, 0, off.width, off.height);
+  ctx.drawImage(off, x, y); return true; }
+function draw(){ paint(x1, c1, img(S.c, S.f)); ruler(); }
+addEventListener('resize', draw);
+
+/* swatches */
+function swatches(){ $('#sws').innerHTML = COLOURS.map(c => `<button class="sw" type="button" data-c="${c.k}" style="background:${c.hex}" aria-label="${c.name}" aria-pressed="${c.k === S.c}"><i class="ld"></i></button>`).join(''); }
+swatches();
+$('#sws').onclick = async e => { const b = e.target.closest('.sw'); if (!b) return; const c = b.dataset.c; if (c === S.c) return;
+  if (!HAVE[c]){ b.classList.add('busy'); return; }
+  b.classList.add('busy'); await preload(c); b.classList.remove('busy');
+  // crossfade: old colour on the top canvas fades out over the new one
+  paint(x2, c2, img(S.c, S.f)); c2.style.transition = 'none'; c2.style.opacity = 1; S.c = c; draw();
+  requestAnimationFrame(() => { c2.style.transition = ''; c2.style.opacity = 0; });
+  document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.c === c))); summary(); };
+$('#method').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.m = b.dataset.v; document.querySelectorAll('#method button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); summary(); };
+function summary(){ const c = COLOURS.find(x => x.k === S.c); $('#cname').textContent = c.name; $('#mname').textContent = METHOD[S.m]; $('#pick').textContent = c.name; $('#pick').title = `${c.name} · ${METHOD[S.m]}`;
+  $('#send').href = 'https://wa.me/971000000000?text=' + encodeURIComponent(`Hi R one, I'd like a quote: Rolls-Royce Cullinan, ${c.name}, ${METHOD[S.m]}.`); }
+summary();
+
+/* angles, drag and the ruler */
+$('#angles').innerHTML = ANGLES.map((a, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${a.name}</button>`).join('') + '<span class="hint">or drag the car</span>';
+const R = $('#ruler'); R.innerHTML = Array.from({ length:73 }, (_, i) => `<i class="${i % 9 ? '' : 'l'}" style="left:${i / 72 * 100}%"></i>`).join('') + ['0°','90°','180°','270°','360°'].map((t, i) => `<span style="left:${i * 25}%">${t}</span>`).join('') + '<b id="rb"></b>';
+function ruler(){ const b = $('#rb'); if (b) b.style.left = (S.f / N * 100) + '%';
+  const ai = ANGLES.findIndex(a => a.f === S.f); document.querySelectorAll('#angles button').forEach((x, i) => x.classList.toggle('on', i === ai)); }
+const setF = f => { S.f = ((Math.round(f) % N) + N) % N; draw(); };
+let anim = 0;
+function turnTo(t){ cancelAnimationFrame(anim); let d = ((t - S.f) % N + N) % N; if (d > N / 2) d -= N; if (!d) return;
+  if (REDUCE){ setF(t); return; } const s0 = S.f, T = Math.min(1400, 260 + Math.abs(d) * 34), t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - k, 3); setF(s0 + d * e); if (k < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step); }
+$('#angles').onclick = e => { const b = e.target.closest('button'); if (b) turnTo(ANGLES[+b.dataset.i].f); };
+$('#prev').onclick = () => turnTo(S.f - 6); $('#next').onclick = () => turnTo(S.f + 6);
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') turnTo(S.f - 3); if (e.key === 'ArrowRight') turnTo(S.f + 3); });
+{ const st = $('#stage'); let x0 = null, f0 = 0, v = 0, lx = 0, lt = 0;
+  st.addEventListener('pointerdown', e => { cancelAnimationFrame(anim); x0 = e.clientX; f0 = S.f; lx = e.clientX; lt = performance.now(); v = 0; st.classList.add('drag'); st.setPointerCapture(e.pointerId); });
+  st.addEventListener('pointermove', e => { if (x0 === null) return; const px = MOB ? 7 : 9; setF(f0 - (e.clientX - x0) / px); const now = performance.now(); v = (e.clientX - lx) / Math.max(1, now - lt); lx = e.clientX; lt = now; });
+  const up = () => { if (x0 === null) return; x0 = null; st.classList.remove('drag'); if (REDUCE) return; let f = S.f, vv = -v * 16 / (MOB ? 7 : 9);
+    const glide = () => { vv *= .92; if (Math.abs(vv) < .05) return; f += vv; setF(f); anim = requestAnimationFrame(glide); }; anim = requestAnimationFrame(glide); };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up); }
+
+/* power odometer */
+function odo(){ const n = '571'; $('#odo').innerHTML = [...n].map(() => `<span class="d disp"><span>${[...'0123456789'].join('<br>')}</span></span>`).join('') + '<em>PS</em>';
+  requestAnimationFrame(() => [...$('#odo').querySelectorAll('.d span')].forEach((s, i) => { s.style.transitionDelay = (i * .12) + 's'; s.style.transform = `translateY(-${+n[i]}em)`; })); }
+
+/* entrance: the film ends on the first frame of the turntable, then the studio takes over */
+const iv = $('#iv'), intro = $('#intro');
+function enter(){ if (document.body.classList.contains('on')) return; intro.classList.add('out'); iv.pause(); document.body.classList.add('on'); odo(); setTimeout(() => preloadOthers(), 800); }
+function playIntro(){ intro.classList.remove('out'); document.body.classList.remove('on'); iv.currentTime = 0; iv.muted = !SOUND;
+  const p = iv.play(); if (p) p.catch(() => { intro.querySelector('.tap').style.display = 'grid'; }); }
+let SOUND = false;
+$('#snd').onclick = () => { SOUND = !SOUND; $('#snd').style.color = SOUND ? '#fff' : ''; $('#snd').setAttribute('aria-label', SOUND ? 'Sound on' : 'Sound off'); iv.muted = !SOUND; };
+$('#tapPlay').onclick = () => { intro.querySelector('.tap').style.display = 'none'; iv.play(); };
+$('#skip').onclick = enter; iv.addEventListener('ended', enter);
+iv.addEventListener('timeupdate', () => { if (iv.duration && iv.duration - iv.currentTime < .45) enter(); });
+$('#replay').onclick = e => { e.preventDefault(); turnTo(0); setTimeout(playIntro, 300); };
+iv.src = MOB ? 'intro-m.mp4' : 'intro.mp4';
+
+function preloadOthers(){ COLOURS.filter(c => HAVE[c.k] && c.k !== S.c).forEach(c => preload(c.k)); }
+fetch('colours.json').then(r => r.json()).then(j => { HAVE = j; document.querySelectorAll('.sw').forEach(b => { if (!HAVE[b.dataset.c]) b.disabled = true; }); }).catch(() => {});
+
+preload('white').then(() => { $('#load').remove(); draw();
+  let seen = false; try { seen = sessionStorage.getItem('cul-intro') === '1'; sessionStorage.setItem('cul-intro', '1'); } catch (_) {}
+  if (seen || REDUCE || new URLSearchParams(location.search).has('nointro')) enter(); else playIntro(); });
+window.__S = S; window.__turn = turnTo; window.__enter = enter;
+</script>
+</body>
+</html>
