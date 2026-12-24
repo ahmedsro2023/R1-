@@ -554,13 +554,13 @@ function program(gl, fs){
 const PARTS = { wheel:{}, tips:{}, photo:{} };
 const canvas = $('#gl');
 const gl = canvas.getContext('webgl', { premultipliedAlpha:false, antialias:false, preserveDrawingBuffer:true });
-const X = { draw:() => {}, T:{}, U:{}, meta:{} };
+const X = { draw:() => {}, T:{}, U:{}, meta:{}, gl };
 canvas.style.opacity = 0;
-const UNITS = ['tG','tM','tO','tMap','tW','tWM','tCr','tTM','tSt','tGl','tE','tEM','tRf'];
+const UNITS = ['tG','tM','tO','tMap','tW','tWM','tCr','tTM','tSt','tGl','tE','tEM','tRf','tCF','tC1','tC2'];
 const EX_OK = gl && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= UNITS.length;
 if (gl){
   const FS = `precision highp float;varying vec2 uv;
-  uniform sampler2D tG,tM,tO,tMap,tW,tWM,tCr,tTM,tSt,tGl${EX_OK ? ',tE,tEM,tRf' : ''};uniform vec4 rf;uniform float glOn;uniform float trOn,stOn;
+  uniform sampler2D tG,tM,tO,tMap,tW,tWM,tCr,tTM,tSt,tGl${EX_OK ? ',tE,tEM,tRf,tCF,tC1,tC2' : ''};uniform vec4 cfA;uniform vec2 cfB;uniform vec4 rf;uniform float glOn;uniform float trOn,stOn;
   uniform vec3 col,cal;uniform vec4 wt,tr,st,ex,hs;uniform vec2 hs2;uniform float fin,off,dmax,tn,hl,pick;
   const vec3 LW=vec3(.2126,.7152,.0722);
   vec3 L(vec3 c){return pow(c,vec3(2.2));}
@@ -583,6 +583,9 @@ if (gl){
     // paint, lights, calipers
     float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m);b=max(b-off*(G-O),0.);vec3 pc=col;${EX_OK ? 'pc=mix(col,rf.rgb,texture2D(tRf,uv).r*rf.a);' : ''}vec3 o=b+pc*D*m;
     vec3 k=clamp(dot(o,LW)/.075*cal,0.,1.);o=mix(o,k,cm*step(0.,cal.r));
+    ${EX_OK ? `// real carbon parts: photographed edit, kept whatever the paint
+    vec3 c1=texture2D(tC1,uv).rgb,c2=texture2D(tC2,uv).rgb;float kc=clamp(dot(c1,cfA.xyz)+c2.r*cfA.w+c2.g*cfB.x,0.,1.);
+    if(kc>0.){vec3 Cc=L(texture2D(tCF,uv).rgb);float cl=dot(Cc,LW);vec3 Cm=Cc*.8+vec3(smoothstep(.0,.25,cl)*.012);Cm=min(Cm,vec3(.03)+Cc*.25);Cc=mix(Cc,Cm,cfB.y);o=mix(o,Cc,kc);}` : ''}
     // window tint: darken the glass, keep the bay's reflections on it
     float wn=smoothstep(.08,.45,tm.b)*(1.-a),ws=1.-smoothstep(.6,.9,tm.b);float t2=tn*(1.-ws);
     vec3 Cg=mix(o,L(texture2D(tGl,uv).rgb),glOn);float ol=dot(o,LW);vec3 dk=o*(.12+.88*smoothstep(.04,.4,ol))*.8;
@@ -592,7 +595,7 @@ if (gl){
     if(pick>.5){float id=cm>.5?1.:a>.5?2.:emr>.5?3.:(tm.r+tm.g)>.5?4.:wn>.5?5.:m>.4?6.:0.;gl_FragColor=vec4(id/255.,0.,0.,1.);return;}o*=mix(1.,.28,hl*(1.-mk));
     gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);}`;
   const pr = program(gl, FS), U = X.U, T = X.T;
-  [...UNITS, 'rf', 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn','hs','hs2','hl','pick','glOn'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  [...UNITS, 'rf', 'cfA','cfB', 'col','cal','wt','tr','st','ex','fin','off','dmax','trOn','stOn','tn','hs','hs2','hl','pick','glOn'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
   UNITS.forEach((n, i) => U[n] && gl.uniform1i(U[n], i));
   T.blank = makeTex(gl, null);
   const files = [`g63/black-on${SFX}.webp`, `g63/matte-on${SFX}.webp`, `g63/lights-off${SFX}.webp`, `g63/maps${SFX}.png`, `g63/wheel0-mask${SFX}.png`, `g63/exhaust0-mask${SFX}.png`];
@@ -619,7 +622,7 @@ if (gl){
         const mk = rp('photo', 'mask'), ph = k => (rp('photo', k) && rp('photo', k).c), tr = find(TRIM, S.trim), st = find(STEP, S.step);
         const tc = tr.src && ph(tr.src), sc = st.src && ph(st.src);
         bind('tCr', tc || A.g); bind('tSt', sc || A.g); bind('tTM', mk && mk.c || T.blank);
-        gl.uniform1f(U.trOn, tc && mk ? 1 : 0); gl.uniform1f(U.stOn, sc && mk ? 1 : 0); bind('tGl', A.gl || A.g); gl.uniform1f(U.glOn, A.gl ? 1 : 0); bind('tRf', A.rf || T.blank); }
+        gl.uniform1f(U.trOn, tc && mk ? 1 : 0); gl.uniform1f(U.stOn, sc && mk ? 1 : 0); bind('tGl', A.gl || A.g); gl.uniform1f(U.glOn, A.gl ? 1 : 0); bind('tRf', A.rf || T.blank); cfBind(bind, T, ph('carbon'), ph('cfm'), ph('cfm2')); }
       else {
         bind('tG', T.g); bind('tM', T.m); bind('tO', T.o); bind('tMap', T.map);
         const w = PARTS.wheel[S.wheel] || PARTS.wheel.factory, e = PARTS.tips[S.tips] || PARTS.tips.factory;
@@ -628,6 +631,7 @@ if (gl){
         bind('tCr', tr.src ? ph(tr.src) : T.g); bind('tSt', st.src ? ph(st.src) : T.g); bind('tTM', PARTS.photo.mask && PARTS.photo.mask.c || T.blank);
         gl.uniform1f(U.trOn, tr.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0); gl.uniform1f(U.stOn, st.src && PARTS.photo.mask && PARTS.photo.mask.c ? 1 : 0);
         bind('tGl', T.gl || T.g); gl.uniform1f(U.glOn, T.gl ? 1 : 0); bind('tRf', T.rf || T.blank);
+        { const pc = k => PARTS.photo[k] && PARTS.photo[k].c; cfBind(bind, T, pc('carbon'), pc('cfm'), pc('cfm2')); }
       }
       const v = view; gl.uniform4fv(U.rf, v.rf); gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
       gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform2fv(U.hs2, HS2[S.dept] || [0,0]); gl.uniform1f(U.tn, find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? (ak === 'rear' ? X.meta.rdmax : X.meta[ak + 'dmax']) : X.meta.dmax);
@@ -648,7 +652,7 @@ if (gl){
 /* camera angles around the car. 'front' is the master shot; every other angle has its own photo set (base, matte, maps, glass, parts) */
 const ANG = {
   front:{ name:'Front ¾' },
-  nose: { name:'Front', fp:'nose-', base:'nose-on', matte:'nose-matte', maps:'nose-maps', photos:['mask','blackpack','nickel','chrome','gun'], tips:true },
+  nose: { name:'Front', fp:'nose-', base:'nose-on', matte:'nose-matte', maps:'nose-maps', photos:['mask','blackpack','nickel','chrome','gun','carbon','cfm','cfm2'], tips:true },
   left: { name:'Left ¾', fp:'left-', base:'left-on', matte:'left-matte', maps:'left-maps', photos:['mask','blackpack','nickel','chrome','gun'], tips:true },
   side: { name:'Side', fp:'side-', base:'side-on', matte:'side-matte', maps:'side-maps', photos:['mask','blackpack','nickel','chrome','gun'], tips:true },
   rear: { name:'Rear ¾', fp:'r-', base:'rear-on', matte:'rear-matte', maps:'rear-maps', photos:['mask','blackpack','nickel','chrome','gun'], tips:true },
@@ -659,14 +663,14 @@ const RING = ['front','nose','left','side','rear','back'];
 const SPIN = { n:36, f:0, meta:null, img:{}, tex:{}, layers:{}, ready:false };
 const SP_LAYERS = () => { const L = ['b','map']; if (find(FINISH, S.finish).v > 0) L.push('m');
   const wn = find(WHEELS, S.wheel).n; if (S.wheel !== 'factory' && SP_HAVE['w' + wn]) L.push('w' + wn, 'w' + wn + 'm'); else L.push('w0m');
-  if (SP_HAVE.tm) L.push('tm'); if (S.roof !== 'body' && SP_HAVE.rf) L.push('rf');
+  if (SP_HAVE.tm) L.push('tm'); if (cfExt().length && SP_HAVE.cf) L.push('cf','cfm','cfn'); if (S.roof !== 'body' && SP_HAVE.rf) L.push('rf');
   const tr = find(TRIM, S.trim).src, st = find(STEP, S.step).src; [tr, st].forEach(k => { if (k && SP_HAVE[k]) L.push(k); });
   const tn = find(TIPS, S.tips).n; if (tn && SP_HAVE['e' + tn]) L.push('e' + tn, 'e' + tn + 'm'); else if (SP_HAVE.e0m) L.push('e0m');
   return [...new Set(L.filter(Boolean))]; };
 const SP_HAVE = { blackpack:true, chrome:true, nickel:true, gun:true, rf:true, tm:true, w5:true, w5m:true, w7:true, w7m:true, w8:true, w8m:true, w6:true, w6m:true, w1:true, w1m:true, w2:true, w2m:true, w4:true, w4m:true, w3:true, w3m:true, w0m:true, b:true, map:true, m:true };   // layers that exist on disk (grows as the films are processed)
 function spImg(layer, i){
   const key = layer + i; if (SPIN.img[key]) return SPIN.img[key];
-  const ext = /^(map|w\dm|w0m|tm|rf|e\dm|e0m)$/.test(layer) ? 'webp' : 'jpg';
+  const ext = /^(map|w\dm|w0m|tm|rf|e\dm|e0m|cfm|cfn)$/.test(layer) ? 'webp' : 'jpg';
   const im = new Image(); im.decoding = 'async'; im.src = `g63/spin/${layer}_${String(i).padStart(2, '0')}.${ext}`;
   SPIN.img[key] = im; im.onload = () => { if (SPIN.f === i) X.draw(); }; return im;
 }
@@ -692,6 +696,7 @@ function spBind(gl, bind, T){
   const tro = tr && t[tr] && L.includes(tr), sto = st && t[st] && L.includes(st), eo = tn && L.includes('e' + tn);
   bind('tCr', tro ? t[tr] : b); bind('tSt', sto ? t[st] : b); bind('tTM', L.includes('tm') ? t.tm : T.blank);
   bind('tE', eo ? t['e' + tn] : b); bind('tEM', eo ? t['e' + tn + 'm'] : (L.includes('e0m') ? t.e0m : T.blank)); bind('tGl', b); bind('tRf', L.includes('rf') ? t.rf : T.blank);
+  cfBind(bind, T, L.includes('cf') && t.cf, L.includes('cfm') && t.cfm, L.includes('cfn') && t.cfn);
   SPIN.on = { tr:tro && L.includes('tm'), st:sto && L.includes('tm') };
   return true;
 }
@@ -704,6 +709,13 @@ function loadAngle(k){
     .then(([g, m, mp, gl2, w0, e0, rf]) => { a.t = { g:makeTex(gl, g), m:makeTex(gl, m), map:makeTex(gl, mp), gl:gl2 && makeTex(gl, gl2), w0:w0 && makeTex(gl, w0), e0:e0 && makeTex(gl, e0), rf:rf && makeTex(gl, rf) }; if (k === 'rear') window.__rearReady = true; });
   return a.p;
 }
+/* carbon parts that show on the outside of the car, as shader weights */
+const cfExt = () => S.cf.filter(k => { const c = find(CARBON, k); return c && !c.cabin; });
+function cfBind(bind, T, c, m1, m2){
+  const U = X.U, on = !!(c && m1 && m2), has = k => on && S.cf.includes(k) ? 1 : 0;
+  bind('tCF', c || T.blank); bind('tC1', m1 || T.blank); bind('tC2', m2 || T.blank);
+  if (U.cfA){ X.gl.uniform4f(U.cfA, has('lip'), has('mirror'), has('side'), has('arch')); X.gl.uniform2f(U.cfB, has('spare'), S.cfin === 'matte' ? 1 : 0); }
+}
 function loadPart(kind, k, ang = false){
   if (!gl) return Promise.resolve();
   if (ang && kind === 'photo' && !ANG[ang].photos.includes(k)) return Promise.resolve();
@@ -711,7 +723,7 @@ function loadPart(kind, k, ang = false){
   const P = PARTS[kind], key = (ang ? ang + ':' : '') + k, r = ang ? ANG[ang].fp : ''; if (P[key]) return P[key].p || Promise.resolve();
   const src = kind === 'wheel' ? [`g63/${r}wheel${find(WHEELS, k).n}${SFX}.webp`, `g63/${r}wheel${find(WHEELS, k).n}-mask${SFX}.png`]
     : kind === 'tips' ? [`g63/${r}exhaust${find(TIPS, k).n}${SFX}.webp`, `g63/${r}exhaust${find(TIPS, k).n}-mask${SFX}.png`]
-    : [k === 'mask' ? `g63/${r}trim-mask${SFX}.png` : `g63/${r}${k}${SFX}.webp`];
+    : [k === 'mask' ? `g63/${r}trim-mask${SFX}.png` : /^cfm/.test(k) ? `g63/${r}${k}${SFX}.png` : `g63/${r}${k}${SFX}.webp`];
   P[key] = { p: Promise.all(src.map(load)).then(([c, m]) => { P[key].c = makeTex(gl, c); if (m) P[key].m = makeTex(gl, m); }) };
   return P[key].p;
 }
@@ -720,6 +732,7 @@ function needParts(){
   const r = ALT(), ps = [loadAngle(S.angle), loadPart('photo', 'mask', r)];
   if (S.wheel !== 'factory') ps.push(loadPart('wheel', S.wheel, r)); if (S.tips !== 'factory') ps.push(loadPart('tips', S.tips, r));
   [find(TRIM, S.trim).src, find(STEP, S.step).src].filter(Boolean).forEach(k => ps.push(loadPart('photo', k, r)));
+  if (cfExt().length) ['carbon','cfm','cfm2'].forEach(k => ps.push(loadPart('photo', k, r)));
   return Promise.all(ps);
 }
 
@@ -765,7 +778,7 @@ function setLights(){
 /* ---------------- carbon parts: real photographed parts laid over the car (they keep their weave whatever the paint) ---------------- */
 function carbonOv(){
   const L = $('#cfLayer');
-  if (!L.children.length) L.innerHTML = CARBON.filter(c => c.box).map(c => `<img class="cf" data-c="${c.k}" alt="" src="g63/carbon-${c.k}${SFX}.webp" style="left:${c.box[0]}%;top:${c.box[1]}%;width:${c.box[2]}%;height:${c.box[3]}%">`).join('');
+  if (!L.children.length) L.innerHTML = CARBON.filter(c => c.box && c.rear).map(c => `<img class="cf" data-c="${c.k}" alt="" src="g63/carbon-${c.k}${SFX}.webp" style="left:${c.box[0]}%;top:${c.box[1]}%;width:${c.box[2]}%;height:${c.box[3]}%">`).join('');
   document.querySelectorAll('.angles button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.a === S.angle)));
   L.querySelectorAll('.cf').forEach(im => { const c = find(CARBON, im.dataset.c); im.classList.toggle('on', S.cf.includes(c.k) && (c.rear ? S.angle === 'rear' : S.angle === 'front')); });
 }
@@ -917,7 +930,7 @@ const opts = (k, list) => `<div class="seg${list.length > 4 ? ' many' : ''}">${l
 // named metal chips: the finish, its look and its name, so nothing has to be guessed
 const finChips = (k, list) => `<div class="fins" role="group">${list.map(o => `<button type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" style="--c:${o.hex}"><i></i><span>${o.factory ? 'Factory' : o.name}</span></button>`).join('')}</div>`;
 // carbon parts as switches with the price on each line
-const cfList = () => `<div class="cfl">${CARBON.filter(c => !c.cabin).map(c => { const on = S.cf.includes(c.k); return `<button type="button" data-k="cf" data-v="${c.k}" aria-pressed="${on}"><i class="cw"></i><span><b>${c.name}</b><small>${c.code} · shown in the ${c.rear ? 'rear' : 'front'} view</small></span><em>${c.p ? '+' + AED(c.p) : 'To confirm'}</em><u></u></button>`; }).join('')}</div>`;
+const cfList = () => `<div class="cfl">${CARBON.filter(c => !c.cabin).map(c => { const on = S.cf.includes(c.k); return `<button type="button" data-k="cf" data-v="${c.k}" aria-pressed="${on}"><i class="cw"></i><span><b>${c.name}</b><small>${c.code} · shown in the ${c.rear ? 'rear' : 'front'} views</small></span><em>${c.p ? '+' + AED(c.p) : 'To confirm'}</em><u></u></button>`; }).join('')}</div>`;
 const cards = (k, list, icon) => `<div class="wgrid">${list.map(o => `<button class="wcard" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}"><img src="g63/${icon}-${o.n}.webp" alt="" loading="lazy"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
 const svcPrice = k => SERVICE_PRICE[k] == null ? 'To confirm' : AED(SERVICE_PRICE[k]);
 const isStock = () => find(COLOURS, S.colour).factory && S.finish === 'gloss';
@@ -1041,8 +1054,9 @@ function choose(k, v){
   else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); const r = ALT(); Promise.all([loadPart('photo', 'mask', r), o.src ? loadPart('photo', o.src, r) : 0]).then(() => { look(); after(); }); }
   else if (k === 'angle') { const was = S.angle; S.angle = v; needParts().then(() => { S.angle = was; reveal(() => { S.angle = v; document.body.classList.toggle('rear', v !== 'front'); }); carbonOv(); angleUI(); after(); }); }
   else if (k === 'cf') { const on = !S.cf.includes(v), c = find(CARBON, v); S.cf = on ? [...S.cf, v] : S.cf.filter(x => x !== v);
-    if (on && !c.cabin && (c.rear ? S.angle !== 'rear' : S.angle !== 'front')) { choose('angle', c.rear ? 'rear' : 'front'); }
-    carbonOv(); after(); }
+    if (on && !c.cabin && c.rear && S.angle !== 'rear') { if (SPIN.f > 0) spinTo(0); choose('angle', 'rear'); }
+    else if (on && !c.cabin && !c.rear && (SPIN.f > 0 || !['front','nose'].includes(S.angle))) { if (SPIN.f > 0) spinTo(0); choose('angle', 'front'); }
+    needParts().then(() => { reveal(() => {}); after(); }); }
   else if (k === 'wjob') { if (v === 'refinish' && S.wheel !== 'factory') { S.wjob = v; choose('wheel', 'factory'); return; } S[k] = v; after(); }
   else if (k === 'cer' || k === 'stage') { S[k] = v; after(); }
   else if (k === 'valve') { S[k] = v; engineSound(v); after(); }
