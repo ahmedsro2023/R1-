@@ -170,7 +170,7 @@ const COLOURS = [
   { k:'tungsten', name:'Smoked Bronze', hex:'#5a4c43', wall:'#8a5a34' },
   { k:'blue', name:'Royal Blue', hex:'#2a2c8c', wall:'#2c3fb3' },
   { k:'red', name:'Bohemian Red', hex:'#86142a', wall:'#b3121c' } ];
-const VIEWS = [ ['Three quarter', 0], ['Front', 8], ['Side', 25], ['Rear', 40], ['Other side', 58] ];
+const VIEWS = [ ['Three quarter', 0], ['Front', 8], ['Side', 24], ['Rear', 40], ['Other side', 59] ];
 const S = { c:'white', f:0, wall:'match', m:'Wrap', mode:'hall' };
 let HAVE = { white:true };
 const find = k => COLOURS.find(c => c.k === k);
@@ -184,60 +184,37 @@ const waitAll = list => Promise.all(list.map(a => new Promise(r => { if (ready(a
 const preload = c => waitAll(Array.from({ length:N }, (_, i) => frame(c, i)));
 const preMask = () => waitAll(Array.from({ length:N }, (_, i) => mask(i)));
 
-/* the light wall behind the car, with the model name on it */
+/* the real bay photo stays as it is; the light wall is light thrown on the photo's own back wall, the name sits behind the car */
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
-function wall(ctx, W, H, r, hor){
-  const c = find(S.c);
-  ctx.fillStyle = '#060607'; ctx.fillRect(0, 0, W, H);
-  let bg, txt;
-  if (S.wall === 'white'){ bg = '#e6e6e2'; txt = 'rgba(24,24,26,.88)'; }
-  else if (S.wall === 'stripes'){ bg = '#111113'; txt = 'rgba(255,255,255,.1)'; }
-  else { bg = c.wall; txt = 'rgba(255,255,255,.9)'; }
-  const ww = W;
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ww, hor); ctx.clip();
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, ww, hor);
-  if (S.wall !== 'stripes'){ ctx.strokeStyle = 'rgba(0,0,0,.07)'; ctx.lineWidth = r; const g = 96 * r;
-    for (let x = g; x < ww; x += g){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, hor); ctx.stroke(); }
-    for (let y = g; y < hor; y += g){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(ww, y); ctx.stroke(); } }
-  else { for (let i = 0; i < 10; i++){ const x = ww * (.03 + i * .05); ctx.fillStyle = i % 3 === 1 ? 'rgba(255,255,255,.85)' : 'rgba(214,160,58,.9)'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 12 * r; ctx.fillRect(x, 0, 3 * r, hor); } ctx.shadowBlur = 0; }
-  const tw = MOB ? W * .94 : W * (.66 - .06 * K); let fs = hor * .5; ctx.font = `800 ${fs}px Archivo`;
-  const m = ctx.measureText('CULLINAN').width; fs = Math.min(fs, fs * tw / m); ctx.font = `800 ${fs}px Archivo`; ctx.fillStyle = txt; ctx.textBaseline = 'alphabetic';
-  ctx.fillText('CULLINAN', MOB ? W * .03 : W * .03, Math.min(hor * .62, fs * .78 + 90 * r));
-  const sh = ctx.createLinearGradient(0, 0, ww, 0); sh.addColorStop(0, 'rgba(0,0,0,.12)'); sh.addColorStop(MOB ? .8 : .55, 'rgba(0,0,0,0)'); sh.addColorStop(1, MOB ? 'rgba(0,0,0,.4)' : 'rgba(0,0,0,.82)');
-  ctx.fillStyle = sh; ctx.fillRect(0, 0, ww, hor);
-  const lt = ctx.createLinearGradient(0, 0, 0, hor); lt.addColorStop(0, 'rgba(255,255,255,.1)'); lt.addColorStop(.55, 'rgba(0,0,0,0)'); lt.addColorStop(1, 'rgba(0,0,0,.35)');
-  ctx.fillStyle = lt; ctx.fillRect(0, 0, ww, hor);
-  ctx.restore();
-  return ww;
-}
-
-/* draw: the wall, then the photo cut down to the car and the floor */
-const cv = $('#cv'), cv2 = $('#cv2'), x1 = cv.getContext('2d'), x2 = cv2.getContext('2d'), off = document.createElement('canvas'), ox = off.getContext('2d');
-let K = 0;   // 0 = overview (car left, info right), 1 = walk around (car centred left of the panel)
+const cv = $('#cv'), cv2 = $('#cv2'), x1 = cv.getContext('2d'), x2 = cv2.getContext('2d'), L = document.createElement('canvas'), lx = L.getContext('2d');
+let K = 0;   // 0 = overview (car left, info right), 1 = walk around (car in the space left of the panel)
 function fit(c){ const r = Math.min(devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * r), h = Math.round(c.clientHeight * r); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } return r; }
 function render(ctx, c, col, i){
   const im = frame(col, i), mk = mask(i); if (!ready(im)) return false;
   const r = fit(c), W = c.width, H = c.height, iw = im.naturalWidth, ih = im.naturalHeight;
-  let sc, cx, cy;
-  if (MOB){ sc = (W / iw) * (1.3 - .18 * K); cx = W / 2; cy = H * (.38 - .12 * K); }
-  else { const aw = W - 380 * r * K; sc = Math.max(W / iw, H / ih) * (.8 - .04 * K); cx = (1 - K) * W * .36 + K * aw * .5; cy = H * .53; }
-  const w = iw * sc, h = ih * sc, x = cx - w * .5, y = cy - h * .5, hor = y + h * .555;
-  const ww = wall(ctx, W, H, r, hor);
-  off.width = Math.round(w); off.height = Math.round(h); ox.globalCompositeOperation = 'source-over'; ox.drawImage(im, 0, 0, off.width, off.height);
-  if (ready(mk)){ ox.globalCompositeOperation = 'destination-in'; ox.drawImage(mk, 0, 0, off.width, off.height); }
-  // soften the photo's edges so the floor runs on into the dark
-  ox.globalCompositeOperation = 'destination-in';
-  const ex = ox.createLinearGradient(0, 0, off.width, 0); ex.addColorStop(0, 'rgba(0,0,0,0)'); ex.addColorStop(.12, '#000'); ex.addColorStop(.88, '#000'); ex.addColorStop(1, 'rgba(0,0,0,0)');
-  ox.fillStyle = ex; ox.fillRect(0, 0, off.width, off.height);
-  const ey = ox.createLinearGradient(0, 0, 0, off.height); ey.addColorStop(0, '#000'); ey.addColorStop(.86, '#000'); ey.addColorStop(1, 'rgba(0,0,0,0)');
-  ox.fillStyle = ey; ox.fillRect(0, 0, off.width, off.height);
-  ctx.drawImage(off, x, y);
-  // the wall's light on the floor
-  if (S.wall !== 'stripes'){ const fl = ctx.createLinearGradient(0, hor, 0, hor + H * .3); fl.addColorStop(0, S.wall === 'white' ? 'rgba(255,255,255,.16)' : hexA(find(S.c).wall, .26)); fl.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = fl; ctx.fillRect(0, hor, ww, H * .3); ctx.globalCompositeOperation = 'source-over'; }
-  const bot = ctx.createLinearGradient(0, H * .78, 0, H); bot.addColorStop(0, 'rgba(6,6,7,0)'); bot.addColorStop(1, 'rgba(6,6,7,.9)'); ctx.fillStyle = bot; ctx.fillRect(0, H * .78, W, H * .22);
-  if (!MOB && K < 1){ const g = ctx.createLinearGradient(W * .52, 0, W, 0); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(.3, `rgba(6,6,7,${.7 * (1 - K)})`); g.addColorStop(1, `rgba(6,6,7,${.9 * (1 - K)})`); ctx.fillStyle = g; ctx.fillRect(W * .52, 0, W * .48, H); }
-  if (MOB && K < 1){ const g = ctx.createLinearGradient(0, H * .5, 0, H); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(.35, `rgba(6,6,7,${.85 * (1 - K)})`); g.addColorStop(1, 'rgba(6,6,7,1)'); ctx.fillStyle = g; ctx.fillRect(0, H * .5, W, H * .5); }
+  // photo always covers its space edge to edge: no seams, no empty corners
+  const aw = MOB ? W : W - 380 * r * K, ah = MOB ? H * (1 - .5 * K) : H;
+  const sc = Math.max(aw / iw, ah / ih) * (MOB ? 1 : 1 + .06 * (1 - K)), w = iw * sc, h = ih * sc;
+  const x = MOB ? (W - w) / 2 : (aw - w) / 2 - (1 - K) * W * .06, y = MOB ? (ah - h) / 2 : (H - h) / 2;
+  ctx.fillStyle = '#060607'; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(im, x, y, w, h);
+  if (ready(mk)){
+    // light layer: only on the back wall (the mask's car and floor are cut out of it)
+    L.width = Math.round(w); L.height = Math.round(h); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, L.width, L.height);
+    const fs = Math.min(L.width * .2, L.height * .3);
+    if (S.wall === 'match'){ const g = lx.createRadialGradient(L.width * .45, L.height * .18, 0, L.width * .45, L.height * .2, L.width * .6); g.addColorStop(0, hexA(find(S.c).wall, .55)); g.addColorStop(1, hexA(find(S.c).wall, .12)); lx.fillStyle = g; lx.fillRect(0, 0, L.width, L.height); }
+    else if (S.wall === 'white'){ const g = lx.createRadialGradient(L.width * .45, L.height * .2, 0, L.width * .45, L.height * .2, L.width * .6); g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,.08)'); lx.fillStyle = g; lx.fillRect(0, 0, L.width, L.height); }
+    else { for (let k = 0; k < 9; k++){ const sx = L.width * (.08 + k * .105); lx.fillStyle = k % 3 === 1 ? 'rgba(255,255,255,.9)' : 'rgba(230,170,60,.95)'; lx.shadowColor = lx.fillStyle; lx.shadowBlur = 18 * r; lx.fillRect(sx, 0, 2.5 * r * sc, L.height * .62); } lx.shadowBlur = 0; }
+    lx.font = `800 ${fs}px Archivo`; const m = lx.measureText('CULLINAN').width, f2 = Math.min(fs, fs * L.width * (MOB ? .8 : .62) / m); lx.font = `800 ${f2}px Archivo`;
+    lx.fillStyle = S.wall === 'white' ? 'rgba(30,30,32,.38)' : 'rgba(255,255,255,.62)'; lx.shadowColor = 'rgba(255,255,255,.35)'; lx.shadowBlur = S.wall === 'white' ? 0 : 24 * r; lx.fillText('CULLINAN', MOB ? L.width * .1 : L.width * .12, L.height * .3); lx.shadowBlur = 0;
+    lx.globalCompositeOperation = 'destination-out'; lx.drawImage(mk, 0, 0, L.width, L.height);
+    ctx.globalCompositeOperation = S.wall === 'white' ? 'source-over' : 'screen'; ctx.drawImage(L, x, y); ctx.globalCompositeOperation = 'source-over';
+    // the same light faintly on the floor
+    if (S.wall !== 'white'){ const hor = y + h * .555, fl = ctx.createLinearGradient(0, hor - h * .04, 0, hor + h * .25); fl.addColorStop(0, 'rgba(0,0,0,0)'); fl.addColorStop(.2, S.wall === 'match' ? hexA(find(S.c).wall, .12) : 'rgba(230,170,60,.08)'); fl.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = fl; ctx.fillRect(x, hor - h * .04, w, h * .29); ctx.globalCompositeOperation = 'source-over'; }
+  }
+  if (!MOB && K < 1){ const g = ctx.createLinearGradient(W * .5, 0, W, 0); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(.32, `rgba(6,6,7,${.7 * (1 - K)})`); g.addColorStop(1, `rgba(6,6,7,${.9 * (1 - K)})`); ctx.fillStyle = g; ctx.fillRect(W * .5, 0, W * .5, H); }
+  if (MOB){ const g = ctx.createLinearGradient(0, ah * .7, 0, H); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(.3, 'rgba(6,6,7,.9)'); g.addColorStop(1, 'rgba(6,6,7,1)'); ctx.fillStyle = g; ctx.fillRect(0, ah * .7, W, H - ah * .7); }
   return true; }
 function draw(){ render(x1, cv, S.c, S.f); views(); }
 addEventListener('resize', draw);
