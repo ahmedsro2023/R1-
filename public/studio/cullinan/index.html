@@ -38,9 +38,10 @@ body.on .top{opacity:1;transform:none}
 /* hero text */
 .hero{position:fixed;left:3vw;top:112px;z-index:4;max-width:400px;opacity:0;transform:translateY(16px);transition:.9s var(--ease) .25s}
 body.on .hero{opacity:1;transform:none}
+body.used .hero p{opacity:0}
 .hero small{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--fog)}
 .hero h1{font-size:clamp(46px,4.4vw,76px);line-height:.86;margin:6px 0 12px}
-.hero p{color:#c9c9ce;font-size:14px;line-height:1.5;max-width:300px}
+.hero p{transition:opacity .6s;color:#c9c9ce;font-size:14px;line-height:1.5;max-width:300px}
 .odo{display:inline-flex;align-items:baseline;gap:6px;margin-bottom:10px}
 .odo .d{display:inline-block;height:1em;overflow:hidden;font-size:34px;line-height:1}
 .odo .d span{display:block;transition:transform 1.6s var(--ease)}
@@ -245,7 +246,7 @@ $('#angles').onclick = e => { const b = e.target.closest('button'); if (b) turnT
 $('#prev').onclick = () => turnTo(S.f - 6); $('#next').onclick = () => turnTo(S.f + 6);
 addEventListener('keydown', e => { if (e.key === 'ArrowLeft') turnTo(S.f - 3); if (e.key === 'ArrowRight') turnTo(S.f + 3); });
 { const st = $('#stage'); let x0 = null, f0 = 0, v = 0, lx = 0, lt = 0;
-  st.addEventListener('pointerdown', e => { cancelAnimationFrame(anim); x0 = e.clientX; f0 = S.f; lx = e.clientX; lt = performance.now(); v = 0; st.classList.add('drag'); st.setPointerCapture(e.pointerId); });
+  st.addEventListener('pointerdown', e => { document.body.classList.add('used'); cancelAnimationFrame(anim); x0 = e.clientX; f0 = S.f; lx = e.clientX; lt = performance.now(); v = 0; st.classList.add('drag'); st.setPointerCapture(e.pointerId); });
   st.addEventListener('pointermove', e => { if (x0 === null) return; const px = MOB ? 7 : 9; setF(f0 - (e.clientX - x0) / px); const now = performance.now(); v = (e.clientX - lx) / Math.max(1, now - lt); lx = e.clientX; lt = now; });
   const up = () => { if (x0 === null) return; x0 = null; st.classList.remove('drag'); if (REDUCE) return; let f = S.f, vv = -v * 16 / (MOB ? 7 : 9);
     const glide = () => { vv *= .92; if (Math.abs(vv) < .05) return; f += vv; setF(f); anim = requestAnimationFrame(glide); }; anim = requestAnimationFrame(glide); };
