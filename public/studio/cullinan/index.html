@@ -77,7 +77,7 @@ body.walk .panel{transform:none}
 .sw::after{content:"";position:absolute;left:6px;right:6px;top:4px;height:40%;border-radius:4px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}
 .sw[aria-pressed=true]{box-shadow:0 0 0 2px #0d0d0f,0 0 0 4px #fff}
 .sw[disabled]{opacity:.3;cursor:progress}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#wall{grid-template-columns:repeat(4,1fr)}
 .seg button{padding:10px 0;border-radius:6px;font-size:13px;background:rgba(255,255,255,.05);color:#cfcfd4}
 .seg button[aria-pressed=true]{background:#fff;color:#000;font-weight:600}
 .specs{width:100%;border-collapse:collapse;font-size:13px;margin-top:18px}
@@ -106,7 +106,7 @@ body.walk .views{opacity:1;pointer-events:auto}
   .panel{top:auto;height:50svh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(100%)}
   .pin{padding:18px 18px 6px}.panel h2{font-size:22px}.panel h2 br{display:none}.panel .lede{display:none}
   .pfoot{padding:10px 18px calc(12px + env(safe-area-inset-bottom))}.pfoot .send{display:none}
-  .views{left:10px;right:10px;bottom:calc(50svh + 10px);overflow-x:auto;scrollbar-width:none}.views span{display:none}
+  .views{left:8px;right:8px;bottom:calc(50svh + 10px);overflow-x:auto;scrollbar-width:none}.views span{display:none}
   .back{left:10px;top:64px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -148,7 +148,7 @@ body.walk .views{opacity:1;pointer-events:auto}
     <div class="row">Paint <b id="cname">Arctic White</b></div>
     <div class="sws" id="sws"></div>
     <div class="row">Light wall</div>
-    <div class="seg" id="wall"><button type="button" data-v="match" aria-pressed="true">To match</button><button type="button" data-v="white" aria-pressed="false">White</button><button type="button" data-v="stripes" aria-pressed="false">Stripes</button></div>
+    <div class="seg" id="wall"><button type="button" data-v="brand" aria-pressed="true">R one</button><button type="button" data-v="match" aria-pressed="false">To match</button><button type="button" data-v="white" aria-pressed="false">White</button><button type="button" data-v="stripes" aria-pressed="false">Stripes</button></div>
     <div class="row">How we do it</div>
     <div class="seg" id="method"><button type="button" data-v="Wrap" aria-pressed="true">Wrap</button><button type="button" data-v="Colour PPF" aria-pressed="false">Colour PPF</button><button type="button" data-v="Respray" aria-pressed="false">Respray</button></div>
     <table class="specs"><tr><td>Engine</td><td>6.75 L twin-turbo V12</td></tr><tr><td>Power</td><td>571 PS</td></tr><tr><td>Torque</td><td>850 Nm</td></tr><tr><td>0 to 100</td><td>5.2 s</td></tr><tr><td>Top speed</td><td>250 km/h</td></tr><tr><td>Drive</td><td>All-wheel drive</td></tr></table>
@@ -170,8 +170,8 @@ const COLOURS = [
   { k:'tungsten', name:'Smoked Bronze', hex:'#5a4c43', wall:'#8a5a34' },
   { k:'blue', name:'Royal Blue', hex:'#2a2c8c', wall:'#2c3fb3' },
   { k:'red', name:'Bohemian Red', hex:'#86142a', wall:'#b3121c' } ];
-const VIEWS = [ ['Three quarter', 0], ['Front', 8], ['Side', 24], ['Rear', 40], ['Other side', 59] ];
-const S = { c:'white', f:0, wall:'match', m:'Wrap', mode:'hall' };
+const VIEWS = [ ['Three quarter', 0], ['Front', 8], ['Side', 24], ['Rear', 41], ['Other side', 59] ];
+const S = { c:'white', f:0, wall:'brand', m:'Wrap', mode:'hall' };
 let HAVE = { white:true };
 const find = k => COLOURS.find(c => c.k === k);
 
@@ -193,24 +193,33 @@ function render(ctx, c, col, i){
   const im = frame(col, i), mk = mask(i); if (!ready(im)) return false;
   const r = fit(c), W = c.width, H = c.height, iw = im.naturalWidth, ih = im.naturalHeight;
   // photo always covers its space edge to edge: no seams, no empty corners
-  const aw = MOB ? W : W - 380 * r * K, ah = MOB ? H * (1 - .5 * K) : H;
-  const sc = Math.max(aw / iw, ah / ih) * (MOB ? 1 : 1 + .06 * (1 - K)), w = iw * sc, h = ih * sc;
-  const x = MOB ? (W - w) / 2 : (aw - w) / 2 - (1 - K) * W * .06, y = MOB ? (ah - h) / 2 : (H - h) / 2;
+  const aw = MOB ? W : W - 380 * r * K, ah = MOB ? H * (.58 - .08 * K) : H;
+  let sc = MOB ? aw / (iw * .76) : Math.max(aw / iw, ah / ih); let w = iw * sc, h = ih * sc;
+  let x = MOB ? (W - w) / 2 : (aw - w) / 2 - (1 - K) * W * .1, y = MOB ? (ah - h) / 2 + 28 * r : (H - h) / 2;
+  if (E > 0){ // just after the film: start from the film's own framing (cover, centred) and glide to the overview
+    const sv = Math.max(W / iw, H / ih), wv = iw * sv, hv = ih * sv, xv = (W - wv) / 2, yv = (H - hv) / 2, e = E * E * (3 - 2 * E);
+    x += (xv - x) * e; y += (yv - y) * e; w += (wv - w) * e; h += (hv - h) * e; sc = w / iw; }
+  // the car fills about two thirds of the source frame: bring it closer, keeping its centre where it was
   ctx.fillStyle = '#060607'; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(im, x, y, w, h);
+  if (MOB){ // phone: the photo is narrower than the screen is tall, so its top and bottom edges melt into the page
+    const t = ctx.createLinearGradient(0, y, 0, y + h * .14); t.addColorStop(0, '#060607'); t.addColorStop(1, 'rgba(6,6,7,0)'); ctx.fillStyle = t; ctx.fillRect(0, y - 1, W, h * .14 + 1);
+    const b = ctx.createLinearGradient(0, y + h * .86, 0, y + h); b.addColorStop(0, 'rgba(6,6,7,0)'); b.addColorStop(1, '#060607'); ctx.fillStyle = b; ctx.fillRect(0, y + h * .86, W, h * .14 + 1); }
   if (ready(mk)){
     // light layer: only on the back wall (the mask's car and floor are cut out of it)
     L.width = Math.round(w); L.height = Math.round(h); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, L.width, L.height);
-    const fs = Math.min(L.width * .2, L.height * .3);
-    if (S.wall === 'match'){ const g = lx.createRadialGradient(L.width * .45, L.height * .18, 0, L.width * .45, L.height * .2, L.width * .6); g.addColorStop(0, hexA(find(S.c).wall, .55)); g.addColorStop(1, hexA(find(S.c).wall, .12)); lx.fillStyle = g; lx.fillRect(0, 0, L.width, L.height); }
-    else if (S.wall === 'white'){ const g = lx.createRadialGradient(L.width * .45, L.height * .2, 0, L.width * .45, L.height * .2, L.width * .6); g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,.08)'); lx.fillStyle = g; lx.fillRect(0, 0, L.width, L.height); }
+    const fs = Math.min(L.width * .17, L.height * .22);
+    if (S.wall === 'brand'){ const g = lx.createRadialGradient(L.width * .45, L.height * .22, 0, L.width * .45, L.height * .22, L.width * .55); g.addColorStop(0, 'rgba(220,58,38,.42)'); g.addColorStop(.6, 'rgba(160,30,20,.14)'); g.addColorStop(1, 'rgba(0,0,0,0)'); lx.fillStyle = g; lx.fillRect(0, 0, L.width, L.height);
+      lx.fillStyle = 'rgba(220,58,38,.9)'; lx.shadowColor = '#DC3A26'; lx.shadowBlur = 22 * r; lx.fillRect(L.width * .06, L.height * .44, L.width * .88, 2.5 * r); lx.shadowBlur = 0; }
+    else if (S.wall === 'match'){ const g = lx.createRadialGradient(L.width * .45, L.height * .18, 0, L.width * .45, L.height * .2, L.width * .6); g.addColorStop(0, hexA(find(S.c).wall, .55)); g.addColorStop(1, hexA(find(S.c).wall, .12)); lx.fillStyle = g; lx.fillRect(0, 0, L.width, L.height); }
+    else if (S.wall === 'white'){ const g = lx.createRadialGradient(L.width * .45, L.height * .2, 0, L.width * .45, L.height * .2, L.width * .6); g.addColorStop(0, 'rgba(255,255,255,.24)'); g.addColorStop(1, 'rgba(255,255,255,.03)'); lx.fillStyle = g; lx.fillRect(0, 0, L.width, L.height); }
     else { for (let k = 0; k < 9; k++){ const sx = L.width * (.08 + k * .105); lx.fillStyle = k % 3 === 1 ? 'rgba(255,255,255,.9)' : 'rgba(230,170,60,.95)'; lx.shadowColor = lx.fillStyle; lx.shadowBlur = 18 * r; lx.fillRect(sx, 0, 2.5 * r * sc, L.height * .62); } lx.shadowBlur = 0; }
-    lx.font = `800 ${fs}px Archivo`; const m = lx.measureText('CULLINAN').width, f2 = Math.min(fs, fs * L.width * (MOB ? .8 : .62) / m); lx.font = `800 ${f2}px Archivo`;
-    lx.fillStyle = S.wall === 'white' ? 'rgba(30,30,32,.38)' : 'rgba(255,255,255,.62)'; lx.shadowColor = 'rgba(255,255,255,.35)'; lx.shadowBlur = S.wall === 'white' ? 0 : 24 * r; lx.fillText('CULLINAN', MOB ? L.width * .1 : L.width * .12, L.height * .3); lx.shadowBlur = 0;
+    lx.font = `800 ${fs}px Archivo`; const m = lx.measureText('CULLINAN').width, v0 = Math.max(0, -x), vw = Math.min(L.width, (MOB ? W : aw) - x) - v0, f2 = Math.min(fs, fs * vw * (MOB ? .84 : .7) / m); lx.font = `800 ${f2}px Archivo`;
+    lx.fillStyle = S.wall === 'white' ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.62)'; lx.shadowColor = 'rgba(255,255,255,.35)'; lx.shadowBlur = S.wall === 'white' ? 0 : 24 * r; lx.fillText('CULLINAN', v0 + vw * (MOB ? .08 : .1), L.height * (MOB ? .27 : .25)); lx.shadowBlur = 0;
     lx.globalCompositeOperation = 'destination-out'; lx.drawImage(mk, 0, 0, L.width, L.height);
-    ctx.globalCompositeOperation = S.wall === 'white' ? 'source-over' : 'screen'; ctx.drawImage(L, x, y); ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'screen'; ctx.drawImage(L, x, y); ctx.globalCompositeOperation = 'source-over';
     // the same light faintly on the floor
-    if (S.wall !== 'white'){ const hor = y + h * .555, fl = ctx.createLinearGradient(0, hor - h * .04, 0, hor + h * .25); fl.addColorStop(0, 'rgba(0,0,0,0)'); fl.addColorStop(.2, S.wall === 'match' ? hexA(find(S.c).wall, .12) : 'rgba(230,170,60,.08)'); fl.addColorStop(1, 'rgba(0,0,0,0)');
+    if (S.wall !== 'white'){ const hor = y + h * .565, fl = ctx.createLinearGradient(0, hor - h * .04, 0, hor + h * .25); fl.addColorStop(0, 'rgba(0,0,0,0)'); fl.addColorStop(.2, S.wall === 'match' ? hexA(find(S.c).wall, .12) : S.wall === 'brand' ? 'rgba(220,58,38,.1)' : 'rgba(230,170,60,.08)'); fl.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = fl; ctx.fillRect(x, hor - h * .04, w, h * .29); ctx.globalCompositeOperation = 'source-over'; }
   }
   if (!MOB && K < 1){ const g = ctx.createLinearGradient(W * .5, 0, W, 0); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(.32, `rgba(6,6,7,${.7 * (1 - K)})`); g.addColorStop(1, `rgba(6,6,7,${.9 * (1 - K)})`); ctx.fillStyle = g; ctx.fillRect(W * .5, 0, W * .5, H); }
@@ -227,10 +236,12 @@ const iv = $('#iv'); iv.src = MOB ? 'intro-m.mp4' : 'intro.mp4';
 let SOUND = false;
 $('#snd').onclick = () => { SOUND = !SOUND; iv.muted = !SOUND; $('#snd').style.color = SOUND ? '#fff' : ''; $('#snd').setAttribute('aria-label', SOUND ? 'Sound on' : 'Sound off'); };
 function openBay(){ setMode('film'); iv.muted = !SOUND; try { iv.currentTime = 1.1; } catch (_) {} const p = iv.play(); if (p) p.catch(() => toOver()); }
-function toOver(){ iv.pause(); K = 0; draw(); setMode('over'); odo(); preloadOthers(); }
+let E = 0;
+function toOver(fromFilm){ iv.pause(); K = 0; E = fromFilm === true && !REDUCE ? 1 : 0; draw(); setMode('over'); odo(); preloadOthers();
+  if (E){ const t0 = performance.now() + 450, st = now => { E = Math.max(0, 1 - Math.max(0, now - t0) / 1100); draw(); if (E > 0) requestAnimationFrame(st); }; requestAnimationFrame(st); } }
 $('#open').onclick = openBay; addEventListener('keydown', e => { if (e.key === 'Enter' && S.mode === 'hall') openBay(); });
-$('#skip').onclick = toOver; iv.addEventListener('ended', () => { if (S.mode === 'film') toOver(); });
-iv.addEventListener('timeupdate', () => { if (S.mode === 'film' && iv.duration && iv.duration - iv.currentTime < .3) toOver(); });
+$('#skip').onclick = toOver; iv.addEventListener('ended', () => { if (S.mode === 'film') toOver(true); });
+iv.addEventListener('timeupdate', () => { if (S.mode === 'film' && iv.duration && iv.duration - iv.currentTime < .3) toOver(true); });
 $('#walk').onclick = () => { setMode('walk'); tweenK(1); };
 $('#back').onclick = () => { turnTo(0); tweenK(0); setMode('over'); setTimeout(() => setMode('hall'), 900); };
 $('#navBay').onclick = e => { e.preventDefault(); if (S.mode === 'walk') $('#back').click(); };
