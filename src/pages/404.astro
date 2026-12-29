@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="This page has moved or no longer exists." noindex>
+  <section class="nf">
+    <div class="strips scan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <span class="eyebrow"><b>404</b> Off the map</span>
+      <h1 class="display" style="margin:22px 0 26px">Wrong turn.</h1>
+      <p class="lede">This page moved when we rebuilt the site. Try one of these instead.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:30px"><a class="btn solid" href="/">Home</a><a class="btn" href="/services/">Services</a><a class="btn ice" href="/studio/">Build Studio</a><a class="btn" href="/contact/">Contact</a></div>
+    </div>
+  </section>
+</Base>
+<style>.nf{position:relative;min-height:80vh;display:flex;align-items:center;padding:calc(var(--hdr) + 60px) 0 60px;overflow:hidden}</style>

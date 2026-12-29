@@ -1,0 +1,88 @@
+---
+// Site header (v3): logo · inline nav on desktop · Book + Menu. One row, one hairline when scrolled.
+import { SITE } from '../data/site';
+const { announce = false } = Astro.props;
+const nav = [
+  ['Services', '/services/'],
+  ['Tuning', '/service/vehicle-tuning/'],
+  ['Studio', '/studio/real/'],
+  ['About', '/about/'],
+  ['Contact', '/contact/'],
+];
+---
+{announce && (
+  <a class="announce" href="/studio/real/" id="announce">
+    <span class="mono"><b>New</b> R one Studio</span>
+    <span class="txt">Try colours, wheels and trims on a real G63, then book.</span>
+    <span class="go">Open the studio <span aria-hidden="true">→</span></span>
+  </a>
+)}
+<header class:list={['hdr', { 'has-announce': announce }]} id="hdr">
+  <a class="logo" href="/" aria-label="R one Performance, home">
+    <img src="/brand/logo.svg" alt="R one Performance" width="200" height="101">
+  </a>
+  <nav class="hnav" aria-label="Primary">
+    {nav.map(([l, h]) => <a href={h} data-nav={h}>{l}</a>)}
+  </nav>
+  <div class="right">
+    <span class="status mono" id="openStatus" aria-live="polite"><i></i><span>{SITE.hours.open}–{SITE.hours.close}</span></span>
+    <a class="btn solid sm book-btn" href="/contact/">Book</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+      <span class="lbl mono"><span>Menu</span><span>Close</span></span>
+      <span class="burger" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .announce{position:fixed;top:0;left:0;right:0;z-index:61;height:36px;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 var(--pad);background:var(--red);font-size:13px;color:#fff;transition:transform .5s var(--ease)}
+  .announce .mono{font-size:10px}
+  .announce .mono b{display:inline-block;padding:2px 7px;margin-right:6px;border-radius:2px;background:#fff;color:var(--red);font-weight:600}
+  .announce .go{font-weight:600}
+  :global(html.scrolled) .announce,:global(html.menu-open) .announce{transform:translateY(-100%)}
+
+  .hdr{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--hdr);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;padding:0 var(--pad);transition:transform .5s var(--ease),background .4s,top .5s var(--ease),box-shadow .4s}
+  .hdr.has-announce{top:36px}
+  :global(html.scrolled) .hdr{top:0;background:rgba(8,8,9,.78);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 1px 0 rgba(255,255,255,.07)}
+  :global(html.hide-hdr:not(.menu-open)) .hdr{transform:translateY(-100%)}
+  :global(html.menu-open) .hdr{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;top:0}
+  .logo{display:block;width:104px}
+  .logo img{width:100%;height:auto}
+
+  .hnav{justify-self:center;display:flex;gap:4px}
+  .hnav a{position:relative;padding:8px 14px;font-size:14px;font-weight:500;color:#C9CCD2;transition:color .25s}
+  .hnav a::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--red);transform:scaleX(0) skewX(-20deg);transform-origin:left;transition:transform .4s var(--ease)}
+  .hnav a:hover,.hnav a[aria-current]{color:#fff}
+  .hnav a:hover::after,.hnav a[aria-current]::after{transform:scaleX(1) skewX(-20deg)}
+  :global(html.menu-open) .hnav{opacity:0;pointer-events:none}
+
+  .right{display:flex;align-items:center;gap:12px}
+  .status{display:flex;align-items:center;gap:8px;color:#8A8F98;font-size:10px;margin-right:6px}
+  .status i{width:6px;height:6px;border-radius:50%;background:#8A8F98}
+  :global(.status.open) i{background:#55D689;box-shadow:0 0 0 3px rgba(85,214,137,.18)}
+  .menu-btn{display:flex;align-items:center;gap:12px;height:40px;padding:0 4px 0 14px;border-radius:999px;background:rgba(255,255,255,.08);transition:background .3s}
+  .menu-btn:hover{background:rgba(255,255,255,.16)}
+  .menu-btn .lbl{display:grid;height:14px;overflow:hidden;line-height:14px;color:#fff}
+  .menu-btn .lbl span{grid-area:1/1;transition:transform .5s var(--ease)}
+  .menu-btn .lbl span:last-child{transform:translateY(110%)}
+  .menu-btn[aria-expanded="true"] .lbl span:first-child{transform:translateY(-110%)}
+  .menu-btn[aria-expanded="true"] .lbl span:last-child{transform:none}
+  /* two equal bars, centred in a 32px circle; they cross into an X */
+  .burger{position:relative;width:32px;height:32px;border-radius:50%;background:#fff}
+  .burger i{position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;background:#0A0A0B;border-radius:1px;transition:transform .45s var(--ease)}
+  .burger i:first-child{transform:translateY(-3px)}
+  .burger i:last-child{transform:translateY(3px)}
+  .menu-btn[aria-expanded="true"] .burger i:first-child{transform:rotate(45deg)}
+  .menu-btn[aria-expanded="true"] .burger i:last-child{transform:rotate(-45deg)}
+
+  @media (max-width: 1100px){ .hnav{display:none} .hdr{grid-template-columns:auto 1fr} .right{justify-self:end} }
+  @media (max-width: 720px){
+    .announce{justify-content:space-between;gap:10px;font-size:12px}
+    .announce .txt{display:none}
+    .status{display:none}
+    .menu-btn .lbl{display:none}
+    .menu-btn{padding:0;background:none}
+    .burger{width:40px;height:40px}
+    .logo{width:88px}
+  }
+</style>

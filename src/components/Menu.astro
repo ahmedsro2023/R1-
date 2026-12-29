@@ -1,0 +1,109 @@
+---
+// Full-screen menu (v3). One clean grid: [number | label | arrow] per row, a single hairline under each row,
+// a studio card on the right, contact row at the bottom. No decorative background lines.
+import { SITE } from '../data/site';
+import { CATS, byCat } from '../data/services';
+const items = [
+  { n: '01', label: 'Services', href: '/services/', sub: true },
+  { n: '02', label: 'Tuning', href: '/service/vehicle-tuning/' },
+  { n: '03', label: 'Tuning calculator', href: '/tuning-calculator/' },
+  { n: '04', label: 'Brands', href: '/specialized-in/' },
+  { n: '05', label: 'About', href: '/about/' },
+  { n: '06', label: 'Contact', href: '/contact/' },
+];
+---
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" tabindex="-1" hidden>
+  <div class="m-blade" aria-hidden="true"></div>
+  <div class="m-in">
+    <nav class="m-nav" aria-label="Main">
+      <ol>
+        {items.map((it, i) => (
+          <li style={`--i:${i}`}>
+            <a class="m-row" href={it.href}>
+              <span class="n mono">{it.n}</span>
+              <span class="t">{it.label}</span>
+              <span class="go" aria-hidden="true">→</span>
+            </a>
+            {it.sub && (
+              <div class="m-sub">
+                {Object.entries(CATS).map(([c, v]) => <a href={`/services/#${c}`}>{v.name} <span class="mono">{byCat(c as any).length}</span></a>)}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <a class="m-studio" href="/studio/real/" style={`--i:${items.length}`}>
+      <span class="m-studio-img"><img src="/studio/real/g63/red-on-m.webp" alt="" loading="lazy" width="960" height="540"></span>
+      <span class="m-studio-b">
+        <span class="mono">The R one Studio</span>
+        <b>Build yours on a real G63</b>
+        <span class="lk">Open the studio <span aria-hidden="true">→</span></span>
+      </span>
+    </a>
+
+    <div class="m-foot">
+      <div><span class="mono">Call</span><a href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a></div>
+      <div><span class="mono">WhatsApp</span><a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener">Message us</a></div>
+      <div><span class="mono">Visit</span><a href={SITE.mapsUrl} target="_blank" rel="noopener">{SITE.address.area}, {SITE.address.city}</a></div>
+      <div class="soc"><a href={SITE.social.instagram} target="_blank" rel="noopener">Instagram</a><a href={SITE.social.tiktok} target="_blank" rel="noopener">TikTok</a><a href={SITE.social.linkedin} target="_blank" rel="noopener">LinkedIn</a></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .menu{outline:none;position:fixed;inset:0;z-index:55;background:#0A0A0B;color:#EDEEF0;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 0,0 0);transition:clip-path .75s var(--ease-io)}
+  .menu[hidden]{display:block;visibility:hidden}
+  :global(html.menu-open) .menu{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);visibility:visible}
+  /* the wing cut: one slanted red blade that sweeps down as the menu opens */
+  .m-blade{position:absolute;left:-10%;right:-10%;height:14px;top:-20px;background:var(--red);transform:rotate(-4deg);opacity:0}
+  :global(html.menu-open) .m-blade{animation:blade .9s var(--ease-io) forwards}
+  @keyframes blade{0%{top:-20px;opacity:1}100%{top:110%;opacity:1}}
+
+  .m-in{position:relative;height:100%;max-width:var(--max);margin:0 auto;padding:calc(var(--hdr) + clamp(20px,4vh,48px)) var(--pad) 24px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.6fr);grid-template-rows:1fr auto;column-gap:clamp(32px,6vw,110px);row-gap:24px;overflow-y:auto}
+  .m-nav ol{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.1)}
+  .m-nav li{border-bottom:1px solid rgba(255,255,255,.1);opacity:0;transform:translateY(18px);transition:opacity .5s var(--ease),transform .7s var(--ease)}
+  :global(html.menu-open) .m-nav li,:global(html.menu-open) .m-studio{opacity:1;transform:none;transition-delay:calc(.3s + var(--i) * .045s)}
+  .m-row{display:grid;grid-template-columns:48px 1fr 32px;align-items:center;column-gap:16px;padding:clamp(10px,1.6vh,18px) 0}
+  .m-row .n{color:#6E727A;font-size:11px}
+  .m-row .t{font-family:var(--disp);font-variation-settings:"wdth" 72;font-weight:700;text-transform:uppercase;font-size:clamp(30px,5vh,60px);line-height:1;letter-spacing:0;transition:transform .45s var(--ease),color .25s}
+  .m-row .go{justify-self:end;color:var(--red);font-size:22px;opacity:0;transform:translateX(-10px);transition:opacity .3s,transform .45s var(--ease)}
+  .m-row:hover .t,.m-row:focus-visible .t{transform:translateX(10px)}
+  .m-row:hover .go,.m-row:focus-visible .go{opacity:1;transform:none}
+  .m-row:hover .n,.m-row[aria-current] .n{color:var(--red)}
+  .m-row[aria-current] .t{color:var(--red)}
+  .m-sub{display:flex;flex-wrap:wrap;gap:6px 22px;padding:0 0 14px 64px;margin-top:-4px}
+  .m-sub a{color:#8A8F98;font-size:15px}
+  .m-sub a:hover{color:#fff}
+  .m-sub .mono{font-size:10px;opacity:.7;margin-left:4px}
+
+  .m-studio{align-self:center;display:grid;gap:0;border-radius:6px;overflow:hidden;background:#141518;opacity:0;transform:translateY(18px);transition:opacity .5s var(--ease),transform .7s var(--ease)}
+  .m-studio-img{display:block;aspect-ratio:16/10;overflow:hidden}
+  .m-studio-img img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+  .m-studio:hover img{transform:scale(1.05)}
+  .m-studio-b{display:grid;gap:6px;padding:18px 20px 20px}
+  .m-studio-b .mono{color:var(--red);font-size:10px}
+  .m-studio-b b{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .m-studio-b .lk{color:#B9BDC4;font-size:14px}
+
+  .m-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px 48px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);opacity:0;transition:opacity .6s .5s}
+  :global(html.menu-open) .m-foot{opacity:1}
+  .m-foot div{display:grid;gap:2px}
+  .m-foot .mono{color:#6E727A;font-size:10px}
+  .m-foot a:hover{color:var(--red)}
+  .m-foot .soc{display:flex;gap:18px;margin-left:auto;align-items:end;color:#B9BDC4}
+
+  @media (max-width: 1000px){
+    .m-in{grid-template-columns:1fr;grid-template-rows:auto auto auto;align-content:start}
+    .m-studio{grid-template-columns:120px 1fr;align-items:center}
+    .m-studio-img{aspect-ratio:auto;height:100%}
+    .m-studio-b{padding:14px 16px}
+    .m-studio-b b{font-size:16px}
+    .m-row{grid-template-columns:36px 1fr 24px}
+    .m-row .t{font-size:clamp(28px,8.4vw,44px)}
+    .m-sub{padding-left:52px}
+    .m-foot{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .m-foot .soc{margin-left:0;grid-column:1/-1}
+  }
+</style>
