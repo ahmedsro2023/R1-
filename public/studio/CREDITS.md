@@ -41,3 +41,4 @@ Brand names identify the vehicles only; the site is not affiliated with the manu
 
 ## Code libraries
 three.js (MIT), loaded from jsDelivr. Fonts: Hanken Grotesk and IBM Plex Mono (SIL OFL), Google Fonts.
+Inter (SIL OFL 1.1, The Inter Project Authors, https://github.com/rsms/inter), self-hosted in `fonts/inter-latin-wght-normal.woff2` and used by the G 63 and Cullinan configurators (`css/glass.css`).

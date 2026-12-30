@@ -6,6 +6,9 @@
 <title>Cullinan · R one bay</title>
 <meta name="description" content="Walk into the R one bay, turn the Cullinan through 360° and try paint colours on the real car.">
 <link rel="icon" href="/brand/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('r1theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="preload" href="/studio/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/studio/css/glass.css">
 <style>
 @font-face{font-family:Archivo;src:url(../real/fonts/archivo-latin-wdth-normal.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:Hanken;src:url(../real/fonts/hanken-grotesk-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
@@ -65,20 +68,15 @@ body.over .ruler{opacity:1;pointer-events:auto}
 .ruler .cars a.on{color:#fff;font-weight:600}
 .ruler .cars a.on::before{content:"";display:block;width:2px;height:16px;background:var(--red);margin:-20px auto 4px}
 
-.panel{position:fixed;top:0;right:0;bottom:0;width:var(--pw);z-index:5;background:#0d0d0f;border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .8s var(--ease)}
-body.walk .panel{transform:none}
-.pin{flex:1;overflow:auto;padding:84px 28px 10px;scrollbar-width:none}.pin::-webkit-scrollbar{display:none}
-.panel h2{font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
-.panel .lede{color:#b3b3b9;font-size:14px;line-height:1.5;margin:8px 0 18px}
 .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#a9a9af;margin:16px 0 10px}
 .row b{color:#fff;font-weight:600}
 .sws{display:flex;gap:8px;flex-wrap:wrap}
-.sw{width:46px;height:38px;border-radius:6px;position:relative;box-shadow:inset 0 -8px 12px rgba(0,0,0,.35),inset 0 8px 10px rgba(255,255,255,.18),0 0 0 1px rgba(255,255,255,.12)}
-.sw::after{content:"";position:absolute;left:6px;right:6px;top:4px;height:40%;border-radius:4px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}
-.sw.none{background:#1a1a1d;color:#8e8e94;font-size:18px}
-.sw[aria-pressed=true]{box-shadow:0 0 0 2px #0d0d0f,0 0 0 4px #fff}
-.sw[disabled]{opacity:.3;cursor:progress}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#wall{grid-template-columns:repeat(4,1fr)}
+.sws:not(.gsw) .sw{width:46px;height:38px;border-radius:6px;position:relative;box-shadow:inset 0 -8px 12px rgba(0,0,0,.35),inset 0 8px 10px rgba(255,255,255,.18),0 0 0 1px rgba(255,255,255,.12)}
+.sws:not(.gsw) .sw::after{content:"";position:absolute;left:6px;right:6px;top:4px;height:40%;border-radius:4px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}
+.sws:not(.gsw) .sw.none{background:#1a1a1d;color:#8e8e94;font-size:18px}
+.sws:not(.gsw) .sw[aria-pressed=true]{box-shadow:0 0 0 2px #0d0d0f,0 0 0 4px #fff}
+.sws:not(.gsw) .sw[disabled]{opacity:.3;cursor:progress}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .seg button{padding:10px 0;border-radius:6px;font-size:13px;background:rgba(255,255,255,.05);color:#cfcfd4}
 .seg button[aria-pressed=true]{background:#fff;color:#000;font-weight:600}
 .inbtn{width:100%;padding:12px 0;border-radius:6px;background:rgba(255,255,255,.07);font-size:14px;font-weight:600}
@@ -91,21 +89,15 @@ body:not(.modsok) .mods{display:none}
 .ctabs{display:flex;gap:2px;padding:4px}.ctabs button{padding:6px 12px;border-radius:6px;color:#c0c0c5}.ctabs button[aria-pressed=true]{background:#fff;color:#000;font-weight:600}
 .cbar{position:absolute;right:24px;bottom:24px;width:340px;padding:4px 18px 18px;border-radius:12px;background:rgba(12,12,14,.8);border:1px solid var(--line);backdrop-filter:blur(16px);z-index:2}
 @media (max-width:820px){.cbar{left:8px;right:8px;width:auto;bottom:8px}.ctop{left:10px;right:10px;top:12px}.ctabs button{padding:6px 8px}}
-.specs{width:100%;border-collapse:collapse;font-size:13px;margin-top:18px}
-.specs td{padding:10px 0;border-top:1px solid var(--line)}
-.specs td:first-child{color:#a9a9af}.specs td:last-child{text-align:right;font-weight:600}
-.pfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 28px 22px;border-top:1px solid var(--line)}
-.pfoot a,.pfoot button{text-align:center;text-decoration:none;padding:13px 0;border-radius:6px;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.22)}
-.pfoot .nx{background:var(--red);border-color:var(--red)}
-.pfoot .send{grid-column:span 2;background:#fff;color:#000;border-color:#fff}
-.back{position:fixed;left:24px;top:18px;z-index:9;font-size:13px;padding:9px 14px;border-radius:8px;background:rgba(12,12,14,.7);border:1px solid var(--line);opacity:0;pointer-events:none;transition:opacity .5s}
-body.walk .back{opacity:1;pointer-events:auto}
-.views{position:fixed;left:24px;bottom:22px;z-index:5;display:flex;align-items:center;gap:2px;background:rgba(12,12,14,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:8px;padding:4px;opacity:0;pointer-events:none;transition:opacity .5s .2s}
-body.walk .views{opacity:1;pointer-events:auto}
-.views button{font-size:13px;color:#c0c0c5;padding:8px 13px;border-radius:6px;white-space:nowrap}
-.views button.on{background:#fff;color:#000;font-weight:600}
-.views .vsep{width:1px;height:20px;background:var(--line);margin:0 4px}
-.views span{font-size:12px;color:var(--fog);padding:0 10px}
+/* ---------- the configurator (walk mode): the shared glass layout from /studio/css/glass.css ---------- */
+.ui{opacity:0;visibility:hidden}
+body.walk .ui{opacity:1;visibility:visible}
+body.walk .top{opacity:0;pointer-events:none}
+.top{transition:opacity .4s}
+#b360{position:fixed;left:var(--bx,50%);top:var(--by,60%);transform:translate(-50%,-50%);pointer-events:none!important;z-index:2}
+body:not(.walk) #b360{opacity:0}
+.ghead .gtot{grid-column:3}
+@media (max-width:820px),(max-height:500px) and (orientation:landscape){#back{width:38px;padding:0}#back span{display:none}.gleft{gap:8px}}
 .load{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);font-size:12px;color:var(--fog);z-index:8;letter-spacing:.14em}
 
 @media (max-width:820px){
@@ -114,12 +106,6 @@ body.walk .views{opacity:1;pointer-events:auto}
   .info{left:20px;right:20px;width:auto;top:auto;bottom:80px;transform:none}body.over .info{transform:none}
   .model b{font-size:52px}.model span{font-size:18px}.info p{display:none}.stats{margin:12px 0 16px;gap:20px}.stats b{font-size:18px}
   .ruler{bottom:10px;height:44px}.ruler .cars{gap:24vw}.ruler .ticks{display:none}.ruler .cars{top:4px}.ruler .cars a.on::before{display:none}
-  :root{--pw:100%}
-  .panel{top:auto;height:50svh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(100%)}
-  .pin{padding:18px 18px 6px}.panel h2{font-size:22px}.panel h2 br{display:none}.panel .lede{display:none}
-  .pfoot{padding:10px 18px calc(12px + env(safe-area-inset-bottom))}.pfoot .send{padding:9px}
-  .views{left:8px;right:8px;bottom:calc(50svh + 10px);overflow-x:auto;scrollbar-width:none}.views span{display:none}
-  .back{left:10px;top:64px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -141,7 +127,6 @@ body.walk .views{opacity:1;pointer-events:auto}
   <a class="book" href="https://wa.me/971569549997" target="_blank" rel="noopener">Book a visit</a>
 </header>
 
-<button class="back" id="back" type="button">← Back to the hall</button>
 
 <section class="info" aria-label="The car">
   <div class="odo" id="odo" aria-label="571 PS"></div>
@@ -153,36 +138,65 @@ body.walk .views{opacity:1;pointer-events:auto}
 </section>
 <nav class="ruler" aria-label="Cars"><div class="ticks"></div><div class="cars"><a class="on" href="#">Cullinan<small>Rolls-Royce</small></a><a href="/studio/real/">G 63<small>Mercedes-AMG</small></a></div></nav>
 
-<aside class="panel" aria-label="Configure">
-  <div class="pin">
-    <h2>Rolls-Royce <br>Cullinan</h2>
-    <p class="lede">Colour changes in premium cast film or a full respray, done at the workshop.</p>
-    <div class="row">Paint <b id="cname">Arctic White</b></div>
-    <div class="sws" id="sws"></div>
-    <div class="row" hidden>Two-tone <b id="tname">One colour</b></div>
-    <div class="sws two" id="two" hidden></div>
-    <div class="row" hidden>Finish</div>
-    <div class="seg" id="fin" hidden><button type="button" data-v="Gloss" aria-pressed="true">Gloss</button><button type="button" data-v="Satin" aria-pressed="false">Satin</button><button type="button" data-v="Matte" aria-pressed="false">Matte</button></div>
-    <div class="row">How we do it</div>
-    <div class="seg" id="method"><button type="button" data-v="Wrap" aria-pressed="true">Wrap</button><button type="button" data-v="Colour PPF" aria-pressed="false">Colour PPF</button><button type="button" data-v="Respray" aria-pressed="false">Respray</button></div>
-    <div class="row mods" hidden>Chrome</div>
-    <div class="seg mods" id="bb" hidden><button type="button" data-v="Chrome" aria-pressed="true">Factory chrome</button><button type="button" data-v="Black" aria-pressed="false">Gloss black</button></div>
-    <div class="row mods" hidden>Wheels</div>
-    <div class="seg mods" id="wf" hidden style="grid-template-columns:repeat(4,1fr)"><button type="button" data-v="Silver" aria-pressed="true">Silver</button><button type="button" data-v="Gloss black" aria-pressed="false">Black</button><button type="button" data-v="Bronze" aria-pressed="false">Bronze</button><button type="button" data-v="Dark chrome" aria-pressed="false">Dark</button></div>
-    <div class="row mods" hidden>Window tint</div>
-    <div class="seg mods" id="tint" hidden style="grid-template-columns:repeat(4,1fr)"><button type="button" data-v="None" aria-pressed="true">None</button><button type="button" data-v="35%" aria-pressed="false">35%</button><button type="button" data-v="20%" aria-pressed="false">20%</button><button type="button" data-v="5%" aria-pressed="false">5%</button></div>
-    <div class="row">Protection</div>
-    <div class="seg" id="ppf"><button type="button" data-v="None" aria-pressed="true">No PPF</button><button type="button" data-v="Front" aria-pressed="false">PPF front</button><button type="button" data-v="Full" aria-pressed="false">PPF full</button></div>
-    <div class="seg" id="cer" style="grid-template-columns:repeat(2,1fr);margin-top:4px"><button type="button" data-v="No" aria-pressed="true">No ceramic</button><button type="button" data-v="Yes" aria-pressed="false">Ceramic coat</button></div>
-    <div class="row" hidden>Inside</div>
-    <button type="button" class="inbtn" id="inside" hidden>Step inside →</button>
-    <div class="row">Your build <b id="total">AED 0</b></div>
-    <ul class="sum" id="sum"></ul>
-    <div class="seg" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" id="reset">Reset</button><button type="button" id="pdf">Download PDF</button></div>
-    <table class="specs"><tr><td>Engine</td><td>6.75 L twin-turbo V12</td></tr><tr><td>Power</td><td>571 PS</td></tr><tr><td>Torque</td><td>850 Nm</td></tr><tr><td>0 to 100</td><td>5.2 s</td></tr><tr><td>Top speed</td><td>250 km/h</td></tr><tr><td>Drive</td><td>All-wheel drive</td></tr></table>
-  </div>
-  <div class="pfoot"><button type="button" id="prev">Previous</button><a class="nx" href="/studio/real/">Next car</a><a class="send" id="send" href="#" target="_blank" rel="noopener">Send to R one →</a></div>
-</aside>
+<div class="ui" id="ui">
+  <header class="gtop">
+    <div class="gleft"><a class="glogo" href="/" aria-label="R one Performance, back to the website"><img class="ink" src="/studio/assets/logo-ink.svg" alt="R one Performance" width="60" height="30"><img class="pap" src="/brand/logo.svg" alt="R one Performance" width="60" height="30"></a>
+      <button class="gpill sm ghost" id="back" type="button" aria-label="Back to the hall"><svg aria-hidden="true"><use href="/studio/css/icons.svg#chev-l"/></svg><span>Hall</span></button></div>
+    <nav class="gseg g-glass carsw" aria-label="Cars"><a href="/studio/real/">G 63</a><a class="on" href="/studio/cullinan/?walk" aria-current="page">Cullinan</a></nav>
+    <div class="gright">
+      <div class="gseg ic g-glass" role="group" aria-label="Studio lighting"><button type="button" data-theme-set="light" aria-label="Light studio" title="Light studio"><svg aria-hidden="true"><use href="/studio/css/icons.svg#sun"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark studio" title="Dark studio"><svg aria-hidden="true"><use href="/studio/css/icons.svg#moon"/></svg></button></div>
+      <a class="gpill sm ghost book" href="https://wa.me/971569549997" target="_blank" rel="noopener">Book a visit</a>
+    </div>
+  </header>
+
+  <section class="gstage" id="gstage" aria-label="The car">
+    <div class="gdots" id="views" role="group" aria-label="Views"><span class="glab" id="alab" aria-live="polite">Three quarter</span></div>
+    <div class="gside" role="group" aria-label="Tools">
+      <button class="gic" id="zmBtn" type="button" data-tip="Come closer" aria-label="Come closer" aria-pressed="false"><svg aria-hidden="true"><use href="/studio/css/icons.svg#focus"/></svg></button>
+      <button class="gic" id="shareBtn" type="button" data-tip="Share link" aria-label="Share link"><svg aria-hidden="true"><use href="/studio/css/icons.svg#share"/></svg></button>
+      <button class="gic" id="pdfIc" type="button" data-tip="Download PDF" aria-label="Download PDF"><svg aria-hidden="true"><use href="/studio/css/icons.svg#pdf"/></svg></button>
+      <button class="gic" id="resetIc" type="button" data-tip="Reset the build" aria-label="Reset the build"><svg aria-hidden="true"><use href="/studio/css/icons.svg#reset"/></svg></button>
+    </div>
+    <span class="g360" id="b360" aria-hidden="true">360</span>
+  </section>
+
+  <section class="ghead solo" aria-label="Your Cullinan">
+    <div class="gname"><small>Customization</small><div class="gh"><h1>Rolls-Royce Cullinan</h1><span class="gsub" id="cname">Arctic White</span></div></div>
+    <div class="gtot"><div><small>Guide total</small><b id="total">AED 0</b></div><a class="gpill" id="send" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/studio/css/icons.svg#chat"/></svg><span>Send to R one</span></a></div>
+  </section>
+
+  <section class="gcw" id="gcw" aria-label="Configure">
+    <button class="gnav prev" id="navL" type="button" aria-label="Previous cards"><svg aria-hidden="true"><use href="/studio/css/icons.svg#chev-l"/></svg></button>
+    <div class="gcards" id="cards">
+      <article class="gcard" data-d="paint" aria-label="Exterior colour"><header><h3>Exterior colour</h3><span class="gsel" id="selC">Arctic White</span><div class="gch"><span class="gchip" id="chipC">Factory</span></div></header>
+        <div class="gbody"><div id="sws"></div><p class="gnote">Every colour is drawn on the real car, on all 72 frames of the turn.</p></div></article>
+      <article class="gcard" data-d="method" aria-label="How we do it"><header><h3>How we do it</h3><span class="gsel" id="selM">Wrap</span><div class="gch"><span class="gchip" id="chipM"></span></div></header>
+        <div class="gbody"><div class="gopts" id="method" style="--n:3"><button type="button" data-v="Wrap" aria-pressed="true">Wrap</button><button type="button" data-v="Colour PPF" aria-pressed="false">Colour PPF</button><button type="button" data-v="Respray" aria-pressed="false">Respray</button></div>
+          <p class="gnote">Colour changes in premium cast film or a full respray, done at the workshop. The method is priced once you pick a new colour.</p></div></article>
+      <article class="gcard" data-d="protect" aria-label="Protection"><header><h3>Protection</h3><span class="gsel" id="selP">No film, no coating</span><div class="gch"><span class="gchip" id="chipP">None</span></div></header>
+        <div class="gbody"><div class="glbl">Paint protection film</div><div class="gopts" id="ppf" style="--n:3"><button type="button" data-v="None" aria-pressed="true">No PPF</button><button type="button" data-v="Front" aria-pressed="false">PPF front</button><button type="button" data-v="Full" aria-pressed="false">PPF full</button></div>
+          <div class="glbl">Ceramic coating</div><div class="gopts" id="cer" style="--n:2"><button type="button" data-v="No" aria-pressed="true">No ceramic</button><button type="button" data-v="Yes" aria-pressed="false">Ceramic coat</button></div></div></article>
+      <article class="gcard" data-d="build" aria-label="Your build"><header><h3>Your build</h3><span class="gsel" id="selB">Factory car</span><div class="gch"><span class="gchip" id="chipB">AED 0</span></div></header>
+        <div class="gbody"><ul class="glines" id="sum"></ul>
+          <div class="gbtns"><button type="button" class="gbtn" id="reset">Reset</button><button type="button" class="gbtn" id="pdf">Download PDF</button></div>
+          <p class="gnote">Guide prices, confirmed after we see the car.</p></div></article>
+      <article class="gcard" data-d="specs" aria-label="The car"><header><h3>The car</h3><span class="gsel">Rolls-Royce Cullinan · V12</span><div class="gch"><span class="gchip">571 PS</span></div></header>
+        <div class="gbody"><div class="grows"><div><span>Engine</span><b>6.75 L twin-turbo V12</b></div><div><span>Power</span><b>571 PS</b></div><div><span>Torque</span><b>850 Nm</b></div><div><span>0 to 100</span><b>5.2 s</b></div><div><span>Top speed</span><b>250 km/h</b></div><div><span>Drive</span><b>All-wheel drive</b></div></div></div></article>
+    </div>
+    <button class="gnav next" id="navR" type="button" aria-label="More cards"><svg aria-hidden="true"><use href="/studio/css/icons.svg#chev-r"/></svg></button>
+    <div class="gpages" id="gpages" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+</div>
+<div class="gtoast" id="toast" role="status"></div>
+<!-- options that are switched off for now (they did not look real enough on the photographs); kept so the paint engine and saved state stay intact -->
+<div hidden>
+  <b id="tname">One colour</b><div class="sws two" id="two"></div>
+  <div class="seg" id="fin"><button type="button" data-v="Gloss" aria-pressed="true">Gloss</button><button type="button" data-v="Satin" aria-pressed="false">Satin</button><button type="button" data-v="Matte" aria-pressed="false">Matte</button></div>
+  <div class="seg mods" id="bb"><button type="button" data-v="Chrome" aria-pressed="true">Factory chrome</button><button type="button" data-v="Black" aria-pressed="false">Gloss black</button></div>
+  <div class="seg mods" id="wf"><button type="button" data-v="Silver" aria-pressed="true">Silver</button><button type="button" data-v="Gloss black" aria-pressed="false">Black</button><button type="button" data-v="Bronze" aria-pressed="false">Bronze</button><button type="button" data-v="Dark chrome" aria-pressed="false">Dark</button></div>
+  <div class="seg mods" id="tint"><button type="button" data-v="None" aria-pressed="true">None</button><button type="button" data-v="35%" aria-pressed="false">35%</button><button type="button" data-v="20%" aria-pressed="false">20%</button><button type="button" data-v="5%" aria-pressed="false">5%</button></div>
+  <button type="button" class="inbtn" id="inside">Step inside →</button>
+</div>
 
 <section id="cabin" aria-label="Inside the car" hidden>
   <canvas id="cc"></canvas>
@@ -190,7 +204,6 @@ body.walk .views{opacity:1;pointer-events:auto}
   <div class="cbar"><div class="row">Leather <b id="lname">Seashell ivory</b></div><div class="sws" id="lsw"></div>
     <div class="seg" id="star" style="grid-template-columns:1fr 1fr;margin-top:10px"><button type="button" data-v="1" aria-pressed="true">Starlight on</button><button type="button" data-v="0" aria-pressed="false">Plain lining</button></div></div>
 </section>
-<div class="views" id="views" role="group" aria-label="Views"></div>
 <div class="load" id="load">LOADING THE BAY</div>
 
 <script>
@@ -205,6 +218,8 @@ const COLOURS = [
   { k:'blue', name:'Royal Blue', hex:'#2a2c8c', wall:'#2c3fb3' },
   { k:'red', name:'Bohemian Red', hex:'#86142a', wall:'#b3121c' } ];
 const VIEWS = [ ['Three quarter', 0], ['Front', 8], ['Side', 24], ['Rear', 41], ['Other side', 59] ];
+const isLight = () => document.documentElement.dataset.theme !== 'dark';
+let LTt = isLight() ? 1 : 0;   // how light the studio is (1 = light studio, 0 = the dark bay); it only shows in the configurator, the hall and the overview stay dark
 const S_DEF = { c:'white', two:'none', fin:'Gloss', m:'Wrap', bb:'Chrome', wf:'Silver', tint:'None', ppf:'None', cer:'No', leather:'ivory', star:true };
 const S = { ...S_DEF, f:0, wall:'brand', mode:'hall' };
 let HAVE = { white:true };
@@ -288,25 +303,47 @@ let META = null; fetch('carmeta.json').then(r => r.json()).then(j => { META = j;
 const cmask = i => get(`carmask/${String(i).padStart(2, '0')}.webp`), cshad = i => get(`shadow/${String(i).padStart(2, '0')}.webp`);
 const OFF = document.createElement('canvas'), ox = OFF.getContext('2d'), SH = document.createElement('canvas'), sx = SH.getContext('2d'), RF = document.createElement('canvas'), rx = RF.getContext('2d');
 let ZOOM = 0;   // 0 = far (whole studio), 1 = close
+const GEO = { x:0, y:0 };   // where the 360 badge goes: the front of the turntable line, in CSS pixels
+/* the light studio, drawn the same way as on the G 63 page: soft grey room, a pool of shade on the polished floor, the turntable line */
+function lightStudio(ctx, W, H, cx, cy, rx, ry){
+  ctx.save(); ctx.translate(W * .5, H * .26); ctx.scale(W * 1.2, H * .9); let g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#fbfbfc'); g.addColorStop(.48, '#efeff2'); g.addColorStop(1, '#dedee3');
+  ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+  ctx.save(); ctx.translate(cx, cy + ry * .5); ctx.scale(rx * 1.46, ry * 1.6); g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(20,20,30,.12)'); g.addColorStop(.55, 'rgba(20,20,30,.045)'); g.addColorStop(1, 'rgba(20,20,30,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.2832); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); g = ctx.createLinearGradient(0, cy - ry, 0, cy + ry); g.addColorStop(0, 'rgba(17,17,20,.02)'); g.addColorStop(.5, 'rgba(17,17,20,.07)'); g.addColorStop(1, 'rgba(17,17,20,.22)');
+  ctx.strokeStyle = g; ctx.lineWidth = Math.max(1, W / 1300); ctx.stroke(); ctx.restore();
+}
 function render(ctx, c, col, i){
   const im = col === null ? car(i) : frame(col, i), mk = cmask(i), sd = cshad(i); if (!im || (im.naturalWidth !== undefined && !ready(im)) || !ready(BAY) || !ready(mk) || !META) return false;
   const SW = im.naturalWidth || im.width, SH0 = im.naturalHeight || im.height;
-  const r = fit(c), W = c.width, H = c.height;
-  const aw = MOB ? W : W - 380 * r * K, ah = MOB ? H * (.6 - .06 * K) : H;
-  // camera: the bay photo covers the space; closer = zoom towards the turntable
-  const bw = BAY.naturalWidth, bh = BAY.naturalHeight, z = (MOB ? .74 : .92) + ZOOM * (MOB ? .32 : .38);
-  const bs = Math.max(aw / bw, ah / bh) * z, cxv = (MOB ? W / 2 : aw / 2 - (1 - K) * W * .08), cyv = ah * (MOB ? .6 : .62);
+  const r = fit(c), W = c.width, H = c.height, LT = LTt * K, lerp = (a, b) => a + (b - a) * K;
+  const bw = BAY.naturalWidth, bh = BAY.naturalHeight, zf = 1 + (MOB ? .3 : .41) * ZOOM;      // closer: about 40% larger (30% on a phone, where the tools sit above the roof)
+  // camera 0, the overview: the bay photo covers the screen, the car a little left of the middle, the text on the right
+  const ah0 = MOB ? H * .6 : H, bs0 = Math.max(W / bw, ah0 / bh) * (MOB ? .74 : .92) * zf, cx0 = MOB ? W / 2 : W / 2 - W * .08, cy0 = ah0 * (MOB ? .6 : .62);
+  // camera 1, the configurator: the car stands in the middle of the stage area above the cards, about half its height; closer = zoom towards the turntable
+  const gs = document.getElementById('gstage').getBoundingClientRect(), gh = Math.max(120, gs.height) * r, gw = Math.max(240, gs.width) * r;
+  const cw1 = Math.min(2.42 * gh, 1.42 * gw) * zf, bs1 = cw1 / (.92 * bw), cx1 = (gs.left + gs.width / 2) * r || W / 2, cy1 = gs.top * r + gh * .5 + .2055 * cw1 * 9 / 16 - bh * bs1 * .012;
+  const bs = lerp(bs0, bs1), cxv = lerp(cx0, cx1), cyv = lerp(cy0, cy1);
   const bx = cxv - TT.x * bw * bs, by = cyv - TT.y * bh * bs;
-  ctx.fillStyle = '#050506'; ctx.fillRect(0, 0, W, H); ctx.drawImage(BAY, bx, by, bw * bs, bh * bs);
+  ctx.globalAlpha = 1; ctx.fillStyle = '#050506'; ctx.fillRect(0, 0, W, H);
   const melt = () => { const ew = bw * bs, eh = bh * bs, f = Math.min(ew, eh) * .1;   // the photo's edges melt into the page when the camera pulls back
     [[bx, 0, bx + f, 0, bx, by, f, eh], [bx + ew, 0, bx + ew - f, 0, bx + ew - f, by, f, eh], [0, by, 0, by + f, bx, by, ew, f], [0, by + eh, 0, by + eh - f, bx, by + eh - f, ew, f]].forEach(([a1, b1, a2, b2, rx, ry, rw, rh]) => {
       const g = ctx.createLinearGradient(a1, b1, a2, b2); g.addColorStop(0, '#050506'); g.addColorStop(1, 'rgba(5,5,6,0)'); ctx.fillStyle = g; ctx.fillRect(rx, ry, rw, rh); });
     ctx.fillStyle = '#050506'; ctx.fillRect(0, by + eh - 1, W, H); ctx.fillRect(0, 0, W, by + 1); ctx.fillRect(0, 0, bx + 1, H); ctx.fillRect(bx + ew - 1, 0, W, H); };
-  melt();
+  if (LT < 1){ ctx.drawImage(BAY, bx, by, bw * bs, bh * bs); melt();
+    if (K > 0){ const g = ctx.createLinearGradient(0, 0, 0, 120 * r); g.addColorStop(0, `rgba(5,5,6,${.9 * K})`); g.addColorStop(1, 'rgba(5,5,6,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 120 * r); } }      // the ceiling light is dimmed behind the top bar
+  // the turntable in the photo: its centre, its radii, and the front of its line
+  const rcx = bx + TT.x * bw * bs, rcy = by + .683 * bh * bs, rrx = .29 * bw * bs, rry = .0725 * bh * bs;
+  if (LT > 0){ ctx.globalAlpha = LT; lightStudio(ctx, W, H, rcx, rcy, rrx, rry); ctx.globalAlpha = 1; }
+  GEO.x = rcx / r; GEO.y = (rcy + rry) / r;
   // car: side view length ~ 92% of the turntable
   const [x0, x1, , yb] = META.box[i], HU = META.hull[i], ks = TT.w * bw * bs * .92 / (.58 * SW);   // .58 = the car's length in the side view, as a share of the frame
   const cw = SW * ks, ch = SH0 * ks, gx = bx + TT.x * bw * bs, gy = by + TT.y * bh * bs + bh * bs * .012;
   const px = gx - ((x0 + x1) / 2) * cw, py = gy - yb * ch;
+  // the model name, large and faint, behind the car (configurator only)
+  if (K > 0){ const carH = .411 * ch, ty0 = gy - .411 * ch + .08 * carH, fs = Math.max(10, Math.min(.73 * carH, W * .92 / 4.1, (ty0 - gs.top * r - 4 * r) / .74)); ctx.save(); ctx.globalAlpha = K; ctx.font = `700 ${fs.toFixed(0)}px Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; try { ctx.letterSpacing = (-fs * .045).toFixed(1) + 'px'; } catch (_) {}
+    const ty = gy - .411 * ch + .08 * carH, tg = ctx.createLinearGradient(0, ty - fs * .75, 0, ty), cl = LT > .5 ? '17,17,20' : '255,255,255', a = Math.abs(LT - .5) * 2; tg.addColorStop(0, `rgba(${cl},${(LT > .5 ? .085 : .07) * a})`); tg.addColorStop(1, `rgba(${cl},${(LT > .5 ? .03 : .02) * a})`);
+    ctx.fillStyle = tg; ctx.fillText('Cullinan', gx, ty); ctx.restore(); }
   OFF.width = Math.ceil(cw); OFF.height = Math.ceil(ch); ox.globalCompositeOperation = 'source-over'; ox.clearRect(0, 0, OFF.width, OFF.height);
   ox.drawImage(im, 0, 0, cw, ch); ox.globalCompositeOperation = 'destination-in'; ox.drawImage(mk, 0, 0, cw, ch); ox.globalCompositeOperation = 'source-over';
   // reflection in the glossy floor: every slice of the car is mirrored about the floor line under that slice, so far wheels reflect from their own contact
@@ -314,17 +351,20 @@ function render(ctx, c, col, i){
     const c0 = Math.floor(x0 * RW), c1 = Math.ceil(x1 * RW);
     for (let c = c0; c < c1; c++){ const u = Math.min(n - 1, Math.max(0, ((c + 1) / RW - x0) / (x1 - x0) * (n - 1))), k = Math.floor(u), t = u - k, h = HU[k] * (1 - t) + HU[Math.min(n - 1, k + 1)] * t;
       const sh_ = h * RH / 2; rx.save(); rx.translate(0, 2 * sh_); rx.scale(1, -1); rx.drawImage(OFF, c * q, 0, q, h * ch, c, 0, 1, sh_); rx.restore(); }
-    ctx.save(); ctx.globalAlpha = .17; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(RF, px, py, RW * q, RH * q); ctx.restore(); }
-  const fd = ctx.createLinearGradient(0, gy - ch * .04, 0, gy + ch * .22); fd.addColorStop(0, 'rgba(14,14,16,0)'); fd.addColorStop(1, 'rgba(14,14,16,1)');
-  ctx.save(); ctx.beginPath(); ctx.rect(bx, gy - ch * .04, bw * bs, ch * .36); ctx.clip(); ctx.globalAlpha = .9; ctx.fillStyle = fd; ctx.fillRect(px - cw * .1, gy - ch * .04, cw * 1.2, ch * .36); ctx.restore();
+    if (LT > 0){ const yf = Math.min.apply(null, HU) * RH / 2, g = rx.createLinearGradient(0, yf, 0, yf + ch * .2 / q); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, `rgba(0,0,0,${1 - LT})`);      // on the light floor the mirror image dies away a little below the car
+      rx.globalCompositeOperation = 'destination-in'; rx.fillStyle = g; rx.fillRect(0, 0, RW, RH); rx.globalCompositeOperation = 'source-over'; }
+    ctx.save(); ctx.globalAlpha = .17 - .07 * LT; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(RF, px, py, RW * q, RH * q); ctx.restore(); }
+  if (LT < 1){ const fd = ctx.createLinearGradient(0, gy - ch * .04, 0, gy + ch * .22); fd.addColorStop(0, 'rgba(14,14,16,0)'); fd.addColorStop(1, 'rgba(14,14,16,1)');
+    ctx.save(); ctx.beginPath(); ctx.rect(bx, gy - ch * .04, bw * bs, ch * .36); ctx.clip(); ctx.globalAlpha = .9 * (1 - LT); ctx.fillStyle = fd; ctx.fillRect(px - cw * .1, gy - ch * .04, cw * 1.2, ch * .36); ctx.restore(); }
   // contact shadow: dark under each tyre, soft occlusion under the body (baked per frame from the car's own floor line)
-  if (ready(sd)){ ctx.save(); ctx.globalAlpha = .92; ctx.drawImage(sd, px, py, cw, ch); ctx.restore(); }
-  melt();
+  if (ready(sd)){ ctx.save(); ctx.globalAlpha = .92 - .42 * LT; ctx.drawImage(sd, px, py, cw, ch); ctx.restore(); }
+  if (LT === 0) melt();
   ctx.drawImage(OFF, px, py, cw, ch);
   if (!MOB && K < 1){ const g = ctx.createLinearGradient(W * .5, 0, W, 0); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(.32, `rgba(6,6,7,${.7 * (1 - K)})`); g.addColorStop(1, `rgba(6,6,7,${.9 * (1 - K)})`); ctx.fillStyle = g; ctx.fillRect(W * .5, 0, W * .5, H); }
-  if (MOB){ const g = ctx.createLinearGradient(0, ah * .8, 0, H); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(.3, 'rgba(6,6,7,.92)'); g.addColorStop(1, 'rgba(6,6,7,1)'); ctx.fillStyle = g; ctx.fillRect(0, ah * .8, W, H - ah * .8); }
+  if (MOB && K < 1){ const g = ctx.createLinearGradient(0, ah0 * .8, 0, H); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(.3, `rgba(6,6,7,${.92 * (1 - K)})`); g.addColorStop(1, `rgba(6,6,7,${1 - K})`); ctx.fillStyle = g; ctx.fillRect(0, ah0 * .8, W, H - ah0 * .8); }
   return true; }
-function draw(){ render(x1, cv, null, S.f); views(); }
+function badge(){ const b = document.getElementById('b360'); if (!b) return; const x = GEO.x.toFixed(1) + 'px', y = GEO.y.toFixed(1) + 'px'; if (b._x !== x || b._y !== y){ b._x = x; b._y = y; b.style.setProperty('--bx', x); b.style.setProperty('--by', y); } }
+function draw(){ render(x1, cv, null, S.f); views(); badge(); }
 addEventListener('resize', draw);
 function tweenK(to){ const k0 = K, t0 = performance.now(), T = REDUCE ? 1 : 900;
   const st = now => { const t = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - t, 3); K = k0 + (to - k0) * e; draw(); if (t < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
@@ -344,11 +384,11 @@ iv.addEventListener('timeupdate', () => { if (S.mode === 'film' && iv.duration &
 $('#walk').onclick = () => { setMode('walk'); tweenK(1); };
 $('#back').onclick = () => { turnTo(0); tweenK(0); setMode('over'); setTimeout(() => setMode('hall'), 900); };
 $('#navBay').onclick = e => { e.preventDefault(); if (S.mode === 'walk') $('#back').click(); };
-$('#prev').onclick = () => { location.href = '/studio/real/'; };
 
 $('#two').innerHTML = `<button class="sw none" type="button" data-t="none" aria-label="One colour" title="One colour" aria-pressed="true">—</button>` + ['obsidian','white','silver','tungsten','navy','burgundy','chalk','champagne'].map(k => pfind(k)).map(c => `<button class="sw" type="button" data-t="${c.k}" style="background:${c.hex}" aria-label="Roof and pillars in ${c.name}" title="Roof and pillars in ${c.name}" aria-pressed="false"></button>`).join('');
 $('#two').onclick = async e => { const b = e.target.closest('.sw'); if (!b) return; await Promise.all([preload('white'), preload('black')]); swap(() => { S.two = b.dataset.t; }); };
-$('#sws').innerHTML = PAINTS.map(c => `<button class="sw" type="button" data-c="${c.k}" style="background:${c.hex}" aria-label="${c.name}" title="${c.name}" aria-pressed="${c.k === S.c}"></button>`).join('');
+{ const sw = list => `<div class="gsw sws" role="group">${list.map(c => `<button class="sw" type="button" data-c="${c.k}" style="--c:${c.hex}" aria-label="${c.name}" title="${c.name}" aria-pressed="${c.k === S.c}"></button>`).join('')}</div>`;
+  $('#sws').innerHTML = `<div class="glbl">Photographed on the car</div>${sw(PAINTS.filter(c => c.film))}<div class="glbl">More colours <em>wrap, PPF or respray</em></div>${sw(PAINTS.filter(c => !c.film))}`; }
 $('#sws').onclick = async e => { const b = e.target.closest('.sw'); if (!b || b.disabled || b.dataset.c === S.c) return; const c = b.dataset.c;
   await (pfind(c).film && HAVE[c] ? preload(c) : Promise.all([preload('white'), preload('black')])); swap(() => { S.c = c; }); };
 /* cross-fade from the old look to the new one */
@@ -360,7 +400,7 @@ const seg = (id, key) => $(id).onclick = async e => { const b = e.target.closest
 function syncUI(){ [['#method','m'],['#fin','fin'],['#bb','bb'],['#wf','wf'],['#tint','tint'],['#ppf','ppf'],['#cer','cer']].forEach(([i, k]) => $(i).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === S[k]))));
   document.querySelectorAll('#sws .sw').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.c === S.c))); document.querySelectorAll('#two .sw').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === S.two))); $('#tname').textContent = S.two === 'none' ? 'One colour' : 'Roof in ' + pfind(S.two).name; summary(); }
 $('#reset').onclick = () => { swap(() => { Object.assign(S, JSON.parse(JSON.stringify(S_DEF))); }); syncCabin(); };
-$('#pdf').onclick = () => makePdf();
+$('#pdf').onclick = () => makePdf(); $('#pdfIc').onclick = () => makePdf(); $('#resetIc').onclick = () => $('#reset').click();
 /* what the build costs (guide prices, AED) */
 const PRICE = { two:14500, paint:{ Wrap:38000, 'Colour PPF':62000, Respray:85000 }, fin:{ Gloss:0, Satin:6000, Matte:9000 }, bb:18500, wf:{ Silver:0, 'Gloss black':9500, Bronze:11000, 'Dark chrome':12500 },
   tint:{ None:0, '35%':3800, '20%':3800, '5%':4200 }, ppf:{ None:0, Front:9500, Full:32000 }, cer:6500, leather:68000, star:24000 };
@@ -376,6 +416,9 @@ function lines(){ const p = pfind(S.c), L = [];
   if (!S.star) L.push(['Starlight headliner removed (plain lining)', 0]);
   return L; }
 const AED = n => 'AED ' + n.toLocaleString('en-US');
+// each option shows its guide price
+{ const sub = (id, f) => $(id).querySelectorAll('button').forEach(b => { const v = f(b.dataset.v); b.innerHTML = `<b>${b.textContent}</b><span>${v ? AED(v) : '—'}</span>`; });
+  sub('#method', v => PRICE.paint[v]); sub('#ppf', v => PRICE.ppf[v]); sub('#cer', v => v === 'Yes' ? PRICE.cer : 0); }
 
 /* leather for the cabin view */
 const LEATHER = [ { k:'ivory', name:'Seashell ivory', hex:'#e9e1d0' }, { k:'black', name:'Black', hex:'#121214' }, { k:'tan', name:'Tan', hex:'#9a5b2e' },
@@ -401,8 +444,15 @@ async function makePdf(){
   d.setFont('helvetica', 'normal'); d.setFontSize(8.5); d.setTextColor(...grey); d.text('Paint method: ' + S.m + '.  Light wall and turntable shown are the R one bay.', M, y + 12);
   d.save(`R-one-Cullinan-${ref}.pdf`); b.textContent = was; }
 function summary(){ const p = pfind(S.c); $('#cname').textContent = p.name + (S.fin !== 'Gloss' ? ' · ' + S.fin : ''); const L = lines();
+  // the line under each card's title and its price chip
+  { const chip = (id, v, txt) => { const e = $(id); e.textContent = v ? '+' + AED(v) : txt; e.className = 'gchip' + (v ? ' paid' : ''); }, painted = S.c !== 'white' || S.fin !== 'Gloss';
+    $('#selC').textContent = $('#cname').textContent; chip('#chipC', painted ? PRICE.paint[S.m] + PRICE.fin[S.fin] : 0, 'Factory');
+    $('#selM').textContent = S.m + (painted ? '' : ' · priced with a new colour'); { const e = $('#chipM'); e.textContent = AED(PRICE.paint[S.m]); e.className = 'gchip'; }
+    const pr = (S.ppf !== 'None' ? PRICE.ppf[S.ppf] : 0) + (S.cer === 'Yes' ? PRICE.cer : 0);
+    $('#selP').textContent = [S.ppf !== 'None' && 'PPF ' + S.ppf.toLowerCase(), S.cer === 'Yes' && 'Ceramic coat'].filter(Boolean).join(' + ') || 'No film, no coating'; chip('#chipP', pr, 'None');
+    $('#selB').textContent = L.length ? `${L.length} item${L.length > 1 ? 's' : ''}` : 'Factory car'; }
   $('#sum').innerHTML = L.length ? L.map(([t, v]) => `<li><span>${t}</span><b>${v ? AED(v) : 'Included'}</b></li>`).join('') : '<li class="none">Factory car. Pick a change above.</li>';
-  $('#total').textContent = AED(L.reduce((a, [, v]) => a + v, 0));
+  $('#total').textContent = AED(L.reduce((a, [, v]) => a + v, 0)); { const e = $('#chipB'), t = L.reduce((a, [, v]) => a + v, 0); e.textContent = AED(t); e.className = 'gchip' + (t ? ' paid' : ''); }
   $('#send').href = 'https://wa.me/971569549997?text=' + encodeURIComponent(`Hi R one, I'd like a quote for the Rolls-Royce Cullinan:\n` + (L.length ? L.map(([t, v]) => `- ${t}${v ? ' (' + AED(v) + ')' : ''}`).join('\n') : '- Factory car') + `\nGuide total ${$('#total').textContent}`); }
 summary();
 
@@ -426,10 +476,18 @@ $('#star').onclick = e => { const b = e.target.closest('button'); if (b){ S.star
 $('#inside').onclick = () => { $('#cabin').hidden = false; ['front_w','front_b','rear_w','rear_b','lining'].forEach(cimg); syncCabin(); };
 $('#cout').onclick = () => { $('#cabin').hidden = true; draw(); };
 addEventListener('resize', drawCabin);
-{ const ang = VIEWS.map(([n, f]) => `<button type="button" data-f="${f}">${n}</button>`).join(''), zm = '<button type="button" class="zm" data-z="0">Far</button><button type="button" class="zm" data-z="1">Close</button>';
-  $('#views').innerHTML = MOB ? zm + '<i class="vsep"></i>' + ang : ang + '<i class="vsep"></i>' + zm + '<span>or drag to turn it</span>'; }
-function views(){ document.querySelectorAll('#views button[data-f]').forEach(b => b.classList.toggle('on', +b.dataset.f === S.f)); document.querySelectorAll('#views .zm').forEach(b => b.classList.toggle('on', Math.round(ZOOM) === +b.dataset.z)); }
-$('#views').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.z !== undefined) zoomTo(+b.dataset.z); else turnTo(+b.dataset.f); };
+/* the views: a dot each on the left of the stage, the current one named beside it; between two views the label counts the degrees */
+$('#views').insertAdjacentHTML('afterbegin', VIEWS.map(([n, f]) => `<button type="button" data-f="${f}" aria-label="${n}" aria-pressed="false"><i></i><span>${n}</span></button>`).join(''));
+let VKEY = '';
+function views(){
+  const close = Math.round(ZOOM) === 1, key = S.f + '|' + close + '|' + S.mode; if (key === VKEY) return; VKEY = key;
+  let top = -26, name = Math.round(S.f * 360 / N) + '°';
+  document.querySelectorAll('#views button[data-f]').forEach(b => { const on = +b.dataset.f === S.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); if (on) { top = b.offsetTop; name = b.getAttribute('aria-label'); } });
+  $('#alab').textContent = name; $('#views').style.setProperty('--ly', top + 'px');
+  const zb = $('#zmBtn'), tip = close ? 'Step back' : 'Come closer'; zb.setAttribute('aria-pressed', String(close)); zb.dataset.tip = tip; zb.setAttribute('aria-label', tip); zb.querySelector('use').setAttribute('href', '/studio/css/icons.svg#' + (close ? 'focus-out' : 'focus'));
+}
+$('#views').onclick = e => { const b = e.target.closest('button[data-f]'); if (b) turnTo(+b.dataset.f); };
+$('#zmBtn').onclick = () => zoomTo(Math.round(ZOOM) ? 0 : 1);
 function zoomTo(t){ const z0 = ZOOM, t0 = performance.now(), T = REDUCE ? 1 : 700; const st = now => { const k = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - k, 3); ZOOM = z0 + (t - z0) * e; draw(); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
 const setF = f => { S.f = ((Math.round(f) % N) + N) % N; draw(); };
 let anim = 0;
@@ -438,7 +496,9 @@ function turnTo(t){ cancelAnimationFrame(anim); let d = ((t - S.f) % N + N) % N;
   const st = now => { const k = Math.min(1, (now - t0) / T), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; setF(s0 + d * e); if (k < 1) anim = requestAnimationFrame(st); }; anim = requestAnimationFrame(st); }
 addEventListener('keydown', e => { if (S.mode !== 'walk') return; if (e.key === 'ArrowLeft') turnTo(S.f - 3); if (e.key === 'ArrowRight') turnTo(S.f + 3); });
 { const st = $('#stage'); let x0 = null, f0 = 0, v = 0, lx = 0, lt = 0;
-  st.addEventListener('pointerdown', e => { if (S.mode !== 'walk') return; cancelAnimationFrame(anim); x0 = e.clientX; f0 = S.f; lx = e.clientX; lt = performance.now(); v = 0; st.classList.add('drag'); st.setPointerCapture(e.pointerId); });
+  let dn = null;
+  st.addEventListener('pointerdown', e => { if (S.mode !== 'walk') return; cancelAnimationFrame(anim); x0 = e.clientX; f0 = S.f; lx = e.clientX; lt = performance.now(); v = 0; dn = [e.clientX, e.clientY]; st.classList.add('drag'); st.setPointerCapture(e.pointerId); });
+  st.addEventListener('pointerup', e => { if (!dn) return; const moved = Math.hypot(e.clientX - dn[0], e.clientY - dn[1]), r = $('#b360').getBoundingClientRect(); dn = null; if (moved < 6 && e.clientX >= r.left - 4 && e.clientX <= r.right + 4 && e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4) setTimeout(fullTurn, 0); });
   st.addEventListener('pointermove', e => { if (x0 === null) return; const px = MOB ? 7 : 9; setF(f0 - (e.clientX - x0) / px); const now = performance.now(); v = (e.clientX - lx) / Math.max(1, now - lt); lx = e.clientX; lt = now; });
   const up = () => { if (x0 === null) return; x0 = null; st.classList.remove('drag'); if (REDUCE) return; let f = S.f, vv = -v * 16 / (MOB ? 7 : 9);
     const g = () => { vv *= .92; if (Math.abs(vv) < .05) return; f += vv; setF(f); anim = requestAnimationFrame(g); }; anim = requestAnimationFrame(g); };
@@ -449,9 +509,40 @@ function odo(){ const n = '0571'; $('#odo').innerHTML = [...n].map((d, i) => `<s
 
 function preloadOthers(){ COLOURS.filter(c => HAVE[c.k] && c.k !== S.c).forEach(c => preload(c.k)); }
 fetch('colours.json').then(r => r.json()).then(j => { HAVE = j; document.querySelectorAll('#sws .sw').forEach(b => { b.disabled = pfind(b.dataset.c).film && !HAVE[b.dataset.c] && !GLX; }); }).catch(() => {});
-Promise.all([preload('white'), preMask(), document.fonts.load('800 100px Archivo')]).then(() => { $('#load').remove(); draw();
-  const q = new URLSearchParams(location.search); if (q.has('walk')) window.__mode('walk'); else if (q.has('nointro')) toOver(); });
-window.__S = S; window.__turn = turnTo; window.__mode = m => { if (m === 'over') toOver(); if (m === 'walk'){ toOver(); setMode('walk'); K = 1; draw(); } };
+/* one slow full turn (a tap on the 360 badge) */
+function fullTurn(){ if (S.mode !== 'walk') return; cancelAnimationFrame(anim); if (REDUCE){ turnTo(S.f + 6); return; }
+  const s0 = S.f, t0 = performance.now(), T = 5200; const st = now => { const k = Math.min(1, (now - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; setF(s0 + N * e); if (k < 1) anim = requestAnimationFrame(st); }; anim = requestAnimationFrame(st); }
+/* light studio / dark studio: kept for the next visit, shared with the G 63 page */
+function syncTheme(){ const t = isLight() ? 'light' : 'dark'; document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t))); }
+function setTheme(t){ t = t === 'dark' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('r1theme', t); } catch (_) {} syncTheme();
+  const to = t === 'light' ? 1 : 0, from = LTt, t0 = performance.now(), T = REDUCE ? 1 : 500; if (from === to) return;
+  const st = now => { const k = Math.min(1, (now - t0) / T); LTt = from + (to - from) * (k * k * (3 - 2 * k)); draw(); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
+document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => setTheme(b.dataset.themeSet)); syncTheme();
+/* the card row: arrows on a desktop, page dots on a phone, the wheel scrolls it sideways; the card you touch is marked */
+{ const b = $('#cards'), w = $('#gcw');
+  const nav = () => { w.classList.toggle('more-l', b.scrollLeft > 8); w.classList.toggle('more-r', b.scrollLeft + b.clientWidth < b.scrollWidth - 8);
+    const mid = b.scrollLeft + b.clientWidth / 2; let best = 0, bd = 1e9; [...b.children].forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    if (b.scrollLeft + b.clientWidth >= b.scrollWidth - 8) best = b.children.length - 1; if (b.scrollLeft <= 8) best = 0;
+    [...$('#gpages').children].forEach((p, i) => p.classList.toggle('on', i === best)); };
+  b.addEventListener('scroll', nav, { passive:true }); addEventListener('resize', nav); requestAnimationFrame(nav);
+  const page = d => b.scrollBy({ left: d * Math.max(260, b.clientWidth * .76), behavior: REDUCE ? 'auto' : 'smooth' });
+  $('#navL').onclick = () => page(-1); $('#navR').onclick = () => page(1);
+  b.addEventListener('wheel', e => { if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; const gb = e.target.closest('.gbody'); if (gb && gb.scrollHeight > gb.clientHeight + 2) return; e.preventDefault(); b.scrollLeft += e.deltaY; }, { passive:false });
+  b.addEventListener('click', e => { const c = e.target.closest('.gcard'); if (c) b.querySelectorAll('.gcard').forEach(x => x.classList.toggle('on', x === c)); }, true);
+  b.querySelector('.gcard').classList.add('on');
+  new ResizeObserver(() => { VKEY = ''; draw(); nav(); }).observe($('#gstage')); }
+/* the build lives in the link */
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); };
+const LINK = { c:v => PAINTS.some(p => p.k === v), m:v => v in PRICE.paint, ppf:v => v in PRICE.ppf, cer:v => v === 'Yes' || v === 'No' };
+function buildLink(){ const q = Object.keys(LINK).filter(k => S[k] !== S_DEF[k]).map(k => k + '=' + encodeURIComponent(S[k])); return location.origin + location.pathname + '?walk' + (q.length ? '&' + q.join('&') : ''); }
+$('#shareBtn').onclick = async () => { const url = buildLink(), text = 'My Cullinan build at R one';
+  if (navigator.share) { try { await navigator.share({ title:text, text, url }); return; } catch (e) {} }
+  try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { prompt('Copy this link', url); } };
+async function applyLink(q){ let any = false; Object.keys(LINK).forEach(k => { const v = q.get(k); if (v != null && LINK[k](v) && v !== S[k]) { S[k] = v; any = true; } }); if (!any) return;
+  syncUI(); await Promise.all([preload('white'), preload('black')]); if (pfind(S.c).film) await preload(S.c); draw(); }
+Promise.all([preload('white'), preMask(), document.fonts.load('800 100px Archivo'), document.fonts.load('700 100px Inter')]).then(() => { $('#load').remove(); draw();
+  const q = new URLSearchParams(location.search); if (q.has('walk')) { window.__mode('walk'); applyLink(q); } else if (q.has('nointro')) toOver(); });
+window.__S = S; window.__turn = turnTo; window.__theme = t => setTheme(t); window.__zoom = z => zoomTo(z); window.__mode = m => { if (m === 'over') toOver(); if (m === 'walk'){ toOver(); setMode('walk'); K = 1; draw(); } };
 </script>
 </body>
 </html>
