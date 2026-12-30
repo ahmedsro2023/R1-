@@ -3,387 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>G 63 in the bay · R one Studio</title>
-<meta name="description" content="Service or modify a Mercedes-AMG G 63 at R one: pick paint, finish, calipers and a service package on real photographs.">
+<title>G 63 configurator · R one Studio</title>
+<meta name="description" content="Service or modify a Mercedes-AMG G 63 at R one: pick paint, finish, wheels, calipers and a service package on real photographs.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#efeff2">
 <link rel="icon" href="/brand/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('r1theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="preload" href="/studio/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/studio/css/glass.css">
 <style>
-@font-face{font-family:Archivo;src:url(fonts/archivo-latin-wdth-normal.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-@font-face{font-family:Hanken;src:url(fonts/hanken-grotesk-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
-:root{--ink:#0A0A0B;--paper:#F2F2EF;--fog:rgba(242,242,239,.62);--dim:rgba(242,242,239,.42);--red:#DC3A26;
-  --g-fill:linear-gradient(155deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 38%,rgba(255,255,255,.07) 100%);
-  --g-edge:rgba(255,255,255,.16);--g-edge-hi:rgba(255,255,255,.42);--chip:rgba(255,255,255,.065);--chip-h:rgba(255,255,255,.11);
-  --spring:cubic-bezier(.2,.9,.25,1.18);--out:cubic-bezier(.16,1,.3,1);--mono:ui-monospace,Menlo,monospace;--panel:400px}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font-family:Hanken,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--g-bg1);color:var(--tx);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
 
-/* ---------- the bay ---------- */
-.stage{position:fixed;inset:0;overflow:hidden;background:#050506}
-.frame{position:absolute;left:50%;top:50%;width:max(100vw,177.78svh);aspect-ratio:16/9;transform:translate(-50%,-50%) scale(var(--far,.84));transition:left 1s var(--out);-webkit-mask-image:radial-gradient(92% 98% at 50% 52%,#000 78%,transparent 100%);mask-image:radial-gradient(92% 98% at 50% 52%,#000 78%,transparent 100%)}
-#frame{touch-action:pan-y;-webkit-user-select:none;user-select:none}
-body.app .frame{left:calc(50% - var(--panel) * .5)}
-
-.frame canvas,.frame img,.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.frame canvas{transition:opacity .4s}
+/* ---------- the studio: one stage behind everything. Light = soft grey studio (CSS), dark = the R one bay photograph (drawn with the car) ---------- */
+.stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 26%,#fbfbfc 0%,#efeff2 48%,#dedee3 100%)}
+.stage::before{content:"";position:absolute;inset:0;background:#050506;opacity:0;transition:opacity .5s}
+html[data-theme="dark"] .stage::before{opacity:1}
+.stage::after{content:"";position:absolute;left:0;right:0;top:0;height:120px;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(180deg,rgba(5,5,6,.9),rgba(5,5,6,0))}
+html[data-theme="dark"] .stage::after{opacity:1}      /* the ceiling light is dimmed behind the top bar */
+.frame{position:absolute;left:var(--fx,50%);top:var(--fy,36%);width:var(--fw,100vw);aspect-ratio:16/9;transform:translate(-50%,-50%);transition:transform 1s var(--out),opacity .5s}
+#frame{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
+body.turning #frame{cursor:grabbing}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .5s}
 #gl{visibility:hidden}
-.frame .sign{display:none!important}
 #shot{pointer-events:none;clip-path:inset(0 0 0 100%)}
-#wipeline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.9) 30%,rgba(255,255,255,.9) 70%,transparent);box-shadow:0 0 18px 4px rgba(255,255,255,.35);opacity:0;pointer-events:none}
-#pano{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .5s;cursor:grab;touch-action:none;z-index:1}
-#pano:active{cursor:grabbing}
-body.inside #pano{opacity:1;pointer-events:auto}
-body.inside .stage{opacity:0;transition:opacity .5s}
-.stage{transition:opacity .5s}
-body.inside .shade{background:linear-gradient(180deg,rgba(5,5,6,.6) 0%,rgba(5,5,6,0) 20%,rgba(5,5,6,0) 80%,rgba(5,5,6,.5) 100%)}
-.intro{position:absolute;inset:0;z-index:5;transition:opacity 1.3s ease}
-.intro.gone{opacity:0;pointer-events:none}
-.shade{position:fixed;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,6,.55) 0%,rgba(5,5,6,0) 22%,rgba(5,5,6,0) 62%,rgba(5,5,6,.7) 100%)}
+#wipeline{position:absolute;top:var(--ct,0px);bottom:var(--cb,0px);width:2px;margin-left:-1px;opacity:0;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(17,17,20,.5) 30%,rgba(17,17,20,.5) 70%,transparent)}
+html[data-theme="dark"] #wipeline{background:linear-gradient(180deg,transparent,rgba(255,255,255,.9) 30%,rgba(255,255,255,.9) 70%,transparent);box-shadow:0 0 18px 4px rgba(255,255,255,.35)}
+.intro{display:none}
+.frame .cf{position:absolute;pointer-events:none;opacity:0}
 
-/* ---------- chrome ---------- */
-.top{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) clamp(16px,3vw,40px) 0;pointer-events:none}
-.top>*{pointer-events:auto}
-.top img{height:30px;width:auto;display:block}
-.carsw{display:flex;gap:2px;padding:4px!important}.carsw a{color:#c9c9ce;text-decoration:none;padding:7px 14px;border-radius:999px}.carsw a.on{background:#fff;color:#000;font-weight:600}
-.glass-btn{font-size:13px;padding:10px 16px;border-radius:999px;text-decoration:none;color:var(--paper);border:0;cursor:pointer;background:rgba(20,20,22,.4);backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08)}
-.title{position:fixed;z-index:10;left:clamp(16px,3vw,40px);top:calc(max(18px,env(safe-area-inset-top)) + 64px);opacity:0;transform:translateY(10px);transition:opacity .8s var(--out),transform .9s var(--out);pointer-events:none}
-.ready .title{opacity:1;transform:none}
-.title span{display:block;font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--fog)}
-.title h1{margin:10px 0 0;font-family:Archivo,sans-serif;font-stretch:68%;font-weight:800;text-transform:uppercase;font-size:clamp(40px,4.4vw,72px);line-height:.88}
-.title h1 em{font-style:normal;color:var(--red);display:block;font-size:.62em;margin-top:.18em}
-.skip{position:fixed;z-index:11;right:clamp(16px,3vw,40px);bottom:max(24px,env(safe-area-inset-bottom));font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;transition:opacity .4s}
-.ready .skip{opacity:0;pointer-events:none}
-
-/* ---------- entry: what is the car in for ---------- */
-.entry{position:fixed;z-index:12;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;width:min(760px,calc(100vw - 32px));transition:opacity .8s var(--out),transform .9s var(--spring)}
-.ready:not(.app) .entry{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.entry h2{margin:0 0 14px;text-align:center;font:600 15px/1.3 Hanken,sans-serif;color:var(--fog)}
-.entry .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.card{position:relative;text-align:left;padding:18px 18px 16px;border:0;border-radius:22px;cursor:pointer;color:var(--paper);
-  background:var(--g-fill),rgba(18,19,23,.5);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
-  box-shadow:inset 0 1px 0 var(--g-edge-hi),inset 0 0 0 1px var(--g-edge),0 30px 60px -30px rgba(0,0,0,.8);transition:transform .45s var(--spring),box-shadow .3s}
-.card:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 var(--g-edge-hi),inset 0 0 0 1px rgba(255,255,255,.3),0 30px 60px -30px rgba(0,0,0,.8)}
-.card i{display:block;font:500 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-style:normal;margin-bottom:10px}
-.card b{display:block;font:700 18px/1.15 Hanken,sans-serif}
-.card span{display:block;margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--fog)}
-
-/* ---------- the panel ---------- */
-.panel{position:fixed;z-index:12;top:78px;right:16px;bottom:16px;width:var(--panel);display:flex;flex-direction:column;border-radius:30px;overflow:hidden;isolation:isolate;
-  background:var(--g-fill),rgba(18,19,23,.42);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
-  box-shadow:inset 0 1px 0 var(--g-edge-hi),inset 0 0 0 1px var(--g-edge),0 40px 90px -30px rgba(0,0,0,.75);
-  transform:translateX(calc(100% + 40px));transition:transform .9s var(--out)}
-.panel::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.14),transparent 55%),radial-gradient(80% 40% at 100% 100%,rgba(220,58,38,.10),transparent 60%)}
-.app .panel{transform:none}
-.ph{padding:18px 18px 10px}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-.modes button{border:0;border-radius:12px;padding:9px 4px;cursor:pointer;background:transparent;font-size:12.5px;font-weight:600;color:var(--fog);transition:background .25s,color .25s}
-.modes button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--paper);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
-.depts{display:flex;gap:6px;padding:12px 18px 0;overflow-x:auto;scrollbar-width:none}
-.depts button{flex:none;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:12.5px;background:var(--chip);color:var(--fog);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-.depts button[aria-pressed="true"]{background:var(--paper);color:var(--ink);font-weight:600}
-.pane{flex:1;overflow-y:auto;padding:16px 18px 18px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
-.pane h3{margin:0 0 4px;font:700 22px/1.1 Hanken,sans-serif}
-.pane .lede{margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--fog)}
-.grp{margin:0 0 20px}
-.lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.lbl em{font-style:normal;color:var(--paper);letter-spacing:.02em;text-transform:none;font:600 12.5px Hanken,sans-serif}
-.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.sw button{position:relative;aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;background:var(--c);
-  box-shadow:inset 0 -7px 12px rgba(0,0,0,.35),inset 0 6px 9px rgba(255,255,255,.3),0 0 0 1px rgba(255,255,255,.14);transition:transform .45s var(--spring)}
-.sw button:hover{transform:scale(1.07)}
-.sw button[aria-pressed="true"]{box-shadow:inset 0 -7px 12px rgba(0,0,0,.35),inset 0 6px 9px rgba(255,255,255,.3),0 0 0 2px #121316,0 0 0 4px var(--paper)}
-.sw.small{grid-template-columns:repeat(6,1fr);gap:8px}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-.opt{border:0;border-radius:14px;padding:11px 10px;cursor:pointer;text-align:left;background:var(--chip);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s}
-.opt:hover{background:var(--chip-h)}
-.opt b{display:block;font-size:13px}
-.opt span{display:block;margin-top:3px;font-size:11px;color:var(--dim)}
-.opt[aria-pressed="true"]{background:rgba(255,255,255,.92);color:var(--ink)}
-.opt[aria-pressed="true"] span{color:rgba(10,10,11,.6)}
-.toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--chip);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);font-size:13px}
-.toggle i{width:38px;height:22px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;transition:background .25s}
-.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .35s var(--spring)}
-.toggle[aria-pressed="true"] i{background:var(--red)}
-.toggle[aria-pressed="true"] i::after{transform:translateX(16px)}
-.pkg{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 14px 12px;margin-bottom:8px;cursor:pointer;background:var(--chip);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s}
-.pkg:hover{background:var(--chip-h)}
-.pkg[aria-pressed="true"]{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px var(--paper)}
-.pkg .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.pkg b{font-size:15px}
-.pkg small{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.pkg p{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--fog)}
-.pkg ul{margin:8px 0 0;padding:0;list-style:none;display:none;columns:2;column-gap:12px}
-.pkg[aria-pressed="true"] ul{display:block}
-.pkg li{font-size:11.5px;line-height:1.7;color:var(--fog);break-inside:avoid}
-.pkg li::before{content:"✓ ";color:var(--red)}
-.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.wcard{border:0;border-radius:16px;padding:8px 8px 10px;cursor:pointer;text-align:left;background:var(--chip);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s,transform .4s var(--spring)}
-.wcard:hover{background:var(--chip-h);transform:translateY(-2px)}
-.wcard img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;margin-bottom:8px}
-.wcard b{display:block;font-size:12.5px}
-.wcard span{display:block;margin-top:2px;font-size:10.5px;line-height:1.35;color:var(--dim)}
-.wcard[aria-pressed="true"]{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px var(--paper)}
-body.inside .frame{left:50%}
-.frame .sign{position:absolute;inset:auto;left:59.896%;top:0%;width:40.104%;height:66.667%;object-fit:fill;pointer-events:none}
-body.rear .frame .sign,body.spun .frame .sign,body.spun .frame .cf{display:none}
-body.spun .zbtn{display:none!important}
-body.spun .frame{transform:translate(-50%,-50%) scale(calc(var(--far,.84) * (1 - .12*var(--sp,1))));-webkit-mask-image:radial-gradient(92% 98% at 50% 52%,#000 78%,transparent 100%);mask-image:radial-gradient(92% 98% at 50% 52%,#000 78%,transparent 100%)}
-.frame .cf{position:absolute;pointer-events:none;opacity:0;transition:opacity .5s var(--out)}
-.frame .cf.on{opacity:1}
-.frame .sign.lit{mix-blend-mode:screen}
-.sign.lit{mix-blend-mode:screen;opacity:0}
-body.ready .sign.lit{animation:signOn 2.2s steps(1,end) .4s forwards,signIdle 11s 3s infinite}
-@keyframes signOn{0%{opacity:0}8%{opacity:.9}12%{opacity:0}22%{opacity:.6}26%{opacity:0}40%{opacity:1}44%{opacity:.1}50%{opacity:1}64%{opacity:.25}68%,100%{opacity:1}}
-@keyframes signIdle{0%,86%{opacity:1}87%{opacity:.15}88%{opacity:1}90%{opacity:.3}91%,100%{opacity:1}}
+/* before / after */
 #cmp{pointer-events:none;opacity:0;transition:opacity .3s}
 body.cmp #cmp{opacity:1}
-.cmpbar{position:absolute;top:0;bottom:0;left:50%;width:0;display:none;z-index:3}
+.cmpbar{position:absolute;top:var(--ct,0px);bottom:var(--cb,0px);left:50%;width:0;display:none;z-index:3}
 body.cmp .cmpbar{display:block}
-.cmpbar i{position:absolute;top:0;bottom:0;left:-1px;width:2px;background:rgba(255,255,255,.85);box-shadow:0 0 16px rgba(255,255,255,.4)}
-.cmpbar i::after{content:"⇆";position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;display:grid;place-items:center;background:rgba(20,20,22,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);cursor:ew-resize;pointer-events:auto}
-.cmpbar span{position:absolute;top:calc(50% + 34px);font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#fff;white-space:nowrap;text-shadow:0 1px 6px #000}
+.cmpbar i{position:absolute;top:0;bottom:0;left:-1px;width:2px;background:linear-gradient(180deg,transparent,var(--tx) 12%,var(--tx) 88%,transparent);opacity:.75}
+.cmpbar i::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;cursor:ew-resize;pointer-events:auto;
+  background:var(--glass-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808086' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center/20px no-repeat;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--glass-edge);box-shadow:0 8px 20px -8px rgba(0,0,0,.45)}
+.cmpbar span{position:absolute;bottom:14px;font:600 11px Inter,sans-serif;letter-spacing:.02em;color:var(--tx);white-space:nowrap;padding:6px 10px;border-radius:999px;background:var(--glass-2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--glass-edge)}
 .cmpbar span:first-child{right:14px}.cmpbar span:last-child{left:14px}
-.cmpbtn{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(80px,calc(env(safe-area-inset-bottom) + 80px));display:none}
-body.app:not(.inside) .cmpbtn{display:block}
-body.cmp .cmpbtn{background:var(--paper);color:var(--ink)}
-.sw{grid-template-columns:repeat(auto-fill,38px);gap:9px}
-.sw.small{grid-template-columns:repeat(auto-fill,38px);gap:9px}
-.sw button{width:38px;height:38px;aspect-ratio:auto;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 6px 14px -8px rgba(0,0,0,.8)}
-.sw button::after{content:"";position:absolute;inset:0;background:linear-gradient(140deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.08) 34%,rgba(255,255,255,0) 52%,rgba(0,0,0,.28) 100%)}
-.sw[data-f="satin"] button::after{background:linear-gradient(140deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%,rgba(0,0,0,.22))}
-.sw[data-f="matte"] button::after{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.16))}
-.sw[data-f="metal"] button::after{background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,rgba(0,0,0,.05) 1px 3px),linear-gradient(140deg,rgba(255,255,255,.45),rgba(255,255,255,0) 50%,rgba(0,0,0,.32))}
-.sw[data-f="leather"] button::after{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.22),transparent 55%),repeating-radial-gradient(circle at 40% 40%,rgba(0,0,0,.05) 0 1px,transparent 1px 3px)}
-/* real paint chips: colour x panel shading, studio reflections screened on top */
-.sw:is([data-f="gloss"],[data-f="satin"],[data-f="matte"]) button{width:44px;height:44px;border-radius:12px;background:url(g63/chip-d.png) center/cover,var(--c);background-blend-mode:multiply}
-.sw:is([data-f="gloss"],[data-f="satin"],[data-f="matte"]){grid-template-columns:repeat(auto-fill,44px);gap:10px}
-.sw:is([data-f="gloss"],[data-f="satin"],[data-f="matte"]) button.mt{background-image:url(g63/chip-dm.png)}
-.sw[data-f="gloss"] button::after{background:url(g63/chip-rg.png) center/cover;mix-blend-mode:screen}
-.sw[data-f="satin"] button::after,.sw button.fs::after{background:url(g63/chip-rs.png) center/cover;mix-blend-mode:screen}
-.sw[data-f="matte"] button::after,.sw button.fm::after{background:url(g63/chip-rm.png) center/cover;mix-blend-mode:screen}
-.sw:is([data-f="gloss"],[data-f="satin"],[data-f="matte"]) button::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.4);z-index:1}
-.looks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.looks button{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:0;border-radius:14px;padding:10px;cursor:pointer;background:var(--chip);color:var(--paper);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s,box-shadow .2s}
-.looks button:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-.looks button[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--paper)}
-.looks .chip{grid-row:1/3;position:relative;width:40px;height:40px;border-radius:11px;overflow:hidden;background:url(g63/chip-d.png) center/cover,var(--c);background-blend-mode:multiply}
-.looks .chip.mt{background-image:url(g63/chip-dm.png)}
-.looks .chip::after{content:"";position:absolute;inset:0;background:url(g63/chip-rg.png) center/cover;mix-blend-mode:screen}
-.looks .chip[data-f="satin"]::after{background-image:url(g63/chip-rs.png)}.looks .chip[data-f="matte"]::after{background-image:url(g63/chip-rm.png)}
-.looks b{font-size:13px;font-weight:600}.looks span{font-size:11px;line-height:1.35;color:var(--fog)}
-.seg.many{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
-.head{position:relative}
-.resetall{display:block;margin:0 0 6px auto;border:0;background:none;color:var(--fog);font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
-.resetall:hover{color:var(--paper)}
-.reset{position:absolute;right:0;top:2px;border:0;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--paper);background:var(--chip);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.reset:hover{background:var(--chip-h)}
-.fins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.fins button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px 9px;border:0;border-radius:14px;cursor:pointer;background:var(--chip);color:var(--fog);font-size:11px;line-height:1.2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s,box-shadow .2s,color .2s}
-.fins button i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(255,255,255,0) 38%),linear-gradient(135deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:inset 0 -2px 4px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.4)}
-.fins button:hover{background:var(--chip-h)}
-.fins button[aria-pressed="true"]{color:var(--paper);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--paper)}
-.cfl{display:flex;flex-direction:column;gap:6px}
-.cfl button{display:grid;grid-template-columns:34px 1fr auto 34px;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:14px;cursor:pointer;text-align:left;background:var(--chip);color:var(--paper);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s,box-shadow .2s}
-.cfl button:hover{background:var(--chip-h)}
-.cfl .cw{width:34px;height:34px;border-radius:9px;background:repeating-linear-gradient(45deg,#2b2c2f 0 4px,#121315 4px 8px),#1a1b1d;background-blend-mode:normal;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-.cfl span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.cfl b{font-size:13px;font-weight:600}
-.cfl small{font-size:11px;color:var(--fog)}
-.cfl em{font-style:normal;font-size:11.5px;color:var(--fog);white-space:nowrap}
-.cfl u{justify-self:end;position:relative;width:34px;height:20px;border-radius:999px;background:rgba(255,255,255,.14);transition:background .25s}
-.cfl u::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .3s var(--spring)}
-.cfl button[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--paper)}
-.cfl button[aria-pressed="true"] em{color:var(--paper)}
-.cfl button[aria-pressed="true"] u{background:var(--red)}
-.cfl button[aria-pressed="true"] u::after{transform:translateX(14px)}
-@media (max-width:420px){.fins{gap:6px}.fins button{font-size:10px}.fins button i{width:30px;height:30px}.cfl button{grid-template-columns:30px 1fr auto 34px;gap:8px}.cfl em{font-size:10.5px}}
-.sw button:hover{transform:translateY(-2px)}
-.sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #15161a,0 0 0 4px var(--paper)}
-.angles{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px));display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(20,20,22,.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-body.app:not(.inside) .angles{display:flex}
-.angles button{border:0;border-radius:999px;padding:8px 14px;font-size:12.5px;cursor:pointer;background:transparent;color:var(--fog)}
-.more{margin-top:10px}.more summary{cursor:pointer;font-size:12px;color:var(--fog);padding:6px 0}
-.angles .topv{margin-left:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.angles button[aria-pressed="true"]{background:var(--paper);color:var(--ink);font-weight:600}
-.angles{align-items:center}.angles .arr{width:34px;height:34px;padding:0;font-size:20px;line-height:1;color:var(--paper)}.angles .arr:hover{background:rgba(255,255,255,.12)}
-.alab{min-width:66px;text-align:center;font-size:12.5px;font-weight:600;color:var(--paper)}.adots{display:flex;gap:4px;margin:0 4px}.adots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.3)}.adots i.on{background:var(--paper)}
-body.turning canvas#c{cursor:grabbing}
-.note{font-size:11.5px;line-height:1.5;color:var(--dim);margin:6px 0 0}
-.foot{padding:14px 18px 16px;border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.18)}
-.lines{margin:0 0 10px;font-size:12px;color:var(--fog);max-height:84px;overflow-y:auto}
-.lines div{display:flex;justify-content:space-between;gap:10px;line-height:1.7}
-.lines div span:last-child{color:var(--paper);white-space:nowrap}
-.lines small{color:var(--fog);font-size:10px;margin-right:3px}.lines .tbc{font-style:normal;color:#e9b44c}.lines .vat{border-top:1px solid rgba(255,255,255,.1);margin-top:4px;padding-top:4px}
-.tot{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.tot small{display:block;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.tot b{font:700 20px Hanken,sans-serif}
-.cta{height:44px;padding:0 18px;border:0;border-radius:999px;display:flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;background:linear-gradient(180deg,#ef5038,#c92e1b);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 24px -10px rgba(220,58,38,.8)}
-.hint{position:fixed;z-index:10;left:clamp(16px,3vw,40px);bottom:max(18px,env(safe-area-inset-bottom));max-width:440px;font-size:11.5px;line-height:1.45;color:var(--dim);opacity:0;transition:opacity .8s .3s}
-.app .hint{opacity:1}
-.taphint{position:fixed;z-index:12;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 110px);transform:translate(-50%,-6px);margin:0;padding:9px 16px;border-radius:999px;font-size:12.5px;color:#fff;background:rgba(20,20,22,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;white-space:nowrap}
-.taphint.on{opacity:1;transform:translate(-50%,0)}
-body:not(.app) .taphint,body.inside .taphint{display:none}
-@media (max-width:820px){.taphint{top:auto;bottom:calc(var(--sheet) + 22px);font-size:12px;padding:8px 14px}}
 
-@media (max-width:820px){
-  :root{--panel:0px}
-  .frame{--far:.9;width:134vw;}
-  body.app .frame{--far:.78}
-  .frame{top:31%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
-  body.app .frame{left:50%}
-  body.rear .frame{width:112vw;transition:width .6s var(--out),left 1s var(--out)}
-  body.spun .frame,body.spun.rear .frame{width:104vw;top:29%;transition:width .5s var(--out),top .5s var(--out),left 1s var(--out)}
-  .stage{background:radial-gradient(120% 50% at 50% 30%,#1a1a1c,#050506 70%)}
-  .title{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}
-  .title h1{font-size:34px}
-  .entry .cards{grid-template-columns:1fr;gap:8px}
-  .card{padding:14px 16px}
-  .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:var(--sheet);border-radius:24px;transition:transform .55s var(--out),height .45s var(--out);transform:translateY(calc(100% + 30px))}
-  .hint{display:none}
-  .angles{left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 126px);bottom:auto}
-  .cmpbtn{left:auto;right:16px;top:calc(31% + 20vw);bottom:auto;font-size:12px;padding:8px 12px}
-  body.shut #pano{height:100svh;-webkit-mask-image:none;mask-image:none}
-  #pano{height:48svh;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
-}
-
-/* focus zoom: the whole photo glides in on the part being changed */
-.frame{transition:left 1s var(--out),transform 1s var(--out)}
-body.zoom .frame{transform:translate(-50%,-50%) translate(var(--zx,0px),var(--zy,0px)) scale(calc(var(--zs,1) * var(--far,.84)))}
+/* focus zoom: the whole photo glides in on the part being changed; the stage is cut at the title row so nothing slides under the text */
+body.zoom .frame{transform:translate(-50%,-50%) translate(var(--zx,0px),var(--zy,0px)) scale(var(--zs,1))}
 body.zoom .frame canvas{cursor:zoom-out}
-.zbtn{position:fixed;z-index:11;left:clamp(16px,3vw,40px);bottom:max(166px,calc(env(safe-area-inset-bottom) + 166px));display:none}
-body.zok .zbtn{display:block}
-body.zoom .zbtn{background:var(--paper);color:var(--ink)}
-/* menu hide/show tab, like a browser side panel: click to tuck the menu away, click again to bring it back */
-body.app .frame{left:50%}
-@media (min-width:821px){body.app .frame{--far:.62;left:calc(50% - var(--panel) * .5 - 8px)}body.app.shut .frame{--far:.7;left:50%}}
-.htab{display:none;position:fixed;z-index:13;top:50%;right:calc(var(--panel) + 16px);width:26px;height:86px;margin-top:-43px;border:0;border-radius:14px 0 0 14px;cursor:pointer;color:var(--paper);font-size:18px;line-height:1;
-  background:var(--g-fill),rgba(18,19,23,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 var(--g-edge-hi),inset 0 0 0 1px var(--g-edge);transition:right .55s var(--out),bottom .55s var(--out),background .2s}
-.htab:hover{background:var(--g-fill),rgba(40,41,46,.7)}
-.htab span{display:inline-block;transition:transform .4s var(--out)}
-body.app .htab{display:block}
-body.app .panel{transition:transform .55s var(--out)}
-body.app.shut .panel{transform:translateX(calc(100% + 24px))}
-body.app.shut .htab{right:0}
-body.shut .htab span{transform:rotate(180deg)}
-@media (max-width:820px){
-  .htab{top:auto;margin:0;right:auto;left:50%;bottom:calc(var(--sheet) + 8px);width:84px;height:24px;margin-left:-42px;border-radius:14px 14px 0 0;font-size:15px}
-  .htab span{transform:rotate(90deg)}
-  body.shut .htab span{transform:rotate(-90deg)}
-  body.app.shut .panel{transform:translateY(calc(100% + 30px))}
-  body.app.shut .htab{bottom:0}
-}
-@media (max-width:560px){
-  .depts{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
-  .depts.end{-webkit-mask-image:none;mask-image:none}
-}
-@media (max-width:820px){ .lines{max-height:44px;margin-bottom:6px} .share{margin-bottom:8px} .share button{height:30px} .zbtn{left:16px;bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 172px);font-size:12px;padding:8px 12px} }
-/* performance chart, rev button, share row */
-.perf .pbar{display:grid;grid-template-columns:62px 1fr 92px;align-items:center;gap:10px;margin:0 0 10px;font-size:12px;color:var(--fog)}
-.pbar div{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
-.pbar div i,.pbar div b{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
-.pbar div b{background:linear-gradient(90deg,#c92e1b,#ff5a3c);transition:width .8s var(--out)}
-.pbar div i{background:none;border-right:2px solid rgba(255,255,255,.75);z-index:1}
-.pbar em{font-style:normal;color:var(--paper);font-weight:600;text-align:right}
-.pbar em small{color:#ff6a4c;font-weight:600}
-.rev{margin-top:10px;width:100%;height:46px;border:0;border-radius:14px;cursor:pointer;font-weight:600;font-size:13px;color:#fff;background:linear-gradient(180deg,#2a2b30,#17181b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);touch-action:none;user-select:none;-webkit-user-select:none}
-.rev:active{background:linear-gradient(180deg,#ef5038,#c92e1b)}
-.share{display:flex;gap:8px;margin:0 0 10px}
-.share button{flex:1;height:34px;border:0;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600;color:var(--paper);background:var(--chip);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-.share button:hover{background:var(--chip-h)}
-.toast{position:fixed;z-index:30;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;padding:10px 16px;border-radius:999px;background:rgba(20,20,22,.85);color:#fff;font-size:13px;transition:.35s var(--out);pointer-events:none}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-@media (min-width:821px){.toast{left:calc(50% - var(--panel) * .5)}}
-@media (max-width:820px){.toast{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 70px);transform:translate(-50%,-10px)}}
-@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+body.zoom .stage{clip-path:inset(var(--clipt,0px) 0 var(--clipb,0px) 0)}
+.gstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;pointer-events:none;opacity:0;transition:opacity .4s;background:linear-gradient(180deg,transparent,#efeff2)}
+html[data-theme="dark"] .gstage::after{background:linear-gradient(180deg,transparent,#050506)}
+.gstage::before{content:"";position:absolute;left:0;right:0;top:-4px;height:40px;pointer-events:none;opacity:0;transition:opacity .4s;background:linear-gradient(0deg,transparent,#f3f3f5)}
+html[data-theme="dark"] .gstage::before{background:linear-gradient(0deg,transparent,#050506)}
+body.zoom .gstage::after,body.zoom .gstage::before{opacity:1}
+body.zoom .gdots,body.inside .gdots{opacity:0;pointer-events:none}
 
-/* phone: the menu is a sheet. Compact by default so the car keeps most of the screen; pull up (or tap the handle) for the full menu */
-:root{--sheet:min(44svh,420px)}
-body.tall{--sheet:min(84svh,760px)}
-.grab{display:none}
-@media (max-width:820px){
-  .grab{display:block;position:absolute;z-index:3;left:50%;top:0;width:120px;height:22px;margin-left:-60px;border:0;background:none;cursor:grab;touch-action:none}
-  .grab::after{content:"";position:absolute;left:50%;top:8px;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(255,255,255,.35)}
-  .panel .ph{padding-top:16px}
-  .modes button{padding:7px 4px;font-size:12px}
-  .depts{padding-top:8px}
-  .pane h3{font-size:20px}.pane .lede{font-size:12px;margin-bottom:10px}
-  body:not(.tall) .lines,body:not(.tall) .resetall{display:none}
-  .share{gap:6px;margin-bottom:8px}.share button{height:30px;font-size:11px}
-  .foot{padding-top:10px}
-  .tot b{font-size:20px}
-  body:not(.tall) .pane .lede{display:none}
-  .frame{top:calc((100svh - var(--sheet)) * .5 + 20px)}
-  body.spun .frame,body.spun.rear .frame{top:calc((100svh - var(--sheet)) * .5 + 20px)}
-}
+/* 360 badge on the turntable line */
+#b360{position:absolute;left:50%;top:74.6%;transform:translate(-50%,-50%);z-index:2}
+body.zoom #b360,body.cmp #b360,body.topv #b360,body.inside #b360{opacity:0;pointer-events:none}
+
+/* interior: the 360 cabin opens as a window where the car stood */
+#pano{position:fixed;left:var(--px,0px);top:var(--py,0px);width:var(--pw,100vw);height:var(--ph,50vh);border-radius:28px;opacity:0;pointer-events:none;transition:opacity .5s;cursor:grab;touch-action:none;z-index:1;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+#pano:active{cursor:grabbing}
+body.inside #pano{opacity:1;pointer-events:auto}
+body.inside .frame{opacity:0;pointer-events:none}
+body.inside #cmpBtn,body.inside #zBtn{display:none}
+
+.taphint{position:absolute;left:50%;top:6px;transform:translate(-50%,-6px);margin:0;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:500;color:var(--solid-tx);background:var(--solid);opacity:0;pointer-events:none!important;transition:opacity .5s,transform .5s var(--spring);white-space:nowrap;z-index:3}
+.taphint.on{opacity:.92;transform:translate(-50%,0)}
+body.inside .taphint{display:none}
+@media (max-width:820px){.taphint{top:48px}}
+
+/* real paint chips: colour x panel shading, studio reflections screened on top */
+.gsw.tex>button{background:url(g63/chip-d.png) center/cover,var(--c);background-blend-mode:multiply;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}
+.gsw.tex>button.mt{background-image:url(g63/chip-dm.png)}
+.gsw.tex>button::before{content:"";position:absolute;inset:0;border-radius:50%;background:url(g63/chip-rg.png) center/cover;mix-blend-mode:screen}
+.gsw.tex[data-f="satin"]>button::before,.gsw.tex>button.fs::before{background-image:url(g63/chip-rs.png)}
+.gsw.tex[data-f="matte"]>button::before,.gsw.tex>button.fm::before{background-image:url(g63/chip-rm.png)}
+.gsw[data-f="metal"]>button{background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,rgba(0,0,0,.05) 1px 3px),linear-gradient(140deg,rgba(255,255,255,.45),rgba(255,255,255,0) 50%,rgba(0,0,0,.32)),var(--c)}
+.gsw[data-f="light"]>button{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 0 10px -1px var(--c)}
 </style>
 </head>
 <body>
-<div class="stage" aria-hidden="true">
+<div class="stage">
   <div class="frame" id="frame">
-    <img id="still" alt="" src="g63/black-on-bay.webp">
-    <canvas id="gl"></canvas>
-    <canvas id="vis"></canvas>
-    <canvas id="shot"></canvas>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="vis" role="img" aria-label="Mercedes-AMG G 63 in the R one studio"></canvas>
+    <canvas id="shot" aria-hidden="true"></canvas>
     <i id="wipeline"></i>
-    <img class="sign lit" id="signLit" src="g63/sign-lit.webp" alt="">
     <div id="cfLayer"></div>
-    <canvas id="cmp"></canvas>
+    <canvas id="cmp" aria-hidden="true"></canvas>
     <div class="cmpbar" id="cmpbar"><span>Factory</span><i></i><span>Your build</span></div>
+    <button class="g360" id="b360" type="button" aria-label="Turn the car all the way round" title="Drag to turn · tap for a full turn">360</button>
     <div class="intro" id="intro"></div>
   </div>
 </div>
 <canvas id="pano" aria-label="Interior, drag to look around"></canvas>
-<div class="shade"></div>
 
-<header class="top">
-  <a href="/" aria-label="R one Performance, back to the website"><img src="/brand/logo.svg" alt="R one Performance" width="72" height="36"></a>
-  <nav class="glass-btn carsw" aria-label="Cars"><a class="on" href="/studio/real/" aria-current="page">G 63</a><a href="/studio/cullinan/">Cullinan</a></nav>
-</header>
+<div class="ui" id="ui">
+  <header class="gtop">
+    <div class="gleft"><a class="glogo" href="/" aria-label="R one Performance, back to the website"><img class="ink" src="/studio/assets/logo-ink.svg" alt="R one Performance" width="60" height="30"><img class="pap" src="/brand/logo.svg" alt="R one Performance" width="60" height="30"></a></div>
+    <nav class="gseg g-glass carsw" aria-label="Cars"><a class="on" href="/studio/real/" aria-current="page">G 63</a><a href="/studio/cullinan/">Cullinan</a></nav>
+    <div class="gright">
+      <div class="gseg ic g-glass" role="group" aria-label="Studio lighting"><button type="button" data-theme-set="light" aria-label="Light studio" title="Light studio"><svg aria-hidden="true"><use href="/studio/css/icons.svg#sun"/></svg></button><button type="button" data-theme-set="dark" aria-label="Dark studio" title="Dark studio"><svg aria-hidden="true"><use href="/studio/css/icons.svg#moon"/></svg></button></div>
+      <a class="gpill sm ghost book" id="book" href="https://wa.me/971569549997" target="_blank" rel="noopener">Book a visit</a>
+    </div>
+  </header>
 
-<div class="title">
-  <span>Mercedes-AMG · V8 biturbo</span>
-  <h1>G 63<em id="ttl">Obsidian Black</em></h1>
-</div>
+  <section class="gstage" id="gstage" aria-label="The car">
+    <div class="gdots" id="gdots" role="group" aria-label="Camera angle"><span class="glab" id="alab" aria-live="polite">Front ¾</span></div>
+    <div class="gside" role="group" aria-label="Tools">
+      <button class="gic" id="cmpBtn" type="button" data-tip="Before / after" aria-label="Before / after" aria-pressed="false"><svg aria-hidden="true"><use href="/studio/css/icons.svg#compare"/></svg></button>
+      <button class="gic" id="zBtn" type="button" data-tip="Zoom on part" aria-label="Zoom on part" aria-pressed="false"><svg aria-hidden="true"><use href="/studio/css/icons.svg#focus"/></svg></button>
+      <button class="gic" id="inBtn" type="button" data-tip="Interior 360°" aria-label="Interior 360°" aria-pressed="false"><svg aria-hidden="true"><use href="/studio/css/icons.svg#seat"/></svg></button>
+      <button class="gic" id="shareBtn" type="button" data-tip="Share link" aria-label="Share link"><svg aria-hidden="true"><use href="/studio/css/icons.svg#share"/></svg></button>
+      <button class="gic" id="cardBtn" type="button" data-tip="Save card" aria-label="Save a picture card"><svg aria-hidden="true"><use href="/studio/css/icons.svg#card"/></svg></button>
+      <button class="gic" id="pdfBtn" type="button" data-tip="Download PDF" aria-label="Download PDF"><svg aria-hidden="true"><use href="/studio/css/icons.svg#pdf"/></svg></button>
+    </div>
+    <p class="taphint" id="taphint">Tap any part of the car to change it</p>
+  </section>
 
-<section class="entry" aria-label="What is your car in for">
-  <h2>What does your G 63 need?</h2>
-  <div class="cards">
-    <button class="card" type="button" data-mode="service"><i>Fixed price</i><b>Service</b><span>Oil, filters and checks on the Mercedes schedule. Book a slot today.</span></button>
-    <button class="card" type="button" data-mode="mods"><i>Build it</i><b>Modifications</b><span>Paint, wrap, finish and calipers, shown on your car as you pick.</span></button>
-    <button class="card" type="button" data-mode="both"><i>One visit</i><b>Both</b><span>Service it and upgrade it in the same booking.</span></button>
-  </div>
-</section>
-
-<aside class="panel" id="panel" aria-label="Configure">
-  <button type="button" class="grab" id="grab" aria-label="Show more or less of the menu"></button>
-  <button type="button" class="pclose" id="pclose" aria-label="Close">✕</button>
-  <div class="ph">
-    <div class="modes" role="group" aria-label="Visit type">
+  <section class="ghead" aria-label="Your G 63">
+    <div class="gname"><small>Customization</small><div class="gh"><h1>Mercedes-AMG G 63</h1><span class="gsub" id="ttl">Obsidian Black</span></div></div>
+    <div class="gseg g-glass gmid modes" role="group" aria-label="Visit type">
       <button type="button" data-mode="service">Service</button>
       <button type="button" data-mode="mods">Modifications</button>
       <button type="button" data-mode="both">Both</button>
     </div>
-  </div>
-  <nav class="depts" id="depts" aria-label="Sections"></nav>
-  <div class="pane" id="pane"></div>
-  <div class="foot">
-    <div class="lines" id="lines"></div>
-    <div class="share"><button type="button" id="shareBtn">🔗 Share link</button><button type="button" id="cardBtn">🖼 Save card</button><button type="button" id="pdfBtn">📄 PDF</button></div>
-    <div class="tot">
-      <div><small id="totLbl">Estimate</small><b id="tot">AED 0</b></div>
-      <a class="cta" id="send" href="#" target="_blank" rel="noopener">Send to R one →</a>
-    </div>
-  </div>
-</aside>
-<button class="htab" id="htab" type="button" aria-label="Hide or show the menu" title="Hide / show the menu"><span>›</span></button>
-<div class="toast" id="toast"></div>
-<p class="taphint" id="taphint">Tap any part of the car to change it</p>
-<p class="hint">Photographic preview of this G 63. Colours are matched to the film or paint we use; the exact code is confirmed at the workshop.</p>
-<button class="skip glass-btn" id="skip" type="button">Skip intro</button>
-<div class="angles" role="group" aria-label="Turn the car"><button type="button" class="arr" data-d="-1" aria-label="Turn left">‹</button><span class="alab" id="alab">Front ¾</span><span class="adots" id="adots"></span><button type="button" class="arr" data-d="1" aria-label="Turn right">›</button><button type="button" class="topv" data-a="top" aria-pressed="false">Roof</button></div>
-<button class="cmpbtn glass-btn" id="cmpBtn" type="button">⇆ Before / after</button>
-<button class="zbtn glass-btn" id="zBtn" type="button">⊕ Zoom in</button>
+    <div class="gtot"><div><small id="totLbl">Estimated total</small><b id="tot">AED 0</b></div><a class="gpill" id="send" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="/studio/css/icons.svg#chat"/></svg><span id="sendT">Send to R one</span></a></div>
+  </section>
+
+  <section class="gcw" id="gcw" aria-label="Configure">
+    <button class="gnav prev" id="navL" type="button" aria-label="Previous cards"><svg aria-hidden="true"><use href="/studio/css/icons.svg#chev-l"/></svg></button>
+    <div class="gcards" id="cards"></div>
+    <button class="gnav next" id="navR" type="button" aria-label="More cards"><svg aria-hidden="true"><use href="/studio/css/icons.svg#chev-r"/></svg></button>
+    <div class="gpages" id="gpages" aria-hidden="true"></div>
+  </section>
+</div>
+<div class="gtoast" id="toast" role="status"></div>
 
 <script type="module">
 import { PRICES, WA, VAT } from '/studio/js/prices.js';
@@ -528,7 +283,7 @@ const S = { mode:null, dept:'paint', colour:'obsidian', roof:'body', finish:'glo
 const find = (list, k) => list.find(x => x.k === k);
 const S_DEF = JSON.parse(JSON.stringify(S));
 // keys each section owns, so a section can go back to how the car came
-const DEPT_KEYS = { paint:['colour','finish','roof','method','look'], wheels:['wheel','wjob','wfin','cal'], trim:['trim','step','cf','cfin'], perf:['stage','tips','tipfin','valve'], protect:['tint','ppf','pcol','cer'], interior:['leather','star','amb'] };
+const DEPT_KEYS = { perf:['stage'], paint:['colour','finish','roof','method','look'], wheels:['wheel','wjob','wfin'], trim:['trim','step','cf','cfin'], calipers:['cal'], exhaust:['tips','tipfin','valve'], protect:['tint','ppf','pcol','cer'], interior:['leather','star','amb'] };
 const deptChanged = d => (DEPT_KEYS[d] || []).some(k => k !== 'look' && JSON.stringify(S[k]) !== JSON.stringify(S_DEF[k]));
 
 /* ---------------- exterior: WebGL recolour on the photograph ----------------
@@ -567,26 +322,60 @@ let BAYM = null; fetch('g63/bay/meta.json').then(r => r.json()).then(j => { BAYM
 const BAYK = { front:'black-on', nose:'nose-on', left:'left-on', side:'side-on', rear:'rear-on', back:'back-on', top:'top-on' }, BAYI = {};
 const bayImg = src => BAYI[src] || (BAYI[src] = (() => { const i = new Image(); i.decoding = 'async'; i.onload = () => X.draw(); i.src = src; return i; })());
 const bayOk = i => i.complete && i.naturalWidth > 0;
-function compose(){
-  const W = canvas.width, H = canvas.height; if (!W || !H) return; if (vis.width !== W || vis.height !== H){ vis.width = W; vis.height = H; }
-  const key = SPIN.f > 0 ? 'sp' + String(SPIN.f).padStart(2, '0') : (BAYK[S.angle] || 'black-on');
-  const bg = bayImg(`g63/bay/${key}${SFX}.webp`), al = bayImg(`g63/bay/a_${key}${SFX}.webp`), m = BAYM && BAYM[key];
-  if (!m || !bayOk(bg) || !bayOk(al)){ vx.clearRect(0, 0, W, H); vx.drawImage(canvas, 0, 0); return; }
-  CO.width = W; CO.height = H; co.drawImage(canvas, 0, 0); co.globalCompositeOperation = 'destination-in'; co.drawImage(al, 0, 0, W, H); co.globalCompositeOperation = 'source-over';
-  vx.drawImage(bg, 0, 0, W, H);
-  const [x0, x1] = m.box, HU = m.hull, n = HU.length, q = 3, RW = Math.ceil(W / q), RH = Math.ceil(H / q);
-  RFC.width = RW; RFC.height = RH;
-  for (let c = Math.floor(x0 * RW); c < Math.ceil(x1 * RW); c += 2){
-    const u = Math.min(n - 1, Math.max(0, ((c + 1) / RW - x0) / (x1 - x0) * (n - 1))), k = Math.floor(u), t = u - k, h = HU[k] * (1 - t) + HU[Math.min(n - 1, k + 1)] * t;
-    rfx.save(); rfx.translate(0, 2 * h * RH); rfx.scale(1, -1); rfx.drawImage(CO, c * q, 0, 2 * q, h * H, c, 0, 2, h * RH); rfx.restore(); }
-  const y0 = Math.min.apply(null, HU), g = rfx.createLinearGradient(0, y0 * RH, 0, (y0 + .2) * RH); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  rfx.globalCompositeOperation = 'destination-in'; rfx.fillStyle = g; rfx.fillRect(0, 0, RW, RH); rfx.globalCompositeOperation = 'source-over';
-  vx.save(); vx.globalAlpha = .22; vx.imageSmoothingQuality = 'high'; vx.drawImage(RFC, 0, 0, W, H); vx.restore();
-  vx.drawImage(CO, 0, 0);
-  // where the photo crops the car at its edge, the car melts into the dark instead of stopping on a hard line
-  const fx = W * .04, fy = H * .05, edge = (a1, b1, a2, b2, rx, ry, rw, rh) => { const g2 = vx.createLinearGradient(a1, b1, a2, b2); g2.addColorStop(0, 'rgba(10,10,11,1)'); g2.addColorStop(1, 'rgba(10,10,11,0)'); vx.fillStyle = g2; vx.fillRect(rx, ry, rw, rh); };
-  edge(0, 0, fx, 0, 0, 0, fx, H); edge(W, 0, W - fx, 0, W - fx, 0, fx, H); edge(0, 0, 0, fy, 0, 0, W, fy); edge(0, H, 0, H - fy, 0, H - fy, W, fy);
+// the stage is drawn at its own size (sharper than the photo when the car stands far off, sharper again while zoomed in)
+const stageW = () => document.body.classList.contains('zoom') ? (MOB ? 2560 : 3840) : MOB ? 1600 : (devicePixelRatio >= 1.5 ? 2560 : 1920);
+const isLight = () => document.documentElement.dataset.theme !== 'dark';
+/* what stands behind the car. Light: a clean studio, the page's soft grey shows through and only the polished floor is drawn (a pool of shade, the turntable line).
+   Dark: the R one bay photograph. Both: the model name, large and faint, behind the car. */
+function studio(light, bg, VW, VH){
+  vx.setTransform(1, 0, 0, 1, 0, 0); vx.globalAlpha = 1; vx.imageSmoothingQuality = 'high';
+  if (light){
+    vx.clearRect(0, 0, VW, VH);
+    const cx = VW * .5, cy = VH * .664, rx = VW * .2875, ry = VH * .075;
+    vx.save(); vx.translate(cx, VH * .7); vx.scale(VW * .42, VH * .12); let g = vx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(20,20,30,.12)'); g.addColorStop(.55, 'rgba(20,20,30,.045)'); g.addColorStop(1, 'rgba(20,20,30,0)');
+    vx.fillStyle = g; vx.beginPath(); vx.arc(0, 0, 1, 0, 6.2832); vx.fill(); vx.restore();
+    vx.save(); vx.beginPath(); vx.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); g = vx.createLinearGradient(0, cy - ry, 0, cy + ry); g.addColorStop(0, 'rgba(17,17,20,.02)'); g.addColorStop(.5, 'rgba(17,17,20,.07)'); g.addColorStop(1, 'rgba(17,17,20,.22)');
+    vx.strokeStyle = g; vx.lineWidth = Math.max(1, VW / 1300); vx.stroke(); vx.restore();
+  } else vx.drawImage(bg, 0, 0, VW, VH);
+  const fs = VH * .233; vx.save(); vx.font = `700 ${fs.toFixed(0)}px Inter, system-ui, sans-serif`; vx.textAlign = 'center'; vx.textBaseline = 'alphabetic'; try { vx.letterSpacing = (-fs * .045).toFixed(1) + 'px'; } catch (_) {}
+  const tg = vx.createLinearGradient(0, VH * .25, 0, VH * .43), c = light ? '17,17,20' : '255,255,255'; tg.addColorStop(0, `rgba(${c},${light ? .085 : .07})`); tg.addColorStop(1, `rgba(${c},${light ? .03 : .02})`);
+  vx.fillStyle = tg; vx.fillText('G 63', VW * .5, VH * .42); vx.restore();
 }
+function compose(){
+  const W = canvas.width, H = canvas.height; if (!W || !H) return;
+  const light = isLight(), key = X.key || bayKey(), bg = light ? null : bayImg(`g63/bay/bg${SFX}.webp`), al = bayImg(`g63/bay/a_${key}${SFX}.webp`), sd = bayImg(`g63/bay/s_${key}${SFX}.webp`), m = BAYM && BAYM[key];
+  if (!m || (bg && !bayOk(bg)) || !bayOk(al)) return;      // until this view's cut-out has arrived the last picture stays up (at the very start that is the still underneath)
+  const VW = stageW(), VH = Math.round(VW * H / W); if (vis.width !== VW || vis.height !== VH){ vis.width = VW; vis.height = VH; }
+  // the car alone. Where its photo cuts the car off (some turn frames lose the tail or the top of the roof) that end falls into shadow and then away, so it never ends in a straight line
+  CO.width = W; CO.height = H; co.drawImage(canvas, 0, 0); co.globalCompositeOperation = 'destination-in'; co.drawImage(al, 0, 0, W, H);
+  const cut = m.cut || [0, 0, 0], ramp = (x1, y1, x2, y2, stops) => { const g = co.createLinearGradient(x1, y1, x2, y2); stops.forEach(([p, a]) => g.addColorStop(p, `rgba(0,0,0,${a})`)); co.fillStyle = g; co.fillRect(0, 0, W, H); };
+  const DARK = [[0, .92], [.35, .78], [.7, .3], [1, 0]], FADE = [[0, 1], [.3, .8], [.7, .2], [1, 0]];
+  co.globalCompositeOperation = 'source-atop';
+  if (cut[0]) ramp(0, 0, W * .17, 0, DARK); if (cut[1]) ramp(W, 0, W * .83, 0, DARK);
+  co.globalCompositeOperation = 'destination-out';
+  ramp(0, 0, W * (cut[0] ? .06 : .01), 0, FADE); ramp(W, 0, W * (cut[1] ? .94 : .99), 0, FADE); ramp(0, 0, 0, H * (cut[2] ? .02 : .01), FADE);
+  co.globalCompositeOperation = 'source-over';
+  // one studio for every angle: each photo is scaled and moved so the car stands on the same spot of the same turntable at the same size
+  const [ks, ox, oy] = m.T, z = VW / W;
+  studio(light, bg, VW, VH);
+  vx.setTransform(ks * z, 0, 0, ks * z, ox * VW, oy * VH);
+  if (bayOk(sd)){ vx.globalAlpha = light ? .5 : .92; vx.drawImage(sd, 0, 0, W, H); vx.globalAlpha = 1; }
+  const [x0, x1] = m.box, HU = m.hull, n = HU.length, q = 3, RW = Math.ceil(W / q), RH = Math.ceil(H / q);
+  RFC.width = RW; RFC.height = RH * 2;
+  for (let c = Math.floor(x0 * RW); c < Math.ceil(x1 * RW); c++){
+    const u = Math.min(n - 1, Math.max(0, ((c + .5) / RW - x0) / (x1 - x0) * (n - 1))), k = Math.floor(u), t = u - k, h = HU[k] * (1 - t) + HU[Math.min(n - 1, k + 1)] * t;
+    rfx.save(); rfx.translate(0, 2 * h * RH); rfx.scale(1, -1); rfx.drawImage(CO, c * q, 0, q, h * H, c, 0, 1, h * RH); rfx.restore(); }
+  const y0 = Math.min.apply(null, HU), g = rfx.createLinearGradient(0, y0 * RH, 0, (y0 + .2) * RH); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  rfx.globalCompositeOperation = 'destination-in'; rfx.fillStyle = g; rfx.fillRect(0, 0, RW, RH * 2); rfx.globalCompositeOperation = 'source-over';
+  vx.globalAlpha = light ? .1 : .22; vx.drawImage(RFC, 0, 0, W, H * 2); vx.globalAlpha = 1;      // a polished light floor mirrors less than the dark one
+  vx.drawImage(CO, 0, 0);
+  vx.setTransform(1, 0, 0, 1, 0, 0);
+}
+const bayKey = () => SPIN.f > 0 ? 'sp' + String(SPIN.f).padStart(2, '0') : (BAYK[S.angle] || 'black-on');
+// a point on the photo (0..1) to where it now shows on the canvas, and back
+const bayT = () => { const k = X.key || bayKey(); return (BAYM && BAYM[k] && BAYM[k].T) || [1, 0, 0]; };
+const toShown = (x, y) => { const [k, ox, oy] = bayT(); return [k * x + ox, k * y + oy]; };
+const toPhoto = (x, y) => { const [k, ox, oy] = bayT(); return [(x - ox) / k, (y - oy) / k]; };
 canvas.style.opacity = 0;
 const UNITS = ['tG','tM','tO','tMap','tW','tWM','tCr','tTM','tSt','tGl','tE','tEM','tRf','tCF','tC1','tC2'];
 const EX_OK = gl && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= UNITS.length;
@@ -642,12 +431,13 @@ if (gl){
     const bind = (name, t) => { const u = UNITS.indexOf(name); if (u < 0 || !U[name]) return; gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
     X.draw = () => {
       if (SPIN.f > 0 && SPIN.meta){
-        if (!spBind(gl, bind, T)) return;
+        if (!spBind(gl, bind, T)) return;      // this frame's layers are still arriving: the last picture stays up, with its own cut-out
+        X.key = 'sp' + String(SPIN.f).padStart(2, '0');
         gl.uniform1f(U.trOn, SPIN.on.tr ? 1 : 0); gl.uniform1f(U.stOn, SPIN.on.st ? 1 : 0); gl.uniform1f(U.glOn, 0);
         const v = view; gl.uniform4fv(U.rf, v.rf); gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
         gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform2fv(U.hs2, HS2[S.dept] || [0,0]); { const tv = find(TINT, S.tint).v; gl.uniform1f(U.tn, tv ? .6 + .4 * tv : 0); } gl.uniform1f(U.off, 0); gl.uniform1f(U.dmax, SPIN.meta.dmax);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return; }
-      const A = ALT() && ANG[S.angle].t, rear = !!A, ak = S.angle;
+      const A = ALT() && ANG[S.angle].t, rear = !!A, ak = S.angle; X.key = A ? BAYK[ak] : 'black-on';      // which photo is really on the canvas now
       if (A){ bind('tG', A.g); bind('tM', A.m); bind('tO', A.g); bind('tMap', A.map);
         const rp = (kind, k) => PARTS[kind][ak + ':' + k], wp = S.wheel !== 'factory' && rp('wheel', S.wheel), ep = S.tips !== 'factory' && rp('tips', S.tips);
         bind('tW', wp && wp.c || A.g); bind('tWM', wp && wp.m || A.w0 || T.blank); bind('tE', ep && ep.c || A.g); bind('tEM', ep && ep.m || A.e0 || T.blank);
@@ -715,7 +505,7 @@ function spHd(layer, i){
   SPIN.img[key] = im; im.onload = () => { if (SPIN.f === i && SPIN.hd) X.draw(); }; return im;
 }
 const spPick = (l, i) => { if (SPIN.hd && SP_HD.test(l)) { const h = spHd(l, i); if (h.complete && h.naturalWidth) return h; } return spImg(l, i); };
-function spPreload(){ const L = SP_LAYERS().filter(l => SP_HAVE[l]); for (let i = 1; i < SPIN.n; i++) L.forEach(l => spImg(l, i)); }
+function spPreload(){ const L = SP_LAYERS().filter(l => SP_HAVE[l]); for (let i = 1; i < SPIN.n; i++){ L.forEach(l => spImg(l, i)); const k = 'sp' + String(i).padStart(2, '0'); bayImg(`g63/bay/a_${k}${SFX}.webp`); bayImg(`g63/bay/s_${k}${SFX}.webp`); } }
 function spBind(gl, bind, T){
   const i = SPIN.f, L = SP_LAYERS().filter(l => SP_HAVE[l]);
   for (const l of L){ const im = spImg(l, i); if (!im.complete || !im.naturalWidth) return false; }
@@ -784,15 +574,18 @@ let wipeAnim = 0;
 function reveal(apply){
   if (!gl || !window.__ready){ apply(); return; }
   cancelAnimationFrame(wipeAnim);
-  shot.width = canvas.width; shot.height = canvas.height; sctx.drawImage(vis, 0, 0);
+  shot.width = vis.width; shot.height = vis.height; sctx.drawImage(vis, 0, 0);
   apply(); X.draw();
-  if (REDUCE){ shot.style.clipPath = 'inset(0 0 0 100%)'; return; }
+  shot.style.transition = ''; shot.style.opacity = '';
+  if (REDUCE){ shot.style.clipPath = 'inset(0 0 0 100%)'; visClip(); return; }
   const t0 = performance.now(), dur = 1000;
   const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3), pct = (e * 100).toFixed(2);
     shot.style.clipPath = `inset(0 0 0 ${pct}%)`; line.style.left = pct + '%'; line.style.opacity = k < 1 ? 1 : 0;
-    if (k < 1) wipeAnim = requestAnimationFrame(step); };
-  shot.style.clipPath = 'inset(0 0 0 0)'; wipeAnim = requestAnimationFrame(step);
+    if (k < 1){ vis.style.clipPath = `inset(0 ${(100 - e * 100).toFixed(2)}% 0 0)`; wipeAnim = requestAnimationFrame(step); } else visClip(); };
+  shot.style.clipPath = 'inset(0 0 0 0)'; vis.style.clipPath = 'inset(0 100% 0 0)'; wipeAnim = requestAnimationFrame(step);
 }
+// at rest the stage shows whole, or only to the right of the handle while comparing
+function visClip(){ vis.style.clipPath = document.body.classList.contains('cmp') ? `inset(0 0 0 ${(cmpX * 100).toFixed(2)}%)` : ''; }
 function updateTitle(){
   if (scene === 'int') { $('#ttl').textContent = find(LEATHER, S.leather).name + ' leather'; return; }
   const c = find(COLOURS, S.colour), f = find(FINISH, S.finish);
@@ -817,10 +610,10 @@ function carbonOv(){
 }
 
 /* ---------------- focus zoom: where each part sits in the photo (x, y, size in photo pixels) ---------------- */
-const SPOT = { perf:[1440, 752, 150], exhaust:[1440, 752, 150], trim:[1300, 560, 330], calipers:[1150, 790, 210], wheels:[1135, 805, 330] };
+const SPOT = { exhaust:[1440, 752, 150], trim:[800, 600, 400], calipers:[1150, 790, 210], wheels:[1135, 805, 330] };
 const NAMES = { perf:'exhaust', exhaust:'exhaust', trim:'trim', calipers:'calipers', wheels:'wheel' };
 let zoomOn = false;
-const HL = { v:0, t:0 }, HS = { wheels:[1,1,0,0], perf:[0,0,0,1], calipers:[0,1,0,0], trim:[0,0,1,0], exhaust:[0,0,0,1] }, HS2 = { paint:[1,0], protect:[0,1] };
+const HL = { v:0, t:0 }, HS = { wheels:[1,1,0,0], calipers:[0,1,0,0], trim:[0,0,1,0], exhaust:[0,0,0,1] }, HS2 = { paint:[1,0], protect:[0,1] };
 function pulse(){
   if (!(HS[S.dept] || HS2[S.dept]) || REDUCE) return; const t0 = performance.now(); HL.t = t0;
   const f = t => { if (HL.t !== t0) return; const e = (t - t0) / 1000;
@@ -829,30 +622,41 @@ function pulse(){
 }
 function drawLoupe(){}
 function zoomApply(){
-  const fr = $('#frame'), sp = SPOT[S.dept], on = zoomOn && !!sp && S.angle === 'front' && scene === 'ext';
-  document.body.classList.toggle('zoom', on);
+  const fr = $('#frame'), B = document.body.classList, sp = SPOT[S.dept], on = zoomOn && !!sp && S.angle === 'front' && scene === 'ext' && SPIN.f === 0;
+  const was = B.contains('zoom'); B.toggle('zoom', on);
+  if (was !== on) X.draw();                      // the stage is redrawn finer while zoomed, and back again after
   if (!on) return;
-  const W = fr.offsetWidth, H = fr.offsetHeight, k = W / 1920;
-  const free = document.body.classList.contains('shut') || innerWidth <= 820 ? innerWidth : innerWidth - $('#panel').offsetWidth - 16;
-  const tx = free / 2, ty = innerWidth <= 820 ? innerHeight * .31 : innerHeight / 2;
-  const B = document.body.classList, mob = innerWidth <= 820, pw = $('#panel').offsetWidth;
-  const cx = innerWidth / 2, cy = fr.offsetTop;   // where the frame centre settles
-  const px = cx - W / 2 + sp[0] * k, py = cy - H / 2 + sp[1] * k;
-  const z = Math.max(1.35, Math.min(2.2, innerHeight * .42 / (sp[2] * k)));
-  fr.style.setProperty('--zs', z); fr.style.setProperty('--zx', (tx - cx - (px - cx) * z) + 'px'); fr.style.setProperty('--zy', (ty - cy - (py - cy) * z) + 'px');
+  // Where the frame's centre rests (its CSS left/top) and its size.
+  const W = fr.offsetWidth, H = fr.offsetHeight, far = 1;
+  const hold = fr.style.transition; fr.style.transition = 'none'; const cx = fr.offsetLeft, cy = fr.offsetTop; fr.style.transition = hold;
+  // The free area: the stage, between the angle dots and the tool column (under the tool row on a phone).
+  const mob = innerWidth <= 820, st = $('#gstage').getBoundingClientRect();
+  const x0 = st.left + (mob ? 30 : 90), x1 = st.right - (mob ? 16 : 100), y0 = st.top + (mob ? 46 : 8), y1 = st.bottom - 10;
+  const tx = (x0 + x1) / 2, ty = (y0 + y1) / 2;
+  // the part: its centre and radius on the stage (0..1 of the stage width / height), from where it sits in the front photo
+  const [u, v] = toShown(sp[0] / 1920, sp[1] / 1080), r = sp[2] / 1920 * bayT()[0] * W * far;      // radius on screen before zooming, px
+  const z = Math.max(1.4, Math.min(mob ? 2.8 : 2.6, Math.min((x1 - x0) * .4, (y1 - y0) * .46) / r));
+  fr.style.setProperty('--zs', z.toFixed(4));
+  fr.style.setProperty('--zx', (tx - cx - (u - .5) * W * far * z).toFixed(1) + 'px');
+  fr.style.setProperty('--zy', (ty - cy - (v - .5) * H * far * z).toFixed(1) + 'px');
 }
 function loupeState(){
-  const ok = !!SPOT[S.dept] && S.angle === 'front' && scene === 'ext';
+  const ok = !!SPOT[S.dept] && S.angle === 'front' && scene === 'ext', zb = $('#zBtn'), on = zoomOn && ok && SPIN.f === 0;
   document.body.classList.toggle('zok', ok);
-  $('#zBtn').textContent = zoomOn && ok ? '⊖ Zoom out' : '⊕ Zoom on ' + (NAMES[S.dept] || 'part');
+  const tip = on ? 'Zoom out' : 'Zoom on ' + (NAMES[S.dept] || 'a part');
+  zb.dataset.tip = tip; zb.setAttribute('aria-label', tip); zb.setAttribute('aria-pressed', String(on)); zb.querySelector('use').setAttribute('href', '/studio/css/icons.svg#' + (on ? 'focus-out' : 'focus'));
   zoomApply();
 }
-$('#zBtn').onclick = () => { zoomOn = !zoomOn; loupeState(); if (zoomOn) setTimeout(pulse, 700); };
-$('#frame').addEventListener('click', () => { if (document.body.classList.contains('zoom')) { zoomOn = false; loupeState(); } });
+// zoom works on the front three-quarter photo, on wheels, calipers, trim and exhaust: the button takes you there first if needed
+$('#zBtn').onclick = () => {
+  if (scene !== 'ext') return;
+  if (document.body.classList.contains('zoom')) { zoomOn = false; loupeState(); return; }
+  if (S.mode === 'service') setMode('both');
+  if (!SPOT[S.dept]) activate('wheels', true);
+  const go = () => { zoomOn = true; loupeState(); setTimeout(pulse, 700); };
+  if (SPIN.f > 0 || S.angle !== 'front') { goAngle('front'); setTimeout(go, 1100); } else go(); };
+$('#frame').addEventListener('click', e => { if (document.body.classList.contains('zoom') && !e.target.closest('button')) { zoomOn = false; loupeState(); } });
 addEventListener('resize', zoomApply);
-
-/* the menu tab: hide / show by hand, never by itself */
-$('#htab').onclick = () => { document.body.classList.toggle('shut'); setTimeout(zoomApply, 60); };
 
 /* ---------------- before / after: the factory car on the left of a handle you drag ---------------- */
 const cmp = $('#cmp'), cctx = cmp.getContext('2d'), bar = $('#cmpbar');
@@ -861,11 +665,15 @@ function factoryFrame(){
   const keep = { wheel:S.wheel, tips:S.tips, trim:S.trim, step:S.step, cf:S.cf }, kv = { ...view };
   Object.assign(S, { wheel:'factory', tips:'factory', trim:'factory', step:'alu', cf:[] });
   Object.assign(view, { col:[0,0,0], cal:[-1,-1,-1], wt:NONE, tr:NONE, st:NONE, ex:NONE, fin:0 });
-  X.draw(); cmp.width = canvas.width; cmp.height = canvas.height; cctx.drawImage(vis, 0, 0);
+  X.draw(); cmp.width = vis.width; cmp.height = vis.height; cctx.drawImage(vis, 0, 0);
   Object.assign(S, keep); Object.assign(view, kv); X.draw();
 }
-function cmpSet(x){ cmpX = Math.max(.02, Math.min(.98, x)); cmp.style.clipPath = `inset(0 ${(100 - cmpX * 100).toFixed(2)}% 0 0)`; bar.style.left = (cmpX * 100) + '%'; }
-$('#cmpBtn').onclick = () => { const on = !document.body.classList.contains('cmp'); if (on) { factoryFrame(); cmpSet(.5); } document.body.classList.toggle('cmp', on); };
+function cmpSet(x){ cmpX = Math.max(.02, Math.min(.98, x)); cmp.style.clipPath = `inset(0 ${(100 - cmpX * 100).toFixed(2)}% 0 0)`; bar.style.left = (cmpX * 100) + '%'; visClip(); }
+function cmpOff(){ if (!document.body.classList.contains('cmp')) return; document.body.classList.remove('cmp'); $('#cmpBtn').setAttribute('aria-pressed', 'false'); visClip(); }
+$('#cmpBtn').onclick = () => { if (scene !== 'ext') return; const on = !document.body.classList.contains('cmp'); if (!on) { cmpOff(); return; }
+  if (zoomOn) { zoomOn = false; loupeState(); }
+  cancelAnimationFrame(wipeAnim); shot.style.clipPath = 'inset(0 0 0 100%)'; line.style.opacity = 0; vis.style.clipPath = '';
+  factoryFrame(); document.body.classList.add('cmp'); $('#cmpBtn').setAttribute('aria-pressed', 'true'); cmpSet(.5); };
 bar.addEventListener('pointerdown', e => { const f = $('#frame').getBoundingClientRect(); bar.setPointerCapture(e.pointerId);
   const mv = ev => cmpSet((ev.clientX - f.left) / f.width); bar.onpointermove = mv; bar.onpointerup = () => { bar.onpointermove = null; }; });
 
@@ -950,105 +758,173 @@ function setScene(sc){
   if (sc === scene) return;
   if (sc === 'int'){
     panoInit().then(() => { scene = 'int'; panoSize(); if (innerWidth < innerHeight && P.pitch > -.2) P.pitch = -.22; P.col = target_leather(); P.fin = find(LEATHER, S.leather).factory ? 1 : 0; P.auto = true; panoLoop();
-      document.body.classList.add('inside'); tuck(); updateTitle(); }).catch(() => {});
+      if (S.dept !== 'interior') { scene = 'ext'; return; }      // left the cabin again while it was loading
+      cmpOff(); zoomOn = false; document.body.classList.add('inside'); panoSize(); loupeState(); updateTitle(); }).catch(() => {});
   } else { scene = 'ext'; document.body.classList.remove('inside', 'open'); tuck(); updateTitle(); }
 }
 const target_leather = () => { const l = find(LEATHER, S.leather); return l.factory || l.black ? [0,0,0] : toLin(l.hex); };
 
-/* ---------------- panel ---------------- */
-const DEPTS = { mods:[['paint','Paint'],['wheels','Wheels'],['trim','Trim'],['perf','Exhaust & power'],['protect','Tint & PPF'],['interior','Interior']], service:[['service','Service']] };
-const deptsFor = m => m === 'both' ? [...DEPTS.service, ...DEPTS.mods] : DEPTS[m];
-const swatches = (k, list, f = 'gloss') => `<div class="sw" data-f="${f}" role="group">${list.map(o => `<button type="button" class="${o.metal ? 'mt' : ''}${o.fin === 1 ? ' fm' : o.fin === .5 ? ' fs' : ''}" style="--c:${o.hex}" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" aria-label="${o.name}" title="${o.name}"></button>`).join('')}</div>`;
-const opts = (k, list) => `<div class="seg${list.length > 4 ? ' many' : ''}">${list.map(o => `<button class="opt" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${o.on ?? S[k] === o.k}"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
-// named metal chips: the finish, its look and its name, so nothing has to be guessed
-const finChips = (k, list) => `<div class="fins" role="group">${list.map(o => `<button type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" style="--c:${o.hex}"><i></i><span>${o.factory ? 'Factory' : o.name}</span></button>`).join('')}</div>`;
-// carbon parts as switches with the price on each line
-const cfList = () => `<div class="cfl">${CARBON.filter(c => !c.cabin).map(c => { const on = S.cf.includes(c.k); return `<button type="button" data-k="cf" data-v="${c.k}" aria-pressed="${on}"><i class="cw"></i><span><b>${c.name}</b><small>${c.code} · real carbon, turns with the car</small></span><em>${c.p ? '+' + AED(price(c.p)) : 'To confirm'}</em><u></u></button>`; }).join('')}</div>`;
-const cards = (k, list, icon) => `<div class="wgrid">${list.map(o => `<button class="wcard" type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}"><img src="g63/${icon}-${o.n}.webp" alt="" loading="lazy"><b>${o.name}</b><span>${o.sub}</span></button>`).join('')}</div>`;
+/* ---------------- cards: one glass card per section, in a row under the car ---------------- */
+const CARDS = { mods:[['perf','Performance'],['paint','Exterior colour'],['wheels','Wheels'],['trim','Trim & carbon'],['calipers','Brake calipers'],['exhaust','Exhaust'],['protect','Tint & PPF'],['interior','Interior']], service:[['service','Service package'],['fluids','Oil & filter']] };
+const deptsFor = m => [...(m === 'mods' ? [] : CARDS.service), ...(m === 'service' ? [] : CARDS.mods), ['build','Your build']];
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const ico = n => `<svg aria-hidden="true"><use href="/studio/css/icons.svg#${n}"/></svg>`;
+const swatches = (k, list, f = 'gloss', cls = '') => `<div class="gsw ${cls}" data-f="${f}" role="group">${list.map(o => `<button type="button" class="${o.metal ? 'mt' : ''}${o.fin === 1 ? ' fm' : o.fin === .5 ? ' fs' : ''}" style="--c:${o.hex}" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" aria-label="${esc(o.name)}" title="${esc(o.name)}"></button>`).join('')}</div>`;
+const opts = (k, list, n, sub = true) => `<div class="gopts" style="--n:${n || Math.min(3, list.length)}">${list.map(o => `<button type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${o.on ?? S[k] === o.k}" title="${esc(o.sub || o.name)}"><b>${o.name}</b>${sub && o.sub ? `<span>${o.sub}</span>` : ''}</button>`).join('')}</div>`;
+const chips = (k, list, lab) => `<div class="gchips" role="group">${list.map(o => `<button type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" title="${esc(o.sub || o.name)}">${o.hex ? `<i style="--c:${o.hex}"></i>` : ''}${lab ? lab(o) : o.name}</button>`).join('')}</div>`;
+const lbl = (t, e) => `<div class="glbl">${t}${e ? ` <em>${e}</em>` : ''}</div>`;
 const svcPrice = k => SERVICE_PRICE[k] == null ? 'To confirm' : AED(SERVICE_PRICE[k]);
 const isStock = () => find(COLOURS, S.colour).factory && S.finish === 'gloss';
-const lbl = (t, o) => `<div class="lbl">${t} <em>${o.name}${o.factory && o.name !== 'Factory' ? ' · factory' : ''}</em></div>`;
-
-function renderPane(){
-  const p = $('#pane'); let h = '';
-  if (S.dept === 'paint'){
-    h = `<h3>Paint</h3><p class="lede">Every colour is drawn on this car's own photograph, with the bay's reflections kept as they are.</p>
-      <div class="grp"><div class="lbl">Start from a look <em>one tap, then change anything</em></div><div class="looks">${LOOKS.map(l => `<button type="button" data-look="${l.k}" aria-pressed="${S.look === l.k && Object.entries(l.set).every(([a, b]) => S[a] === b)}"><i class="chip${l.metal ? ' mt' : ''}" data-f="${l.f}" style="--c:${l.hex}"></i><b>${l.name}</b><span>${l.sub}</span></button>`).join('')}</div></div>
-      <div class="grp">${lbl('Colour', find(COLOURS, S.colour))}${swatches('colour', COLOURS, S.finish)}</div>
-      <div class="grp"><div class="lbl">Finish</div>${opts('finish', FINISH)}</div>
-      ${isStock() ? '' : `<div class="grp"><div class="lbl">How we do it</div>${opts('method', METHOD)}<p class="note">${S.method === 'wrap' ? 'Premium cast film, fully removable. Protects the factory paint underneath.' : 'Panels prepared, painted and clear-coated in the booth.'}</p></div>`}`;
+/* carousels (wheel designs, exhaust tips): three to a page, dots underneath; the page with the chosen one opens first */
+const CAR = { wheel:0, tips:0 }, CARSEL = {}, CARLIST = { wheel:() => WHEELS, tips:() => TIPS };
+function carousel(k, list, icon){
+  if (CARSEL[k] !== S[k]) { CARSEL[k] = S[k]; CAR[k] = Math.floor(Math.max(0, list.findIndex(o => o.k === S[k])) / 3); }
+  const pages = Math.ceil(list.length / 3);
+  return `<div class="gcar" data-car="${k}"><div class="gtrack" style="transform:translateX(${-CAR[k] * 100}%)">${list.map(o => `<button type="button" data-k="${k}" data-v="${o.k}" aria-pressed="${S[k] === o.k}" aria-label="${esc(o.name)}" title="${esc(o.name + ' · ' + o.sub)}"><span><img src="g63/${icon}-${o.n}.webp" alt="" width="92" height="92"><b>${o.factory ? 'Factory' : o.name}</b></span></button>`).join('')}</div></div>`
+    + (pages > 1 ? `<div class="gdotsrow" data-car="${k}" role="group" aria-label="Pages">${Array.from({ length:pages }, (_, p) => `<button type="button" data-page="${p}" aria-pressed="${p === CAR[k]}" aria-label="Page ${p + 1}"><i></i></button>`).join('')}</div>` : '');
+}
+function carPage(k, p){
+  const n = Math.ceil(CARLIST[k]().length / 3); CAR[k] = Math.max(0, Math.min(n - 1, p));
+  document.querySelectorAll(`.gcar[data-car="${k}"] .gtrack`).forEach(t => { t.style.transform = `translateX(${-CAR[k] * 100}%)`; });
+  document.querySelectorAll(`.gdotsrow[data-car="${k}"] button`).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.page === CAR[k])));
+}
+/* what a card says under its title, and its price chip */
+function cardSel(d, Q){
+  const w = find(WHEELS, S.wheel), st = find(STAGE, S.stage);
+  if (d === 'perf') return `${st.name} · ${st.hp} hp`;
+  if (d === 'paint') return S.ppf === 'colour' ? find(PCOL, S.pcol).name + ' PPF' : (S.finish === 'gloss' ? '' : find(FINISH, S.finish).name + ' ') + find(COLOURS, S.colour).name;
+  if (d === 'wheels') return S.wjob === 'refinish' ? 'Refinish · ' + find(WFIN, S.wfin).name : w.factory ? 'Factory AMG 22"' : `${w.code} ${w.name} · ${find(WFIN, S.wfin).name}`;
+  if (d === 'trim') { const n = cfExt().length; return find(TRIM, S.trim).name + (n ? ` · ${n} carbon part${n > 1 ? 's' : ''}` : ''); }
+  if (d === 'calipers') return find(CAL, S.cal).name;
+  if (d === 'exhaust') return `${find(TIPS, S.tips).name} · ${find(TIPFIN, S.tipfin).name}`;
+  if (d === 'protect') return [S.tint !== 'factory' && find(TINT, S.tint).name.replace('XPEL XR Plus', 'Tint'), S.ppf !== 'none' && (S.ppf === 'colour' ? 'Colour PPF' : 'PPF ' + S.ppf), S.cer !== 'none' && find(CER, S.cer).name].filter(Boolean).join(' · ') || 'Factory glass and paint';
+  if (d === 'interior') return find(LEATHER, S.leather).name + ' leather' + (S.star ? ' · starlight' : '');
+  if (d === 'service') return find(PKG, S.pkg).name;
+  if (d === 'fluids') return `${find(OIL, S.oil).name} oil`;
+  if (d === 'build') { const n = Q.L.length + Q.svc.length; return n ? `${n} item${n > 1 ? 's' : ''}${Q.tbc ? ` · ${Q.tbc} to confirm` : ''}` : 'Nothing picked yet'; }
+  return '';
+}
+function cardChip(d, Q){
+  if (d === 'build') return S.mode === 'service' ? ['On booking', ''] : Q.sub ? [AED(Q.total), 'paid'] : Q.tbc ? ['To confirm', 'tbc'] : ['AED 0', ''];
+  if (d === 'service') return [svcPrice(S.pkg), SERVICE_PRICE[S.pkg] == null ? 'tbc' : 'paid'];
+  if (d === 'fluids') { const n = (S.oil === 'perf') + (S.air === 'perf'); return n ? ['To confirm', 'tbc'] : ['In package', '']; }
+  const mine = Q.L.filter(l => l[2] === d), sum = mine.reduce((a, l) => a + (l[1] || 0), 0);
+  return sum ? ['+' + AED(sum), 'paid'] : mine.some(l => l[1] == null) ? ['To confirm', 'tbc'] : [d === 'perf' ? 'Stock' : 'Factory', ''];
+}
+function cardBody(d){
+  if (d === 'perf'){
+    const st = find(STAGE, S.stage), base = STAGE[0], up = (v, b) => v > b ? `<small>+${v - b}</small>` : '';
+    return `${opts('stage', STAGE, 3, false)}
+      <div class="grows" style="margin-top:6px"><div><span>Max. power</span><b>${st.hp} hp${up(st.hp, base.hp)}</b></div><div><span>Torque</span><b>${st.nm} Nm${up(st.nm, base.nm)}</b></div><div><span>What we do</span><b>${st.p ? st.sub : 'Factory map'}</b></div></div>
+      <p class="gnote">${st.p ? 'Estimate for a healthy car. R one confirms it with data logs before and after.' : 'Factory figures (Mercedes-AMG) for the 4.0 V8 biturbo.'}${S.stage === 's2' ? ' Stage 2 includes a check of the downpipes fitted to your car.' : ''}
+      <a href="https://wa.me/${WA}?text=${encodeURIComponent(`Hello R one, I'd like to ask about ${st.p ? st.name + ' (' + st.sub.toLowerCase() + ')' : 'tuning'} for my Mercedes-AMG G 63 4.0 V8 biturbo.`)}" target="_blank" rel="noopener">Ask about ${st.p ? st.name : 'tuning'}</a> · <a href="/tuning-calculator/?car=g63&stage=${S.stage}">Calculator</a></p>`;
   }
-  if (S.dept === 'wheels'){
-    const w = find(WHEELS, S.wheel);
-    h = `<h3>Wheels</h3><p class="lede">R one Forged, 22 inch, made to order and fitted to your hubs. Shown on this car in the bay.</p>
-      <div class="grp">${lbl('Job', find(WJOB, S.wjob))}${opts('wjob', WJOB)}</div>
-      ${S.wjob === 'refinish' ? `<p class="note">We refinish your factory wheels in the colour you pick: same design, size and fitment. Send us a photo of any kerb damage.</p>` : `<div class="grp"><div class="lbl">Design <em>${w.code ? w.code + ' · ' : ''}${w.name}</em></div>${cards('wheel', WHEELS.filter(o => !o.more), 'wheel-icon')}<details class="more"><summary>More designs</summary>${cards('wheel', WHEELS.filter(o => o.more), 'wheel-icon')}</details></div>
-      ${!w.factory && SPIN.meta && !SP_HAVE['w' + w.n] ? '<p class="note">This design shows on the photo angles; the 360 turn is being added.</p>' : ''}`}
-      ${w.factory && S.wjob !== 'refinish' ? '' : `<div class="grp"><div class="lbl">Finish <em>${find(WFIN, S.wfin).code} · ${find(WFIN, S.wfin).name}</em></div>${swatches('wfin', WFIN, 'metal')}</div><p class="note">${S.wjob === 'refinish' ? `Refinish, set of 4, from ${AED(price(PRICES.rim))}. The preview keeps your factory wheels; we show a finish sample at the workshop.` : `Set of 4 from ${AED(price(PRICES.forged.base))}. Fitment checked to your hubs and brakes before we machine.`}</p>`}
-      <div class="grp">${lbl('Brake calipers', find(CAL, S.cal))}${swatches('cal', CAL)}<p class="note">High-temperature caliper paint, logo re-applied.</p></div>`;
+  if (d === 'paint'){
+    return `${lbl('Solid')}${swatches('colour', COLOURS.filter(c => !c.metal), S.finish, 'tex')}
+      ${lbl('Metallic')}${swatches('colour', COLOURS.filter(c => c.metal), S.finish, 'tex')}
+      ${lbl('Finish', find(FINISH, S.finish).sub)}${opts('finish', FINISH, 3, false)}
+      ${isStock() ? '' : `${lbl('How we do it')}${opts('method', METHOD, 2)}<p class="gnote">${S.method === 'wrap' ? 'Premium cast film, fully removable. Protects the factory paint underneath.' : 'Panels prepared, painted and clear-coated in the booth.'}</p>`}
+      ${lbl('Start from a look', 'one tap, then change anything')}<div class="gchips">${LOOKS.map(l => `<button type="button" data-look="${l.k}" aria-pressed="${S.look === l.k && Object.entries(l.set).every(([a, b]) => S[a] === b)}" title="${esc(l.sub)}"><i style="--c:${l.hex}"></i>${l.name}</button>`).join('')}</div>
+      <p class="gnote">Every colour is drawn on this car's own photograph.</p>`;
   }
-  if (S.dept === 'trim'){
-    h = `<h3>Trim</h3><p class="lede">Grille, handles, belt strip and running boards in one matching finish, plus carbon parts.</p>
-      <div class="grp">${lbl('Trim finish', find(TRIM, S.trim))}${finChips('trim', TRIM)}<p class="note">One finish for the whole set: front grille, door handles, belt strip and running boards.</p></div>
-      <div class="grp"><div class="lbl">Carbon fibre <em>${S.cf.filter(k => !find(CARBON, k).cabin).length ? S.cf.filter(k => !find(CARBON, k).cabin).length + ' picked' : 'tap to add'}</em></div>${cfList()}${S.cf.length ? `<div class="lbl" style="margin-top:12px">Weave finish <em>${find(CFIN, S.cfin).name}</em></div>${opts('cfin', CFIN)}` : ''}</div>`;
+  if (d === 'wheels'){
+    const w = find(WHEELS, S.wheel), wf = find(WFIN, S.wfin);
+    return `${carousel('wheel', WHEELS, 'wheel-icon')}
+      ${lbl('Job', find(WJOB, S.wjob).sub)}${opts('wjob', WJOB, 2, false)}
+      ${w.factory && S.wjob !== 'refinish' ? '<p class="gnote">R one Forged, 22 inch, made to order and fitted to your hubs.</p>' : `${lbl('Finish', wf.code + ' · ' + wf.name)}${swatches('wfin', WFIN, 'metal')}<p class="gnote">${S.wjob === 'refinish' ? `We refinish your factory wheels: same design, size and fitment. Set of 4, from ${AED(price(PRICES.rim))}. The preview keeps your factory wheels; we show a finish sample at the workshop.` : `Set of 4 from ${AED(price(PRICES.forged.base))}. Fitment checked to your hubs and brakes before we machine.`}</p>`}
+      ${!w.factory && SPIN.meta && !SP_HAVE['w' + w.n] ? '<p class="gnote">This design shows on the photo angles; the 360 turn is being added.</p>' : ''}`;
   }
-  if (S.dept === 'interior'){
+  if (d === 'trim'){
+    const n = cfExt().length;
+    return `${lbl('Trim finish', 'grille, handles, strip, boards')}${chips('trim', TRIM)}
+      ${lbl('Carbon fibre', n ? n + ' picked' : 'tap to add')}<div class="gtog">${CARBON.filter(c => !c.cabin).map(c => `<button type="button" data-k="cf" data-v="${c.k}" aria-pressed="${S.cf.includes(c.k)}" title="${c.code} · real carbon, turns with the car"><b>${c.name}</b><em>${c.p ? '+' + AED(price(c.p)) : 'To confirm'}</em><u></u></button>`).join('')}</div>
+      ${S.cf.length ? `${lbl('Weave finish', find(CFIN, S.cfin).sub)}${opts('cfin', CFIN, 2, false)}` : ''}`;
+  }
+  if (d === 'calipers'){
+    const c = find(CAL, S.cal);
+    return `${lbl('Colour', c.name + (c.factory ? ' · factory' : ''))}${swatches('cal', CAL, 'gloss', 'big')}<p class="gnote">High-temperature caliper paint, logo re-applied. Tap the zoom button to see them close.</p>`;
+  }
+  if (d === 'exhaust'){
+    return `${carousel('tips', TIPS, 'exhaust-icon')}
+      ${lbl('Tip finish', find(TIPFIN, S.tipfin).name)}${swatches('tipfin', TIPFIN, 'metal')}
+      ${lbl('Exhaust sound', find(VALVE, S.valve).sub)}${opts('valve', VALVE, 3, false)}
+      <button class="gbtn wide hot" id="revBtn" type="button">${engOn() ? 'Hold to rev · tap again to stop' : '▶ Start the engine'}</button>
+      <p class="gnote">New tips on the side pipes, and the sound to match. Every package is subject to a technical check of your car.</p>`;
+  }
+  if (d === 'protect'){
+    const pf = find(PCOL, S.pcol);
+    return `${lbl('Window tint', find(TINT, S.tint).sub)}${chips('tint', TINT, o => o.name.replace('XPEL ', ''))}
+      <p class="gnote">The windscreen stays clear. We confirm the film shade against current UAE rules for your car before fitting.</p>
+      ${lbl('Paint protection film', find(PPF, S.ppf).sub)}${chips('ppf', PPF)}
+      ${S.ppf === 'colour' ? `${lbl('Film colour', pf.code + ' · ' + pf.name)}${swatches('pcol', PCOL.filter(o => !o.more), 'gloss', 'tex')}${lbl('More colours', 'P19–P33')}${swatches('pcol', PCOL.filter(o => o.more), 'gloss', 'tex')}<p class="gnote">${pf.film}. Screen colours are close, not exact: you see the real sample before we confirm.</p>` : ''}
+      ${lbl('Ceramic coating', find(CER, S.cer).sub === '—' ? '' : find(CER, S.cer).sub)}${opts('cer', CER, 3, false)}`;
+  }
+  if (d === 'interior'){
     const l = find(LEATHER, S.leather);
-    h = `<h3>Interior</h3><p class="lede">${S.iview === 'pano' ? 'Drag to look around, pinch or scroll to zoom. ' : ''}Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept.</p>
-      <div class="grp"><div class="lbl">View</div>${opts('iview', IVIEW)}</div>
-      <div class="grp"><div class="lbl">Leather <em>${l.name}${l.factory ? ' · as shown' : ''}</em></div>${swatches('leather', LEATHER, 'leather')}</div>
-      ${S.iview === 'pano' ? `<div class="grp"><div class="lbl">Starlight headliner</div>${opts('star', [{ k:'off', name:'Factory', sub:'Black lining' }, { k:'on', name:'Starlight', sub:'Fibre-optic stars' }]).replace(/data-v="(on|off)" aria-pressed="[a-z]+"/g, (m, v) => `data-v="${v}" aria-pressed="${(v === 'on') === S.star}"`)}</div>
-      <div class="grp">${lbl('Ambient lighting', find(AMB, S.amb))}${swatches('amb', AMB, 'light')}</div>` : '<p class="note">Starlight and ambient lighting are shown in the 360° view.</p>'}
-      <p class="note">Leather samples are at the workshop to see and feel before we start.</p>`;
+    return `${lbl('View')}${opts('iview', IVIEW, 2)}
+      ${lbl('Leather', l.name + (l.factory ? ' · as shown' : ''))}${swatches('leather', LEATHER, 'leather', 'big')}
+      ${S.iview === 'pano' ? `${lbl('Starlight headliner')}${opts('star', [{ k:'off', name:'Factory', sub:'Black lining', on:!S.star }, { k:'on', name:'Starlight', sub:'Fibre-optic stars', on:!!S.star }], 2)}
+      ${lbl('Ambient lighting', find(AMB, S.amb).name)}${swatches('amb', AMB, 'light')}` : '<p class="gnote">Starlight and ambient lighting are shown in the 360° view.</p>'}
+      <p class="gnote">${S.iview === 'pano' ? 'Drag the picture to look around, pinch or scroll to zoom. ' : ''}Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept. Leather samples are at the workshop to see and feel before we start.</p>`;
   }
-  if (S.dept === 'protect'){
-    h = `<h3>Tint & PPF</h3><p class="lede">Window film and paint protection, shown on this car.</p>
-      <div class="grp">${lbl('Window tint', find(TINT, S.tint))}${opts('tint', TINT)}<p class="note">The windscreen stays clear. We confirm the film shade against current UAE rules for your car before fitting.</p></div>
-      <div class="grp">${lbl('Paint protection film', find(PPF, S.ppf))}${opts('ppf', PPF)}${S.ppf === 'colour' ? `<div class="lbl" style="margin-top:12px">Film colour <em>${find(PCOL, S.pcol).code} · ${find(PCOL, S.pcol).name}</em></div>${swatches('pcol', PCOL.filter(o => !o.more), 'gloss')}<details class="more"${find(PCOL, S.pcol).more ? ' open' : ''}><summary>More colours (P19–P33)</summary>${swatches('pcol', PCOL.filter(o => o.more), 'gloss')}</details><p class="note">${find(PCOL, S.pcol).film}. Screen colours are close, not exact: you see the real sample before we confirm.</p>` : ''}</div>
-      <div class="grp">${lbl('Ceramic coating', find(CER, S.cer))}${opts('cer', CER)}</div>`;
+  if (d === 'service'){
+    return `${PKG.map(k => `<button class="gpkg" type="button" data-k="pkg" data-v="${k.k}" aria-pressed="${S.pkg === k.k}"><div class="r"><b>${k.name}</b><small>${svcPrice(k.k)}</small></div><p>${k.desc || k.sub}</p><ul>${k.list.map(x => `<li>${x}</li>`).join('')}</ul></button>`).join('')}
+      <p class="gnote">G 63 · 4.0 V8 biturbo · <b>8 cylinders</b>. Genuine parts, done on the Mercedes schedule.</p>`;
   }
-  if (S.dept === 'perf'){
-    const st = find(STAGE, S.stage), base = STAGE[0], mx = 1200;
-    const bar = (lab, v, b, unit) => `<div class="pbar"><span>${lab}</span><div><i style="width:${b / mx * 100}%"></i><b style="width:${v / mx * 100}%"></b></div><em>${v} ${unit}${v > b ? ` <small>+${v - b}</small>` : ''}</em></div>`;
-    h = `<h3>Exhaust & power</h3><p class="lede">ECU tuning on the dyno for the 4.0 V8 biturbo, new tips on the side pipes, and the sound to match.</p>
-      <div class="grp">${lbl('Tune', st)}${opts('stage', STAGE)}</div>
-      <div class="grp perf">${bar('Power', st.hp, base.hp, 'hp')}${bar('Torque', st.nm, base.nm, 'Nm')}<p class="note src">${st.p ? 'Estimate for a healthy car. R one confirms it with data logs before and after.' : 'Factory figure (Mercedes-AMG).'}</p></div>
-${S.stage === 's2' ? '<p class="note">Stage 2 includes a check of the downpipes fitted to your car.</p>' : ''}
-      <div class="grp"><div class="lbl">Tips <em>${find(TIPS, S.tips).name}</em></div>${cards('tips', TIPS, 'exhaust-icon')}</div>
-      <div class="grp">${lbl('Tip finish', find(TIPFIN, S.tipfin))}${swatches('tipfin', TIPFIN, 'metal')}</div>
-      <div class="grp">${lbl('Exhaust sound', find(VALVE, S.valve))}${opts('valve', VALVE)}
-        <button class="rev" id="revBtn" type="button">${engOn() ? 'Hold to rev · tap again to stop' : '▶ Start the engine'}</button></div>
-      <p class="note">Every package is subject to a technical check of your car. <a href="https://wa.me/${WA}?text=${encodeURIComponent(`Hello R one, I'd like to ask about ${st.p ? st.name + ' (' + st.sub.toLowerCase() + ')' : 'tuning'} for my Mercedes-AMG G 63 4.0 V8 biturbo.`)}" style="color:var(--paper)">Ask about ${st.p ? st.name : 'tuning'} →</a> · <a href="/tuning-calculator/?car=g63&stage=${S.stage}" style="color:var(--paper)">Calculator</a></p>`;
+  if (d === 'fluids'){
+    return `${lbl('Engine oil')}${opts('oil', OIL, 2)}${lbl('Air filter')}${opts('air', AIRF, 2)}
+      <p class="gnote">Service prices are set per engine size and confirmed by R one when you book.</p>`;
   }
-  if (S.dept === 'service'){
-    h = `<h3>Service</h3><p class="lede">G 63 · 4.0 V8 biturbo · <b>8 cylinders</b>. Genuine parts, done on the Mercedes schedule.</p>
-      <div class="grp"><div class="lbl">Package</div>${PKG.map(k => `<button class="pkg" type="button" data-k="pkg" data-v="${k.k}" aria-pressed="${S.pkg === k.k}"><div class="row"><b>${k.name}</b><small>${svcPrice(k.k)}</small></div><p>${k.desc || k.sub}</p><ul>${k.list.map(x => `<li>${x}</li>`).join('')}</ul></button>`).join('')}</div>
-      <div class="grp"><div class="lbl">Engine oil</div>${opts('oil', OIL)}</div>
-      <div class="grp"><div class="lbl">Air filter</div>${opts('air', AIRF)}</div>
-      <p class="note">Service prices are set per engine size and confirmed by R one when you book.</p>`;
-  }
-  h = h.replace(/^\s*(<h3>[\s\S]*?<\/h3>)\s*(<p class="lede">[\s\S]*?<\/p>)/, `<div class="head">${S.mode !== 'service' && deptChanged(S.dept) ? '<button type="button" class="reset" id="resetDept">↺ Reset</button>' : ''}$1$2</div>`);
-  p.innerHTML = h;
+  return '';
+}
+const BUILD_HTML = `<div class="glines" id="lines"></div><button type="button" class="gbtn wide" id="resetAll" hidden>${ico('reset')}Back to the car as it came</button>
+  <div class="gbtns"><button type="button" class="gbtn" data-act="shareBtn">${ico('link')}Share link</button><button type="button" class="gbtn" data-act="pdfBtn">${ico('pdf')}Download PDF</button></div>
+  <p class="gnote">Photographic preview of this G 63. Colours are matched to the film or paint we use; the exact code is confirmed at the workshop.</p>`;
+// desktop: resting the pointer on a colour shows it on the car; moving away puts it back
+const PREV = ['colour','roof','cal','pcol','wfin','tipfin'], HOVER = matchMedia('(hover:hover) and (pointer:fine)').matches; let pv = null;
+const unprev = () => { if (!pv) return; S[pv.k] = pv.v; pv = null; Object.assign(view, target()); X.draw && X.draw(); };
+function wire(p){
   p.querySelectorAll('[data-look]').forEach(b => b.onclick = () => b.getAttribute('aria-pressed') === 'true' ? resetKeys(Object.keys(find(LOOKS, b.dataset.look).set).concat('look')) : applyLook(b.dataset.look));
-  const rb = p.querySelector('#resetDept'); if (rb) rb.onclick = () => resetKeys(DEPT_KEYS[S.dept]);
-  // desktop: resting the pointer on a colour shows it on the car; moving away puts it back
-  const PREV = ['colour','roof','cal','pcol','wfin','tipfin'], hov = matchMedia('(hover:hover) and (pointer:fine)').matches; let pv = null;
-  const unprev = () => { if (!pv) return; S[pv.k] = pv.v; pv = null; Object.assign(view, target()); X.draw && X.draw(); };
   p.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k, v = b.dataset.v;
-    b.onclick = () => { unprev(); choose(k, v); };
-    if (hov && gl && PREV.includes(k) && b.closest('.sw')) { b.onmouseenter = () => { if (S[k] === v || scene !== 'ext') return; unprev(); pv = { k, v:S[k] }; S[k] = v; Object.assign(view, target()); X.draw(); };
+    b.onclick = () => { const cr = b.closest('.gcar'); if (cr && performance.now() - (cr._sw || 0) < 400) return; unprev(); choose(k, v); };
+    if (HOVER && gl && PREV.includes(k) && b.closest('.gsw')) { b.onmouseenter = () => { if (S[k] === v || scene !== 'ext' || document.body.classList.contains('cmp')) return; unprev(); pv = { k, v:S[k] }; S[k] = v; Object.assign(view, target()); X.draw(); };
       b.onmouseleave = unprev; } });
+  p.querySelectorAll('.gdotsrow [data-page]').forEach(b => b.onclick = () => carPage(b.parentNode.dataset.car, +b.dataset.page));
+  p.querySelectorAll('.gcar').forEach(cr => { let x0 = null;
+    cr.onpointerdown = e => { x0 = e.clientX; }; cr.onpointercancel = () => { x0 = null; };
+    cr.onpointerup = e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 28) { cr._sw = performance.now(); carPage(cr.dataset.car, CAR[cr.dataset.car] + (dx < 0 ? 1 : -1)); } }; });
   const rv = p.querySelector('#revBtn');
   if (rv){ let held = 0;
     rv.onpointerdown = async e => { e.preventDefault(); if (!engOn()) { await engineStart(S.valve); rv.textContent = 'Hold to rev · tap again to stop'; held = -1; return; } held = performance.now(); engineThrottle(true); };
     const up = () => { if (held > 0) { engineThrottle(false); if (performance.now() - held < 180) { engineStop(); rv.textContent = '▶ Start the engine'; } } held = 0; };
     rv.onpointerup = up; rv.onpointerleave = up; }
-  const tg = p.querySelector('[data-toggle]'); if (tg) tg.onclick = () => { S.lights = !S.lights; setLights(); renderPane(); };
-  if (S.dept === 'lights' && S.angle !== 'front') { S.angle = 'front'; document.body.classList.remove('rear'); carbonOv(); X.draw(); }
-  document.querySelectorAll('.angles button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === S.angle)));
-  if (S.dept !== 'perf' && engOn()) engineStop();
+}
+/* fill every card: the line under its title, its price chip, its controls. A card is only redrawn when what it shows has changed, so open carousels and scroll positions stay put */
+function renderPane(){
+  const Q = quote();
+  document.querySelectorAll('#cards .gcard').forEach(c => { const d = c.dataset.d;
+    c.querySelector('.gsel').textContent = cardSel(d, Q);
+    const [ct, cc] = cardChip(d, Q), canReset = d !== 'build' && S.mode !== 'service' && DEPT_KEYS[d] && deptChanged(d);
+    const hh = (canReset ? `<button type="button" class="gmini" data-reset="${d}" aria-label="Back to factory" title="Back to factory">${ico('reset')}</button>` : '') + `<span class="gchip ${cc}">${ct}</span>`;
+    const hd = c.querySelector('.gch'); if (hd._h !== hh){ hd._h = hh; hd.innerHTML = hh; const rb = hd.querySelector('[data-reset]'); if (rb) rb.onclick = () => resetKeys(DEPT_KEYS[d]); }
+    if (d === 'build') return;
+    const body = c.querySelector('.gbody'), h = cardBody(d); if (body._h !== h){ body._h = h; body.innerHTML = h; wire(body); } });
+  if (S.dept !== 'exhaust' && engOn()) engineStop();
+  $('#inBtn').setAttribute('aria-pressed', String(S.dept === 'interior'));
   setScene(S.dept === 'interior' ? 'int' : 'ext');
   loupeState();
+}
+/* the card you are working in: it drives the zoom, the highlight on the car and the cabin view */
+function activate(d, scroll){
+  const box = $('#cards'), c = box.querySelector(`.gcard[data-d="${d}"]`); if (!c) { if (S.mode === 'service') { setMode('both'); return activate(d, scroll); } return; }
+  const ch = S.dept !== d; S.dept = d;
+  box.querySelectorAll('.gcard').forEach(x => x.classList.toggle('on', x === c));
+  if (scroll) box.scrollTo({ left: Math.max(0, c.offsetLeft - (box.clientWidth - c.offsetWidth) / 2), behavior: REDUCE ? 'auto' : 'smooth' });
+  if (!ch) return;
+  if (d !== 'exhaust' && engOn()) engineStop();
+  if (d !== 'interior' && zoomOn && !SPOT[d]) zoomOn = false;
+  $('#inBtn').setAttribute('aria-pressed', String(d === 'interior'));
+  setScene(d === 'interior' ? 'int' : 'ext'); loupeState();
 }
 const LOOKS = [
   { k:'stealth', name:'Stealth', sub:'Matte black, satin black wheels, 20% tint', hex:'#141415', f:'matte', set:{ colour:'obsidian', finish:'matte', roof:'body', ppf:'none', wheel:'w6', wjob:'new', wfin:'satblack', trim:'black', cal:'red', tint:'x20' } },
@@ -1057,13 +933,13 @@ const LOOKS = [
   { k:'arctic', name:'Arctic', sub:'Polar White, polished wheels, blue calipers', hex:'#f1f1ef', f:'gloss', set:{ colour:'polar', finish:'gloss', roof:'body', ppf:'none', wheel:'w7', wjob:'new', wfin:'polish', trim:'black', cal:'blue', tint:'x35' } } ];
 function applyLook(id){
   const L = find(LOOKS, id); if (!L) return; const r = ALT(), tr = find(TRIM, L.set.trim);
-  if (SPIN.f > 0) { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); $('#alab').textContent = ANG.front.name; }
+  if (SPIN.f > 0) spinHome();
   Promise.all([loadPart('wheel', L.set.wheel, r), loadPart('photo', 'mask', r), tr.src ? loadPart('photo', tr.src, r) : 0]).then(() => {
     reveal(() => { Object.assign(S, { stage:'s0' }, L.set, { look:id }); S.step = S.trim === 'factory' ? 'alu' : S.trim; Object.assign(view, target()); });
     updateTitle(); renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); setTimeout(pulse, 900); });
 }
 function resetKeys(keys){
-  if (SPIN.f > 0 && keys.some(k => ['trim','step','tips','tipfin'].includes(k))) { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); $('#alab').textContent = ANG.front.name; }
+  if (SPIN.f > 0 && keys.some(k => ['trim','step','tips','tipfin'].includes(k))) spinHome();
   reveal(() => { keys.forEach(k => { S[k] = k === 'look' ? undefined : JSON.parse(JSON.stringify(S_DEF[k])); }); Object.assign(view, target()); });
   if (keys.includes('leather')) panoLeather(); if (keys.includes('amb') || keys.includes('star')) panoLights();
   carbonOv && carbonOv(); updateTitle(); renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300);
@@ -1078,11 +954,12 @@ function choose(k, v){
   }
   if (document.body.classList.contains('zoom') && ['wheel','wfin','cal','trim','step','tips','tipfin'].includes(k)) setTimeout(pulse, 650);
   const after = () => { renderPane(); renderFoot(); if (SPIN.meta) setTimeout(spPreload, 300); };
+  if (k === 'angle') { cmpOff(); zoomOn = false; }
   const inSpin = (k === 'trim' || k === 'step') && (v === 'factory' || v === 'alu' || SP_HAVE[find(k === 'trim' ? TRIM : STEP, v).src]);
   if (SPIN.f > 0 && !inSpin && ['trim','step','tips','tipfin','lights'].includes(k)) { const f0 = SPIN.f, dir = f0 > SPIN.n / 2 ? SPIN.n : 0; let j = 0; const back = () => { j++; spinTo(f0 + (dir - f0) * j / 14); if (j < 14) requestAnimationFrame(back); }; back(); }
   const look = () => reveal(() => { S[k] = v; if (k === 'trim') S.step = v === 'factory' ? 'alu' : v; Object.assign(view, target()); });
   if (k === 'wheel' && v !== 'factory') S.wjob = 'new';
-  if (k === 'wheel' && SPIN.f > 0 && v !== 'factory' && !SP_HAVE['w' + find(WHEELS, v).n]) { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); $('#alab').textContent = ANG.front.name; }
+  if (k === 'wheel' && SPIN.f > 0 && v !== 'factory' && !SP_HAVE['w' + find(WHEELS, v).n]) spinHome();
   if (k === 'wheel' || k === 'tips') loadPart(k, v, ALT()).then(() => { reveal(() => { S[k] = v; }); after(); });
   else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); const r = ALT(); Promise.all([loadPart('photo', 'mask', r), o.src ? loadPart('photo', o.src, r) : 0]).then(() => { look(); after(); }); }
   else if (k === 'angle') { const was = S.angle; S.angle = v; needParts().then(() => { S.angle = was; reveal(() => { S.angle = v; document.body.classList.toggle('rear', v !== 'front'); }); carbonOv(); angleUI(); after(); }); }
@@ -1099,12 +976,17 @@ function choose(k, v){
   else { S[k] = v; if (k === 'leather') { panoLeather(); updateTitle(); } if (k === 'iview') tuck(); after(); }
 }
 function renderDepts(){
-  const list = deptsFor(S.mode); S.dept = { calipers:'wheels', exhaust:'perf', lights:'paint' }[S.dept] || S.dept; if (!list.find(d => d[0] === S.dept)) S.dept = list[0][0];
-  $('#depts').innerHTML = list.map(([k, n]) => `<button type="button" data-d="${k}" aria-pressed="${S.dept === k}">${n}</button>`).join('');
-  { const d = $('#depts'), on = d.querySelector('[aria-pressed="true"]'); const fix = () => d.classList.toggle('end', d.scrollLeft + d.clientWidth >= d.scrollWidth - 4); d.onscroll = fix; if (on && d.scrollWidth > d.clientWidth) { const x = d.scrollLeft + on.getBoundingClientRect().left - d.getBoundingClientRect().left - (d.clientWidth - on.offsetWidth) / 2; d.scrollTo({ left: Math.max(0, x), behavior: 'smooth' }); } setTimeout(fix, 400); fix(); }
-  $('#depts').querySelectorAll('button').forEach(b => b.onclick = () => { if (S.dept === b.dataset.d) { document.body.classList.toggle('shut'); return; } document.body.classList.remove('shut'); S.dept = b.dataset.d; renderDepts(); renderPane(); });
+  const list = deptsFor(S.mode); S.dept = { lights:'paint' }[S.dept] || S.dept; if (!list.find(d => d[0] === S.dept)) S.dept = (list.find(d => d[0] === 'paint') || list[0])[0];
+  const box = $('#cards'), sig = list.map(d => d[0]).join();
+  if (box.dataset.sig !== sig){ box.dataset.sig = sig;
+    box.innerHTML = list.map(([k, n]) => `<article class="gcard" data-d="${k}" aria-label="${esc(n)}"><header><h3>${n}</h3><span class="gsel"></span><div class="gch"></div></header><div class="gbody">${k === 'build' ? BUILD_HTML : ''}</div></article>`).join('');
+    $('#gpages').innerHTML = list.map(() => '<i></i>').join(''); box.scrollLeft = 0; requestAnimationFrame(navState);
+    $('#resetAll').onclick = () => resetKeys([...new Set(Object.values(DEPT_KEYS).flat())]);
+    box.querySelectorAll('[data-act]').forEach(b => b.onclick = () => $('#' + b.dataset.act).click()); }
+  box.querySelectorAll('.gcard').forEach(c => c.classList.toggle('on', c.dataset.d === S.dept));
   document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
 }
+/* every priced line: [what, price or null, the card it belongs to] */
 function lines(){
   const L = [], svc = [];
   if (S.mode !== 'mods'){
@@ -1114,65 +996,91 @@ function lines(){
   }
   if (S.mode !== 'service'){
     const c = find(COLOURS, S.colour);
-    if (!isStock() && S.ppf !== 'colour') L.push([`${c.name}, ${S.finish} ${S.method}`, price(PRICES[S.method][S.finish] || PRICES[S.method].gloss)]);
-    if (S.roof !== 'body') L.push([`Roof in ${find(ROOF, S.roof).name}`, price(PRICES.roof || 1800)]);
-    if (S.wjob === 'refinish') L.push([`Refinish factory wheels, ${find(WFIN, S.wfin).name}`, price(PRICES.rim)]);
-    else if (S.wheel !== 'factory') { const w = find(WHEELS, S.wheel); L.push([`R one Forged ${w.code} ${w.name}, ${find(WFIN, S.wfin).code} ${find(WFIN, S.wfin).name}, 22 inch (fitment check)`, price(PRICES.forged.base)]); }
-    if (S.trim !== 'factory') L.push([`${find(TRIM, S.trim).name} grille, handles and strip`, price(PRICES.chromeDelete)]);
-    if (S.step !== 'alu') L.push([`${find(STEP, S.step).name} running boards`, price(PRICES.chromeDelete)]);
-    if (S.tips !== 'factory') L.push([`${find(TIPS, S.tips).name} exhaust tips`, price(S.tips === 'oval' ? PRICES.tips.oval : PRICES.tips.quad)]);
-    if (S.tipfin !== 'chrome') L.push([`${find(TIPFIN, S.tipfin).name} tip finish`, price(PRICES.tipFinish[S.tipfin] || PRICES.tipFinish.black)]);
-    if (S.cal !== 'red') L.push([`${find(CAL, S.cal).name} calipers`, price(PRICES.caliper)]);
-    if (S.tint !== 'factory') L.push([`${find(TINT, S.tint).name} tint, sides + rear`, price(PRICES.tint.t70 || 900)]);
-    if (S.ppf === 'colour') { const pf = find(PCOL, S.pcol); L.push([`${pf.code} colour PPF ${pf.name}, full exterior (${pf.film})`, (pf.film.startsWith('R one') || pf.custom) ? null : price(PRICES.ppf.colour || PRICES.ppf.matte)]); }
-    else if (S.ppf !== 'none') L.push([`PPF, ${find(PPF, S.ppf).name.toLowerCase()}`, price(PRICES.ppf[S.ppf === 'satin' ? 'matte' : S.ppf])]);
-    if (S.cer !== 'none') L.push([find(CER, S.cer).name + ' coating', price(PRICES.ceramic[S.cer])]);
-    if (S.stage !== 's0') { const st = find(STAGE, S.stage); L.push([`${st.name} ECU tune (${st.sub.toLowerCase()})`, price(PRICES.stage[st.p])]); if (st.p === 2 && S.dpipe === 'stock') L.push(['Downpipe check before Stage 2', null]); }
-    if (S.valve !== 'stock') L.push([find(VALVE, S.valve).name + ' exhaust', price(PRICES.exhaust[S.valve])]);
-    S.cf.filter(k => !find(CARBON, k).cabin).forEach(k => { const c = find(CARBON, k); L.push([`${c.code} carbon ${c.name.toLowerCase()}, ${find(CFIN, S.cfin).name.toLowerCase()}`, price(c.p)]); });
-    if (S.star) L.push(['Starlight headliner', price(EXTRA.starlight)]);
-    if (S.amb !== 'off') L.push([`${find(AMB, S.amb).name} ambient lighting`, price(EXTRA.ambient)]);
-    if (S.leather !== 'ivory') L.push([`${find(LEATHER, S.leather).name} Nappa interior`, price(PRICES.seat)]);
+    if (!isStock() && S.ppf !== 'colour') L.push([`${c.name}, ${S.finish} ${S.method}`, price(PRICES[S.method][S.finish] || PRICES[S.method].gloss), 'paint']);
+    if (S.roof !== 'body') L.push([`Roof in ${find(ROOF, S.roof).name}`, price(PRICES.roof || 1800), 'paint']);
+    if (S.wjob === 'refinish') L.push([`Refinish factory wheels, ${find(WFIN, S.wfin).name}`, price(PRICES.rim), 'wheels']);
+    else if (S.wheel !== 'factory') { const w = find(WHEELS, S.wheel); L.push([`R one Forged ${w.code} ${w.name}, ${find(WFIN, S.wfin).code} ${find(WFIN, S.wfin).name}, 22 inch (fitment check)`, price(PRICES.forged.base), 'wheels']); }
+    if (S.trim !== 'factory') L.push([`${find(TRIM, S.trim).name} grille, handles and strip`, price(PRICES.chromeDelete), 'trim']);
+    if (S.step !== 'alu') L.push([`${find(STEP, S.step).name} running boards`, price(PRICES.chromeDelete), 'trim']);
+    if (S.tips !== 'factory') L.push([`${find(TIPS, S.tips).name} exhaust tips`, price(S.tips === 'oval' ? PRICES.tips.oval : PRICES.tips.quad), 'exhaust']);
+    if (S.tipfin !== 'chrome') L.push([`${find(TIPFIN, S.tipfin).name} tip finish`, price(PRICES.tipFinish[S.tipfin] || PRICES.tipFinish.black), 'exhaust']);
+    if (S.cal !== 'red') L.push([`${find(CAL, S.cal).name} calipers`, price(PRICES.caliper), 'calipers']);
+    if (S.tint !== 'factory') L.push([`${find(TINT, S.tint).name} tint, sides + rear`, price(PRICES.tint.t70 || 900), 'protect']);
+    if (S.ppf === 'colour') { const pf = find(PCOL, S.pcol); L.push([`${pf.code} colour PPF ${pf.name}, full exterior (${pf.film})`, (pf.film.startsWith('R one') || pf.custom) ? null : price(PRICES.ppf.colour || PRICES.ppf.matte), 'protect']); }
+    else if (S.ppf !== 'none') L.push([`PPF, ${find(PPF, S.ppf).name.toLowerCase()}`, price(PRICES.ppf[S.ppf === 'satin' ? 'matte' : S.ppf]), 'protect']);
+    if (S.cer !== 'none') L.push([find(CER, S.cer).name + ' coating', price(PRICES.ceramic[S.cer]), 'protect']);
+    if (S.stage !== 's0') { const st = find(STAGE, S.stage); L.push([`${st.name} ECU tune (${st.sub.toLowerCase()})`, price(PRICES.stage[st.p]), 'perf']); if (st.p === 2 && S.dpipe === 'stock') L.push(['Downpipe check before Stage 2', null, 'perf']); }
+    if (S.valve !== 'stock') L.push([find(VALVE, S.valve).name + ' exhaust', price(PRICES.exhaust[S.valve]), 'exhaust']);
+    S.cf.filter(k => !find(CARBON, k).cabin).forEach(k => { const c = find(CARBON, k); L.push([`${c.code} carbon ${c.name.toLowerCase()}, ${find(CFIN, S.cfin).name.toLowerCase()}`, price(c.p), 'trim']); });
+    if (S.star) L.push(['Starlight headliner', price(EXTRA.starlight), 'interior']);
+    if (S.amb !== 'off') L.push([`${find(AMB, S.amb).name} ambient lighting`, price(EXTRA.ambient), 'interior']);
+    if (S.leather !== 'ivory') L.push([`${find(LEATHER, S.leather).name} Nappa interior`, price(PRICES.seat), 'interior']);
   }
   return { L, svc };
 }
-/* one quote, used by the panel, the WhatsApp message and the saved card */
+/* one quote, used by the cards, the WhatsApp message and the saved card */
 function quote(){
   const { L, svc } = lines(), priced = L.filter(l => l[1] != null), sub = priced.reduce((a, l) => a + l[1], 0), vat = Math.round(sub * VAT);
   return { L, svc, sub, vat, total: sub + vat, tbc: L.filter(l => l[1] == null).length + svc.filter(s => s[1] === 'To confirm').length };
 }
 const lineAmt = l => l[1] == null ? '<em class="tbc">To confirm</em>' : `<small>from</small> ${AED(l[1])}`;
 function renderFoot(){
-  const Q = quote(), { L, svc } = Q;
-  $('#lines').innerHTML = [...svc.map(s => `<div><span>${s[0]}</span><span>${s[1] === 'To confirm' ? '<em class="tbc">To confirm</em>' : s[1]}</span></div>`), ...L.map(l => `<div><span>${l[0]}</span><span>${lineAmt(l)}</span></div>`),
-    ...(L.some(l => l[1] != null) ? [`<div class="vat"><span>Subtotal ${AED(Q.sub)} + VAT 5%</span><span>${AED(Q.vat)}</span></div>`] : [])].join('') || '<div><span>Pick what you need</span><span></span></div>';
-  { const any = S.mode !== 'service' && Object.keys(DEPT_KEYS).some(deptChanged); let rb = $('#resetAll');
-    if (any && !rb) { rb = document.createElement('button'); rb.type = 'button'; rb.id = 'resetAll'; rb.className = 'resetall'; rb.textContent = '↺ Back to the car as it came'; $('#lines').before(rb); rb.onclick = () => resetKeys([...new Set(Object.values(DEPT_KEYS).flat())]); }
-    if (rb) rb.hidden = !any; }
-  $('#totLbl').textContent = S.mode === 'service' ? 'Service' : (S.mode === 'both' ? 'Upgrades · service on booking' : 'Estimate incl. VAT') + (Q.tbc ? ` · ${Q.tbc} to confirm` : '');
+  const Q = quote(), { L, svc } = Q, ln = $('#lines'); if (!ln) return;
+  ln.innerHTML = [...svc.map(s => `<div><span>${s[0]}</span><span>${s[1] === 'To confirm' ? '<em class="tbc">To confirm</em>' : s[1]}</span></div>`), ...L.map(l => `<div><span>${l[0]}</span><span>${lineAmt(l)}</span></div>`),
+    ...(L.some(l => l[1] != null) ? [`<div class="vat"><span>Subtotal ${AED(Q.sub)} + VAT 5%</span><span>${AED(Q.vat)}</span></div>`] : [])].join('') || '<div class="none"><span>Pick what you need on the cards</span><span></span></div>';
+  $('#resetAll').hidden = !(S.mode !== 'service' && Object.keys(DEPT_KEYS).some(deptChanged));
+  $('#totLbl').textContent = S.mode === 'service' ? 'Service' : (S.mode === 'both' ? 'Upgrades · service on booking' : 'Estimated total incl. VAT') + (Q.tbc ? ` · ${Q.tbc} to confirm` : '');
   $('#tot').textContent = S.mode === 'service' ? 'On booking' : (!Q.sub && Q.tbc ? 'To confirm' : AED(Q.total));
-  $('#send').textContent = S.mode === 'service' ? 'Book service →' : 'Send to R one →';
+  $('#sendT').textContent = S.mode === 'service' ? 'Book service' : 'Send to R one';
   const msg = ['Hello R one, I would like to book my Mercedes-AMG G 63.', `Visit: ${{ service:'Service', mods:'Modifications', both:'Service + modifications' }[S.mode]}`,
     ...svc.map(s => `• ${s[0]}${s[1] === 'To confirm' ? ' (to confirm)' : ''}`), ...L.map(l => `• ${l[0]} (${l[1] == null ? 'to confirm' : 'from ' + AED(l[1])})`),
     ...(L.some(l => l[1] != null) ? [`Estimate: ${AED(Q.sub)} + VAT ${AED(Q.vat)} = ${AED(Q.total)}`] : []), ...(Q.tbc ? ['Items marked "to confirm" are priced after R one checks the car.'] : [])].join('\n');
   $('#send').href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+  renderHead();
 }
+// the chips and the lines under the card titles follow every change of the quote
+function renderHead(){ const Q = quote(); document.querySelectorAll('#cards .gcard').forEach(c => { const d = c.dataset.d, [ct, cc] = cardChip(d, Q), ch = c.querySelector('.gchip'); c.querySelector('.gsel').textContent = cardSel(d, Q); if (ch && ch.textContent !== ct) { ch.textContent = ct; ch.className = 'gchip ' + cc; } }); }
 function setMode(m){
+  if (!['service','mods','both'].includes(m)) m = 'mods';
   S.mode = m; document.body.classList.add('app', 'ready'); tuck();
-  S.dept = m === 'service' ? 'service' : m === 'mods' ? (S.dept === 'service' ? 'paint' : S.dept) : S.dept;
-  renderDepts(); renderPane(); renderFoot();
+  if (m === 'service' && engOn()) engineStop();
+  renderDepts(); renderPane(); renderFoot(); layout();
 }
-/* turning the car: arrows, the dots, a horizontal drag on the photo, or the arrow keys */
-function angleUI(){ $('#alab').textContent = SPIN.f ? Math.round(SPIN.f * 10) + '°' : ANG[S.angle].name; $('#adots').innerHTML = ''; }
+/* turning the car: the dots on the left (one photographed angle each), the 360 badge, a horizontal drag on the photo, or the arrow keys */
+const DOTS = [...RING, 'top'];
+$('#gdots').insertAdjacentHTML('afterbegin', DOTS.map(k => `<button type="button" data-a="${k}" aria-label="${ANG[k].name}" aria-pressed="false"><i></i><span>${ANG[k].name}</span></button>`).join(''));
+function angleUI(){
+  const spin = SPIN.f > 0; $('#alab').textContent = spin ? Math.round(SPIN.f * 360 / SPIN.n) + '°' : ANG[S.angle].name;
+  let top = -26; document.querySelectorAll('#gdots button').forEach(b => { const on = !spin && b.dataset.a === S.angle; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); if (on) top = b.offsetTop; });
+  $('#gdots').style.setProperty('--ly', top + 'px'); document.body.classList.toggle('topv', S.angle === 'top' && !spin);
+}
+function spinHome(){ SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); angleUI(); }
 const spinOK = () => !!SPIN.meta && (S.wheel === 'factory' || !!SP_HAVE['w' + find(WHEELS, S.wheel).n]);
+function goAngle(k){
+  cancelAnimationFrame(autoRaf); cmpOff(); if (zoomOn) { zoomOn = false; loupeState(); }
+  if (SPIN.f > 0){
+    if (k === 'front'){ reveal(() => { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); }); angleUI(); loupeState(); return; }
+    SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); }
+  if (S.angle === k){ X.draw(); angleUI(); return; }
+  choose('angle', k);
+}
 function turn(d){
   if (spinOK()) { const t0 = SPIN.f, t1 = t0 + d * 3; let k = 0; const step = () => { k++; spinTo(t0 + (t1 - t0) * k / 6); if (k < 6) requestAnimationFrame(step); }; step(); return; }
   const k = RING[((RING.indexOf(S.angle) < 0 ? 0 : RING.indexOf(S.angle)) + d + RING.length) % RING.length];
-  if (k !== 'front' && S.dept === 'lights') { S.dept = 'paint'; renderDepts(); renderPane(); }
-  document.body.classList.remove('cmp'); zoomOn = false; choose('angle', k);
+  cmpOff(); zoomOn = false; choose('angle', k);
 }
-document.querySelectorAll('.angles .arr').forEach(b => b.onclick = () => turn(+b.dataset.d));
-$('.angles .topv').onclick = () => { if (S.angle === 'top') { choose('angle', 'front'); return; } if (SPIN.f > 0) { SPIN.f = 0; document.body.classList.remove('spun'); $('#frame').style.setProperty('--sp', 0); } if (S.dept === 'lights') { S.dept = 'paint'; renderDepts(); renderPane(); } document.body.classList.remove('cmp'); zoomOn = false; choose('angle', 'top'); };
+$('#gdots').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b && scene === 'ext') goAngle(b.dataset.a); });
+/* the 360 badge: drag it (or the car) to turn by hand, tap it for one slow full turn */
+let autoRaf = 0;
+function fullTurn(){
+  if (scene !== 'ext') return; if (!spinOK()) { turn(1); return; }
+  cmpOff(); if (zoomOn) { zoomOn = false; loupeState(); }
+  if (REDUCE) { turn(1); return; }
+  const f0 = SPIN.f, t0 = performance.now(), T = 4200;
+  const st = now => { const k = Math.min(1, (now - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; spinTo(f0 + SPIN.n * e); if (k < 1) autoRaf = requestAnimationFrame(st); };
+  cancelAnimationFrame(autoRaf); autoRaf = requestAnimationFrame(st);
+}
+{ const b = $('#b360'); let px = 0; b.addEventListener('pointerdown', e => { px = e.clientX; }); b.addEventListener('click', e => { if (Math.abs(e.clientX - px) < 6) fullTurn(); }); }
 addEventListener('keydown', e => { if (scene !== 'ext' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'ArrowRight') turn(1); });
 /* 360°: drag to spin through the photographed frames; let go and it glides a little, like the cabin view */
 function spinTo(f){
@@ -1181,26 +1089,17 @@ function spinTo(f){
   SPIN.f = f; document.body.classList.toggle('spun', f > 0);
   const dd = Math.min(f, SPIN.n - f); $('#frame').style.setProperty('--sp', Math.min(1, dd / 3).toFixed(3));
   SPIN.hd = false; clearTimeout(SPIN.hdT); if (!MOB && f > 0) SPIN.hdT = setTimeout(() => { if (SPIN.f !== f) return; SPIN.hd = true; SP_LAYERS().filter(l => SP_HD.test(l) && SP_HAVE[l]).forEach(l => spHd(l, f)); X.draw(); }, 180); if (f > 0 && document.body.classList.contains('zoom')) { zoomOn = false; loupeState(); }
-  carbonOv(); X.draw(); $('#alab').textContent = f ? Math.round(f * 360 / SPIN.n) + '°' : ANG.front.name;
+  carbonOv(); X.draw(); angleUI();
 }
 { let x0 = null, f0 = 0, v = 0, lx = 0, lt = 0, raf = 0; const fr = $('#frame'), PX = 14;
-  fr.addEventListener('pointerdown', e => { if (scene !== 'ext' || document.body.classList.contains('zoom') || document.body.classList.contains('cmp') || !spinOK()) return; cancelAnimationFrame(raf); x0 = e.clientX; f0 = SPIN.f; lx = x0; lt = performance.now(); v = 0; document.body.classList.add('turning'); });
+  fr.addEventListener('pointerdown', e => { cancelAnimationFrame(autoRaf); if (scene !== 'ext' || e.target.closest('.cmpbar') || document.body.classList.contains('zoom') || document.body.classList.contains('cmp') || !spinOK()) return; cancelAnimationFrame(raf); x0 = e.clientX; f0 = SPIN.f; lx = x0; lt = performance.now(); v = 0; document.body.classList.add('turning'); });
   addEventListener('pointermove', e => { if (x0 === null) return; const now = performance.now(); v = (e.clientX - lx) / Math.max(8, now - lt); lx = e.clientX; lt = now; spinTo(f0 - (e.clientX - x0) / PX); });
   addEventListener('pointercancel', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning'); });
   addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning');
     let pos = SPIN.f, vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinTo(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
 angleUI();
-/* phone sheet: tap the handle to grow or shrink, drag it up or down */
-{ const g = $('#grab'); let y0 = null;
-  const set = t => { document.body.classList.toggle('tall', t); };
-  g.addEventListener('pointerdown', e => { y0 = e.clientY; g.setPointerCapture(e.pointerId); });
-  g.addEventListener('pointerup', e => { if (y0 === null) return; const dy = e.clientY - y0; y0 = null;
-    if (Math.abs(dy) < 8) set(!document.body.classList.contains('tall'));
-    else if (dy < 0) { document.body.classList.remove('shut'); set(true); }
-    else if (document.body.classList.contains('tall')) set(false); else document.body.classList.add('shut'); });
-  $('#pane').addEventListener('scroll', () => { const p = $('#pane'); if (MOB && p.scrollTop > 60 && !document.body.classList.contains('tall')) set(true); }, { passive:true }); }
 /* tap the car: open the section for the part under the finger, and light that part for a moment */
-{ const PART = [null, 'wheels', 'wheels', 'perf', 'trim', 'protect', 'paint'], fr = $('#frame'); let d0 = null;
+{ const PART = [null, 'calipers', 'wheels', 'exhaust', 'trim', 'protect', 'paint'], fr = $('#frame'); let d0 = null;
   fr.addEventListener('pointerdown', e => { d0 = [e.clientX, e.clientY, performance.now()]; });
   fr.addEventListener('click', e => {
     const b = document.body.classList; if (!d0 || !X.pick || scene !== 'ext' || S.mode === 'service' || b.contains('zoom') || b.contains('cmp') || S.angle === 'top') return;
@@ -1209,9 +1108,9 @@ angleUI();
     const r = canvas.getBoundingClientRect(), k = Math.max(r.width / canvas.width, r.height / canvas.height);
     const nx = (e.clientX - r.left - (r.width - canvas.width * k) / 2) / (canvas.width * k), ny = (e.clientY - r.top - (r.height - canvas.height * k) / 2) / (canvas.height * k);
     if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
-    const d = PART[X.pick(nx, ny)]; if (!d) return; window.__tapHit = performance.now();
-    if (S.mode === 'service') setMode('mods');
-    b.remove('shut'); S.dept = d; renderDepts(); renderPane(); pulse(); try { localStorage.setItem('r1tap', '1'); } catch (_) {}
+    const [qx, qy] = toPhoto(nx, ny); if (qx < 0 || qx > 1 || qy < 0 || qy > 1) return;
+    const d = PART[X.pick(qx, qy)]; if (!d) return; window.__tapHit = performance.now();
+    activate(d, true); pulse(); try { localStorage.setItem('r1tap', '1'); } catch (_) {}
     $('#taphint')?.classList.remove('on'); }); }
 setTimeout(() => { let seen = false; try { seen = localStorage.getItem('r1tap'); } catch (_) {} const h = $('#taphint'); if (!seen && h && S.mode !== 'service') { h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 6000); } }, 2500);
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -1219,7 +1118,6 @@ document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click'
 /* ---------------- intro: the car drives into the dark bay ---------------- */
 const intro = $('#intro');
 const done = () => { if (!intro.isConnected) return; intro.classList.add('gone'); document.body.classList.add('ready'); setTimeout(() => intro.remove(), 1400); };
-$('#skip').onclick = done;
 const q = new URLSearchParams(location.search);
 if (true){   // the old workshop intro is retired: the car now waits in the care studio
  intro.remove(); document.body.classList.add('ready'); }
@@ -1249,13 +1147,13 @@ $('#cardBtn').onclick = async () => {
   const src = scene === 'int' ? pc : canvas, sw = src.width, sh = src.height, ch = sw * 760 / W;
   x.drawImage(src, 0, Math.max(0, (sh - ch) / 2), sw, Math.min(ch, sh), 0, 0, W, 760);
   const g = x.createLinearGradient(0, 600, 0, 780); g.addColorStop(0, 'rgba(10,10,11,0)'); g.addColorStop(1, '#0a0a0b'); x.fillStyle = g; x.fillRect(0, 600, W, 180);
-  x.fillStyle = '#fff'; x.font = '700 64px Hanken, sans-serif'; x.fillText('G 63', 64, 830);
-  x.fillStyle = '#ef5038'; x.font = '700 30px Hanken, sans-serif'; x.fillText($('#ttl').textContent.toUpperCase(), 64, 876);
-  const Q = quote(), { L, svc } = Q; let y = 950; x.font = '400 28px Hanken, sans-serif';
+  x.fillStyle = '#fff'; x.font = '700 64px Inter, sans-serif'; x.fillText('G 63', 64, 830);
+  x.fillStyle = '#ef5038'; x.font = '700 30px Inter, sans-serif'; x.fillText($('#ttl').textContent.toUpperCase(), 64, 876);
+  const Q = quote(), { L, svc } = Q; let y = 950; x.font = '400 28px Inter, sans-serif';
   [...svc.map(s => [s[0], s[1]]), ...L.map(l => [l[0], l[1] == null ? 'To confirm' : 'from ' + AED(l[1])]), ...(L.some(l => l[1] != null) ? [['VAT 5% on ' + AED(Q.sub), AED(Q.vat)]] : [])].slice(0, 8).forEach(([a, b]) => { x.fillStyle = 'rgba(255,255,255,.75)'; x.fillText(a, 64, y); x.fillStyle = '#fff'; x.textAlign = 'right'; x.fillText(b, W - 64, y); x.textAlign = 'left'; y += 46; });
   x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(64, H - 150, W - 128, 2);
-  x.fillStyle = '#fff'; x.font = '700 40px Hanken, sans-serif'; x.fillText($('#tot').textContent, 64, H - 80);
-  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '400 24px Hanken, sans-serif'; x.textAlign = 'right'; x.fillText('R one Performance · Dubai', W - 64, H - 84); x.textAlign = 'left';
+  x.fillStyle = '#fff'; x.font = '700 40px Inter, sans-serif'; x.fillText($('#tot').textContent, 64, H - 80);
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '400 24px Inter, sans-serif'; x.textAlign = 'right'; x.fillText('R one Performance · Dubai', W - 64, H - 84); x.textAlign = 'left';
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), file = new File([blob], 'r-one-g63-build.jpg', { type:'image/jpeg' });
   if (navigator.canShare && navigator.canShare({ files:[file] })) { try { await navigator.share({ files:[file], text:'My G 63 build at R one ' + buildLink() }); return; } catch (e) {} }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); toast('Card saved');
@@ -1271,9 +1169,10 @@ function applyLink(){
   wait(); setMode(o.mode || 'mods'); return true;
 }
 if (q.get('b')) { intro.remove(); document.body.classList.add('ready'); applyLink(); }
-else if (q.get('mode')) setMode(q.get('mode'));
+else setMode(q.get('mode') || 'mods');
 // QA hooks
-window.__spin = f => spinTo(f); window.__spinF = () => SPIN.f; window.__S = S; window.__set = (k, v) => choose(k, v); window.__dept = d => { S.dept = d; renderDepts(); renderPane(); };
+window.__spin = f => spinTo(f); window.__spinF = () => SPIN.f; window.__S = S; window.__set = (k, v) => choose(k, v); window.__dept = d => { if (S.mode === 'service' && d !== 'service' && d !== 'fluids' && d !== 'build') setMode('both'); activate(({ lights:'paint' })[d] || d, true); renderPane(); };
+window.__theme = t => setTheme(t); window.__layout = () => layout();
 window.__lights = on => { S.lights = on; setLights(); };
 window.__P = P;
 /* ---------- build sheet as a PDF: every choice explained, prices where we have them ---------- */
@@ -1379,6 +1278,64 @@ async function makePdf(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast('PDF saved');
 }
 $('#pdfBtn').onclick = () => makePdf().catch(e => { console.error(e); toast('Could not make the PDF, please try again'); });
+
+/* ---------------- layout: where the photo sits, so the car stands in the middle of the stage area above the cards ---------------- */
+function layout(){
+  const g = $('#gstage'); if (!g) return; const st = g.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, mob = vw <= 820, R = document.documentElement.style;
+  if (st.height < 40) return;
+  // the camera never comes closer than the studio did before the cards: that is the cap; inside it the car takes about half the stage's height
+  const cap = mob ? Math.min(1.76 * vw, (vh - Math.min(.44 * vh, 420)) * 2.4) : Math.max(vw, 1.7778 * vh);
+  const W = Math.round(Math.min(3.2 * st.height, cap)), H = W * 9 / 16;
+  // in the photo the name starts at .25 of the height and the 360 badge ends near .775: that block is centred in the stage
+  const fx = st.left + st.width / 2, fy = st.top + st.height / 2 - .0125 * H;
+  R.setProperty('--fw', W + 'px'); R.setProperty('--fx', fx.toFixed(1) + 'px'); R.setProperty('--fy', fy.toFixed(1) + 'px');
+  R.setProperty('--ct', Math.max(0, st.top - (fy - H / 2)).toFixed(1) + 'px'); R.setProperty('--cb', Math.max(0, fy + H / 2 - st.bottom).toFixed(1) + 'px');
+  R.setProperty('--clipb', Math.max(0, vh - st.bottom).toFixed(1) + 'px'); R.setProperty('--clipt', Math.max(0, st.top - 4).toFixed(1) + 'px');
+  const pad = mob ? 12 : Math.max(16, Math.min(48, vw * .03)) + 62;      // the cabin window keeps clear of the tool column
+  R.setProperty('--px', (st.left + (mob ? pad : 48)).toFixed(1) + 'px'); R.setProperty('--py', (st.top + (mob ? 46 : 4)).toFixed(1) + 'px');
+  R.setProperty('--pw', Math.max(120, st.width - (mob ? pad * 2 : 48 + pad)).toFixed(1) + 'px'); R.setProperty('--ph', Math.max(100, st.height - (mob ? 50 : 10)).toFixed(1) + 'px');
+  angleUI(); zoomApply(); navState();
+  if (scene === 'int') { panoSize(); panoDraw(); }
+}
+addEventListener('resize', layout);
+new ResizeObserver(layout).observe($('#gstage'));
+
+/* ---------------- the card row: arrows on a desktop, page dots on a phone, the wheel scrolls it sideways ---------------- */
+function navState(){
+  const b = $('#cards'), w = $('#gcw'); if (!b.children.length) return;
+  w.classList.toggle('more-l', b.scrollLeft > 8); w.classList.toggle('more-r', b.scrollLeft + b.clientWidth < b.scrollWidth - 8);
+  const mid = b.scrollLeft + b.clientWidth / 2; let best = 0, bd = 1e9; [...b.children].forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+  if (b.scrollLeft + b.clientWidth >= b.scrollWidth - 8) best = b.children.length - 1; if (b.scrollLeft <= 8) best = 0;
+  [...$('#gpages').children].forEach((p, i) => p.classList.toggle('on', i === best));
+}
+{ const b = $('#cards'); b.addEventListener('scroll', navState, { passive:true });
+  const page = d => b.scrollBy({ left: d * Math.max(260, b.clientWidth * .76), behavior: REDUCE ? 'auto' : 'smooth' });
+  $('#navL').onclick = () => page(-1); $('#navR').onclick = () => page(1);
+  b.addEventListener('wheel', e => { if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; const gb = e.target.closest('.gbody'); if (gb && gb.scrollHeight > gb.clientHeight + 2) return; e.preventDefault(); b.scrollLeft += e.deltaY; }, { passive:false });
+  // working in a card makes it the current one (before the click reaches the control inside it)
+  b.addEventListener('click', e => { const c = e.target.closest('.gcard'); if (c && c.dataset.d !== S.dept) activate(c.dataset.d); }, true); }
+$('#inBtn').onclick = () => { if (S.dept === 'interior') activate(deptsFor(S.mode).find(d => d[0] === 'paint') ? 'paint' : deptsFor(S.mode)[0][0], true); else activate('interior', true); };
+$('#book').href = 'https://wa.me/' + WA;
+
+/* ---------------- light studio / dark studio: kept for the next visit ---------------- */
+function syncTheme(){ const t = isLight() ? 'light' : 'dark'; document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = t === 'light' ? '#efeff2' : '#050506'; }
+function setTheme(t){
+  t = t === 'dark' ? 'dark' : 'light'; const root = document.documentElement; if (root.dataset.theme === t) { syncTheme(); return; }
+  const fade = window.__ready && !REDUCE && vis.width > 0;
+  if (fade){ cancelAnimationFrame(wipeAnim); line.style.opacity = 0; visClip(); shot.width = vis.width; shot.height = vis.height; sctx.drawImage(vis, 0, 0); shot.style.transition = 'none'; shot.style.opacity = 1; shot.style.clipPath = 'inset(0)'; }
+  root.dataset.theme = t; try { localStorage.setItem('r1theme', t); } catch (_) {}
+  syncTheme(); X.draw(); if (document.body.classList.contains('cmp')) { factoryFrame(); }
+  if (!fade) return;
+  const end = () => { shot.style.transition = 'none'; shot.style.opacity = ''; shot.style.clipPath = 'inset(0 0 0 100%)'; vis.style.transition = ''; vis.style.opacity = ''; };
+  if (t === 'dark'){      // the bay photograph fades in under the old picture, which then steps aside
+    vis.style.transition = 'none'; vis.style.opacity = 0; void vis.offsetWidth; vis.style.transition = 'opacity .5s'; vis.style.opacity = 1; setTimeout(end, 540); }
+  else { void shot.offsetWidth; shot.style.transition = 'opacity .5s'; shot.style.opacity = 0; setTimeout(end, 540); }
+}
+document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => setTheme(b.dataset.themeSet));
+syncTheme();
+if (document.fonts && document.fonts.load) document.fonts.load('700 100px Inter').then(() => X.draw()).catch(() => {});
+layout();
 
 </script>
 </body>
