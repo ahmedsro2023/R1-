@@ -1,0 +1,324 @@
+/* R one studios — v3 skin: the two agreed menus (Cards · Half circle) on the atelier stage. Numbers follow qa/creative/BRIEF.md. Loaded after glass.css. */
+@font-face{font-family:"Instrument Serif";src:url(/studio/fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--red:#DC3A26;--ease:cubic-bezier(.22,.61,.36,1);--spring:cubic-bezier(.22,.61,.36,1);--out:cubic-bezier(.22,.61,.36,1);--pad:28px;--gap:16px;--blur:blur(34px) saturate(170%);--serif:"Instrument Serif",Georgia,serif;--ground:60vh;--menuH:340px}
+html[data-menu="arc"]{--menuH:352px}
+html[data-theme="light"]{
+  --tx:#171513;--tx2:rgba(23,21,19,.74);--tx3:rgba(23,21,19,.58);--hair:rgba(23,21,19,.11);
+  --glass:rgba(248,243,235,.60);--glass-2:rgba(250,246,239,.70);--glass-edge:rgba(255,255,255,.66);--glass-rim:transparent;
+  --glass-hi:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 40%);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 26px 60px -24px rgba(30,22,12,.55),0 2px 8px rgba(30,22,12,.10);
+  --chip:rgba(23,21,19,.07);--chip-h:rgba(23,21,19,.12);--solid:#171513;--solid-tx:#fff;--seg-on:#171513;--seg-sh:0 1px 3px rgba(0,0,0,.3);--dot:rgba(23,21,19,.3);--amber:#8a5a00;
+  --bub:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.45));--bub-sh:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -6px 10px -6px rgba(0,0,0,.14),0 4px 10px -4px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.28);
+  --sink:#171513;--sink2:rgba(23,21,19,.82);color-scheme:light}
+html[data-theme="dark"]{
+  --tx:#F3F1EC;--tx2:rgba(243,241,236,.72);--tx3:rgba(243,241,236,.5);--hair:rgba(243,241,236,.11);
+  --glass:rgba(24,22,21,.54);--glass-2:rgba(34,31,29,.66);--glass-edge:rgba(255,255,255,.11);--glass-rim:transparent;
+  --glass-hi:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 26px 70px -22px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.3);
+  --chip:rgba(255,255,255,.08);--chip-h:rgba(255,255,255,.14);--solid:#F3F1EC;--solid-tx:#111;--seg-on:#F3F1EC;--seg-sh:0 1px 3px rgba(0,0,0,.3);--dot:rgba(243,241,236,.3);
+  --bub:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));--bub-sh:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -6px 10px -6px rgba(0,0,0,.5),0 4px 10px -4px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.10);
+  --sink:#F3F1EC;--sink2:rgba(243,241,236,.74);color-scheme:dark}
+html.v3,html.v3 body{background:var(--stage-bg,#141310)}
+html.v3 .ui{display:block;padding:0;font-feature-settings:"ss01","cv11";font-variant-numeric:tabular-nums lining-nums}
+html.v3 .ui,html.v3 .ui *{transition-timing-function:var(--ease)}
+
+/* ---------- the plate: the room, placed in car-canvas units by stage-config.js ---------- */
+.v3plate{position:absolute;pointer-events:none;aspect-ratio:16/9;left:var(--pcx,26.6%);top:var(--pcy,29.5%);width:var(--pcw,46.8%)}
+.v3plate img{position:absolute;max-width:none;height:auto;opacity:0;transition:opacity .7s var(--ease)}
+html[data-theme="light"] .v3plate img.l,html[data-theme="dark"] .v3plate img.d{opacity:1}
+.v3veil{position:fixed;left:0;right:0;top:0;height:120px;pointer-events:none;background:linear-gradient(var(--veil,rgba(0,0,0,.4)),transparent);z-index:1}
+.v3grain{position:fixed;inset:0;pointer-events:none;opacity:.045;mix-blend-mode:overlay;z-index:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.v3safe{display:none;position:absolute;pointer-events:none;left:calc(var(--pcx) - var(--pcw)*.01);width:calc(var(--pcw)*1.02);top:calc(var(--pcy) + var(--pcw)*.5625*.121*16/9);border:1.5px dashed var(--red);border-radius:6px;z-index:5}
+html[data-safe] .v3safe{display:block}
+html.v3 .stage{background:var(--stage-bg)!important}
+html.v3 .stage::before,html.v3 .stage::after,html.v3 .gstage::before,html.v3 .gstage::after{display:none!important}
+
+/* ---------- top bar ---------- */
+html.v3 .gtop{position:fixed;left:var(--pad);right:var(--pad);top:20px;height:44px;padding:0;gap:12px;z-index:3;color:var(--sink)}
+html.v3 .gleft{gap:18px}
+html.v3 .carsw{background:none!important;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:28px;padding:0}
+html.v3 .carsw>a{position:relative;min-height:0;padding:12px 2px;border-radius:0;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--sink2);background:none!important;box-shadow:none!important}
+html.v3 .carsw>a.on{color:var(--sink);font-weight:500}
+html.v3 .carsw>a.on::after{content:"";position:absolute;left:2px;right:calc(2px + .14em);bottom:5px;height:1.5px;background:var(--red)}
+html.v3 .gright{gap:14px}
+.mswitch{display:flex;padding:3px;border-radius:999px;color:var(--tx)}
+.ui .mswitch button{height:32px;padding:0 13px 0 10px;border-radius:999px;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--tx2)}
+.mswitch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ui .mswitch button[aria-pressed="true"]{background:var(--solid);color:var(--solid-tx);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+html.v3 .gtop .gpill.ghost{height:auto;padding:8px 2px;border-radius:0;background:none!important;border:0;border-bottom:1px solid var(--hair);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:13px;font-weight:500;color:var(--sink)}
+html.v3 .gtop .gpill.ghost:hover{transform:none;border-bottom-color:var(--sink)}
+html.v3 .gtop #back{border:0;color:var(--sink2)}
+html.v3 .gtop .gseg.ic{background:none!important;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+html.v3 .gtop .gseg.ic>button{width:40px;min-height:40px;background:none;box-shadow:none;color:var(--sink)}
+html.v3 .gtop .gseg.ic>button[aria-pressed="true"]{display:none}      /* one button: it shows the studio you can switch to */
+html.v3 .gtop .gseg.ic svg{width:20px;height:20px}
+html.v3 .modes{padding:3px;background:var(--glass)}
+html.v3 .gseg>a,html.v3 .gseg>button{min-height:30px;font-size:12.5px;padding:0 13px}
+html.v3 .gseg>.on,html.v3 .gseg>[aria-pressed="true"],html.v3 .gseg>[aria-current="page"]{color:var(--solid-tx);font-weight:500}
+
+/* ---------- stage furniture: one tools capsule, one view pill ---------- */
+html.v3 .gstage{position:fixed;left:0;right:0;top:64px;bottom:var(--menuH);pointer-events:none}
+html.v3 .gdots,html.v3 .g360,html.v3 #b360{display:none!important}
+html.v3 .gside{position:fixed;right:24px;top:calc((var(--ground) + 64px)/2);transform:translateY(-50%);width:52px;border-radius:26px;padding:6px;gap:2px;align-items:center;z-index:3;
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow)}
+html.v3 .ui button.gic{width:40px;height:40px;background:none;border:0;color:var(--tx2)}
+html.v3 .gic::before{display:none}
+html.v3 .gic:hover{transform:none;background:var(--chip);color:var(--tx)}
+html.v3 .ui button.gic[aria-pressed="true"]{background:var(--solid);color:var(--solid-tx)}
+html.v3 .gic svg{width:20px;height:20px}
+html.v3 .gside .gic:nth-child(4){margin-top:11px}
+html.v3 .gside .gic:nth-child(4)::before{content:"";display:block;position:absolute;inset:auto;left:9px;right:9px;top:-6px;height:1px;background:var(--hair);opacity:1;border-radius:0}
+.vdock{height:48px;border-radius:24px;padding:0 6px;display:flex;align-items:center;gap:2px;width:max-content;pointer-events:auto;color:var(--tx);
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow)}
+.vdock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ui .vdock .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--tx2)}
+.ui .vdock .ic:hover{background:var(--chip);color:var(--tx)}
+.vdock .lbl{width:104px;text-align:center}
+.vdock .lbl strong{display:block;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap}
+.vdock .ticks{display:inline-flex;gap:5px;margin-top:5px;vertical-align:top}
+.vdock .ticks i{width:9px;height:2px;border-radius:2px;background:var(--tx3);opacity:.6;transition:width .38s var(--ease)}
+.vdock .ticks i.on{background:var(--tx);opacity:1;width:15px}
+.vdock .sep{width:1px;height:22px;background:var(--hair);margin:0 8px}
+.ui .vdock .pill{height:36px;padding:0 13px 0 10px;border-radius:18px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.ui .vdock .pill:hover{background:var(--chip)}
+
+/* ---------- name · total · send ---------- */
+html.v3 .ghead{position:fixed;left:var(--pad);right:var(--pad);bottom:238px;height:58px;padding:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:0;z-index:2;pointer-events:none}
+html.v3 .gname{color:var(--sink)}
+html.v3 .gname small{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--sink2)}
+html.v3 .gname h1{font:500 15px/1 Inter,sans-serif;letter-spacing:.005em;color:var(--sink2);display:flex;align-items:baseline;gap:12px;margin-top:4px;white-space:nowrap}
+html.v3 .gname h1 b{font:400 46px/.95 var(--serif);letter-spacing:-.015em;color:var(--sink)}
+html.v3 .gsub{display:none}
+html.v3 .ghead .vdock{justify-self:center;align-self:end;margin-bottom:5px}
+html.v3 .gtot{gap:22px;color:var(--sink)}
+html.v3 .gtot small{font-size:12px;font-weight:500;color:var(--sink2);margin-bottom:5px}
+html.v3 .gtot b{font-size:30px;font-weight:500;letter-spacing:-.025em;line-height:1}
+html.v3 .gtot b .cur{font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--sink2);margin-right:8px;vertical-align:.62em}
+html.v3 .gtot .gpill{height:52px;padding:0 26px;border-radius:26px;font-size:15px;gap:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 24px -10px rgba(0,0,0,.6)}
+html.v3 .gtot .gpill>svg:first-child{display:none}
+html.v3 .gtot .gpill .arr{width:18px;height:18px;fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease)}
+html.v3 .gtot .gpill:hover{transform:none}html.v3 .gtot .gpill:hover .arr{transform:translateX(3px)}
+
+/* ---------- menu 1 · cards ---------- */
+html.v3 .gcw{position:fixed;left:var(--pad);right:var(--pad);bottom:20px;--ch:204px;z-index:2}
+html.v3 .gcards{--n:4;gap:16px;padding:6px 6px 30px;margin:-6px -6px -30px;scroll-padding-inline:6px;scroll-snap-type:x mandatory}
+html.v3 .gcard{border-radius:26px;flex:0 0 calc((100% - var(--gap)*(var(--n) - 1))/var(--n));box-shadow:var(--glass-shadow)}
+html.v3 .gcard:hover{transform:none}
+html.v3 .gcard.on{background:var(--glass-2);box-shadow:inset 0 0 0 1.5px var(--tx),var(--glass-shadow)}
+html.v3 .gcard>header{grid-template-columns:auto minmax(0,1fr) auto;gap:0 11px;align-items:center;padding:16px 20px 8px}
+html.v3 .gcard h3{font-size:15px;font-weight:600;letter-spacing:-.005em;grid-column:2;grid-row:1}
+html.v3 .gsel{grid-column:2;grid-row:2;font-size:12.5px;color:var(--tx2)}
+html.v3 .gch{grid-column:3;grid-row:1/3}
+html.v3 .gchip{background:none;padding:0;font-size:12.5px;font-weight:500;color:var(--tx2)}
+html.v3 .gchip.paid{background:none;color:var(--tx);font-weight:600}
+html.v3 .gbody{padding:2px 20px 20px}
+html.v3 .glbl{color:var(--tx2);font-weight:600;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+html.v3 .glbl em{letter-spacing:0;text-transform:none;font-size:11.5px;font-weight:500}
+html.v3 .gnote{color:var(--tx2)}
+.bub{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--tx);background:var(--bub);box-shadow:var(--bub-sh);grid-row:1/3;grid-column:1}
+.bub svg,.ui .bub svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.v3 .ui button.gnav{width:40px;height:40px;top:calc(50% - 20px);background:var(--glass);border:1px solid var(--glass-edge)}
+html.v3 .gnav.next{right:-14px}html.v3 .gnav.prev{left:-14px}
+html.v3 .gpages{display:none}
+.v3count{display:none}
+html.v3 .gtoast{top:78px}
+html.v3 .taphint{top:8px}
+html[data-menu="arc"] .gcw{pointer-events:none;z-index:6}
+html[data-menu="arc"] .gcards{overflow:visible}
+html[data-menu="arc"] .gcard:not(.sheet),html[data-menu="arc"] .gnav{display:none!important}
+html[data-menu="arc"] .gcard.sheet{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);width:min(430px,calc(100vw - 24px));height:min(318px,calc(100vh - 150px));z-index:30;pointer-events:auto;background:var(--glass-2);-webkit-backdrop-filter:blur(40px) saturate(170%);backdrop-filter:blur(40px) saturate(170%)}
+.ui button.shx{display:none;position:absolute;right:14px;top:16px;width:28px;height:28px;border-radius:50%;place-items:center;background:var(--chip);color:var(--tx)}
+html[data-menu="arc"] .gcard.sheet>header{padding-right:54px}
+.shx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html[data-menu="arc"] .gcard.sheet .shx{display:grid}
+html[data-menu="cards"] .dial{display:none}
+
+/* ---------- menu 2 · half circle ---------- */
+.dial{position:fixed;left:50vw;top:calc(100vh - 300px);width:0;height:0;z-index:2;--R:250px;--rc:234px;--r1:172px;pointer-events:none;color:var(--tx)}
+.dial .disc{position:absolute;left:calc(-1*var(--R));top:0;width:calc(2*var(--R));height:var(--R);border-radius:0 0 var(--R) var(--R);pointer-events:auto;
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-edge);border-top-color:transparent;box-shadow:var(--glass-shadow);
+  -webkit-mask-image:linear-gradient(transparent,#000 34px);mask-image:linear-gradient(transparent,#000 34px)}
+html[data-theme="dark"] .dial .disc{background:rgba(30,27,25,.62);border-color:rgba(255,255,255,.14)}
+.dial .ring{position:absolute;left:0;top:0}
+.dial .ring>*{position:absolute;transform:translate(-50%,-50%);pointer-events:auto}
+.dial .cat{display:block}
+.dial .cat .bub{width:40px;height:40px;transition:background .3s var(--ease),color .3s var(--ease)}.dial .cat .bub svg{width:19px;height:19px}
+.dial .cat>span:not(.bub){position:absolute;white-space:nowrap;font-size:12px;font-weight:500;color:var(--sink2);text-shadow:0 1px 8px rgba(0,0,0,.18)}
+.dial .cat[data-side="l"]>span:not(.bub){right:calc(100% + 10px);top:50%;transform:translateY(-50%)}
+.dial .cat[data-side="r"]>span:not(.bub){left:calc(100% + 10px);top:50%;transform:translateY(-50%)}
+.dial .cat[data-side="b"]>span:not(.bub){top:calc(100% + 5px);left:50%;transform:translateX(-50%)}
+.dial .cat.on .bub{background:var(--solid);color:var(--solid-tx);box-shadow:0 6px 14px -5px rgba(0,0,0,.6),0 0 0 4px var(--glass)}
+.dial .cat.on>span:not(.bub){color:var(--sink);font-weight:600}
+.dial .o1{transition:transform .42s var(--ease),opacity .3s var(--ease);transform-origin:0 0}
+.dial .o1.out{transform:rotate(20deg);opacity:0}
+.dial .sw{width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.58) 0,rgba(255,255,255,.14) 22%,transparent 46%),radial-gradient(circle at 62% 82%,transparent 40%,rgba(0,0,0,.30) 100%),var(--c);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),0 2px 5px -2px rgba(0,0,0,.45)}
+.dial .sw.m{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.78) 0,rgba(255,255,255,.2) 18%,transparent 44%),conic-gradient(from 210deg,rgba(255,255,255,.16),rgba(0,0,0,.18),rgba(255,255,255,.14),rgba(0,0,0,.22),rgba(255,255,255,.16)),var(--c)}
+.dial .sw.on::after,.dial .ph.on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid var(--tx)}
+.dial .sw:hover,.dial .ph:hover{transform:translate(-50%,-50%) scale(1.08)}
+.dial .ph{width:44px;height:44px;border-radius:50%;background:#111 center/cover;box-shadow:0 6px 14px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.14)}
+.ui .dial .tp{height:30px;padding:0 12px;border-radius:15px;font-size:12px;font-weight:500;color:var(--tx2);background:var(--chip);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.dial .tp i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.ui .dial .tp.on{background:var(--solid);color:var(--solid-tx)}
+.dial .mid{position:absolute;left:-112px;width:224px;top:20px;text-align:center;pointer-events:none}
+.dial .mid button{pointer-events:auto}
+.dial .mid small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--tx2)}
+.dial .mid .cname{display:block;font:400 27px/1.1 var(--serif);letter-spacing:-.005em;margin-top:6px}
+.dial .mid>span{display:block;margin-top:5px;font-size:12px;color:var(--tx2)}
+.dial .mrow{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px}
+.dial .seg{display:flex;width:max-content;padding:3px;border-radius:999px;background:var(--chip)}
+.ui .dial .seg button{height:26px;padding:0 11px;border-radius:999px;font-size:11.5px;font-weight:500;color:var(--tx2);white-space:nowrap}
+.ui .dial .seg button.on{background:var(--solid);color:var(--solid-tx);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ui .dial .morebtn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:26px;padding:0 10px;border-radius:12px;font-size:11.5px;font-weight:500;color:var(--tx2);border:1px solid var(--hair)}
+.ui .dial .morebtn.ic{width:30px;height:30px;padding:0;border-radius:50%;background:var(--chip);border:0}
+.dial .morebtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.ui .dial .morebtn:hover{color:var(--tx);background:var(--chip)}
+html[data-menu="arc"] .ghead{position:static;display:block;height:auto}
+html[data-menu="arc"] .ghead .vdock{position:fixed;left:var(--pad);bottom:144px;margin:0;z-index:2}
+html[data-menu="arc"] .gname{position:fixed;left:var(--pad);bottom:28px;z-index:2}
+html[data-menu="arc"] .gtot{position:fixed;right:var(--pad);bottom:28px;z-index:2}
+
+/* ---------- tablet ---------- */
+@media (max-width:1180px) and (min-width:821px){
+  html.v3 .gcards{--n:3}
+  .mswitch span,html.v3 .gtop .book{display:none}.ui .mswitch button{padding:0 10px}
+  html.v3 .modes>button{padding:0 9px}
+  html[data-menu="arc"] .ghead .vdock{bottom:150px}
+}
+@media (max-width:1320px) and (min-width:821px){ html[data-menu="arc"] .dial .cat>span:not(.bub){font-size:11px} html.v3 .gname h1 b{font-size:40px} html.v3 .gtot b{font-size:26px} html.v3 .gtot .gpill{padding:0 20px} }
+@media (max-width:1000px) and (min-width:821px){ html[data-menu="arc"] .gname{display:none} html[data-menu="arc"] .ghead .vdock{bottom:28px;left:16px;transform:scale(.86);transform-origin:0 100%} html[data-menu="arc"] .gtot{flex-direction:column;align-items:flex-end;gap:10px;right:16px} }
+
+/* ---------- phone ---------- */
+@media (max-width:820px){
+  :root{--pad:20px}
+  html.v3 .gtop{top:8px;grid-template-columns:auto 1fr auto;gap:8px}
+  html.v3 .glogo img{height:24px}
+  html.v3 .carsw{gap:14px;justify-self:center}html.v3 .carsw>a{font-size:11px;padding:10px 1px}
+  html.v3 .gright{gap:2px;margin-right:-8px}
+  .mswitch span,html.v3 .gtop .book,html.v3 .gtop #back span{display:none}.ui .mswitch button{height:30px;padding:0 8px}
+  html.v3 .gtop .gseg.ic>button{width:34px}
+  html.v3 .modes{position:fixed;right:var(--pad);top:58px;z-index:3}
+  html.v3 .modes>button{min-height:26px;font-size:11px;padding:0 8px;flex:none}html.v3 .modes{display:inline-flex;width:auto}
+  html.v3 .gstage{top:56px;bottom:auto;height:calc(var(--ground) - 40px)}
+  html.v3 .gside{position:fixed;left:var(--pad);right:auto;top:56px;transform:none;width:auto;padding:3px;border-radius:20px;flex-direction:row;gap:0}
+  html.v3 .ui button.gic{width:32px;height:32px}html.v3 .gic svg{width:17px;height:17px}
+  html.v3 .gside .gic:nth-child(n+4){display:none}
+  .vdock{height:46px}
+  html.v3 .ghead{position:static;display:block;height:auto}
+  html.v3 .ghead .vdock{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--ground) + 27px);margin:0;z-index:2}
+  html.v3 .gname,html.v3 .gtot>div{display:block}html.v3 .gh{display:block}
+  html.v3 .gname{position:fixed;left:var(--pad);top:calc(var(--ground) + 86px);z-index:2}
+  html.v3 .gname small{font-size:10px}
+  html.v3 .gname h1{font-size:12.5px;gap:8px;flex-direction:row-reverse;justify-content:flex-end}html.v3 .gname h1 b{font-size:34px}
+  html.v3 .gtot{position:fixed;right:var(--pad);top:calc(var(--ground) + 88px);z-index:2;display:block}
+  html.v3 .gtot small{font-size:11px;margin-bottom:4px}html.v3 .gtot b{font-size:24px}html.v3 .gtot b .cur{font-size:10.5px;margin-right:6px}
+  html.v3 .gtot .gpill{position:fixed;left:84px;right:var(--pad);bottom:max(18px,env(safe-area-inset-bottom));height:50px}
+  .v3count{display:block;position:fixed;left:var(--pad);bottom:max(18px,env(safe-area-inset-bottom));height:50px;line-height:50px;font-size:12px;color:var(--sink2);z-index:2;font-variant-numeric:tabular-nums}
+  html.v3 .gcw{left:0;right:0;top:calc(var(--ground) + 148px);bottom:84px;--ch:min(238px,100%)}
+  html.v3 .gcards{--n:1;gap:10px;padding:4px var(--pad) 24px;margin:0;height:100%;scroll-padding-inline:var(--pad)}
+  html.v3 .gcard{flex:0 0 min(306px,calc(100vw - 84px));border-radius:24px;height:var(--ch)}
+  html.v3 .gcard>header{padding:14px 18px 8px}html.v3 .gbody{padding:2px 18px 18px}
+  html.v3 .gnav{display:none!important}
+  /* half circle */
+  html[data-menu="arc"] .ghead .vdock{left:50%;bottom:auto;top:calc(var(--ground) + 30px)}
+  html[data-menu="arc"] .gname{top:98px;bottom:auto}
+  html[data-menu="arc"] .gname small{display:none}
+  html[data-menu="arc"] .gname h1{flex-direction:column-reverse;align-items:flex-start;gap:4px}html[data-menu="arc"] .gname h1 b{font-size:42px;letter-spacing:-.02em}
+  html[data-menu="arc"] .gtot{display:block;top:auto;left:var(--pad);right:auto;bottom:max(22px,env(safe-area-inset-bottom));text-align:left}
+  html[data-menu="arc"] .gtot>div{text-align:left}
+  html[data-menu="arc"] .gtot .gpill{left:auto;width:min(210px,calc(100vw - 190px));bottom:max(22px,env(safe-area-inset-bottom))}
+  html[data-menu="arc"] .v3count{display:none}
+  .dial{top:calc(100vh - 266px);--R:178px;--rc:152px;--r1:106px}
+  .dial .cat .bub{width:36px;height:36px}.dial .cat>span:not(.bub){display:none}
+  .dial .sw{width:22px;height:22px}.dial .ph{width:28px;height:28px}
+  .ui .dial .tp{height:26px;padding:0 9px;font-size:11px}
+  .dial .mid{left:-74px;width:148px;top:12px}
+  .dial .mid .cname{font-size:21px;margin-top:4px}.dial .mid small{font-size:9.5px}.dial .mid>span{font-size:11px;margin-top:3px}
+  .dial .mrow{position:absolute;left:50%;top:-58px;transform:translateX(-50%);margin:0;gap:6px;padding:3px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-edge)}.dial .mrow:empty{display:none}.ui .dial .seg button{height:22px;padding:0 7px;font-size:10.5px}
+  .ui .dial .morebtn{height:22px}.ui .dial .morebtn.ic{width:26px;height:26px}
+  html[data-menu="arc"] .gcard.sheet{bottom:86px;height:min(340px,calc(100vh - 200px))}
+}
+@media (prefers-reduced-motion:reduce){.v3plate img,.dial .o1{transition:none}}
+@media (max-width:820px){html.v3 .frame{transition:transform 1s var(--out),opacity .5s,width .4s var(--ease),left .4s var(--ease),top .4s var(--ease)}}
+
+/* ---------- short windows (laptops at 125%+, a phone on its side): the menus give height back to the car ---------- */
+@media (max-height:640px) and (min-width:821px){
+  :root{--menuH:46vh}
+  html[data-menu="cards"] .gcw{--ch:max(120px,calc(46vh - 112px))}
+  html[data-menu="cards"] .ghead{bottom:calc(max(120px,46vh - 112px) + 30px);height:50px}
+  html.v3 .gname h1 b{font-size:32px}html.v3 .gtot b{font-size:24px}html.v3 .gtot .gpill{height:44px}
+  .dial{transform:scale(var(--ds,.8));transform-origin:0 0;top:calc(100vh - 300px*var(--ds,.8))}
+}
+
+/* the Cullinan's hall, film and overview keep their own look; the v3 shell shows once you walk in */
+html.v3 .v3veil{height:96px}
+@media (max-width:820px){html.v3 .v3veil{height:64px;opacity:.7}}
+body.hall .v3veil,body.film .v3veil,body.over .v3veil,body.hall .v3grain,body.film .v3grain{display:none}
+body.hall .dial,body.film .dial,body.over .dial{display:none}
+
+/* ---------- cards: one group at a time, nothing cut at the foot ---------- */
+html.v3 .gbody{-webkit-mask-image:none;mask-image:none;padding-bottom:12px;overflow:hidden;display:flex;flex-direction:column}
+.gtabs{display:flex;gap:4px;margin:0 0 8px;overflow-x:auto;scrollbar-width:none;flex:none}
+.gtabs::-webkit-scrollbar{display:none}
+.ui .gtabs button{flex:none;height:24px;padding:0 10px;border-radius:12px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--tx2);background:var(--chip);white-space:nowrap}
+.ui .gtabs button[aria-selected="true"]{background:var(--solid);color:var(--solid-tx)}
+.gsec{display:none;min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-snap-type:y proximity}
+.gsec::-webkit-scrollbar{display:none}
+.gsec[data-on="true"]{display:block}
+.gsec>.glbl{display:none}
+.gsec>*,.gsec .gtog>button,.gsec .gopts>button{scroll-snap-align:start}
+html.v3 .gcard:not(.sheet) .gnote{display:none}
+html.v3 .gcard:not(.sheet) .gnote.keep{display:block;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v3 .gcard:not(.sheet) .gnote.keep .long{display:none}
+html.v3 .grows>div{min-height:0;padding:4px 0;font-size:12.5px}
+html.v3 .gopts>button{min-height:32px;padding:6px 6px}
+/* opened as a sheet: every group, with its label, in one scroll */
+html.v3 .gcard.sheet .gbody{overflow-y:auto;display:block}
+.gcard.sheet .gtabs{display:none}
+.gcard.sheet .gsec{display:block;overflow:visible}
+.gcard.sheet .gsec>.glbl{display:flex}
+
+html.v3 .gbody>*{flex:none}html.v3 .gbody>.gsec,html.v3 .gbody>div:has(>.gsec){flex:1;min-height:0}
+html.v3 .gbody>div:has(>.gsec){display:flex;flex-direction:column}
+.gtabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);padding-right:14px}
+html.v3 .gcard:not(.sheet) .grows>div{padding:1.5px 0}
+html.v3 .gcard:not(.sheet) .gopts>button{min-height:30px}
+html.v3 .gcard:not(.sheet) .gnote.keep{margin-top:3px}
+html.v3 .gcard:not(.sheet) .gtog{gap:4px}
+html.v3 .gcard:not(.sheet) .gtog>button{min-height:30px;height:30px;padding-top:0;padding-bottom:0}
+html.v3 .gcard:not(.sheet) .gchips>button{min-height:28px;padding:0 10px}
+html.v3 .gcard:not(.sheet) .gchips{gap:5px}
+/* service packages: name and price in the card, what each includes when the card is opened */
+html.v3 .gcard:not(.sheet)[data-d="service"] .gbody{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+html.v3 .gcard:not(.sheet) .gpkg{padding:8px 10px;border-radius:12px}
+html.v3 .gcard:not(.sheet) .gpkg p,html.v3 .gcard:not(.sheet) .gpkg ul{display:none}
+html.v3 .gcard:not(.sheet) .gpkg .r{display:block}html.v3 .gcard:not(.sheet) .gpkg .r small{display:block;margin-top:2px}
+html.v3 .gcard:not(.sheet)[data-d="specs"] .grows{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+html.v3 .gcard:not(.sheet)[data-d="specs"] .grows>div{padding:6px 0;border-bottom:1px solid var(--hair)}
+/* carousels (wheels, tips) inside a card: four across, small enough to stand whole in the card */
+html.v3 .gcard:not(.sheet) .gtrack>button{flex:0 0 25%;padding:2px}
+html.v3 .gcard:not(.sheet) .gtrack>button>span{padding:4px 4px 3px;border-radius:12px}
+html.v3 .gcard:not(.sheet) .gtrack img{margin-bottom:2px;width:min(46px,100%);height:auto;aspect-ratio:1;margin:0 auto}
+html.v3 .gcard:not(.sheet) .gtrack b{font-size:10.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v3 .gcard:not(.sheet) .gtrack small{display:none}
+html.v3 .gcard:not(.sheet) .gdotsrow{margin-top:2px}
+html.v3 .gcard:not(.sheet) .gsw{gap:7px}
+@media (max-width:1180px) and (min-width:821px){html.v3 .gcard:not(.sheet) .gsw>button{width:26px;height:26px}}
+
+/* ---------- motion: one easing, restrained; none at all when the visitor asks for less ---------- */
+@keyframes v3rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes v3fade{from{opacity:0}to{opacity:1}}
+@keyframes v3fan{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%)}}
+html.v3 .gtop{animation:v3fade .6s var(--ease) .35s both}
+html.v3 .gside{animation:v3fade .6s var(--ease) .5s both}
+html.v3 .gcard{animation:v3rise .55s var(--ease) both}
+html.v3 .gcard:nth-child(1){animation-delay:.4s}html.v3 .gcard:nth-child(2){animation-delay:.46s}html.v3 .gcard:nth-child(3){animation-delay:.52s}html.v3 .gcard:nth-child(4){animation-delay:.58s}html.v3 .gcard:nth-child(n+5){animation-delay:.6s}
+html.v3swap .gcard{animation:v3rise .5s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
+html.v3 .gcard.sheet{animation:v3fade .25s var(--ease) both}
+html.v3 .dial .disc{animation:v3fade .6s var(--ease) both}
+html.v3 .dial .cat{animation:v3fan .45s var(--ease) both}
+.dial .cat:nth-child(1){animation-delay:.05s}.dial .cat:nth-child(2){animation-delay:.08s}.dial .cat:nth-child(3){animation-delay:.11s}.dial .cat:nth-child(4){animation-delay:.14s}.dial .cat:nth-child(5){animation-delay:.17s}.dial .cat:nth-child(6){animation-delay:.2s}.dial .cat:nth-child(7){animation-delay:.23s}.dial .cat:nth-child(8){animation-delay:.26s}.dial .cat:nth-child(n+9){animation-delay:.29s}
+.gsec[data-on="true"]{animation:v3fade .25s var(--ease)}
+.dial .cname{transition:opacity .2s var(--ease)}
+@media (prefers-reduced-motion:reduce){html.v3 .gtop,html.v3 .gside,html.v3 .gcard,html.v3 .dial .disc,html.v3 .dial .cat,.gsec[data-on="true"]{animation:none!important}html.v3 .frame{transition:none!important}}

@@ -8,16 +8,18 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#efeff2">
 <link rel="icon" href="/brand/mark.svg">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('r1theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('r1theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}try{document.documentElement.dataset.menu=localStorage.getItem('r1menu')==='arc'?'arc':'cards'}catch(e){}document.documentElement.classList.add('v3')</script>
 <link rel="preload" href="/studio/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/studio/css/glass.css">
+<link rel="stylesheet" href="/studio/css/v3.css">
+<script src="/studio/js/stage-config.js"></script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--g-bg1);color:var(--tx);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 
-/* ---------- the studio: one stage behind everything. Light = soft grey studio (CSS), dark = the R one bay photograph (drawn with the car) ---------- */
-.stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 26%,#fbfbfc 0%,#efeff2 48%,#dedee3 100%)}
+/* ---------- the studio: one stage behind everything. Light = a seamless cyclorama (drawn with the car; this gradient is the same wall, cove and floor carried on past the picture), dark = the R one bay (drawn with the car) ---------- */
+.stage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#eaecef calc(var(--ft,-8vw) + var(--fh,56.25vw)*0),#ebedf0 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.12),#eeeff2 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.24),#f0f2f4 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.36),#f3f4f6 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.46),#f4f5f7 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.525),#f2f4f6 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.55),#eff0f3 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.575),#eaecef calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.6),#e5e7eb calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.625),#dfe2e6 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.65),#dadde2 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.675),#d7dadf calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.7),#d4d7dc calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.74),#d3d6db calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.79),#d1d4d9 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.86),#ced1d6 calc(var(--ft,-8vw) + var(--fh,56.25vw)*0.93),#cccfd4 calc(var(--ft,-8vw) + var(--fh,56.25vw)*1))}
 .stage::before{content:"";position:absolute;inset:0;background:#050506;opacity:0;transition:opacity .5s}
 html[data-theme="dark"] .stage::before{opacity:1}
 .stage::after{content:"";position:absolute;left:0;right:0;top:0;height:120px;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(180deg,rgba(5,5,6,.9),rgba(5,5,6,0))}
@@ -28,6 +30,7 @@ body.turning #frame{cursor:grabbing}
 .frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .5s}
 #gl{visibility:hidden}
 #shot{pointer-events:none;clip-path:inset(0 0 0 100%)}
+#shot.xf{clip-path:none;transition:opacity .2s linear}
 #wipeline{position:absolute;top:var(--ct,0px);bottom:var(--cb,0px);width:2px;margin-left:-1px;opacity:0;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(17,17,20,.5) 30%,rgba(17,17,20,.5) 70%,transparent)}
 html[data-theme="dark"] #wipeline{background:linear-gradient(180deg,transparent,rgba(255,255,255,.9) 30%,rgba(255,255,255,.9) 70%,transparent);box-shadow:0 0 18px 4px rgba(255,255,255,.35)}
 .intro{display:none}
@@ -57,7 +60,7 @@ body.zoom .gstage::after,body.zoom .gstage::before{opacity:1}
 body.zoom .gdots,body.inside .gdots{opacity:0;pointer-events:none}
 
 /* 360 badge on the turntable line */
-#b360{position:absolute;left:50%;top:74.6%;transform:translate(-50%,-50%);z-index:2}
+#b360{position:absolute;left:50%;top:75.4%;transform:translate(-50%,-50%);z-index:2}
 body.zoom #b360,body.cmp #b360,body.topv #b360,body.inside #b360{opacity:0;pointer-events:none}
 
 /* interior: the 360 cabin opens as a window where the car stood */
@@ -69,6 +72,7 @@ body.inside #cmpBtn,body.inside #zBtn{display:none}
 
 .taphint{position:absolute;left:50%;top:6px;transform:translate(-50%,-6px);margin:0;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:500;color:var(--solid-tx);background:var(--solid);opacity:0;pointer-events:none!important;transition:opacity .5s,transform .5s var(--spring);white-space:nowrap;z-index:3}
 .taphint.on{opacity:.92;transform:translate(-50%,0)}
+.ui .taphint{padding:8px 14px}      /* the shell's own rule for paragraphs would take the pill's padding away */
 body.inside .taphint{display:none}
 @media (max-width:820px){.taphint{top:48px}}
 
@@ -85,6 +89,7 @@ body.inside .taphint{display:none}
 <body>
 <div class="stage">
   <div class="frame" id="frame">
+    <div class="v3plate" id="plate" aria-hidden="true"><img class="l" alt=""><img class="d" alt=""></div>
     <canvas id="gl" aria-hidden="true"></canvas>
     <canvas id="vis" role="img" aria-label="Mercedes-AMG G 63 in the R one studio"></canvas>
     <canvas id="shot" aria-hidden="true"></canvas>
@@ -93,6 +98,7 @@ body.inside .taphint{display:none}
     <canvas id="cmp" aria-hidden="true"></canvas>
     <div class="cmpbar" id="cmpbar"><span>Factory</span><i></i><span>Your build</span></div>
     <button class="g360" id="b360" type="button" aria-label="Turn the car all the way round" title="Drag to turn · tap for a full turn">360</button>
+    <i class="v3safe" id="safe"></i>
     <div class="intro" id="intro"></div>
   </div>
 </div>
@@ -140,6 +146,7 @@ body.inside .taphint{display:none}
 </div>
 <div class="gtoast" id="toast" role="status"></div>
 
+<script src="/studio/js/v3.js"></script>
 <script type="module">
 import { PRICES, WA, VAT } from '/studio/js/prices.js';
 import { engineStart, engineStop, engineThrottle, engineSound, engineOn as engOn } from '/studio/js/engine.js';
@@ -318,62 +325,103 @@ const gl = canvas.getContext('webgl', { premultipliedAlpha:false, antialias:fals
 const X = { draw:() => {}, T:{}, U:{}, meta:{}, gl };
 /* the R one care studio: the photo's own background is swapped for the studio turntable, with the car's mirror image in the glossy floor and its contact shadow baked under the tyres */
 const vis = document.getElementById('vis'), vx = vis.getContext('2d'), CO = document.createElement('canvas'), co = CO.getContext('2d'), RFC = document.createElement('canvas'), rfx = RFC.getContext('2d');
-let BAYM = null; fetch('g63/bay/meta.json').then(r => r.json()).then(j => { BAYM = j; X.draw(); }).catch(() => {});
+let BAYM = null; fetch('g63/bay/meta.json?v=7').then(r => r.json()).then(j => { BAYM = j; layout(); X.draw(); }).catch(() => {});
 const BAYK = { front:'black-on', nose:'nose-on', left:'left-on', side:'side-on', rear:'rear-on', back:'back-on', top:'top-on' }, BAYI = {};
 const bayImg = src => BAYI[src] || (BAYI[src] = (() => { const i = new Image(); i.decoding = 'async'; i.onload = () => X.draw(); i.src = src; return i; })());
 const bayOk = i => i.complete && i.naturalWidth > 0;
 // the stage is drawn at its own size (sharper than the photo when the car stands far off, sharper again while zoomed in)
-const stageW = () => document.body.classList.contains('zoom') ? (MOB ? 2560 : 3840) : MOB ? 1600 : (devicePixelRatio >= 1.5 ? 2560 : 1920);
+let FAST = false, fastT = 0;      // while the car is turning the stage is drawn at half size (it is in motion); the moment it rests it is drawn sharp
+const stageW = () => document.body.classList.contains('zoom') ? (MOB ? 2560 : 3840) : FAST ? (MOB ? 960 : 1280) : MOB ? 1920 : (devicePixelRatio >= 1.5 ? 3200 : 2560);
 const isLight = () => document.documentElement.dataset.theme !== 'dark';
-/* what stands behind the car. Light: a clean studio, the page's soft grey shows through and only the polished floor is drawn (a pool of shade, the turntable line).
-   Dark: the R one bay photograph. Both: the model name, large and faint, behind the car. */
-function studio(light, bg, VW, VH){
-  vx.setTransform(1, 0, 0, 1, 0, 0); vx.globalAlpha = 1; vx.imageSmoothingQuality = 'high';
-  if (light){
-    vx.clearRect(0, 0, VW, VH);
-    const cx = VW * .5, cy = VH * .664, rx = VW * .2875, ry = VH * .075;
-    vx.save(); vx.translate(cx, VH * .7); vx.scale(VW * .42, VH * .12); let g = vx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(20,20,30,.12)'); g.addColorStop(.55, 'rgba(20,20,30,.045)'); g.addColorStop(1, 'rgba(20,20,30,0)');
-    vx.fillStyle = g; vx.beginPath(); vx.arc(0, 0, 1, 0, 6.2832); vx.fill(); vx.restore();
-    vx.save(); vx.beginPath(); vx.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); g = vx.createLinearGradient(0, cy - ry, 0, cy + ry); g.addColorStop(0, 'rgba(17,17,20,.02)'); g.addColorStop(.5, 'rgba(17,17,20,.07)'); g.addColorStop(1, 'rgba(17,17,20,.22)');
-    vx.strokeStyle = g; vx.lineWidth = Math.max(1, VW / 1300); vx.stroke(); vx.restore();
-  } else vx.drawImage(bg, 0, 0, VW, VH);
-  const fs = VH * .233; vx.save(); vx.font = `700 ${fs.toFixed(0)}px Inter, system-ui, sans-serif`; vx.textAlign = 'center'; vx.textBaseline = 'alphabetic'; try { vx.letterSpacing = (-fs * .045).toFixed(1) + 'px'; } catch (_) {}
-  const tg = vx.createLinearGradient(0, VH * .25, 0, VH * .43), c = light ? '17,17,20' : '255,255,255'; tg.addColorStop(0, `rgba(${c},${light ? .085 : .07})`); tg.addColorStop(1, `rgba(${c},${light ? .03 : .02})`);
-  vx.fillStyle = tg; vx.fillText('G 63', VW * .5, VH * .42); vx.restore();
+/* The room. Everything about it (plate, where it sits, shadow, mirror image, how the car is graded into it, glass) comes from /studio/js/stage-config.js,
+   so a new backdrop is a change of that file only. The plate is drawn here with the car and, as plain images, on past the picture's edges (#plate). */
+const room = () => window.r1stage(isLight() ? 'light' : 'dark');
+// every view is scaled about the middle of the tyre line, so the ground and the shadows stay put whatever the photo
+const CARZ = MOB ? 1.08 : 1.10, GX = .5, GY = .715;
+const zT = T => [T[0] * CARZ, GX + (T[1] - GX) * CARZ, GY + (T[2] - GY) * CARZ];
+const K0 = () => BAYM && BAYM['black-on'] ? zT(BAYM['black-on'].T) : [.4256 * CARZ, GX + (.2862 - GX) * CARZ, GY + (.3256 - GY) * CARZ];      // the car canvas (the front three-quarter photo's frame) inside the stage picture
+const GM = document.createElement('canvas'), gmx = GM.getContext('2d'), SOFT = {}, PLC = { k:'', c:document.createElement('canvas') }, VIS = { r:[0, 0, 1, 1], rs:1, k:'' };
+function dressRoom(){      // the plates outside the picture, the page colour and the veil behind the top bar
+  const R = document.documentElement.style, k0 = K0(), el = $('#plate'); if (!el) return;
+  [['l', 'light'], ['d', 'dark']].forEach(([c, t]) => { const r = window.r1stage(t), im = el.querySelector('img.' + c); if (im.getAttribute('src') !== r.src) im.src = r.src; im.style.cssText = `left:${r.place.left}%;top:${r.place.top}%;width:${r.place.width}%`; });
+  const r = room(); R.setProperty('--stage-bg', r.bg); R.setProperty('--veil', r.veil);
+  R.setProperty('--pcx', (k0[1] * 100).toFixed(3) + '%'); R.setProperty('--pcy', (k0[2] * 100).toFixed(3) + '%'); R.setProperty('--pcw', (k0[0] * 100).toFixed(3) + '%');
+  const sf = $('#safe'); if (sf) sf.style.height = `calc(var(--pcw) * .5625 * ${(r.canvas.ground - r.canvas.safe.top).toFixed(3)} * 16 / 9)`;
 }
-function compose(){
+function compose(){ const t0 = performance.now(); try { compose_(); } finally { (window.__perf || (window.__perf = {})).compose = performance.now() - t0; } }
+function compose_(){ const PF = (window.__perf || (window.__perf = {})).m = { t0:performance.now() };
   const W = canvas.width, H = canvas.height; if (!W || !H) return;
-  const light = isLight(), key = X.key || bayKey(), bg = light ? null : bayImg(`g63/bay/bg${SFX}.webp`), al = bayImg(`g63/bay/a_${key}${SFX}.webp`), sd = bayImg(`g63/bay/s_${key}${SFX}.webp`), m = BAYM && BAYM[key];
-  if (!m || (bg && !bayOk(bg)) || !bayOk(al)) return;      // until this view's cut-out has arrived the last picture stays up (at the very start that is the still underneath)
+  const light = isLight(), R = room(), key = X.key || bayKey(), bg = bayImg(R.src), al = bayImg(`g63/bay/a_${key}${SFX}.webp${SV}`), sd = bayImg(`g63/bay/s_${key}${SFX}.webp${SV}`), gm = key === 'top-on' ? null : bayImg(`g63/bay/g_${key}.webp${SV}`), m = BAYM && BAYM[key];
+  if (!m || !bayOk(bg) || !bayOk(al)) return;      // until this view's cut-out has arrived the last picture stays up
   const VW = stageW(), VH = Math.round(VW * H / W); if (vis.width !== VW || vis.height !== VH){ vis.width = VW; vis.height = VH; }
-  // the car alone. Where its photo cuts the car off (some turn frames lose the tail or the top of the roof) that end falls into shadow and then away, so it never ends in a straight line
-  CO.width = W; CO.height = H; co.drawImage(canvas, 0, 0); co.globalCompositeOperation = 'destination-in'; co.drawImage(al, 0, 0, W, H);
-  const cut = m.cut || [0, 0, 0], ramp = (x1, y1, x2, y2, stops) => { const g = co.createLinearGradient(x1, y1, x2, y2); stops.forEach(([p, a]) => g.addColorStop(p, `rgba(0,0,0,${a})`)); co.fillStyle = g; co.fillRect(0, 0, W, H); };
-  const DARK = [[0, .92], [.35, .78], [.7, .3], [1, 0]], FADE = [[0, 1], [.3, .8], [.7, .2], [1, 0]];
-  co.globalCompositeOperation = 'source-atop';
-  if (cut[0]) ramp(0, 0, W * .17, 0, DARK); if (cut[1]) ramp(W, 0, W * .83, 0, DARK);
-  co.globalCompositeOperation = 'destination-out';
-  ramp(0, 0, W * (cut[0] ? .06 : .01), 0, FADE); ramp(W, 0, W * (cut[1] ? .94 : .99), 0, FADE); ramp(0, 0, 0, H * (cut[2] ? .02 : .01), FADE);
+  // 1. the car alone: its see-through glass darkened, graded into the room, then cut out of its photo (the outline drawn in a hair so the workshop does not show round it)
+  const cs = FAST ? .5 : 1; CO.width = Math.round(W * cs); CO.height = Math.round(H * cs); co.setTransform(cs, 0, 0, cs, 0, 0); co.globalCompositeOperation = 'source-over'; co.globalAlpha = 1; co.drawImage(canvas, 0, 0, W, H);
+  if (gm && bayOk(gm) && R.glass){ GM.width = CO.width; GM.height = CO.height; gmx.setTransform(cs, 0, 0, cs, 0, 0); gmx.globalCompositeOperation = 'source-over'; gmx.drawImage(gm, 0, 0, W, H); gmx.globalCompositeOperation = 'source-in'; gmx.fillStyle = '#050506'; gmx.fillRect(0, 0, W, H);
+    co.globalAlpha = R.glass; co.drawImage(GM, 0, 0, W, H); co.globalAlpha = 1; }
+  const C = R.car;
+  if (C.cap && C.cap < 255){ co.globalCompositeOperation = 'darken'; co.fillStyle = `rgb(${C.cap},${C.cap},${C.cap})`; co.fillRect(0, 0, W, H); }
+  if (C.mul){ co.globalCompositeOperation = 'multiply'; co.fillStyle = `rgb(${C.mul.map(v => Math.round(v * 255)).join(',')})`; co.fillRect(0, 0, W, H); }
+  if (C.lift){ co.globalCompositeOperation = 'source-over'; co.fillStyle = `rgba(${light ? '176,170,162' : '90,80,70'},${C.lift})`; co.fillRect(0, 0, W, H); }
+  co.globalCompositeOperation = 'destination-in'; co.drawImage(al, 0, 0, W, H);
+  if (C.choke){ const d = C.choke * W / 1920; [[d, 0], [-d, 0], [0, d], [0, -d]].forEach(([dx, dy]) => co.drawImage(al, dx, dy, W, H)); }
   co.globalCompositeOperation = 'source-over';
-  // one studio for every angle: each photo is scaled and moved so the car stands on the same spot of the same turntable at the same size
-  const [ks, ox, oy] = m.T, z = VW / W;
-  studio(light, bg, VW, VH);
+  PF.car = performance.now();
+  // 2. the room. Only the part of the picture that is on screen is painted (the stage picture is far larger than the window)
+  const zoomed = document.body.classList.contains('zoom'), vr = zoomed ? [0, 0, 1, 1] : VIS.r;
+  vx.setTransform(1, 0, 0, 1, 0, 0); vx.globalAlpha = 1; vx.globalCompositeOperation = 'source-over'; vx.imageSmoothingQuality = 'high';
+  vx.save(); vx.beginPath(); vx.rect(Math.floor(vr[0] * VW), Math.floor(vr[1] * VH), Math.ceil((vr[2] - vr[0]) * VW) + 1, Math.ceil((vr[3] - vr[1]) * VH) + 1); vx.clip();
+  const k0 = K0(), rs = VIS.rs, cw = k0[0] * VW * rs, chh = cw * 9 / 16, pw = R.place.width / 100 * cw, rx0 = GX * VW + (k0[1] - GX) * VW * rs, ry0 = GY * VH + (k0[2] - GY) * VH * rs;
+  { // the plate is scaled once per room and size, then copied
+    const pk = [R.src, VW, VH, rs, k0.join()].join('|'); if (PLC.k !== pk){ PLC.c.width = VW; PLC.c.height = VH; const p = PLC.c.getContext('2d'); p.imageSmoothingQuality = 'high'; p.fillStyle = R.bg; p.fillRect(0, 0, VW, VH);
+      const ppx = rx0 + R.place.left / 100 * cw, ppy = ry0 + R.place.top / 100 * chh; if (ppy > 0) p.drawImage(bg, 0, 0, bg.naturalWidth, 2, ppx, 0, pw, ppy + 1);      // a tall window: the ceiling carries on up
+      p.drawImage(bg, ppx, ppy, pw, pw / R.aspect); PLC.k = pk; }
+    vx.drawImage(PLC.c, 0, 0); }
+  PF.room = performance.now();
+  // 3. the car's weight on the floor, in the photo's own frame: each view is scaled and moved so the car stands on the same spot at the same size
+  const [ks, ox, oy] = zT(m.T), z = VW / W, SH = R.shadow, px = W / 1920;
   vx.setTransform(ks * z, 0, 0, ks * z, ox * VW, oy * VH);
-  if (bayOk(sd)){ vx.globalAlpha = light ? .5 : .92; vx.drawImage(sd, 0, 0, W, H); vx.globalAlpha = 1; }
-  const [x0, x1] = m.box, HU = m.hull, n = HU.length, q = 3, RW = Math.ceil(W / q), RH = Math.ceil(H / q);
-  RFC.width = RW; RFC.height = RH * 2;
-  for (let c = Math.floor(x0 * RW); c < Math.ceil(x1 * RW); c++){
-    const u = Math.min(n - 1, Math.max(0, ((c + .5) / RW - x0) / (x1 - x0) * (n - 1))), k = Math.floor(u), t = u - k, h = HU[k] * (1 - t) + HU[Math.min(n - 1, k + 1)] * t;
-    rfx.save(); rfx.translate(0, 2 * h * RH); rfx.scale(1, -1); rfx.drawImage(CO, c * q, 0, q, h * H, c, 0, 1, h * RH); rfx.restore(); }
-  const y0 = Math.min.apply(null, HU), g = rfx.createLinearGradient(0, y0 * RH, 0, (y0 + .2) * RH); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  rfx.globalCompositeOperation = 'destination-in'; rfx.fillStyle = g; rfx.fillRect(0, 0, RW, RH * 2); rfx.globalCompositeOperation = 'source-over';
-  vx.globalAlpha = light ? .1 : .22; vx.drawImage(RFC, 0, 0, W, H * 2); vx.globalAlpha = 1;      // a polished light floor mirrors less than the dark one
-  vx.drawImage(CO, 0, 0);
-  vx.setTransform(1, 0, 0, 1, 0, 0);
+  const [x0, x1] = m.box, HU = m.hull, n = HU.length, yb = Math.max.apply(null, HU), yt = Math.min.apply(null, HU), ym = HU.reduce((a, b) => a + b, 0) / n, cx = (x0 + x1) / 2 * W, gy = (ym * .6 + yb * .4) * H, hC = m.box[3] - m.box[2];
+  // softness without canvas filters (slow, and Safari has none): a layer is drawn small and laid back large, which blurs it by its own scale. Only the band of the photo round the floor line is used
+  const by0 = Math.max(0, yt - hC * .22) * H, bh = Math.min(H, (yb + hC * .2) * H) - by0;
+  const soft = (id, f, paint) => { const c = SOFT[id] || (SOFT[id] = document.createElement('canvas')), w = Math.max(2, Math.ceil(W / f)), h = Math.max(2, Math.ceil(bh / f)); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(w / W, h / bh); x.translate(0, -by0); paint(x); return c; };
+  // the car's footprint: everything between the underside and the floor, edge to edge (so the floor under sills and bumpers is never lit, and no gap shows under a far tyre)
+  const foot = (x, a, lift) => { const e0 = x0 + (x1 - x0) * .01, e1 = x1 - (x1 - x0) * .01, ug = x.createLinearGradient(e0 * W, 0, e1 * W, 0); ug.addColorStop(0, `rgba(${SH.colour},0)`); ug.addColorStop(.07, `rgba(${SH.colour},${a})`); ug.addColorStop(.93, `rgba(${SH.colour},${a})`); ug.addColorStop(1, `rgba(${SH.colour},0)`);
+    x.beginPath(); for (let i = 0; i < n; i++){ const X_ = (x0 + (x1 - x0) * i / (n - 1)) * W; i ? x.lineTo(X_, HU[i] * H + 3 * px) : x.moveTo(X_, HU[i] * H + 3 * px); }
+    for (let i = n - 1; i >= 0; i--) x.lineTo((x0 + (x1 - x0) * i / (n - 1)) * W, (HU[i] - hC * lift) * H); x.closePath(); x.fillStyle = ug; x.fill();
+    // …but only where the car really is over the floor: the baked ground shadow knows where the outer tyres stand, so nothing is laid under a far wheel that hangs above the floor line
+    if (bayOk(sd)){ const mk = SOFT.mk || (SOFT.mk = document.createElement('canvas')), mw = Math.ceil(W / 24), mh = Math.ceil(H / 24); mk.width = mw; mk.height = mh; const q = mk.getContext('2d'); for (let j = 0; j < 4; j++) q.drawImage(sd, 0, 0, mw, mh);
+      x.globalCompositeOperation = 'destination-in'; x.drawImage(mk, 0, 0, W, H); x.globalCompositeOperation = 'source-over'; } };
+  { // the wide spill round the car
+    const rx = (x1 - x0) / 2 * W * 1.3, ry = Math.max(H * .05, (yb - yt) * H * 1.5); vx.save(); vx.translate(cx + SH.dir * W * .03, gy + ry * .25); vx.scale(rx, ry);
+    const wg = vx.createRadialGradient(0, 0, 0, 0, 0, 1); wg.addColorStop(0, `rgba(${SH.colour},${SH.wide})`); wg.addColorStop(.5, `rgba(${SH.colour},${SH.wide * .5})`); wg.addColorStop(1, `rgba(${SH.colour},0)`);
+    vx.fillStyle = wg; vx.beginPath(); vx.arc(0, 0, 1, 0, 6.2832); vx.fill(); vx.restore(); }
+  { // the shadow the room's light throws: the footprint carried away from the light in steps, each one softer and fainter than the last, so it thins out with distance and has no edge
+    const c1 = soft('c1', 26, x => foot(x, 1, .06)), c2 = soft('c2', 52, x => foot(x, 1, .06)), c3 = soft('c3', 96, x => foot(x, 1, .06)), dx = SH.dir * W * .022 * SH.reach, dy = H * .006 * SH.reach;
+    [[c1, 1, .42], [c2, 2.2, .3], [c3, 3.8, .2], [c3, 5.6, .11]].forEach(([c, k, a]) => { vx.globalAlpha = SH.cast * a; vx.drawImage(c, dx * k - W * .01 * k, by0 + dy * k - bh * .01 * k, W * (1 + .02 * k), bh * (1 + .02 * k)); }); vx.globalAlpha = 1; }
+  { // under the body, with the baked dark under the body and at the tyres laid into the same soft layer; then the tight dark where each tyre meets the floor
+    const ao = soft('ao', 10, x => { foot(x, SH.ao * .85, .105); if (bayOk(sd)){ x.globalAlpha = SH.ao * .7; x.drawImage(sd, 0, 0, W, H); } });
+    vx.drawImage(ao, 0, by0, W, bh);
+    if (bayOk(sd)){ vx.globalAlpha = SH.ao; vx.drawImage(sd, 0, by0, W, bh, 0, by0, W, bh); vx.globalAlpha = 1; } }
+  PF.shadow = performance.now();
+  // 4. the satin image of the car in the floor: the lowest part of the car mirrored about the floor line under it (strip by strip along that line), softened, and laid INTO
+  //    the floor (it darkens or lightens the stone, so the floor's own texture and joints run through it; it is not a mirror copy)
+  { const RF = R.reflection, f = Math.max(3, RF.blur * px / 3), r0 = yt * H, rh = Math.min(H * 1.4, (yb + RF.length) * H) - r0, RW = Math.max(2, Math.ceil(W / f)), RH = Math.max(2, Math.ceil(rh / f)), sy0 = Math.max(0, (yt - RF.length * 1.15) * H);
+    RFC.width = RW; RFC.height = RH; rfx.imageSmoothingQuality = 'high';
+    for (let i = 0; i < n - 1; i++){ const Xa = (x0 + (x1 - x0) * i / (n - 1)) * W, Xb = (x0 + (x1 - x0) * (i + 1) / (n - 1)) * W, B = (HU[i + 1] - HU[i]) * H / (Xb - Xa), A = HU[i] * H - B * Xa;
+      rfx.setTransform(1, 0, 0, 1, 0, 0); rfx.save(); rfx.beginPath(); rfx.rect(Math.floor(Xa / f), 0, Math.ceil((Xb - Xa) / f) + 1, RH); rfx.clip();
+      rfx.setTransform(1 / f, 2 * B / f, 0, -1 / f, 0, (2 * A - r0) / f); rfx.drawImage(CO, (Xa - 1) * cs, sy0 * cs, (Xb - Xa + 2) * cs, (yb * H - sy0) * cs, Xa - 1, sy0, Xb - Xa + 2, yb * H - sy0); rfx.restore(); }
+    rfx.setTransform(1, 0, 0, 1, 0, 0); const g = rfx.createLinearGradient(0, 0, 0, RF.length * H / f); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.35, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    rfx.globalCompositeOperation = 'destination-in'; rfx.fillStyle = g; rfx.fillRect(0, 0, RW, RH); rfx.globalCompositeOperation = 'source-over';
+    vx.globalCompositeOperation = 'multiply'; vx.globalAlpha = Math.min(1, RF.opacity * 1.5); vx.drawImage(RFC, 0, r0, W, rh);
+    vx.globalCompositeOperation = 'screen'; vx.globalAlpha = RF.opacity * .6; vx.drawImage(RFC, 0, r0, W, rh); vx.globalCompositeOperation = 'source-over'; vx.globalAlpha = 1; }
+  PF.refl = performance.now();
+  // 5. the car
+  vx.drawImage(CO, 0, 0, W, H);
+  vx.restore(); vx.setTransform(1, 0, 0, 1, 0, 0);
 }
 const bayKey = () => SPIN.f > 0 ? 'sp' + String(SPIN.f).padStart(2, '0') : (BAYK[S.angle] || 'black-on');
 // a point on the photo (0..1) to where it now shows on the canvas, and back
-const bayT = () => { const k = X.key || bayKey(); return (BAYM && BAYM[k] && BAYM[k].T) || [1, 0, 0]; };
+const bayT = () => { const k = X.key || bayKey(); return BAYM && BAYM[k] && BAYM[k].T ? zT(BAYM[k].T) : [1, 0, 0]; };
 const toShown = (x, y) => { const [k, ox, oy] = bayT(); return [k * x + ox, k * y + oy]; };
 const toPhoto = (x, y) => { const [k, ox, oy] = bayT(); return [(x - ox) / k, (y - oy) / k]; };
 canvas.style.opacity = 0;
@@ -484,6 +532,12 @@ const ANG = {
 const RING = ['front','nose','left','side','rear','back'];
 /* ---------- 360° spin: 36 photographed frames around the car; frame 0 is the master shot ---------- */
 const SPIN = { n:36, f:0, meta:null, img:{}, tex:{}, layers:{}, ready:false };
+/* The turn uses the photos that hold the whole car. Photos 7-12, 14-18 and 20-26 were cut by the picture's edge and have been extended (tail / roof) and re-framed
+   (g63bg + op/build.py); 13 could not be extended and stays out until it is. SPIN.f stays the photo's own number, so the angle read-out stays true (photo n = n x 10 degrees). */
+const SEQ = Array.from({ length:36 }, (_, i) => i);      // all 36 photos
+const SV = '?v=7';      // bump when turn photos or cut-outs are replaced, so no browser keeps an old one
+const seqAt = p => SEQ[((Math.round(p) % SEQ.length) + SEQ.length) % SEQ.length];
+const seqPos = f => { f = ((Math.round(f) % SPIN.n) + SPIN.n) % SPIN.n; let best = 0, bd = 99; SEQ.forEach((s, i) => { const d = Math.min(Math.abs(s - f), SPIN.n - Math.abs(s - f)); if (d < bd) { bd = d; best = i; } }); return best; };
 const SP_LAYERS = () => { const L = ['b','map']; if (find(FINISH, S.finish).v > 0 || S.ppf === 'satin') L.push('m');
   const wn = find(WHEELS, S.wheel).n; if (S.wheel !== 'factory' && SP_HAVE['w' + wn]) L.push('w' + wn, 'w' + wn + 'm'); else L.push('w0m');
   if (SP_HAVE.tm) L.push('tm'); if (cfExt().length && SP_HAVE.cf) L.push('cf','cfm','cfn'); if (S.roof !== 'body' && SP_HAVE.rf) L.push('rf');
@@ -494,18 +548,18 @@ const SP_HAVE = { cf:true, cfm:true, cfn:true, blackpack:true, chrome:true, nick
 function spImg(layer, i){
   const key = layer + i; if (SPIN.img[key]) return SPIN.img[key];
   const ext = /^(map|w\dm|w0m|tm|rf|e\dm|e0m|cfm|cfn)$/.test(layer) ? 'webp' : 'jpg';
-  const im = new Image(); im.decoding = 'async'; im.src = `g63/spin/${layer}_${String(i).padStart(2, '0')}.${ext}`;
+  const im = new Image(); im.decoding = 'async'; im.src = `g63/spin/${layer}_${String(i).padStart(2, '0')}.${ext}${SV}`;
   SPIN.img[key] = im; im.onload = () => { if (SPIN.f === i) X.draw(); }; return im;
 }
 /* full-size photo for the frame you stop on (desktop): the light 960 set plays while turning */
 const SP_HD = /^(b|m|w\d)$/;
 function spHd(layer, i){
   const key = 'hd' + layer + i; if (SPIN.img[key]) return SPIN.img[key];
-  const im = new Image(); im.decoding = 'async'; im.src = `g63/spin/hd/${layer}_${String(i).padStart(2, '0')}.jpg`;
+  const im = new Image(); im.decoding = 'async'; im.src = `g63/spin/hd/${layer}_${String(i).padStart(2, '0')}.jpg${SV}`;
   SPIN.img[key] = im; im.onload = () => { if (SPIN.f === i && SPIN.hd) X.draw(); }; return im;
 }
 const spPick = (l, i) => { if (SPIN.hd && SP_HD.test(l)) { const h = spHd(l, i); if (h.complete && h.naturalWidth) return h; } return spImg(l, i); };
-function spPreload(){ const L = SP_LAYERS().filter(l => SP_HAVE[l]); for (let i = 1; i < SPIN.n; i++){ L.forEach(l => spImg(l, i)); const k = 'sp' + String(i).padStart(2, '0'); bayImg(`g63/bay/a_${k}${SFX}.webp`); bayImg(`g63/bay/s_${k}${SFX}.webp`); } }
+function spPreload(){ const L = SP_LAYERS().filter(l => SP_HAVE[l]); for (const i of SEQ){ if (!i) continue; L.forEach(l => spImg(l, i)); const k = 'sp' + String(i).padStart(2, '0'); bayImg(`g63/bay/a_${k}${SFX}.webp${SV}`); bayImg(`g63/bay/s_${k}${SFX}.webp${SV}`); } }
 function spBind(gl, bind, T){
   const i = SPIN.f, L = SP_LAYERS().filter(l => SP_HAVE[l]);
   for (const l of L){ const im = spImg(l, i); if (!im.complete || !im.naturalWidth) return false; }
@@ -816,7 +870,7 @@ function cardBody(d){
     const st = find(STAGE, S.stage), base = STAGE[0], up = (v, b) => v > b ? `<small>+${v - b}</small>` : '';
     return `${opts('stage', STAGE, 3, false)}
       <div class="grows" style="margin-top:6px"><div><span>Max. power</span><b>${st.hp} hp${up(st.hp, base.hp)}</b></div><div><span>Torque</span><b>${st.nm} Nm${up(st.nm, base.nm)}</b></div><div><span>What we do</span><b>${st.p ? st.sub : 'Factory map'}</b></div></div>
-      <p class="gnote">${st.p ? 'Estimate for a healthy car. R one confirms it with data logs before and after.' : 'Factory figures (Mercedes-AMG) for the 4.0 V8 biturbo.'}${S.stage === 's2' ? ' Stage 2 includes a check of the downpipes fitted to your car.' : ''}
+      <p class="gnote keep"><span class="long">${st.p ? 'Estimate for a healthy car. R one confirms it with data logs before and after.' : 'Factory figures (Mercedes-AMG) for the 4.0 V8 biturbo.'}${S.stage === 's2' ? ' Stage 2 includes a check of the downpipes fitted to your car.' : ''} </span>
       <a href="https://wa.me/${WA}?text=${encodeURIComponent(`Hello R one, I'd like to ask about ${st.p ? st.name + ' (' + st.sub.toLowerCase() + ')' : 'tuning'} for my Mercedes-AMG G 63 4.0 V8 biturbo.`)}" target="_blank" rel="noopener">Ask about ${st.p ? st.name : 'tuning'}</a> · <a href="/tuning-calculator/?car=g63&stage=${S.stage}">Calculator</a></p>`;
   }
   if (d === 'paint'){
@@ -908,7 +962,7 @@ function renderPane(){
     const hh = (canReset ? `<button type="button" class="gmini" data-reset="${d}" aria-label="Back to factory" title="Back to factory">${ico('reset')}</button>` : '') + `<span class="gchip ${cc}">${ct}</span>`;
     const hd = c.querySelector('.gch'); if (hd._h !== hh){ hd._h = hh; hd.innerHTML = hh; const rb = hd.querySelector('[data-reset]'); if (rb) rb.onclick = () => resetKeys(DEPT_KEYS[d]); }
     if (d === 'build') return;
-    const body = c.querySelector('.gbody'), h = cardBody(d); if (body._h !== h){ body._h = h; body.innerHTML = h; wire(body); } });
+    const body = c.querySelector('.gbody'), h = cardBody(d); if (body._h !== h){ body._h = h; body.innerHTML = h; wire(body); V3.tabify(body, d); } });
   if (S.dept !== 'exhaust' && engOn()) engineStop();
   $('#inBtn').setAttribute('aria-pressed', String(S.dept === 'interior'));
   setScene(S.dept === 'interior' ? 'int' : 'ext');
@@ -923,7 +977,7 @@ function activate(d, scroll){
   if (!ch) return;
   if (d !== 'exhaust' && engOn()) engineStop();
   if (d !== 'interior' && zoomOn && !SPOT[d]) zoomOn = false;
-  $('#inBtn').setAttribute('aria-pressed', String(d === 'interior'));
+  $('#inBtn').setAttribute('aria-pressed', String(d === 'interior')); V3.refresh();
   setScene(d === 'interior' ? 'int' : 'ext'); loupeState();
 }
 const LOOKS = [
@@ -962,7 +1016,7 @@ function choose(k, v){
   if (k === 'wheel' && SPIN.f > 0 && v !== 'factory' && !SP_HAVE['w' + find(WHEELS, v).n]) spinHome();
   if (k === 'wheel' || k === 'tips') loadPart(k, v, ALT()).then(() => { reveal(() => { S[k] = v; }); after(); });
   else if (k === 'trim' || k === 'step') { const o = find(k === 'trim' ? TRIM : STEP, v); const r = ALT(); Promise.all([loadPart('photo', 'mask', r), o.src ? loadPart('photo', o.src, r) : 0]).then(() => { look(); after(); }); }
-  else if (k === 'angle') { const was = S.angle; S.angle = v; needParts().then(() => { S.angle = was; reveal(() => { S.angle = v; document.body.classList.toggle('rear', v !== 'front'); }); carbonOv(); angleUI(); after(); }); }
+  else if (k === 'angle') { const was = S.angle; S.angle = v; needParts().then(() => { S.angle = was; melt(() => { S.angle = v; document.body.classList.toggle('rear', v !== 'front'); }); carbonOv(); angleUI(); after(); }); }
   else if (k === 'cf') { const on = !S.cf.includes(v), c = find(CARBON, v); S.cf = on ? [...S.cf, v] : S.cf.filter(x => x !== v);
     // carbon now turns with the car: the spare cover is shown by turning to the back, the rest stay where you are
     if (on && !c.cabin && c.rear && SPIN.meta && Math.abs(SPIN.f - 17) > 3) { const f0 = SPIN.f; let j = 0; const go = () => { j++; spinTo(f0 + (17 - f0) * j / 16); if (j < 16) requestAnimationFrame(go); }; go(); }
@@ -1039,7 +1093,7 @@ function renderFoot(){
   renderHead();
 }
 // the chips and the lines under the card titles follow every change of the quote
-function renderHead(){ const Q = quote(); document.querySelectorAll('#cards .gcard').forEach(c => { const d = c.dataset.d, [ct, cc] = cardChip(d, Q), ch = c.querySelector('.gchip'); c.querySelector('.gsel').textContent = cardSel(d, Q); if (ch && ch.textContent !== ct) { ch.textContent = ct; ch.className = 'gchip ' + cc; } }); }
+function renderHead(){ window.V3 && V3.refresh(); const Q = quote(); document.querySelectorAll('#cards .gcard').forEach(c => { const d = c.dataset.d, [ct, cc] = cardChip(d, Q), ch = c.querySelector('.gchip'); c.querySelector('.gsel').textContent = cardSel(d, Q); if (ch && ch.textContent !== ct) { ch.textContent = ct; ch.className = 'gchip ' + cc; } }); }
 function setMode(m){
   if (!['service','mods','both'].includes(m)) m = 'mods';
   S.mode = m; document.body.classList.add('app', 'ready'); tuck();
@@ -1050,7 +1104,7 @@ function setMode(m){
 const DOTS = [...RING, 'top'];
 $('#gdots').insertAdjacentHTML('afterbegin', DOTS.map(k => `<button type="button" data-a="${k}" aria-label="${ANG[k].name}" aria-pressed="false"><i></i><span>${ANG[k].name}</span></button>`).join(''));
 function angleUI(){
-  const spin = SPIN.f > 0; $('#alab').textContent = spin ? Math.round(SPIN.f * 360 / SPIN.n) + '°' : ANG[S.angle].name;
+  const spin = SPIN.f > 0; if (innerWidth <= 820 && BAYM) fit(); $('#alab').textContent = spin ? Math.round(SPIN.f * 360 / SPIN.n) + '°' : ANG[S.angle].name;
   let top = -26; document.querySelectorAll('#gdots button').forEach(b => { const on = !spin && b.dataset.a === S.angle; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); if (on) top = b.offsetTop; });
   $('#gdots').style.setProperty('--ly', top + 'px'); document.body.classList.toggle('topv', S.angle === 'top' && !spin);
 }
@@ -1065,7 +1119,7 @@ function goAngle(k){
   choose('angle', k);
 }
 function turn(d){
-  if (spinOK()) { const t0 = SPIN.f, t1 = t0 + d * 3; let k = 0; const step = () => { k++; spinTo(t0 + (t1 - t0) * k / 6); if (k < 6) requestAnimationFrame(step); }; step(); return; }
+  if (spinOK()) { const t0 = seqPos(SPIN.f), t1 = t0 + d * 3; let k = 0; const step = () => { k++; spinP(t0 + (t1 - t0) * k / 6); if (k < 6) requestAnimationFrame(step); }; step(); return; }
   const k = RING[((RING.indexOf(S.angle) < 0 ? 0 : RING.indexOf(S.angle)) + d + RING.length) % RING.length];
   cmpOff(); zoomOn = false; choose('angle', k);
 }
@@ -1076,27 +1130,48 @@ function fullTurn(){
   if (scene !== 'ext') return; if (!spinOK()) { turn(1); return; }
   cmpOff(); if (zoomOn) { zoomOn = false; loupeState(); }
   if (REDUCE) { turn(1); return; }
-  const f0 = SPIN.f, t0 = performance.now(), T = 4200;
-  const st = now => { const k = Math.min(1, (now - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; spinTo(f0 + SPIN.n * e); if (k < 1) autoRaf = requestAnimationFrame(st); };
+  const f0 = seqPos(SPIN.f), t0 = performance.now(), T = 4200;
+  const st = now => { const k = Math.min(1, (now - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; spinP(f0 + SEQ.length * e); if (k < 1) autoRaf = requestAnimationFrame(st); };
   cancelAnimationFrame(autoRaf); autoRaf = requestAnimationFrame(st);
 }
 { const b = $('#b360'); let px = 0; b.addEventListener('pointerdown', e => { px = e.clientX; }); b.addEventListener('click', e => { if (Math.abs(e.clientX - px) < 6) fullTurn(); }); }
 addEventListener('keydown', e => { if (scene !== 'ext' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'ArrowRight') turn(1); });
 /* 360°: drag to spin through the photographed frames; let go and it glides a little, like the cabin view */
-function spinTo(f){
-  if (!SPIN.meta) return; f = ((Math.round(f) % SPIN.n) + SPIN.n) % SPIN.n; if (f === SPIN.f) return;
+/* where the turn steps over photos that are left out, the two pictures melt into each other instead of jumping */
+let xfT = 0;
+/* a change of view: the old picture melts into the new one (car, shadow and mirror image together); a change of colour or part keeps its sweep */
+function melt(apply, ms = 380){
+  if (REDUCE || !gl || !window.__ready || !vis.width || document.body.classList.contains('cmp')){ apply(); X.draw(); visClip(); return; }
+  cancelAnimationFrame(wipeAnim); line.style.opacity = 0; clearTimeout(xfT); shot.width = vis.width; shot.height = vis.height; sctx.drawImage(vis, 0, 0);
+  shot.classList.remove('xf'); shot.style.transition = 'none'; shot.style.clipPath = 'inset(0)'; shot.style.opacity = 1; apply(); X.draw(); visClip(); void shot.offsetWidth;
+  shot.style.transition = `opacity ${ms}ms cubic-bezier(.22,.61,.36,1)`; shot.style.opacity = 0;
+  xfT = setTimeout(() => { shot.style.transition = 'none'; shot.style.opacity = ''; shot.style.clipPath = 'inset(0 0 0 100%)'; }, ms + 30);
+}
+function spMelt(){
+  if (REDUCE || !vis.width || document.body.classList.contains('cmp')) return;
+  cancelAnimationFrame(wipeAnim); line.style.opacity = 0; visClip(); clearTimeout(xfT);
+  shot.width = vis.width; shot.height = vis.height; sctx.drawImage(vis, 0, 0);
+  shot.classList.remove('xf'); shot.style.transition = 'none'; shot.style.clipPath = 'inset(0)'; shot.style.opacity = 1; void shot.offsetWidth;
+  shot.style.transition = ''; shot.style.clipPath = ''; shot.classList.add('xf'); shot.style.opacity = 0;
+  xfT = setTimeout(() => { shot.classList.remove('xf'); shot.style.opacity = ''; }, 230);
+}
+const spinP = p => spinTo(seqAt(p));      // by place in the turn (0..SEQ.length), for dragging and the full turn
+function spinTo(f){      // by photo number (0..35): goes to the nearest photo that holds the whole car
+  if (!SPIN.meta) return; f = SEQ[seqPos(f)]; if (f === SPIN.f) return;
+  { const d = Math.abs(f - SPIN.f); if (Math.min(d, SPIN.n - d) > 2) spMelt(); }
   if (S.angle !== 'front') { S.angle = 'front'; document.body.classList.remove('rear'); }
   SPIN.f = f; document.body.classList.toggle('spun', f > 0);
+  if (!document.body.classList.contains('cmp')){ FAST = true; clearTimeout(fastT); fastT = setTimeout(() => { FAST = false; X.draw(); }, 200); }
   const dd = Math.min(f, SPIN.n - f); $('#frame').style.setProperty('--sp', Math.min(1, dd / 3).toFixed(3));
   SPIN.hd = false; clearTimeout(SPIN.hdT); if (!MOB && f > 0) SPIN.hdT = setTimeout(() => { if (SPIN.f !== f) return; SPIN.hd = true; SP_LAYERS().filter(l => SP_HD.test(l) && SP_HAVE[l]).forEach(l => spHd(l, f)); X.draw(); }, 180); if (f > 0 && document.body.classList.contains('zoom')) { zoomOn = false; loupeState(); }
   carbonOv(); X.draw(); angleUI();
 }
 { let x0 = null, f0 = 0, v = 0, lx = 0, lt = 0, raf = 0; const fr = $('#frame'), PX = 14;
-  fr.addEventListener('pointerdown', e => { cancelAnimationFrame(autoRaf); if (scene !== 'ext' || e.target.closest('.cmpbar') || document.body.classList.contains('zoom') || document.body.classList.contains('cmp') || !spinOK()) return; cancelAnimationFrame(raf); x0 = e.clientX; f0 = SPIN.f; lx = x0; lt = performance.now(); v = 0; document.body.classList.add('turning'); });
-  addEventListener('pointermove', e => { if (x0 === null) return; const now = performance.now(); v = (e.clientX - lx) / Math.max(8, now - lt); lx = e.clientX; lt = now; spinTo(f0 - (e.clientX - x0) / PX); });
+  fr.addEventListener('pointerdown', e => { cancelAnimationFrame(autoRaf); if (scene !== 'ext' || e.target.closest('.cmpbar') || document.body.classList.contains('zoom') || document.body.classList.contains('cmp') || !spinOK()) return; cancelAnimationFrame(raf); x0 = e.clientX; f0 = seqPos(SPIN.f); lx = x0; lt = performance.now(); v = 0; document.body.classList.add('turning'); });
+  addEventListener('pointermove', e => { if (x0 === null) return; const now = performance.now(); v = (e.clientX - lx) / Math.max(8, now - lt); lx = e.clientX; lt = now; spinP(f0 - (e.clientX - x0) / PX); });
   addEventListener('pointercancel', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning'); });
   addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; document.body.classList.remove('turning');
-    let pos = SPIN.f, vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinTo(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
+    let pos = seqPos(SPIN.f), vel = -v * 16 / PX; const glide = () => { vel *= .9; pos += vel; spinP(pos); if (Math.abs(vel) > .05) raf = requestAnimationFrame(glide); }; if (Math.abs(vel) > .2) glide(); }); }
 angleUI();
 /* tap the car: open the section for the part under the finger, and light that part for a moment */
 { const PART = [null, 'calipers', 'wheels', 'exhaust', 'trim', 'protect', 'paint'], fr = $('#frame'); let d0 = null;
@@ -1171,7 +1246,23 @@ function applyLink(){
 if (q.get('b')) { intro.remove(); document.body.classList.add('ready'); applyLink(); }
 else setMode(q.get('mode') || 'mods');
 // QA hooks
-window.__spin = f => spinTo(f); window.__spinF = () => SPIN.f; window.__S = S; window.__set = (k, v) => choose(k, v); window.__dept = d => { if (S.mode === 'service' && d !== 'service' && d !== 'fluids' && d !== 'build') setMode('both'); activate(({ lights:'paint' })[d] || d, true); renderPane(); };
+/* ---------------- the half circle: the same sections, options and prices as the cards, spoken for by this adapter ---------------- */
+{ const KEY = { perf:'stage', paint:'colour', wheels:'wheel', trim:'trim', calipers:'cal', exhaust:'tips', protect:'tint', interior:'leather' }, grp = {};
+  const LIST = { perf:STAGE, wheels:WHEELS, trim:TRIM, calipers:CAL, exhaust:TIPS, protect:TINT, interior:LEATHER };
+  V3.use({
+    cats:() => deptsFor(S.mode).map(([k, name]) => ({ k, name })), active:() => S.dept, activate:k => activate(k, true), spin:() => fullTurn(),
+    detail(k){ const Q = quote(), name = (deptsFor(S.mode).find(d => d[0] === k) || [k, k])[1], chip = cardChip(k, Q)[0], base = { eyebrow:name, title:cardSel(k, Q) || name, sub:chip };
+      if (k === 'paint'){ const cur = find(COLOURS, S.colour), g = grp.paint ?? (cur.metal ? 1 : 0);
+        return { ...base, title:cur.name, sub:`${find(FINISH, S.finish).name} · ${chip}`, groups:['Solid', 'Metallic'], group:g, opts:COLOURS.filter(c => !!c.metal === !!g).map(c => ({ k:c.k, label:c.name, hex:c.hex, metal:!!c.metal, on:c.k === S.colour && S.ppf !== 'colour' })) }; }
+      if (k === 'wheels') return { ...base, title:find(WHEELS, S.wheel).name, opts:WHEELS.map(w => ({ k:w.k, label:w.name, img:`g63/wheel-icon-${w.n}.webp`, on:w.k === S.wheel })) };
+      if (k === 'calipers' || k === 'interior') return { ...base, title:find(LIST[k], S[KEY[k]]).name, opts:LIST[k].map(o => ({ k:o.k, label:o.name, hex:o.hex, on:o.k === S[KEY[k]] })) };
+      if (k === 'perf'){ const st = find(STAGE, S.stage); return { ...base, title:st.name, sub:`${st.hp} hp · ${st.nm} Nm · ${chip}`, opts:STAGE.map(o => ({ k:o.k, label:o.name, text:1, on:o.k === S.stage })) }; }
+      if (k === 'trim') return { ...base, title:find(TRIM, S.trim).name, opts:TRIM.map(o => ({ k:o.k, label:o.name, hex:o.hex, text:1, on:o.k === S.trim })) };
+      if (k === 'exhaust') return { ...base, title:find(TIPS, S.tips).name, opts:TIPS.map(o => ({ k:o.k, label:o.name, text:1, on:o.k === S.tips })) };
+      if (k === 'protect') return { ...base, title:find(TINT, S.tint).name, opts:TINT.map(o => ({ k:o.k, label:o.name, short:o.k === 'factory' ? 'Factory' : 'Tint ' + o.k.slice(1), text:1, on:o.k === S.tint })) };
+      return { ...base, opts:[] }; },
+    pick(k, o){ if (KEY[k]) choose(KEY[k], o); }, setGroup(k, i){ grp[k] = i; } }); }
+window.__toShown = (x, y) => toShown(x, y); window.__spin = f => spinTo(f); window.__spinF = () => SPIN.f; window.__S = S; window.__set = (k, v) => choose(k, v); window.__dept = d => { if (S.mode === 'service' && d !== 'service' && d !== 'fluids' && d !== 'build') setMode('both'); activate(({ lights:'paint' })[d] || d, true); renderPane(); };
 window.__theme = t => setTheme(t); window.__layout = () => layout();
 window.__lights = on => { S.lights = on; setLights(); };
 window.__P = P;
@@ -1280,15 +1371,22 @@ async function makePdf(){
 $('#pdfBtn').onclick = () => makePdf().catch(e => { console.error(e); toast('Could not make the PDF, please try again'); });
 
 /* ---------------- layout: where the photo sits, so the car stands in the middle of the stage area above the cards ---------------- */
+/* the car is sized from the menu, not the other way round: V3.geom gives the car-canvas width and the tyre line for this window and menu */
+function fit(){
+  const R = document.documentElement.style, k0 = K0(), key = bayKey(), m = BAYM && BAYM[key];
+  const frac = m ? (SPIN.f > 0 || document.body.classList.contains('turning') ? 1.02 : (m.box[1] - m.box[0]) * zT(m.T)[0] / k0[0]) : .67;      // phone: each still fills the width, the turn uses its own widest frame
+  const G = V3.geom(frac), W = G.sw / k0[0], H = W * 9 / 16, fx = G.cx, fy = G.ground - GY * H + H / 2;
+  R.setProperty('--fw', W.toFixed(1) + 'px'); R.setProperty('--fx', fx.toFixed(1) + 'px'); R.setProperty('--fy', fy.toFixed(1) + 'px'); R.setProperty('--ft', (fy - H / 2).toFixed(1) + 'px'); R.setProperty('--fh', H.toFixed(1) + 'px');
+  // which part of the stage picture is on screen; on a phone the room keeps one size (that of the three-quarter view) while each still is fitted to the width, so the room never jumps
+  const l = fx - W / 2, t = fy - H / 2; VIS.r = [Math.max(0, -l / W), Math.max(0, -t / H), Math.min(1, (innerWidth - l) / W), Math.min(1, (innerHeight - t) / H)];
+  VIS.rs = G.phone ? Math.max(1, V3.geom(.67).sw / G.sw) : 1;
+  const pl = $('#plate'); if (pl){ pl.style.transformOrigin = `${((GX - k0[1]) / k0[0] * 100).toFixed(2)}% ${((GY - k0[2]) / k0[0] * 100).toFixed(2)}%`; pl.style.transform = VIS.rs === 1 ? '' : `scale(${VIS.rs.toFixed(4)})`; }
+  const vk = VIS.r.map(v => v.toFixed(3)).join() + VIS.rs.toFixed(3) + W.toFixed(0); if (vk !== VIS.k){ VIS.k = vk; if (window.__ready) requestAnimationFrame(() => X.draw()); }
+  return { W, H, fx, fy };
+}
 function layout(){
-  const g = $('#gstage'); if (!g) return; const st = g.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, mob = vw <= 820, R = document.documentElement.style;
+  const g = $('#gstage'); if (!g) return; dressRoom(); const { W, H, fx, fy } = fit(); const st = g.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, mob = vw <= 820, R = document.documentElement.style;
   if (st.height < 40) return;
-  // the camera never comes closer than the studio did before the cards: that is the cap; inside it the car takes about half the stage's height
-  const cap = mob ? Math.min(1.76 * vw, (vh - Math.min(.44 * vh, 420)) * 2.4) : Math.max(vw, 1.7778 * vh);
-  const W = Math.round(Math.min(3.2 * st.height, cap)), H = W * 9 / 16;
-  // in the photo the name starts at .25 of the height and the 360 badge ends near .775: that block is centred in the stage
-  const fx = st.left + st.width / 2, fy = st.top + st.height / 2 - .0125 * H;
-  R.setProperty('--fw', W + 'px'); R.setProperty('--fx', fx.toFixed(1) + 'px'); R.setProperty('--fy', fy.toFixed(1) + 'px');
   R.setProperty('--ct', Math.max(0, st.top - (fy - H / 2)).toFixed(1) + 'px'); R.setProperty('--cb', Math.max(0, fy + H / 2 - st.bottom).toFixed(1) + 'px');
   R.setProperty('--clipb', Math.max(0, vh - st.bottom).toFixed(1) + 'px'); R.setProperty('--clipt', Math.max(0, st.top - 4).toFixed(1) + 'px');
   const pad = mob ? 12 : Math.max(16, Math.min(48, vw * .03)) + 62;      // the cabin window keeps clear of the tool column
@@ -1297,7 +1395,7 @@ function layout(){
   angleUI(); zoomApply(); navState();
   if (scene === 'int') { panoSize(); panoDraw(); }
 }
-addEventListener('resize', layout);
+addEventListener('resize', layout); V3.onMenu(() => { layout(); X.draw(); });
 new ResizeObserver(layout).observe($('#gstage'));
 
 /* ---------------- the card row: arrows on a desktop, page dots on a phone, the wheel scrolls it sideways ---------------- */
@@ -1319,7 +1417,7 @@ $('#book').href = 'https://wa.me/' + WA;
 
 /* ---------------- light studio / dark studio: kept for the next visit ---------------- */
 function syncTheme(){ const t = isLight() ? 'light' : 'dark'; document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
-  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = t === 'light' ? '#efeff2' : '#050506'; }
+  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = room().bg; dressRoom(); }
 function setTheme(t){
   t = t === 'dark' ? 'dark' : 'light'; const root = document.documentElement; if (root.dataset.theme === t) { syncTheme(); return; }
   const fade = window.__ready && !REDUCE && vis.width > 0;
