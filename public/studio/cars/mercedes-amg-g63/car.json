@@ -177,6 +177,7 @@
     "view": "{iview}",
     "look": {
       "leather": "@leather",
+      "seats": "{seats}",
       "star": "{star}",
       "ambient": "@amb",
       "paint": [{"when":{"ppf":"colour"},"v":"{pcol.hex}"},{"when":{"colour":"obsidian"},"v":null},{"v":"{colour.hex}"}]
@@ -191,7 +192,8 @@
       "aspect": 2.332574,
       "cover": 2.693617
     },
-    "door": {"black":"int-black{m}.webp","ivory":"int-ivory{m}.webp","shade":"int-shade.jpg","paint":"int-paint.jpg","dmax":0.7475227117538452,"aspect":1.777778}
+    "door": {"black":"int-black{m}.webp","ivory":"int-ivory{m}.webp","shade":"int-shade.jpg","paint":"int-paint.jpg","dmax":0.7475227117538452,"aspect":1.777778},
+    "seats": {"each":"seats","ivory":"seat-{seats}{m}.webp","maps":"seat-{seats}-maps{m}.jpg","dmax":1.15,"aspect":1.842173,"focus":0.42,"low":0.62}
   },
   "prices": {"source":"workshop","multiply":1.2,"roundTo":50,"vat":true},
   "state": {
@@ -209,6 +211,7 @@
     "tips": "factory",
     "tipfin": "chrome",
     "leather": "ivory",
+    "seats": "factory",
     "iview": "pano",
     "star": false,
     "amb": "off",
@@ -257,7 +260,8 @@
     "dpipe",
     "pkg",
     "oil",
-    "air"
+    "air",
+    "seats"
   ],
   "aliases": {"tint":{"t50":"x55","t35":"x35","t20":"x20","t5":"x20"}},
   "visit": {"service":"Service","mods":"Modifications","both":"Service + modifications"},
@@ -421,7 +425,12 @@
       {"k":"burgundy","name":"Burgundy","hex":"#4e1620","price":"seat"},
       {"k":"titanium","name":"Titanium Grey","hex":"#6e6e6c","price":"seat"}
     ],
-    "iview": [{"k":"pano","name":"360°","sub":"Sit inside, look around"},{"k":"door","name":"Door view","sub":"Driver door open","short":"Door"}],
+    "iview": [{"k":"pano","name":"360°","sub":"Sit inside, look around"},{"k":"door","name":"Door view","sub":"Driver door open","short":"Door"},{"k":"seats","name":"Seats","sub":"Front seats, from the passenger door"}],
+    "seats": [
+      {"k":"factory","name":"Factory","sub":"The seats the car has today","factory":true,"ask":"Included"},
+      {"k":"sport","name":"AMG-style sport seat","sub":"One-piece back, high bolsters","ask":"On request","label":"AMG-style sport","short":"Sport"},
+      {"k":"bucket","name":"Carbon bucket (race)","sub":"Carbon shell, leather pads","ask":"On request","label":"Carbon bucket","short":"Bucket"}
+    ],
     "star": [{"k":false,"name":"Factory","sub":"Black lining"},{"k":true,"name":"Starlight","sub":"Fibre-optic stars","price":9500}],
     "amb": [
       {"k":"off","name":"Off","hex":"#2a2a2c"},
@@ -643,15 +652,18 @@
       "name": "Interior",
       "modes": ["mods","both"],
       "inside": true,
-      "now": "{leather.name} leather",
+      "now": [{"when":{"seats":{"not":"factory"}},"v":"{leather.name}, {seats.label}"},{"v":"{leather.name} leather"}],
       "line": "interior",
       "groups": [
         {"key":"leather","label":"Leather","type":"swatch"},
-        {"key":"star","label":"Headliner","type":"chip","when":{"iview":"pano"}},
-        {"key":"amb","label":"Ambient light","type":"swatch","when":{"iview":"pano"}},
+        {"key":"seats","label":"Seats","type":"chip","price":true,"show":{"iview":"seats"}},
+        {"key":"star","label":"Headliner","type":"chip","when":{"iview":{"not":"door"}},"show":{"iview":"pano"}},
+        {"key":"amb","label":"Ambient light","type":"swatch","when":{"iview":{"not":"door"}},"show":{"iview":"pano"}},
         {"key":"iview","label":"View","type":"chip"}
       ],
-      "notes": [{"when":{"star":true},"text":"Starlight headliner: shown at the workshop."},
+      "notes": [{"group":"seats","when":{"seats":{"not":"factory"}},"text":"Price on request. Fitment is confirmed by the workshop."},
+        {"when":{"seats":{"not":"factory"},"iview":{"not":"seats"}},"text":"The {iview.name} picture shows the factory seats. Your {seats.name} stays in the build."},
+        {"when":{"star":true},"text":"Starlight headliner: shown at the workshop."},
         {"text":"Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept. Samples are at the workshop to see and feel before we start."}
       ]
     }
@@ -684,6 +696,7 @@
     {"opt":"perf","when":{"stage":"s2","dpipe":"stock"},"text":"Downpipe check before Stage 2","price":null},
     {"opt":"exhaust","when":{"valve":{"not":"stock"}},"text":"{valve.name} exhaust","price":"{valve.price}"},
     {"opt":"trim","each":"cf","skip":"cabin","text":"{it.code} carbon {it.name|lower}, {cfin.name|lower}","price":"{it.p}"},
+    {"opt":"interior","when":{"seats":{"not":"factory"}},"text":"Front seats: {seats.name}, fitment confirmed by the workshop","price":null,"ask":"On request"},
     {"opt":"interior","when":{"star":true},"text":"Starlight headliner","price":9500},
     {"opt":"interior","when":{"amb":{"not":"off"}},"text":"{amb.name} ambient lighting","price":3500},
     {"opt":"interior","when":{"leather":{"not":"ivory"}},"text":"{leather.name} Nappa interior","price":"seat"}
@@ -752,6 +765,8 @@
       "rows": [
         {"when":{"leather":"ivory"},"label":"Leather","value":"{leather.name} (factory)","note":"The leather the car has today.","hex":"{leather.hex}"},
         {"when":{"leather":{"not":"ivory"}},"label":"Leather","value":"{leather.name}","note":"Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept.","changed":true,"hex":"{leather.hex}"},
+        {"when":{"seats":"factory"},"label":"Front seats","value":"{seats.name}","note":"The seats the car has today."},
+        {"when":{"seats":{"not":"factory"}},"label":"Front seats","value":"{seats.name}","note":"{seats.sub}. Price on request. Fitment is confirmed by the workshop.","changed":true},
         {"when":{"star":false},"label":"Starlight headliner","value":"Factory","note":"Black factory lining."},
         {"when":{"star":true},"label":"Starlight headliner","value":"Starlight","note":"Fibre-optic stars in the headliner.","changed":true},
         {"when":{"amb":"off"},"label":"Ambient lighting","value":"{amb.name}","note":"Factory ambient lighting."},

@@ -13,7 +13,7 @@ No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is 
 - `assets`: where the photographs are. `{m}` in any file name becomes `-m` on phones (half-size files), `{view}`, `{nn}` and `{n}` fill in by themselves. Raise `version` when you replace a picture.
 - `views`: the five views in turning order (front three-quarter, front, side, rear three-quarter, back). `box` is the car's outline in the photograph, 0 to 1: left, right, top, lowest tyre. `height` is how tall the car stands on screen: 1 is the standard, a lower car takes less.
 - `paint.driver`
-  - `webgl`: both cars use it. A black car photographed gloss and matte, plus maps and part photographs (`files` per view). `base`, `maps`, `flop` and `matte` in the `paint` folders are made by `scripts/paint-maps.py`; do not edit them by hand.
+  - `webgl`: both cars use it. A black car photographed gloss and matte, plus maps and part photographs (`files` per view). `base`, `maps`, `flop` and `matte` in the `paint` folders are made by `scripts/paint-maps.py`; do not edit them by hand. The G 63 from straight ahead (`nose`, files `head-*`) has its own two: `scripts/front-view.py`, then `scripts/front-ground.py` for its shadows.
   - `twin`: the old method of the Cullinan, kept under `paint.turn` for the free rotation (`?spin=1`) only. `scripts/twin.py` lays the six films on each other; `paint-maps.py` starts from them.
   - `paint.look` says which option feeds which part of the drawing.
 - Colours: `hex` is both the swatch and the paint. `"metal": 1` (G 63) or `"flake": 1` (Cullinan, colour film) makes it metallic: deep on the flanks, bright where the body faces the light. Without it the colour is solid.
@@ -24,6 +24,8 @@ No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is 
 - `views[].hubs`: the wheels in that photograph, `[x, y, half width, half height]` from 0 to 1, the front wheel first. Leave it out, together with `wheel`, `wheelMask` and `factoryMask`, where no wheel face can be seen (straight from behind). New wheels and calipers open as circles there.
 - `camera`: the wheel camera. `keys` are the choices that bring it in, `options` the cards it stays for, `view` the view it uses (needs `hubs`). Leave it out and nothing moves.
 - `views[].spot.door`: where the way into the interior opens. Without it: the middle of the glass.
+- `interior`: `pano` (360 degrees), `door` and other stills. A still with `maps` needs one ivory photograph only (`scripts/seats.py` makes the maps); `each` names the list that gives it one picture per choice (`{seats}` in the file name). On an upright phone `low` is how far down the picture reaches and `focus` its middle; it can be dragged sideways.
+- `groups[].show`: the picture a group brings with it, for example `{"iview":"seats"}`. `notes[].group`: a note for one group only. `ask` on a choice or a line: the words instead of a price ("On request").
 - `interior: null` or no `service` block: those menu items do not appear.
 - `contact`: the plain contact layer, in the photograph's own frame grown by `pad` on each side.
 

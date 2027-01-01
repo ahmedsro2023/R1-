@@ -25,7 +25,7 @@ export function rules(cfg){
 
   function quote(S){
     const svc = cfg.service && S.mode !== 'mods' ? cfg.service.filter(s => test(S, s.when)).map(s => fill(S, s.text)) : [];
-    const L = S.mode === 'service' ? [] : cfg.lines.flatMap(l => test(S, l.when) ? each(S, l).map(it => ({ text:fill(S, l.text, it), price:amount(S, l.price, it), opt:l.opt, cat:l.cat || l.opt })) : []);
+    const L = S.mode === 'service' ? [] : cfg.lines.flatMap(l => test(S, l.when) ? each(S, l).map(it => ({ text:fill(S, l.text, it), price:amount(S, l.price, it), opt:l.opt, cat:l.cat || l.opt, ask:l.ask })) : []);
     const sub = L.reduce((a, l) => a + (l.price || 0), 0), vat = P.vat ? Math.round(sub * VAT) : 0;
     return { L, svc, sub, vat, total:sub + vat, tbc:L.filter(l => l.price == null).length + svc.length };
   }
@@ -33,10 +33,10 @@ export function rules(cfg){
     if (!P.vat) return { Q, label:'Guide total', value:AED(Q.total), send:'Send to R one' };
     return { Q, label:S.mode === 'service' ? 'Service' : (S.mode === 'both' ? 'Upgrades · service on booking' : 'Estimated total incl. VAT') + (Q.tbc ? ` · ${Q.tbc} to confirm` : ''),
       value:S.mode === 'service' ? 'On booking' : !Q.sub && Q.tbc ? 'To confirm' : AED(Q.total), send:S.mode === 'service' ? 'Book service' : 'Send to R one' }; }
-  function message(S){ const { L, svc, sub, vat, total, tbc } = quote(S), M = cfg.message;
+  function message(S){ const { L, svc, sub, vat, total } = quote(S), M = cfg.message;
     if (M.style === 'guide') return `${M.hello}\n` + (L.length ? L.map(l => `- ${l.text}${l.price ? ' (' + AED(l.price) + ')' : ''}`).join('\n') : '- ' + M.none) + `\nGuide total ${AED(total)}`;
-    return [M.hello, ...(cfg.visit ? [`Visit: ${cfg.visit[S.mode]}`] : []), ...svc.map(s => `• ${s} (to confirm)`), ...L.map(l => `• ${l.text} (${l.price == null ? 'to confirm' : 'from ' + AED(l.price)})`),
-      ...(L.some(l => l.price != null) ? [`Estimate: ${AED(sub)} + VAT ${AED(vat)} = ${AED(total)}`] : []), ...(tbc ? ['Items marked "to confirm" are priced after R one checks the car.'] : [])].join('\n'); }
+    return [M.hello, ...(cfg.visit ? [`Visit: ${cfg.visit[S.mode]}`] : []), ...svc.map(s => `• ${s} (to confirm)`), ...L.map(l => `• ${l.text} (${l.price == null ? (l.ask || 'To confirm').toLowerCase() : 'from ' + AED(l.price)})`),
+      ...(L.some(l => l.price != null) ? [`Estimate: ${AED(sub)} + VAT ${AED(vat)} = ${AED(total)}`] : []), ...(svc.length || L.some(l => l.price == null && !l.ask) ? ['Items marked "to confirm" are priced after R one checks the car.'] : [])].join('\n'); }
   const whatsapp = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
   const look = (S, m) => { const o = {}; for (const k in m) o[k] = value(S, m[k]); return o; };
 
