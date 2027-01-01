@@ -8,7 +8,7 @@
   "cardFile": "r-one-g63-build.jpg",
   "deck": {"colour":"silver"},
   "assets": "/studio/real/g63/",
-  "version": "12",
+  "version": "13",
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
     {
@@ -40,30 +40,23 @@
     },
     {
       "k": "nose",
-      "stand": [[0.265,0.842],[0.553,0.915],[0.788,0.768]],
+      "stand": [[0.29,0.895],[0.712,0.896]],
       "name": "Front",
-      "box": [0.1786,0.8328,0.1704,0.9148],
-      "height": 1,
+      "box": [0.2385,0.7578,0.1213,0.8963],
+      "height": 0.95,
       "dmax": 1,
-      "hubs": [[0.5745,0.747,0.05,0.15],[0.795,0.6565,0.028,0.1]],
       "files": {
-        "base": "paint/base-nose{m}.webp",
-        "matte": "paint/matte-nose{m}.webp",
-        "maps": "paint/maps-nose{m}.webp",
-        "flop": "paint/flop-nose{m}.webp",
-        "glass": "nose-glass{m}.webp",
-        "cut": "bay/a_nose-on{m}.webp",
-        "cutGlass": "bay/g_nose-on.webp",
-        "factoryMask": "nose-wheel0-mask{m}.png",
-        "wheel": "nose-wheel{n}{m}.webp",
-        "wheelMask": "nose-wheel{n}-mask{m}.png",
-        "trimMask": "nose-trim-mask{m}.png",
-        "trim": "nose-{src}{m}.webp",
-        "tipsFactoryMask": "nose-exhaust0-mask{m}.png",
-        "tips": "nose-exhaust{n}{m}.webp",
-        "tipsMask": "nose-exhaust{n}-mask{m}.png"
+        "base": "paint/base-head{m}.webp",
+        "matte": "paint/matte-head{m}.webp",
+        "maps": "paint/maps-head{m}.webp",
+        "flop": "paint/flop-head{m}.webp",
+        "glass": "head-glass{m}.webp",
+        "cut": "bay/a_head-on{m}.webp",
+        "cutGlass": "bay/g_head-on.webp",
+        "trimMask": "head-trim-mask{m}.png",
+        "trim": "head-{src}{m}.webp"
       },
-      "spot": {"door":[0.669,0.305]}
+      "spot": {"door":[0.5,0.25],"trim":[0.495,0.525]}
     },
     {
       "k": "side",

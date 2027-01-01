@@ -3,7 +3,7 @@
      maps   R = how much light the paint returns (square root), G = paint mask, B = the same as R for matte and satin
      flop   how far a place turns towards the light: metallic colours are bright where it is white and deep where it is black
    python3 scripts/paint-maps.py [g63] [cullinan]      needs numpy, scipy, pillow, opencv and git.
-   The G 63 starts from its first pictures (commit SRC), the Cullinan from cars/rolls-royce-cullinan/film. Running it again gives the same result. Raise "version" in car.json afterwards, then run scripts/colour-check."""
+   The G 63 starts from its first pictures (commit SRC); its straight front view has its own script, front-view.py, the Cullinan from cars/rolls-royce-cullinan/film. Running it again gives the same result. Raise "version" in car.json afterwards, then run scripts/colour-check."""
 import io, os, subprocess, sys, json, numpy as np, cv2; from PIL import Image, ImageDraw; from scipy import ndimage as N
 SRC='81008b8'; HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'../public/studio/'); D=ROOT+'real/g63/'; CU=ROOT+'cars/rolls-royce-cullinan/'
 LW=np.array([.2126,.7152,.0722]); L=lambda a:np.power(np.clip(a,0,255)/255.,2.2); S=lambda a:(np.clip(a,0,1)**(1/2.2)*255).round().astype('uint8')
@@ -56,17 +56,14 @@ def warp(src,dst):
     M=cv2.getPerspectiveTransform(np.float32(src),np.float32(dst)); return lambda a:cv2.warpPerspective(a.astype(np.float32),M,(W,H),flags=cv2.INTER_CUBIC).astype(float)
 
 # ---------------------------------------------------------------- G 63
-GV=dict(front=('black-on','matte-on','maps',1.0775090456008911),nose=('nose-on','nose-matte','nose-maps',1.0447825193405151),side=('side-on','side-matte','side-maps',1.0691637992858887),rear=('rear-on','rear-matte','rear-maps',1.0602368116378784),back=('back-on','back-matte','back-maps',1.021376609802246))
-CUT=dict(front='a_black-on',nose='a_nose-on',side='a_side-on',rear='a_rear-on',back='a_back-on')
-BADGE=dict(front=[(1195,525,1240,575)],nose=[(1180,530,1225,580)],side=[(1275,575,1350,650)],rear=[(735,500,805,535),(1465,530,1500,560)],back=[])
-PRE=dict(front='',nose='nose-',side='side-',rear='r-',back='back-')
+GV=dict(front=('black-on','matte-on','maps',1.0775090456008911),side=('side-on','side-matte','side-maps',1.0691637992858887),rear=('rear-on','rear-matte','rear-maps',1.0602368116378784),back=('back-on','back-matte','back-maps',1.021376609802246))
+CUT=dict(front='a_black-on',side='a_side-on',rear='a_rear-on',back='a_back-on')
+BADGE=dict(front=[(1195,525,1240,575)],side=[(1275,575,1350,650)],rear=[(735,500,805,535),(1465,530,1500,560)],back=[])
+PRE=dict(front='',side='side-',rear='r-',back='back-')
 def g63():
     out=D+'paint/'; os.makedirs(out,exist_ok=True); R={}
     for v,(fb,fm,fp,dx) in GV.items():
         b=L(rgb(old('real/g63/'+fb+'.webp'))); M=L(rgb(old('real/g63/'+fm+'.webp'))); mp=rgb(old('real/g63/'+fp+'.webp'))/255; al=np.asarray(old('real/g63/bay/'+CUT[v]+'.webp').convert('RGBA').resize((W,H)))[...,3]/255.; R[v]=[b,M,mp[...,1].copy(),mp[...,0]**2*dx,al]
-    if True:      # the nose view without its number-plate blank: bumper bar and mesh from the front view
-        t=warp([(401.7,711.3),(653.3,729.7),(651.7,811.3),(400,784.7)],[(441.7,703.3),(678.3,716.7),(676.7,790),(435,760)]); k=poly([(455,671),(652,683),(654,700),(677,704),(677,789),(437,759),(441,702),(455,702)],1.2); F=R['front']; Q=R['nose']
-        for i in range(4): w=np.stack([t(F[i][...,c]) for c in range(3)],-1) if i<2 else t(F[i]); kk=k[...,None] if i<2 else k; Q[i]=Q[i]*(1-kk)+np.clip(w,0,1.1)*kk
     for v,(b,M,m0,d,al) in R.items():
         lb=b@LW; bad=np.zeros((H,W)); 
         for x0,y0,x1,y1 in BADGE[v]: bad[y0:y1,x0:x1]=1
@@ -83,7 +80,6 @@ def g63():
         if v in COVER: cover(v,b,M,m,d,dm)
         lit=sm(.03,.16,g(d,.6)); m=np.minimum(m,np.maximum(lit,bad*lit)); edge=al>.5
         if v=='side': m*=1-poly([(1742.5,586),(1746,588),(1750,600),(1752.5,622),(1750.5,640),(1746,655),(1742.5,656)],.6)      # the lamp, seen from the side
-        if v=='nose': m*=1-poly([(1234,395),(1232,380),(1238,366),(1250,359),(1275,357),(1305,361),(1325,369),(1336,385),(1340,400),(1339,416),(1330,422),(1290,424),(1256,423),(1253,450),(1232,452),(1222,430),(1218,410)],.8)
         star_=np.hypot((xx-COVER[v]['star'][0])/COVER[v]['star'][2],(yy-COVER[v]['star'][1])/COVER[v]['star'][3])<1.3 if v in COVER else np.zeros((H,W),bool)      # the body colour between the arms of the star is no crumb
         l,n=N.label(m>.05); z=N.sum(m>.05,l,range(1,n+1)); m=np.where(np.isin(l,[i+1 for i,q in enumerate(z) if q<1500])&~star_,0,m)      # crumbs of paint on lamps, mirrors and boards
         core=(m>.5)&edge; w=core.astype(float)
