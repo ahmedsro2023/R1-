@@ -61,10 +61,15 @@ CUT=dict(front='a_black-on',side='a_side-on',rear='a_rear-on',back='a_back-on')
 BADGE=dict(front=[(1195,525,1240,575)],side=[(1275,575,1350,650)],rear=[(735,500,805,535),(1465,530,1500,560)],back=[])
 # body colour that the first masks left out: a light on the bonnet corner, one over the rear door, the roof as it is in every other view; on the side the lettering that read wrong
 PAINT=dict(front=[[(1164,433),(1206,433),(1208,451),(1162,451)]],rear=[[(1120,202),(1164,202),(1164,234),(1120,234)],[(842,102),(900,110),(1000,127),(1100,153),(1200,175),(1300,206),(1326,215),(1380,238),(1396,246),(1300,221),(1200,195),(1100,173),(1000,150),(920,135),(896,129),(870,115)]],back=[[(824,318),(848,318),(848,350),(824,350)],[(1002,372),(1024,372),(1024,394),(1002,394)]],side=[[(1288,606),(1346,606),(1346,645),(1288,645)]])
+# lettering that the photographs show garbled: off the panel, and off the small black plates on the side strip. No view carries it, so no two views differ
+LETTERS=dict(front=[[(1206,546),(1237,546),(1237,576),(1204,576)]],rear=[[(1491,540),(1512,540),(1512,563),(1491,563)],[(737,511),(811,511),(811,535),(737,535)]])
+PLATES=dict(front=[[(1218,514),(1239,514),(1239,529),(1218,529)]],side=[[(1293,586),(1333,586),(1333,598),(1293,598)]])
 SHEEN=.0085      # matt black has one tone in every view
 PRE=dict(front='',side='side-',rear='r-',back='back-')
 def g63():
     out=D+'paint/'; os.makedirs(out,exist_ok=True); R={}
+    for v,(x0,y0,x1,y1) in dict(front=(1210,508,1242,533),side=(1282,578,1342,604)).items():      # the small plate stays black in every trim, as from behind
+        m=np.asarray(Image.open(D+PRE[v]+'trim-mask.png').convert('RGB')).copy(); m[y0:y1,x0:x1,0]=0; i=Image.fromarray(m); i.save(D+PRE[v]+'trim-mask.png',optimize=True); i.resize((1024,576),Image.LANCZOS).save(D+PRE[v]+'trim-mask-m.png',optimize=True)
     for v,(fb,fm,fp,dx) in GV.items():
         b=L(rgb(old('real/g63/'+fb+'.webp'))); M=L(rgb(old('real/g63/'+fm+'.webp'))); mp=rgb(old('real/g63/'+fp+'.webp'))/255; al=np.asarray(old('real/g63/bay/'+CUT[v]+'.webp').convert('RGBA').resize((W,H)))[...,3]/255.; R[v]=[b,M,mp[...,1].copy(),mp[...,0]**2*dx,al]
     for v,(b,M,m0,d,al) in R.items():
@@ -79,11 +84,14 @@ def g63():
             p=poly([(836,741),(1085,741),(1088,744),(1088,801),(1085,804),(836,804),(833,801),(833,744)],.7); glow=b*.5+.004; 
             for a in(b,M): a[:]=a*(1-p[...,None])+np.minimum(a,glow)*p[...,None]
             d*=1-p; m*=1-p
-        for p in PAINT.get(v,[]):
-            k=poly(p,1.2); far=(m>.9)&(k<.02)&(d>.3); w=far.astype(float)
-            if v in('side','back'):      # the metal of the letters goes, the panel around it stays
+        for p in PLATES.get(v,[]):
+            k=poly(p,.8)[...,None]
+            for a in(b,M): a[:]=a*(1-k)+np.minimum(a,.010)*k
+        for p in PAINT.get(v,[])+LETTERS.get(v,[]):
+            off=v in('side','back') or p in LETTERS.get(v,[]); k=poly(p,1.2); far=(m>.9)&(k<.02)&(d>.3); w=far.astype(float)
+            if off:      # the metal of the letters goes, the panel around it stays
                 for a in(b,M): a[:]=a*(1-k[...,None])+np.stack([mean(a[...,i]*w,w,16) for i in range(3)],-1)*k[...,None]
-            d=d*(1-k)+np.maximum(d*(v not in('side','back')),np.minimum(mean(d*w,w,22),.9))*k; m=np.maximum(m,k)
+            d=d*(1-k)+np.maximum(d*(not off),np.minimum(mean(d*w,w,22),.9))*k; m=np.maximum(m,k)
             near=g(k,1)[...,None]; M=M*(1-near)+np.minimum(M,np.stack([mean(a_*w,w,22) for a_ in np.moveaxis(M,-1,0)],-1)*1.3)*near
         m0=np.maximum(m0,m)
         dm=d.copy()

@@ -1,67 +1,87 @@
-"""The wide and the tall picture round each desert photograph: more sky, more dunes, more sand, so that the photograph fills every screen and the car stays as far away as in the showrooms.
-   python3 scripts/desert-plates.py [view ...]      run after desert.py. Only what lies outside the photograph is made here, from pieces of the five photographs; the page lays the photograph itself over the middle."""
-import os, sys, numpy as np, cv2
-HERE=os.path.dirname(os.path.abspath(__file__)); SRC=HERE+'/desert/'; OUT=HERE+'/../public/studio/scenes/desert/mercedes-amg-g63/'; W,H=2844,1600; V='front nose side rear back'.split(); Z=.5; w,h=int(W*Z),int(H*Z)
-WIDE=dict(l=.5,r=.5,t=.12,b=.75); TALL=dict(l=0,r=0,t=.95,b=1.95)
-P={v:cv2.resize(cv2.imread(SRC+f'black-{v}.webp')[:,2:-2],(w,h),interpolation=cv2.INTER_AREA).astype(np.float32) for v in V}
-FREE=dict(front=(.145,.155),nose=(.235,.235),rear=(.165,.15),back=(.268,.268),side=(.0,.0)); bl=lambda a,s:cv2.GaussianBlur(a,(0,0),s)
-def strips():      # car-free margins, each also turned over; the joining edge is on the left
-    o=[]
-    for v in V:
-        l,r=[int(q*w) for q in FREE[v]]
-        if l: a=P[v][:,:l]; o+=[(v+'L',a),(v+'L~',a[:,::-1])]
-        if r: a=P[v][:,w-r:]; o+=[(v+'R',a),(v+'R~',a[:,::-1])]
-    return o
-LIB=strips()
-def shift(a,d): return cv2.warpAffine(a,np.float32([[1,0,0],[0,1,d]]),(a.shape[1],a.shape[0]),borderMode=cv2.BORDER_REPLICATE)
-def cut(c):      # cheapest way down through the overlap
-    C=c.copy(); n,m=C.shape; B=np.zeros((n,m),int)
-    for y in range(1,n):
-        q=np.stack([np.r_[1e9,C[y-1,:-1]],C[y-1],np.r_[C[y-1,1:],1e9]]); k=q.argmin(0); B[y]=k-1; C[y]+=q.min(0)
-    x=np.zeros(n,int); x[-1]=C[-1].argmin()
-    for y in range(n-1,0,-1): x[y-1]=x[y]+B[y,x[y]]
-    return x
-def join(base,new,ov,soft=5):      # new goes to the right of base and overlaps it by ov
-    a,b=base[:,-ov:],new[:,:ov]; e=bl(((a-b)**2).sum(-1),2); x=cut(e); m=np.clip((np.arange(ov)[None]-x[:,None])/soft+.5,0,1)[...,None]; return np.concatenate([base[:,:-ov],a*(1-m)+b*m,new[:,ov:]],1)
-def right(img,need,used):
-    out=img
-    while out.shape[1]-img.shape[1]<need:
-        ov=46; edge=bl(out[:,-ov:],1.5); best=None
-        for n,s in LIB:
-            if n.strip('~') in used[-2:]: continue
-            for d in range(-64,65,4):
-                q=shift(s[:,:ov],d); k=q.mean((1,),keepdims=True)-edge.mean((1,),keepdims=True); e=np.abs(bl(q,1.5)-edge-bl(k,20)*.9); cost=e[int(.33*h):int(.62*h)].mean()*3+e.mean()+abs(d)*.03-s.shape[1]*.006+(6 if n[-1]=='~' else 0)
-                if best is None or cost<best[0]: best=(cost,n,s,d)
-        _,n,s,d=best; s=shift(s,d); off=bl((edge.mean(1,keepdims=True)-s[:,:ov].mean(1,keepdims=True)),24); s=s+off*np.linspace(1,.55,s.shape[1])[None,:,None]; out=join(out,s,ov); used.append(n.strip('~')); print('   ',n,d,round(float(best[0]),1))
-    return out[:,:img.shape[1]+need]
-def sand(row,need,seed,src):      # more ground towards the viewer: patches of the same sand, larger as they come closer
-    rng=np.random.default_rng(seed); out=row; n=150; ov=44; Wd=row.shape[1]; y=row.shape[0]; out=np.concatenate([row,np.zeros((need+n,Wd,3),np.float32)]); edge=cv2.GaussianBlur(row[-50:].mean(0,keepdims=True),(0,0),50)[0]; far=row[-60:].mean((0,1)); yy0=y; yy=y-ov
+"""The surroundings of each desert photograph: a wider photograph of the same place, laid on the first one and joined to it round the car.
+   python3 scripts/desert-plates.py [view ...]      run before desert.py, which takes its pictures from here. Writes
+     scripts/desert/photo-<view>.webp     the photograph itself, with the car, its shadow and the near sand of black-<view> and everything else from wide-<view>
+     <view>-wide.webp, <view>-tall.webp   the surroundings for wide and for upright screens; inside the photograph's frame they are the same picture, so no edge can show
+   Nothing is ever turned over. Past the edge of the wide photograph the picture is drawn out, more and more towards its end, as a wide lens does; below it lies more sand from the five photographs."""
+import json, os, sys, numpy as np, cv2; from scipy.interpolate import RBFInterpolator; from scipy import ndimage
+HERE=os.path.dirname(os.path.abspath(__file__)); SRC=HERE+'/desert/'; OUT=HERE+'/../public/studio/scenes/desert/mercedes-amg-g63/'; W,H=2848,1600; V='front nose side rear back'.split()
+SLUG='mercedes-amg-g63'; BOX={q['k']:q['box'] for q in json.load(open(HERE+'/../public/studio/scenes/desert/'+SLUG+'.json'))['views']}
+# how far each picture reaches, in photographs: enough for a screen of 2.4 : 1 with the car at its height; the car's own zone (+- .055) is never drawn out
+def reach(v): b=BOX[v]; c,n=(b[0]+b[2-1])/2,2.44*(b[3]-b[2])/2+.02; return (round(c-n,4),-.10,round(c+n,4),1.75)
+TALL=(0,-.95,1,2.95); L0,R0,T0,B0=-460,3330,-20,1590      # the part of the wide photograph that is used, in pixels of the first one
+rd=lambda n:cv2.imread(SRC+n+'.webp'); bl=lambda a,s:cv2.GaussianBlur(a.astype(np.float32),(0,0),s); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+def far(a,s):      # a very wide blur, done small
+    z=max(1,int(s/8)); h,w=a.shape[:2]; q=cv2.resize(a.astype(np.float32),(max(2,w//z),max(2,h//z)),interpolation=cv2.INTER_AREA); return cv2.resize(cv2.GaussianBlur(q,(0,0),s/z,borderType=cv2.BORDER_REPLICATE),(w,h),interpolation=cv2.INTER_CUBIC)
+def feat(i): g=np.log(cv2.cvtColor(i,cv2.COLOR_BGR2GRAY).astype(np.float32)+14); g=bl(g,1.5); g=g-bl(g,12); return g
+def lay(v,k,w,car):
+    """the wide photograph on the first one: one move for all, then a small local one, carried on beyond the edge"""
+    sf=cv2.SIFT_create(12000,contrastThreshold=.01); a,da=sf.detectAndCompute(w,None); b,db=sf.detectAndCompute(k,None); m=[x for x,y in cv2.BFMatcher().knnMatch(da,db,k=2) if x.distance<.72*y.distance]; M,i=cv2.estimateAffinePartial2D(np.float32([a[x.queryIdx].pt for x in m]),np.float32([b[x.trainIdx].pt for x in m]),ransacReprojThreshold=5,maxIters=8000)
+    X0,Y0,X1,Y1=L0,T0,R0,B0; n,m_=Y1-Y0,X1-X0; Y,X=np.mgrid[Y0:Y1,X0:X1].astype(np.float32); I=cv2.invertAffineTransform(M).astype(np.float32); px,py=I[0,0]*X+I[0,1]*Y+I[0,2],I[1,0]*X+I[1,1]*Y+I[1,2]; dx=np.zeros((n,m_),np.float32); dy=dx.copy(); fk=feat(k); free=cv2.distanceTransform((car<.05).astype(np.uint8),cv2.DIST_L2,5)>40
+    for R,P,st in((30,60,60),(12,44,44)):
+        u=cv2.remap(w,px+I[0,0]*dx+I[0,1]*dy,py+I[1,0]*dx+I[1,1]*dy,1,borderMode=cv2.BORDER_REPLICATE); fw=feat(u); pts=[];dv=[]
+        for y in range(P+R+20,H-P-R-20,st):
+            for x in range(P+R+10,W-P-R-10,st):
+                if not free[y,x]: continue
+                t=fk[y-P:y+P,x-P:x+P]
+                if t.std()<.02: continue
+                r=cv2.matchTemplate(fw[y-Y0-P-R:y-Y0+P+R,x-X0-P-R:x-X0+P+R],t,cv2.TM_CCOEFF_NORMED); _,q,_,l=cv2.minMaxLoc(r)
+                if q>.45 and 0<l[0]<2*R and 0<l[1]<2*R: pts.append((x,y)); dv.append((l[0]-R,l[1]-R))
+        pts=np.array(pts,float); dv=np.array(dv,float)
+        for _ in range(3): D=np.hypot(*(pts[:,None]-pts[None]).transpose(2,0,1)); med=np.array([np.median(dv[D[i]<st*3.5],0) for i in range(len(pts))]); ok=np.hypot(*(dv-med).T)<max(3,R*.25); pts,dv=pts[ok],dv[ok]
+        q=RBFInterpolator(pts,dv,smoothing=400,kernel='thin_plate_spline',neighbors=60); lo,hi=pts.min(0),pts.max(0); gy,gx=np.mgrid[Y0:Y1+32:32,X0:X1+32:32]; f=q(np.c_[np.clip(gx.ravel(),lo[0],hi[0]),np.clip(gy.ravel(),lo[1],hi[1])].astype(float)).reshape(*gx.shape,2).astype(np.float32); f=cv2.warpAffine(f,np.float32([[32,0,0],[0,32,0]]),(m_,n),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); f=bl(f,20); dx+=f[...,0]; dy+=f[...,1]; print('  ',v,'laid on',int(i.sum()),len(pts),'points, moved',np.abs(dv).mean(0).round(1))
+    return cv2.remap(w,px+I[0,0]*dx+I[0,1]*dy,py+I[1,0]*dx+I[1,1]*dy,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+def build(v,src):
+    k=rd('black-'+v); w=rd('wide-'+v); car=cv2.resize(cv2.imread(SRC+f'car-{v}.png',0),(W,H)).astype(np.float32)/255; u=lay(v,k,w,car); ox,oy=-L0,-T0; n,m=u.shape[:2]; B=np.minimum(H,B0); K=u.copy(); K[oy:oy+B,ox:ox+W]=k[:B]
+    rng=np.random.default_rng(7); noise=far(rng.normal(0,1,(n,m)).astype(np.float32),70); noise/=noise.std(); fine=far(rng.normal(0,1,(n,m)).astype(np.float32),22); fine/=fine.std()
+    C=np.zeros((n,m),np.float32); C[oy:oy+B,ox:ox+W]=car[:B]; d=cv2.distanceTransform((C<.05).astype(np.uint8),cv2.DIST_L2,5); Y=np.arange(n)[:,None]-oy; inside=np.zeros((n,m),np.float32); inside[oy:oy+B,ox:ox+W]=1; edge=cv2.distanceTransform(cv2.copyMakeBorder(inside,1,1,1,1,cv2.BORDER_CONSTANT).astype(np.uint8),cv2.DIST_L2,5)[1:-1,1:-1]; edge=np.where(Y>B-400,np.minimum(ox+W-np.arange(m)[None],np.arange(m)[None]-ox),edge).clip(0)
+    # the line of the dunes: on each side the place where both pictures agree best, and how much higher or lower the wide one lies there
+    sy=slice(oy+500,oy+860); cols=np.where(C[sy].max(0)>.05)[0]; lo,hi=cols.min(),cols.max(); gk,gu=[bl(cv2.cvtColor(q.clip(0,255).astype(np.uint8),cv2.COLOR_BGR2GRAY),2.5) for q in(K,u)]; cross=[]
+    for rng_ in(range(ox+130,max(ox+131,lo-110),12),range(min(hi+110,ox+W-131),ox+W-130,12)):
+        best=(-9,)
+        for x in rng_:
+            s_=cv2.matchTemplate(gu[sy.start-60:sy.stop+60,x-70:x+70],gk[sy,x-70:x+70],cv2.TM_CCOEFF_NORMED)[:,0]; j=int(s_.argmax()); best=max(best,(float(s_[j]),x,j-60))
+        cross.append(best)
+    a,b=cross[0][1],cross[1][1]; yy,xx=np.mgrid[0:n,0:m].astype(np.float32); side=sm(a+150,a+40,xx)*cross[0][2]+sm(b-150,b-40,xx)*cross[1][2]; side*=sm(oy+250,oy+480,yy)*sm(oy+1120,oy+880,yy); u=cv2.remap(u,xx,yy+side,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); print('  ',v,'dunes meet at',[(round(q[0],2),q[1]-ox,q[2]) for q in cross]); dark=cv2.dilate(cv2.morphologyEx((u.max(-1)<45).astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9),np.uint8)),np.ones((61,61),np.uint8))>0
+    # tone of the wide photograph: made the same as the first one where both lie, carried on outside
+    ok=inside*(d>50)*(~dark); g=np.log(K+6)-np.log(u.clip(0,255)+6); s=110; gain=np.stack([far(g[...,i]*ok,s)/(far(ok,s)+1e-3) for i in range(3)],-1); wide=np.stack([far(g[...,i]*ok,420)/(far(ok,420)+1e-4) for i in range(3)],-1); t=np.clip(far(ok,s)*3,0,1)[...,None]; u=(np.exp(np.log(u.clip(0,255)+6)+gain*t+wide*(1-t))-6).clip(0,255)
+    diff=bl(np.abs(bl(K,2)-bl(u,2)).sum(-1),5); cost=(255-np.clip(diff*1.6+6*np.abs(noise),0,250)).astype(np.uint8); seed=np.zeros((n,m),np.int16); seed[((d<70)|(dark&(d<260)))&(edge>0)]=1; seed[(d>400)|(edge<26)]=2; roof=np.where(C.max(1)>.05)[0].min(); seed[oy+70:roof,lo-40:hi+40]=1; 
+    seed[sy]=0; seed[sy][:,:a-16]=2; seed[sy][:,b+16:]=2; seed[sy][:,a+16:b-16]=1; z=4; keep=ndimage.watershed_ift(cost[::z,::z],seed[::z,::z]); keep=cv2.resize((keep==1).astype(np.float32),(m,n),interpolation=cv2.INTER_LINEAR)      # the seam runs where both pictures agree
+    wide_,thin=sm(.1,.9,bl(keep,16))[...,None],sm(.2,.8,bl(keep,7))[...,None]; wide_=np.where((d<40)[...,None],1,wide_); thin=np.where((d<40)[...,None],1,thin); lk,lu=far(K,26),far(u,26); c=lk*wide_+lu*(1-wide_)+(K-lk)*thin+(u-lu)*(1-thin)
+    photo=k.astype(np.float32); photo[:B]=c[oy:oy+B,ox:ox+W]; low=sm(B-60,B-4,np.arange(H)[:,None])[...,None]; photo=photo*(1-low)+k*low if B>=H else photo; cv2.imwrite(SRC+f'photo-{v}.webp',photo.clip(0,255).astype(np.uint8),[64,93])
+    return c
+def sand(row,need,seed,src):      # more ground towards the viewer: pieces of the same sand, never turned over, larger as they come closer
+    rng=np.random.default_rng(seed); n=200; ov=76; wd=row.shape[1]; y=row.shape[0]; out=np.concatenate([row,np.zeros((need+n,wd,3),np.float32)]); edge=cv2.GaussianBlur(row[-45:].mean(0,keepdims=True),(0,0),170)[0]; mean=row[-55:].mean((0,1)); yy=y-ov
+    def way(c):
+        C=c.copy(); a,b=C.shape; P=np.zeros((a,b),int)
+        for j in range(1,a): q=np.stack([np.r_[1e9,C[j-1,:-1]],C[j-1],np.r_[C[j-1,1:],1e9]]); i=q.argmin(0); P[j]=i-1; C[j]+=q.min(0)
+        x=np.zeros(a,int); x[-1]=C[-1].argmin()
+        for j in range(a-1,0,-1): x[j-1]=x[j]+P[j,x[j]]
+        return x
     while yy<y+need:
-        zoom=1+.9*(yy-y)/max(need,1); x=0
-        while x<Wd:
+        zoom=1+1.2*max(0,yy-y)/max(need,1); x=0
+        while x<wd:
             best=None
-            for _ in range(60):
-                S=src[rng.integers(len(src))]; m=int(n/zoom)+1; sy,sx=rng.integers(0,S.shape[0]-m),rng.integers(0,S.shape[1]-m); q=cv2.resize(S[sy:sy+m,sx:sx+m],(n,n),interpolation=cv2.INTER_CUBIC); f=np.clip((yy-yy0+ov)/(.35*h),0,1); q=q-bl(q,40)+edge[min(x+n//2,Wd-1)]*(1-f)+far*f
-                ww=min(n,Wd-x); e=((out[yy:yy+ov,x:x+ww]-q[:ov,:ww])**2).mean()+(((out[yy:yy+n,x:x+ov]-q[:,:ov])**2).mean() if x and ww>=ov else 0)
+            for _ in range(70):
+                S=src[rng.integers(len(src))]; p=int(n/zoom)+1; sy,sx=rng.integers(0,S.shape[0]-p),rng.integers(0,S.shape[1]-p); q=cv2.resize(S[sy:sy+p,sx:sx+p],(n,n),interpolation=cv2.INTER_CUBIC); f=np.clip((yy-y+ov)/300,0,1); q=q-far(q,70)+edge[min(x+n//2,wd-1)]*(1-f)+mean*f; ww=min(n,wd-x); e=((out[yy:yy+ov,x:x+ww]-q[:ov,:ww])**2).mean()+(((out[yy:yy+n,x:x+ov]-q[:,:ov])**2).mean() if x and ww>=ov else 0)
                 if best is None or e<best[0]: best=(e,q)
-            q=best[1][:,:ww]; old=out[yy:yy+n,x:x+ww]; M=np.ones((n,ww),np.float32); t=cut(bl(((old[:ov]-q[:ov])**2).sum(-1),1.5).T); M[:ov]=np.clip((np.arange(ov)[:,None]-t[None])/5+.5,0,1)
-            if x and ww>=ov: t=cut(bl(((old[:,:ov]-q[:,:ov])**2).sum(-1),1.5)); M[:,:ov]=np.minimum(M[:,:ov],np.clip((np.arange(ov)[None]-t[:,None])/5+.5,0,1))
-            out[yy:yy+n,x:x+ww]=old*(1-M[...,None])+q*M[...,None]; x+=n-ov
+            q=best[1][:,:ww]; old=out[yy:yy+n,x:x+ww]; M=np.ones((n,ww),np.float32); M[:ov]=sm(0,ov,np.arange(ov))[:,None]
+            if x and ww>=ov: t=way(bl(((old[:,:ov]-q[:,:ov])**2).sum(-1),3)); M[:,:ov]=np.minimum(M[:,:ov],np.clip((np.arange(ov)[None]-t[:,None])/34+.5,0,1))
+            out[yy:yy+n,x:x+ww]=old*(1-M[...,None])+q*M[...,None]; x+=n-ov if wd-x-n>ov or wd-x<=n else max(1,wd-n-x)
         yy+=n-ov
     return out[:y+need]
-def sky(img,need,x0,x1):
-    # beside the photograph the sky is one even fall of colour, without cloud edges repeating
-    a=img.copy(); y1=int(.36*h); s=cv2.GaussianBlur(a[:y1+80],(0,0),sigmaX=190,sigmaY=5)[:y1]; x=np.arange(a.shape[1]); k=np.clip(np.maximum(x0-x,x-x1)/(.05*w),0,1)[None,:,None]*np.clip((y1-np.arange(y1))/(.10*h),0,1)[:,None,None]; a[:y1]=a[:y1]*(1-k)+s*k
-    top=bl(a[:70],12).mean(0,keepdims=True); top=cv2.GaussianBlur(top,(0,0),60); y=np.arange(need,0,-1)[:,None,None].astype(np.float32); u=1-np.exp(-y/(.5*h)); up=top*(1-.34*u); up=up+np.random.default_rng(5).normal(0,1.0,(need,a.shape[1],1)).astype(np.float32); f=np.linspace(0,1,60)[:,None,None]; a[:60]=top*(1-f)+a[:60]*f; return np.concatenate([up,a])
-def build(v):
-    im=P[v]; print(v); src=[]
-    for u,(l,r) in FREE.items():
-        for a in((P[u][int(.70*h):,:int(l*w)],P[u][int(.70*h):,w-int(r*w):])):
-            if a.shape[1]>160: src.append(a)
-    for name,E in(('wide',WIDE),('tall',TALL)):
-        L,R,T,B=[int(q*z) for q,z in((E['l'],w),(E['r'],w),(E['t'],h),(E['b'],h))]; o=im
-        if R: o=right(o,R,[v+'R']); o=right(o[:,::-1],L,[v+'L'])[:,::-1]
-        o=sky(o,T,L,L+w); o=sand(o,B,3,src); y=np.arange(o.shape[0])-T-h; blur=np.clip(y/(h*.5),0,1)[:,None,None]; o=o*(1-blur)+bl(o,2.2)*blur; o=np.clip(o,0,255).astype(np.uint8)
-        z=(2700 if name=='wide' else 1100)/o.shape[1]; cv2.imwrite(OUT+f'{v}-{name}.webp',cv2.resize(o,None,fx=z,fy=z,interpolation=cv2.INTER_AREA if z<1 else cv2.INTER_CUBIC),[64,82]); print('  ',name,o.shape,os.path.getsize(OUT+f'{v}-{name}.webp')//1024,'KB')
+def sky(c,need):      # the fall of colour goes on upwards, slower and slower
+    q=far(c[:170],20); a=cv2.GaussianBlur(q[60:61],(0,0),150)[0]; s=(cv2.GaussianBlur(q[30:31],(0,0),220)[0]-cv2.GaussianBlur(q[115:116],(0,0),220)[0])/85; s=.5*s+.5*s.mean(0); y=np.arange(need+60,-60,-1,dtype=np.float32)[:,None,None]; up=a[None]+s[None]*np.where(y>0,330*(1-np.exp(-np.maximum(y,0)/330)),y); up=up*(1-.16*(1-np.exp(-np.maximum(y,0)/900))); up=up.clip(0,255)+np.random.default_rng(5).normal(0,1.,up.shape[:2]+(1,)).astype(np.float32); f=sm(0,120,np.arange(120))[:,None,None]; c=c.copy(); c[:120]=up[need:need+120]*(1-f)+c[:120]*f; return np.concatenate([up[:need],c])
+def draw_out(c,l,r,box):      # sideways: the outer part of the wide photograph grows steadily towards the edge
+    m=c.shape[1]; lo,hi=int(l*W),int(r*W); xs=np.arange(lo,hi,dtype=np.float32); a0,b0=(box[0]-.055)*W,(box[1]+.055)*W
+    def side(need,have):      # out position need (from where the pull starts) -> have
+        a=(need-have)/have**2; return lambda o:np.where(o<=0,o,(np.sqrt(1+4*a*np.maximum(o,0))-1)/(2*a))
+    x=np.where(xs<a0,a0-side(a0-lo,a0-L0-4)(a0-xs),np.where(xs>b0,b0+side(hi-b0,R0-b0-4)(xs-b0),xs))-L0; n=c.shape[0]; return cv2.remap(c,np.repeat(x[None].astype(np.float32),n,0),np.repeat(np.arange(n,dtype=np.float32)[:,None],len(xs),1),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
 if __name__=='__main__':
-    for v in sys.argv[1:] or V: build(v)
+    src=[]
+    for v in('front','nose','back'):
+        w=rd('wide-'+v).astype(np.float32); w=cv2.resize(w,None,fx=.64,fy=.64,interpolation=cv2.INTER_CUBIC); h,m=w.shape[:2]; src+=[w[int(.74*h):int(.985*h),int(.80*m):]]
+    for v in sys.argv[1:] or V:
+        c=build(v,src)
+        for name,(l,t,r,b) in dict(wide=reach(v),tall=TALL).items():
+            o=draw_out(c,l,r,BOX[v]) if name=='wide' else c[:,-L0:-L0+W]; o=sky(o,int(-t*H)+T0); z=3600/o.shape[1] if name=='wide' else 1300/W; a=o.shape[0]; half=cv2.resize(o,(o.shape[1]//2,a//2),interpolation=cv2.INTER_AREA); need=int(b*H)-B0; low=cv2.resize(sand(half,need//2,3,src),None,fx=2*z,fy=2*z,interpolation=cv2.INTER_CUBIC); o=cv2.resize(o,None,fx=z,fy=z,interpolation=cv2.INTER_AREA); cut=o.shape[0]-int(190*z); m_=min(o.shape[1],low.shape[1]); o,low=o[:,:m_],low[:,:m_].copy(); f=np.clip((np.arange(cut)-(cut-30))/30,0,1)[:,None,None]; low[:cut]=o[:cut]*(1-f)+low[:cut]*f
+            o=low.clip(0,255).astype(np.uint8); f=OUT+f'{v}-{name}.webp'; cv2.imwrite(f,o,[64,80]); print('  ',v,name,(l,t,r,b),o.shape,os.path.getsize(f)//1024,'KB',flush=True)

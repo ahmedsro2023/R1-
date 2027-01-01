@@ -101,13 +101,16 @@ def build():
     gl=b*(1+1.1*sm(.10,.01,lb)[...,None])+.0022*np.array([.9,1.05,1.05]); out(S(gl*sc[...,None]+b*(1-sc[...,None])),P+'-glass~.webp')
     # trim
     fr=fill(FRAME,.5,False)*(1-fill(SLOT)); tm=np.zeros((H,W,3),np.uint8); tm[...,0]=u8(np.maximum(fr,0)); tm[...,2]=np.round(sc*140).astype(np.uint8); out(tm,P+'-trim-mask~.png')
-    # the metal: the light of the real frames (three-quarter view) laid on the frame that faces the camera, and over it the reflections this picture has there
-    op=fill(GRILLE); Mx=cv2.getPerspectiveTransform(np.float32([(414,499),(731,505),(740,670),(403,643)]),np.float32([(706,471),(1201,465),(1218,662),(685,662)])); turn=lambda n:np.stack([cv2.warpPerspective(c,Mx,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(float) for c in L(rd(D+n+'.webp')).astype(np.float32).transpose(2,0,1)],-1)
-    ok=((fr>.9)&(fill(GRILLE,4)<.06)&N.binary_erosion(fr>.9,iterations=5)&(turn('chrome')@LW>.035)).astype(float); soft=lambda a,s:np.stack([N.gaussian_filter(a[...,i]*ok,s)/(N.gaussian_filter(ok,s)+1e-5) for i in range(3)],-1); cov=lambda s:N.gaussian_filter(ok,s)[...,None]
-    lie=np.clip((np.abs(xx-952)-215)/25,0,1)[...,None]; bev=(.80+.45*np.clip(mean(d*on,on,1.2)/np.maximum(mean(d*on,on,16),.1)-.55,0,1))[...,None]
-    for n,r in dict(blackpack=(.10,.099,.103),chrome=(1.45,1.43,1.46),nickel=(1.22,1.13,1.0),gun=(.64,.645,.69)).items():
-        r=np.array(r); T=turn(n); wide=soft(T,24); one=lambda s:np.where(cov(s)>.02,soft(T,s),wide); A_=one((3,26))*(1-lie)+one((20,4))*lie; A_=np.stack([g(A_[...,i],1.) for i in range(3)],-1)*bev; am=np.median((A_@LW)[fr*(1-op)>.9]); A_=A_*(np.clip((A_@LW)/am,.3,3)**.45)[...,None]
-        F=np.clip(A_+np.clip(lb-.02,0,1)[...,None]*np.minimum(r,1.)*.75,0,1); F*=.48; F*=(1-.45*sm(6,0,N.distance_transform_edt(fr>.5))*(yy>650))[...,None]; G=np.clip(b*r,0,1); out(S(F*(1-op[...,None])+G*op[...,None]),P+'-'+n+'~.webp')
+    # the metal: the frame of the three-quarter view, unrolled round its opening and laid round this one, so chrome, nickel and gunmetal show the same bright and dark lines in both views
+    op=fill(GRILLE); Mx=cv2.getPerspectiveTransform(np.float32([(414,499),(731,505),(740,670),(403,643)]),np.float32([(706,471),(1201,465),(1218,662),(685,662)])); Mi=np.linalg.inv(Mx)
+    IN=np.array([(430,540),(433,524),(442,515),(470,513),(560,514),(705,516),(716,524),(721,545),(725,590),(724,630),(720,643),(708,645),(600,637),(500,629),(432,622),(419,612),(419,585),(424,560)],float); OUT_=np.array([(414,499),(560,501),(731,505),(737,590),(740,670),(570,658),(403,643),(407,570)],float)
+    def rays(p,c,n=720):      # how far an outline is from the middle, in every direction
+        q=np.vstack([p,p[:1]]); t_=np.linspace(0,1,60,endpoint=False)[:,None]; q=np.vstack([q[i]*(1-t_)+q[i+1]*t_ for i in range(len(p))])-c; a=np.arctan2(q[:,1],q[:,0]); o=np.argsort(a); th=np.linspace(-np.pi,np.pi,n); return th,np.interp(th,a[o],np.hypot(*q.T)[o],period=2*np.pi)
+    hp=lambda p:cv2.perspectiveTransform(np.float32(p)[None],Mx)[0].astype(float); c0=np.array([952.,567.]); th,ri=rays(np.array(GRILLE,float),c0); _,ro=rays(np.array(FRAME,float),c0); _,si=rays(hp(IN),c0); _,so=rays(hp(OUT_),c0)
+    a=np.arctan2(yy-c0[1],xx-c0[0]); r=np.hypot(xx-c0[0],yy-c0[1]); at=lambda q:np.interp(a,th,q,period=2*np.pi); u=np.clip((r-at(ri))/np.maximum(at(ro)-at(ri),4),.06,.94); R_=at(si)+u*(at(so)-at(si)); px,py=c0[0]+np.cos(a)*R_,c0[1]+np.sin(a)*R_; w_=Mi[2,0]*px+Mi[2,1]*py+Mi[2,2]; sx,sy=((Mi[0,0]*px+Mi[0,1]*py+Mi[0,2])/w_).astype(np.float32),((Mi[1,0]*px+Mi[1,1]*py+Mi[1,2])/w_).astype(np.float32)
+    lip=np.clip(lb-.05,0,1)[...,None]
+    for n,k_ in dict(blackpack=(.10,.099,.103),chrome=(1.45,1.43,1.46),nickel=(1.22,1.13,1.0),gun=(.64,.645,.69)).items():
+        k_=np.array(k_); T=L(rd(D+n+'.webp')).astype(np.float32); F=np.stack([cv2.remap(T[...,i],sx,sy,cv2.INTER_CUBIC) for i in range(3)],-1).astype(float); F=np.stack([g(F[...,i],.7) for i in range(3)],-1); F=np.clip(F+lip*np.minimum(k_,1.)*.25,0,1); F*=(1-.45*sm(5,0,N.distance_transform_edt(fr>.5))*(yy>650))[...,None]; G=np.clip(b*k_,0,1); out(S(F*(1-op[...,None])+G*op[...,None]),P+'-'+n+'~.webp')
     return al,m
 if __name__=='__main__':
     al,m=build(); ys,xs=np.where(al>.5); print('box',[round(v,4) for v in(xs.min()/W,(xs.max()+1)/W,ys.min()/H,(ys.max()+1)/H)])

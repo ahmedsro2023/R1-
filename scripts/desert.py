@@ -7,7 +7,7 @@ import importlib.util, json, math, os, sys, numpy as np, cv2
 from scipy import ndimage as N
 HERE=os.path.dirname(os.path.abspath(__file__)); sp=importlib.util.spec_from_file_location('pm',HERE+'/paint-maps.py'); pm=importlib.util.module_from_spec(sp); sp.loader.exec_module(pm)
 ROOT=HERE+'/../public/studio/'; G=ROOT+'real/g63/'; SRC=HERE+'/desert/'; SLUG='mercedes-amg-g63'; OUT=ROOT+'scenes/desert/'+SLUG+'/'; W,H=2848,1600; OW,OH=2400,1350; MW,MH=1200,675; Y,X=np.mgrid[0:H,0:W].astype(np.float32); VIEWS='front nose side rear back'.split(); WHEELS=(1,2,3,4,5,6,7,8)
-CFG=json.load(open(ROOT+f'cars/{SLUG}/car.json')); CV={v['k']:v for v in CFG['views']}
+CFG=json.load(open(ROOT+f'cars/{SLUG}/car.json')); CV={v['k']:v for v in CFG['views']}; sp=importlib.util.spec_from_file_location('pl',HERE+'/desert-plates.py'); PL=importlib.util.module_from_spec(sp); sp.loader.exec_module(PL)
 L=lambda i:(i[...,::-1].astype(np.float32)/255)**2.2; LW=np.float32([.2126,.7152,.0722]); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); u8=lambda a:(np.clip(a,0,1)*255).round().astype(np.uint8)
 E=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)); bl=lambda a,s:cv2.GaussianBlur(a.astype(np.float32),(0,0),s); mean=lambda a,m,s:bl(a*m,s)/(bl(m,s)+1e-4)
 def poly(p,f=.8):
@@ -15,7 +15,7 @@ def poly(p,f=.8):
 class View:
     def __init__(s,v):
         s.v=v; z=np.load(SRC+f'lay-{v}.npz'); up=lambda a:cv2.warpAffine(a.astype(np.float32),np.float32([[16,0,0],[0,16,0]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); s.mx,s.my=X+up(z['x']),Y+up(z['y'])
-        s.k=L(cv2.imread(SRC+f'black-{v}.webp')); s.w=L(cv2.imread(SRC+f'white-{v}.webp')); s.car=cv2.resize(cv2.imread(SRC+f'car-{v}.png',0),(W,H),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255; s.f=CV[v]['files']
+        s.k=L(cv2.imread(SRC+f'photo-{v}.webp')); s.w=L(cv2.imread(SRC+f'white-{v}.webp')); s.car=cv2.resize(cv2.imread(SRC+f'car-{v}.png',0),(W,H),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255; s.f=CV[v]['files']
     def warp(s,a): return cv2.remap(cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC),s.mx,s.my,cv2.INTER_LINEAR,borderValue=0)
     def studio(s,key,flag=cv2.IMREAD_COLOR,**o):      # a studio picture of this view, laid on the desert one
         n=s.f[key].replace('{m}','')
@@ -33,7 +33,7 @@ CAL=dict(front=[(1618,1050,1722,1242)],side=[(742,1128,812,1284),(2080,1088,2168
 TIPS=dict(front=None,side=([[(1018,1232),(1040,1222),(1078,1224),(1097,1240),(1094,1260),(1076,1276),(1046,1276),(1022,1262)],[(1098,1236),(1112,1228),(1158,1226),(1170,1240),(1168,1262),(1150,1282),(1120,1284),(1100,1268)]],(1095,1252,1.06,0,0)),
  rear=([[(1826,1238),(1846,1222),(1900,1212),(1935,1209),(1956,1224),(1957,1252),(1940,1272),(1904,1287),(1868,1283),(1832,1258)]],(1903,1247,1.12,4,0)))
 OLD=dict(front=[(2158,1124,27,28),(2187,1113,24,26)],side=[(1058,1247,40,30),(1131,1248,42,32)],rear=[(1882,1251,26,31),(1926,1241,26,31)],back=[(1831,1287,38,30)])      # the tips of the car as it came
-FLANK=.64      # a flank at dusk; the showrooms have .715
+FLANK=.78      # a flank at dusk, against bright sand: a little lighter than in the showrooms (.715), so that it reads as the same colour
 HINGE=lambda x,y0,y1:[(x-9,y0),(x+9,y0),(x+9,y1),(x-9,y1)]
 RING=[(1312.5+r*math.cos(a/40*math.pi),764+(r+(8 if r>250 and a<40 else 0))*math.sin(a/40*math.pi)) for r,q in((265,range(81)),(248,range(80,-1,-1))) for a in q]      # the rubber ring round the spare-wheel cover, from behind
 FIX=dict(
@@ -45,7 +45,10 @@ front=dict(paint=[[(2100,330),(2190,352),(2190,345),(2100,322)]],
   [(2037,380),(2130,408),(2143,425),(2166,616),(2070,607)],[(2178,408),(2290,440),(2308,620),(2305,634),(2226,628),(2200,540)],[(586,1058),(610,1056),(930,1084),(950,1100),(952,1200),(940,1212),(600,1175),(586,1165)],[(606,1205),(655,1210),(655,1230),(606,1226)],[(612,768),(1005,772),(1046,780),(1048,950),(1030,957),(860,955),(700,938),(620,928),(606,915),(600,850)],[(1427,787),(1600,776),(1768,766),(1770,788),(1600,800),(1430,810)]]),
 back=dict(no=[RING]),nose=dict(no=[]))
 # the star on the spare wheel: middle and half axes. fill: the black plate beside it, painted over
-STAR=dict(rear=(737,722,30.5,44.5),back=(1311,761,43,43)); LETTERS=dict(side=[(1858,893),(1950,893),(1950,942),(1858,942)])      # the lettering on the wing read wrong: plain panel
+STAR=dict(rear=(737,722,30.5,44.5),back=(1311,761,43,43)); LETTERS=dict(side=[(1858,893),(1950,893),(1950,942),(1858,942)],front=[(1783,806),(1833,806),(1833,858),(1781,858)],rear=[(2159,838),(2188,838),(2188,870),(2159,870)])      # the lettering on the wing read wrong: plain panel
+NUMBER=dict(rear=[(786,1060),(1002,1079),(1001,1161),(785,1143)])      # the number plate: plain black, as in every scene
+# the caps of the factory wheels come from the studio's picture, which shows the star right: there, here (middle, half axes)
+CAPS=dict(front=[((1117.5,797.5,7.5,15.5),(1651,1191,12,25))],side=[((429,820,13,13.5),(673,1199,20.5,21)),((1537,820,13,13.5),(2202,1198,21.5,22))],rear=[((1078,796,9,15.5),(1668,1235,13,25))])
 PLATE=dict(back=[[(1265,700),(1520,705),(1522,800),(1515,820),(1265,826)]],rear=[[(1396,189),(1500,206),(1640,246),(1800,296),(1900,326),(1960,346),(1990,361),(2004,374),(1996,378),(1900,349),(1800,317),(1700,288),(1600,257),(1500,231),(1450,216),(1422,199)],HINGE(1966,725,775),HINGE(1969,929,973),HINGE(2156,745,795),HINGE(2155,923,967)],front=[HINGE(2064,674,731),HINGE(1836,888,964),HINGE(2066,857,920)])      # the back plate of the star and the door hinges: body colour
 
 def paint_mask(s):
@@ -72,10 +75,13 @@ def build(v):
     if v in LETTERS:
         q=poly(LETTERS[v],1.5); u=(1-sm(0,.02,q)); u=u*sm(0,1,bl(q,30)*6)
         for a in(s.k,s.w): a[:]=a*(1-q[...,None])+np.stack([mean(a[...,i]*1.,u,18) for i in range(3)],-1)*q[...,None]
+    if v in NUMBER: q=poly(NUMBER[v],1.)[...,None]; s.k[:]=s.k*(1-q)+np.minimum(s.k*.03+.0035,.02)*q
+    for (a,b,c,d),(x,y,p,q) in CAPS.get(v,[]):
+        st=L(cv2.imread(G+f'paint/base-{v}.webp')); u=cv2.remap(st,(a+(X-x)*c/p).astype(np.float32),(b+(Y-y)*d/q).astype(np.float32),cv2.INTER_CUBIC); r=np.hypot((X-x)/p,(Y-y)/q); z=sm(1.24,1.12,r)[...,None]; s.k[:]=s.k*(1-z)+np.clip(u,0,1)*np.float32([1.05,.97,.90])*z
     k=s.k; kl=k@LW; m,full,d0=paint_mask(s); d,core=light(s,m,full,d0); c=core.astype(np.float32)
     # soft paint: the sky and the sand as a wide, weak shine, a little more where the panel bulges
-    wideref=np.stack([mean(np.minimum(k[...,i],.35)*c,c,26) for i in range(3)],-1); lo=mean(d*c,c,55); hp=np.clip(bl(mean(d*c,c,3)/np.maximum(lo,.1)-1,2),-.5,.6); she=(.0045+.62*wideref)*(1+.5*hp[...,None])+.05*np.clip(hp,0,1)[...,None]**1.3; q=(she@LW); q=q/np.median(q[core]); q=np.where(q>1,q**.72,np.maximum(q,.3)); hue=she/np.maximum(she@LW,1e-5)[...,None]; she=.0125*q[...,None]*(1+.55*(hue-1)); M=k*(1-m[...,None])+she*m[...,None]
-    fl=mean(np.minimum(kl,.25)*c,c,7); fl=fl/np.percentile(fl[core],96.5); fl=np.clip(fl,0,1)**.55; fl=np.clip((fl-np.percentile(fl[core],12))/(1-np.percentile(fl[core],12)),0,1); fl=np.where(core,pm.even(fl,core),0); fl=mean(fl*c,c,2)*(m>.02); fl=np.maximum(fl,N.grey_dilation(fl,7)*(m<.5))
+    wideref=np.stack([mean(np.minimum(k[...,i],.35)*c,c,26) for i in range(3)],-1); lo=mean(d*c,c,55); hp=np.clip(bl(mean(d*c,c,3)/np.maximum(lo,.1)-1,2),-.5,.6); she=(.0045+.62*wideref)*(1+.5*hp[...,None])+.05*np.clip(hp,0,1)[...,None]**1.3; q=(she@LW); q=q/np.median(q[core]); q=np.where(q>1,q**.72,np.maximum(q,.3)); hue=she/np.maximum(she@LW,1e-5)[...,None]; she=.0085*q[...,None]*(1+.2*(hue-1)); M=k*(1-m[...,None])+she*m[...,None]
+    fl=mean(np.minimum(kl,.25)*c,c,7); fl=fl/np.percentile(fl[core],96.5); fl=np.clip(fl,0,1)**.55; fl=np.clip((fl-np.percentile(fl[core],12))/(1-np.percentile(fl[core],12)),0,1); fl=np.where(core,pm.even(fl,core),0); fl=mean(fl*c,c,2)*(m>.02); fl=fl*(1-.38*sm(.25,.9,fl)); fl=np.maximum(fl,N.grey_dilation(fl,7)*(m<.5))
     print(v,'light %.3f flop %.3f sheen %.4f'%(np.median(d[core]),np.median(fl[core]),np.median((she@LW)[core])))
     # a black star plate: even under paint
     near=cv2.dilate((s.car>.02).astype(np.uint8),E(30)).astype(np.float32); keep=np.clip(bl(near,8),0,1)[...,None]
@@ -95,7 +101,7 @@ def parts(s,m):
     if 'wheel' in s.f:
         rim=np.clip(sum(sm(1.03,1.0,np.hypot((X-cx)/a,(Y-cy)/b)) for cx,cy,a,b in RIM[v]),0,1); box=np.clip(sum(poly([(x0,y0),(x1,y0),(x1,y1),(x0,y1)],3) for x0,y0,x1,y1 in CAL[v]),0,1)*rim; fm=u8(np.stack([box,box,box*0],-1)); save(fm,f'{v}-wheel0-mask',93); tone=None
         for n in WHEELS:
-            I=L(s.studio('wheel',n=n)); wm=s.studio('wheelMask',n=n)[...,::-1]; wm=wm.astype(np.float32)/255; wm[...,0]=1; wm=u8(wm*rim[...,None]); a=rim; tone=np.float32([1.05,.98,.93])*.95
+            I=L(s.studio('wheel',n=n)); wm=s.studio('wheelMask',n=n)[...,::-1]; wm=wm.astype(np.float32)/255; wm[...,0]=1; wm=u8(wm*rim[...,None]); a=rim; tone=np.float32([1.09,.97,.87])*.95
             near=bl((cv2.dilate((a>.02).astype(np.uint8),E(14))>0).astype(np.float32),4)[...,None]; save(S(I*tone*near),f'{v}-wheel{n}',88); save(wm,f'{v}-wheel{n}-mask',93)
     if 'tipsFactoryMask' in s.f:
         o=np.clip(sum(sm(1.08,.96,np.hypot((X-cx)/a,(Y-cy)/b)) for cx,cy,a,b in OLD[v]),0,1); save(u8(np.stack([o,o,o*0],-1)),f'{v}-tips0-mask',93)
@@ -111,10 +117,10 @@ def write(R):
     f=ROOT+f'scenes/desert/{SLUG}.json'; old=json.load(open(f)) if os.path.exists(f) else {}; old_={v['k']:v for v in old.get('views',[])}; out=[]
     for v in VIEWS:
         if v not in R: out.append(old_[v]); continue
-        s,box=R[v]; n=lambda a:f'{v}-{a}{{m}}.webp'; q=dict(k=v,box=box,dmax=1,light=[[.985,.985,1.05],[1.07,.975,.93]],files=dict(base=n('base'),matte=n('matte'),maps=n('maps'),flop=n('flop'),trimMask=n('trim-mask'),trim=n('{src}')))
+        s,box=R[v]; n=lambda a:f'{v}-{a}{{m}}.webp'; q=dict(k=v,box=box,dmax=1,light=[[1.02,.99,.99],[1.09,.98,.90]],files=dict(base=n('base'),matte=n('matte'),maps=n('maps'),flop=n('flop'),trimMask=n('trim-mask'),trim=n('{src}')))
         if v in RIM: q['hubs']=[[round((cx-2)/(W-4),4),round(cy/H,4),round(a*1.05/(W-4),4),round(b*1.05/H,4)] for cx,cy,a,b in (RIM[v] if v!='side' else RIM[v][::-1])]; q['files'].update(factoryMask=n('wheel0-mask'),wheel=n('wheel{n}'),wheelMask=n('wheel{n}-mask'),tips=n('tips{n}'),tipsMask=n('tips{n}-mask'))
         if 'tipsFactoryMask' in s.f: q['files']['tipsFactoryMask']=n('tips0-mask')
-        q['spot']={k:place(s,*p) for k,p in CV[v].get('spot',{}).items()}; out.append(q)
+        q['at']=dict(desktop=PL.reach(v)); q['spot']={k:place(s,*p) for k,p in CV[v].get('spot',{}).items()}; out.append(q)
         if v=='front': old['closeups']=[[a,*place(s,x,y),k] for a,x,y,k in CFG['closeups']]
     j=dict(assets=f'/studio/scenes/desert/{SLUG}/',version=old.get('version','1'),round=dict(desktop=dict(src='{view}-wide.webp',at=[-.5,-.12,1.5,1.75]),phone=dict(src='{view}-tall.webp',at=[0,-.95,1,2.95])),shade=[.01,.5,.62],closeups=old['closeups'],views=out)
     t=json.dumps(j); t=t.replace('"views": [{','"views": [\n{').replace('}, {"k"','},\n{"k"').replace('}]}','}\n]}'); open(f,'w').write(t+'\n')
