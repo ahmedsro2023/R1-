@@ -1,6 +1,6 @@
 { "play": true, "cars": [
-  {"make":"Mercedes-AMG","model":"G 63","slug":"mercedes-amg-g63","status":"live","thumb":"/studio/cars/mercedes-amg-g63/thumb.webp","deck":"/studio/cars/mercedes-amg-g63/deck.webp?12n"},
-  {"make":"Rolls-Royce","model":"Cullinan","slug":"rolls-royce-cullinan","status":"live","thumb":"/studio/cars/rolls-royce-cullinan/thumb.webp","deck":"/studio/cars/rolls-royce-cullinan/deck.webp?2ga"},
+  {"make":"Mercedes-AMG","model":"G 63","slug":"mercedes-amg-g63","status":"live","thumb":"/studio/cars/mercedes-amg-g63/thumb.webp","deck":"/studio/cars/mercedes-amg-g63/deck.webp?42o"},
+  {"make":"Rolls-Royce","model":"Cullinan","slug":"rolls-royce-cullinan","status":"live","thumb":"/studio/cars/rolls-royce-cullinan/thumb.webp","deck":"/studio/cars/rolls-royce-cullinan/deck.webp?gk"},
   {"make":"Mercedes-AMG","model":"C 63","slug":"mercedes-c63-amg","status":"soon","thumb":"/studio/cars/soon/mercedes-c63-amg.webp"},
   {"make":"Mercedes-AMG","model":"E 63","slug":"mercedes-e63-amg","status":"soon","thumb":"/studio/cars/soon/mercedes-e63-amg.webp"},
   {"make":"Mercedes-AMG","model":"S 63","slug":"mercedes-s63-amg","status":"soon","thumb":"/studio/cars/soon/mercedes-s63-amg.webp"},

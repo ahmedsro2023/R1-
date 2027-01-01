@@ -17,6 +17,7 @@
       "box": [0.1693,0.8349,0.163,0.9139],
       "height": 1,
       "dmax": 1.0775090456008911,
+      "hubs": [[0.578,0.737,0.056,0.18],[0.808,0.642,0.042,0.118]],
       "files": {
         "base": "black-on{m}.webp",
         "matte": "matte-on{m}.webp",
@@ -33,7 +34,7 @@
         "tips": "exhaust{n}{m}.webp",
         "tipsMask": "exhaust{n}-mask{m}.png"
       },
-      "spot": {"wheels":[0.591,0.745],"calipers":[0.599,0.731],"trim":[0.417,0.556],"exhaust":[0.75,0.696]}
+      "spot": {"door":[0.682,0.3],"wheels":[0.591,0.745],"calipers":[0.599,0.731],"trim":[0.417,0.556],"exhaust":[0.75,0.696]}
     },
     {
       "k": "nose",
@@ -41,6 +42,7 @@
       "box": [0.1786,0.8328,0.1704,0.9148],
       "height": 1,
       "dmax": 1.0447825193405151,
+      "hubs": [[0.5745,0.747,0.05,0.15],[0.795,0.6565,0.028,0.1]],
       "files": {
         "base": "nose-on{m}.webp",
         "matte": "nose-matte{m}.webp",
@@ -56,7 +58,8 @@
         "tipsFactoryMask": "nose-exhaust0-mask{m}.png",
         "tips": "nose-exhaust{n}{m}.webp",
         "tipsMask": "nose-exhaust{n}-mask{m}.png"
-      }
+      },
+      "spot": {"door":[0.669,0.305]}
     },
     {
       "k": "side",
@@ -64,6 +67,7 @@
       "box": [0.0536,0.9432,0.2148,0.8935],
       "height": 1,
       "dmax": 1.0691637992858887,
+      "hubs": [[0.8065,0.757,0.063,0.113],[0.2221,0.759,0.063,0.113]],
       "files": {
         "base": "side-on{m}.webp",
         "matte": "side-matte{m}.webp",
@@ -79,7 +83,8 @@
         "tipsFactoryMask": "side-exhaust0-mask{m}.png",
         "tips": "side-exhaust{n}{m}.webp",
         "tipsMask": "side-exhaust{n}-mask{m}.png"
-      }
+      },
+      "spot": {"door":[0.56,0.36]}
     },
     {
       "k": "rear",
@@ -87,6 +92,7 @@
       "box": [0.1573,0.8521,0.0963,0.9046],
       "height": 1,
       "dmax": 1.0602368116378784,
+      "hubs": [[0.5625,0.74,0.05,0.13],[0.826,0.66,0.026,0.088]],
       "files": {
         "base": "rear-on{m}.webp",
         "matte": "rear-matte{m}.webp",
@@ -102,7 +108,8 @@
         "tipsFactoryMask": "r-exhaust0-mask{m}.png",
         "tips": "r-exhaust{n}{m}.webp",
         "tipsMask": "r-exhaust{n}-mask{m}.png"
-      }
+      },
+      "spot": {"door":[0.72,0.325]}
     },
     {
       "k": "back",
@@ -110,6 +117,7 @@
       "box": [0.2687,0.7312,0.1157,0.9056],
       "height": 1,
       "dmax": 1.021376609802246,
+      "hubs": [[0.303,0.814,0.038,0.085],[0.702,0.816,0.038,0.085]],
       "files": {
         "base": "back-on{m}.webp",
         "matte": "back-matte{m}.webp",
@@ -160,6 +168,7 @@
     },
     "tap": {"1":"calipers","2":"wheels","3":"exhaust","4":"trim","5":"protect","6":"paint"}
   },
+  "camera": {"keys":["wheel","wfin","cal"],"options":["wheels","calipers"],"view":"front"},
   "interior": {
     "driver": "pano",
     "option": "interior",
