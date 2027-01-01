@@ -5,16 +5,16 @@ import { Pictures, MOB, M, tpl, nn } from './loader.js';
 import { Finisher } from './finisher.js';
 export const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const EASE = { io:t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out:t => 1 - Math.pow(1 - t, 3), lin:t => t,
-  drive:t => { const u = Math.min(1, t); return u < .32 ? 3.05 * u * u * u / .32 * .9 + 0 : u; } };
+  soft:t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2 };
 /* the drive: pulls away gently, then a long settle (cubic-bezier .55,.02,.1,1) */
 const bez = (x1, y1, x2, y2) => x => { let t = x; for (let i = 0; i < 6; i++){ const a = 3 * x1 * (1 - t) ** 2 * t + 3 * x2 * (1 - t) * t * t + t ** 3 - x, d = 3 * x1 * (1 - t) * (1 - 3 * t) + 3 * x2 * t * (2 - 3 * t) + 3 * t * t; if (Math.abs(d) < 1e-5) break; t = Math.max(0, Math.min(1, t - a / d)); } return 3 * y1 * (1 - t) ** 2 * t + 3 * y2 * (1 - t) * t * t + t ** 3; };
-EASE.drive = bez(.55, .02, .1, 1);
+EASE.drive = bez(.55, .02, .1, 1); EASE.soft = bez(.5, 0, .14, 1);
 const DRIVERS = { webgl:() => import('./driver-webgl.js'), twin:() => import('./driver-twin.js') };
 const aspect = v => (v.box[1] - v.box[0]) * 16 / ((v.box[3] - v.box[2]) * 9);
 const PLAIN = { mul:[1, 1, 1], lift:0, liftColour:[.7, .7, .7], cap:1, glass:.6, choke:1, side:0 };
 
 export class Stage {
-  constructor(root){ this.root = root; this.el = root.querySelector('#scene'); this.road = root.querySelector('#road'); this.pics = new Pictures('', ''); this.actors = []; this.cam = 0; this.camTo = 0; this.grade = { ...PLAIN }; this.tweens = new Map(); this.zoom = { s:1, x:0, y:0 }; this.geo = null; this.look = null; this.plates = []; this.times = {}; this.pool = new Map(); this.token = 0; this.sceneToken = 0; this.onerror = () => {}; }
+  constructor(root){ this.root = root; this.el = root.querySelector('#scene'); this.road = root.querySelector('#road'); this.pics = new Pictures('', ''); this.actors = []; this.cam = 0; this.camTo = 0; this.grade = { ...PLAIN }; this.tweens = new Map(); this.zoom = { s:1, x:0, y:0 }; this.eye = { s:1, x:0, y:0, S:1, X:0, Y:0 }; this.eyeGoal = null; this.geo = null; this.look = null; this.plates = []; this.times = {}; this.pool = new Map(); this.token = 0; this.sceneToken = 0; this.onerror = () => {}; }
 
   /* ---------- time ---------- */
   tween(key, ms, ease, step, done){ if (REDUCE && ms > 200) ms = 200; this.tweens.set(key, { t0:performance.now(), ms, ease:EASE[ease], step, done }); this.kick(); }
@@ -90,6 +90,12 @@ export class Stage {
   applyZoom(){ const z = this.zoom; this.root.style.transform = z.s === 1 ? '' : `translate(${z.x.toFixed(1)}px,${z.y.toFixed(1)}px) scale(${z.s.toFixed(4)})`; }
   toPhoto(x, y){ const a = this.current(), g = this.geo; if (!a || !a.view) return null; const f = this.frame(a.view); return [(x - g.cx - f.x) / f.w, (y - g.ground - f.y) / f.h]; }
   toScreen(u, v){ const a = this.current(), g = this.geo, f = this.frame(a.view); return [g.cx + f.x + u * f.w, g.ground + f.y + v * f.h]; }
+
+  /* ---------- the eye: a small move of the camera. Car and scene move by different amounts, so the room has depth ----------
+     at: a point on the screen as things stand at rest, x/y: where it should come to, s: how much closer the car gets, S: the scene, drift: how much of the sideways move the scene follows. null = back to rest */
+  eyeTo(o, ms, ease, done){ const g = this.geo, e = this.eye, f = { ...e }, lim = (v, lo, hi) => Math.max(lo, Math.min(hi, v)); let t = { s:1, x:0, y:0, S:1, X:0, Y:0 }; if (o){ const S = o.S || 1 + (o.s - 1) * .8, d = o.drift == null ? 1 : o.drift, [ax, ay] = o.at; t = { s:o.s, x:o.x - ax * o.s, y:o.y - ay * o.s, S, X:lim(ax + (o.x - ax) * d - ax * S, g.vw - g.vw * S, 0), Y:lim(ay + (o.y - ay) * d - ay * S, g.vh - g.vh * S, 0) }; }
+    this.eyeGoal = o ? t : null; const step = k => { for (const n in t) e[n] = f[n] + (t[n] - f[n]) * k; this.applyEye(); }; if (!ms){ this.tweens.delete('eye'); step(1); done && done(); return; } this.tween('eye', ms, ease || 'io', step, done); }
+  applyEye(){ const e = this.eye, m = (s, x, y) => s === 1 && !x && !y ? '' : `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})`; this.road.style.transform = m(e.s, e.x, e.y); this.el.style.transform = m(e.S, e.X, e.Y); }
 
   /* ---------- a still of scene + car, for the picture card and the PDF: the same pictures, the same light ---------- */
   async snapshot(car, v, K, w, h, { ground = .86, size = .66 } = {}){ const look = this.look, d = await this.driverFor(car), pl = this.platePic(look, h > w * 1.1), [plate, , g] = await Promise.all([this.pics.get(pl.src), d.load(v, K), this.loadGround(car, v)]);
