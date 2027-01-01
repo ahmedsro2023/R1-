@@ -3,6 +3,7 @@
    Nothing here draws a shadow: what joins a car to the floor is always a picture (the scene's own grounding layer, or the car's plain contact layer until the scene has one). */
 import { Pictures, MOB, M, tpl, nn } from './loader.js';
 import { Finisher } from './finisher.js';
+import { Reflection } from './reflection.js';
 export const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const EASE = { io:t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out:t => 1 - Math.pow(1 - t, 3), lin:t => t,
   soft:t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2 };
@@ -11,7 +12,7 @@ const bez = (x1, y1, x2, y2) => x => { let t = x; for (let i = 0; i < 6; i++){ c
 EASE.drive = bez(.55, .02, .1, 1); EASE.soft = bez(.5, 0, .14, 1); EASE.cam = bez(.46, 0, .2, 1); EASE.iris = bez(.6, 0, .35, 1); EASE.open = t => 1 - Math.pow(1 - t, 1.75);
 const DRIVERS = { webgl:() => import('./driver-webgl.js'), twin:() => import('./driver-twin.js') };
 const aspect = v => (v.box[1] - v.box[0]) * 16 / ((v.box[3] - v.box[2]) * 9);
-const PLAIN = { mul:[1, 1, 1], lift:0, liftColour:[.7, .7, .7], cap:1, glass:.6, choke:1, side:0 };
+const PLAIN = { mirror:{ k:0, fall:.2 }, mul:[1, 1, 1], lift:0, liftColour:[.7, .7, .7], cap:1, glass:.6, choke:1, side:0 };
 
 export class Stage {
   constructor(root){ this.root = root; this.el = root.querySelector('#scene'); this.road = root.querySelector('#road'); this.pics = new Pictures('', ''); this.actors = []; this.cam = 0; this.camTo = 0; this.grade = { ...PLAIN }; this.tweens = new Map(); this.zoom = { s:1, x:0, y:0 }; this.eye = { s:1, x:0, y:0, S:1, X:0, Y:0 }; this.eyeGoal = null; this.boost = 1; this.geo = null; this.look = null; this.plates = []; this.times = {}; this.pool = new Map(); this.token = 0; this.sceneToken = 0; this.onerror = () => {}; }
@@ -39,11 +40,11 @@ export class Stage {
 
   /* ---------- scenes ---------- */
   static resolve(scene, dark){ const L = scene.looks, base = (dark ? L.dark : L.light) || L.light || L.dark, dim = dark && !L.dark; return { ...base, key:scene.slug + (dark ? '/dark' : '/light'), slug:scene.slug, scene, dim:dim ? .52 : 0, ink:dim ? 'light' : base.ink || (dark ? 'light' : 'dark') }; }
-  gradeOf(look){ const c = { ...PLAIN, ...look.car }, d = look.dim ? 1 - look.dim : 1; return { ...c, cap:c.cap > 1 ? c.cap / 255 : c.cap, mul:c.mul.map(v => v * d), liftColour:c.liftColour.map(v => v * d), side:((look.light || {}).side || 0) * ((look.light || {}).from === 'right' ? 1 : -1) }; }
+  gradeOf(look){ const c = { ...PLAIN, ...look.car }, d = look.dim ? 1 - look.dim : 1; return { ...c, cap:c.cap > 1 ? c.cap / 255 : c.cap, mul:c.mul.map(v => v * d), liftColour:c.liftColour.map(v => v * d), mirror:{ k:0, fall:.2, ...look.reflect }, side:((look.light || {}).side || 0) * ((look.light || {}).from === 'right' ? 1 : -1) }; }
   /* the scene, the grounding under every car on the track and the light on the cars change together; the cars do not move */
   async setScene(look, ms = 700){ const tk = ++this.sceneToken, t0 = performance.now(), prev = this.look; await this.pics.get(this.platePic(look).src); if (tk !== this.sceneToken) return false; const gs = await Promise.all(this.actors.map(a => a.view ? this.loadGround(a, a.view, look) : null)); if (tk !== this.sceneToken) return false;
     this.times.sceneReady = performance.now() - t0; this.look = look; const p = { look, im:new Image(), el:document.createElement('div'), o:0 }; p.el.className = prev ? 'plate' : 'plate first'; p.el.style.background = look.background || '#888'; p.im.alt = ''; p.im.decoding = 'sync'; p.el.appendChild(p.im); if (look.dim) p.el.insertAdjacentHTML('beforeend', `<i style="background:rgba(9,10,12,${look.dim})"></i>`); p.im.src = this.pics.url(this.platePic(look).src); p.src = this.platePic(look).src; p.el.style.opacity = prev ? 0 : 1; this.plates.push(p); this.placePlate(p); this.el.appendChild(p.el); await p.im.decode().catch(() => {}); if (tk !== this.sceneToken && this.look !== look){ /* a newer scene is already over it */ }
-    const from = structuredClone(this.grade), to = this.gradeOf(look), mix = (a, b, t) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * t) : a + (b - a) * t; const setG = t => { for (const k in to) this.grade[k] = mix(from[k], to[k], t); this.actors.forEach(a => this.paint(a)); };
+    const from = structuredClone(this.grade), to = this.gradeOf(look), mix = (a, b, t) => a && a.k !== undefined ? { k:a.k + (b.k - a.k) * t, fall:a.fall + (b.fall - a.fall) * t } : Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * t) : a + (b - a) * t; const setG = t => { for (const k in to) this.grade[k] = mix(from[k], to[k], t); this.actors.forEach(a => this.paint(a)); };
     this.actors.forEach((a, i) => { if (gs[i] && a.view) this.swapGround(a, a.view, gs[i], prev ? ms : 1); });
     if (!prev){ setG(1); return true; }
     this.tween('plate' + p.look.key + tk, ms, 'io', t => { p.el.style.opacity = t; }, () => { const i = this.plates.indexOf(p); if (i < 0) return; this.plates.splice(0, i).forEach(x => x.el.remove()); }); this.tween('grade', ms, 'io', setG); return true; }
@@ -55,10 +56,14 @@ export class Stage {
   swapGround(a, v, g, ms){ const top = a.grounds[a.grounds.length - 1]; if (top && top.src === g.src && top.view.k === v.k && top.max === g.o) return; const n = { src:g.src, view:v, pad:g.pad, max:g.o, o:0, im:new Image() }; n.im.alt = ''; n.im.className = 'ground'; n.im.decoding = 'sync'; n.im.src = this.pics.url(g.src); n.im.style.opacity = 0; this.placeGround(n); a.el.insertBefore(n.im, a.cv); const old = a.grounds.map(x => [x, x.o]); a.grounds.push(n);
     this.tween('ground' + a.id, ms, 'io', t => { n.o = n.max * t; n.im.style.opacity = n.o; old.forEach(([x, o]) => { x.o = o * (1 - t); x.im.style.opacity = x.o; }); }, () => { old.forEach(([x]) => x.im.remove()); a.grounds = [n]; }); }
 
+  /* the polished floor: what it mirrors changes strength with the scene, in the same move as the light */
+  reflect(a){ if (!a.view || !a.box || !this.geo) return; const f = this.frame(a.view), { W, H } = a.box; a.mirror.draw([-W / 2, 4 - H, W, H], this.standing(a.view, f, 0, 0), a.cmp ? 0 : f.car, this.grade.mirror); }
+  standing(v, f, x, y){ return v.stand && v.stand.map(([u, w]) => [x + f.x + u * f.w, y + f.y + w * f.h]); }
+
   /* ---------- cars ---------- */
   async driverFor(car){ let d = this.pool.get(car.slug); if (!d){ const cfg = car.turn && car.cfg.paint.turn ? { ...car.cfg, paint:{ ...car.cfg.paint.turn, look:car.cfg.paint.look } } : car.cfg, mod = await DRIVERS[cfg.paint.driver](); d = this.pool.get(car.slug); if (!d){ d = mod.createDriver(cfg); if (!d) throw new Error('no-webgl'); this.pool.set(car.slug, d); } } return d; }
   current(){ return this.actors.find(a => a.slot === this.camTo); }
-  make(car){ const el = document.createElement('div'), cv = document.createElement('canvas'); el.className = 'actor'; cv.className = 'car'; el.appendChild(cv); const a = { id:++this.token + car.slug, slug:car.slug, cfg:car.cfg, el, cv, fin:new Finisher(cv), grounds:[], slot:0, n:0 }; if (!a.fin.ok) throw new Error('no-webgl'); a.fin.onrestore = () => { a.view && this.show(a, a.view, a.K, 1); }; return a; }
+  make(car){ const el = document.createElement('div'), cv = document.createElement('canvas'); el.className = 'actor'; cv.className = 'car'; el.appendChild(cv); const a = { id:++this.token + car.slug, slug:car.slug, cfg:car.cfg, el, cv, fin:new Finisher(cv), grounds:[], slot:0, n:0 }; if (!a.fin.ok) throw new Error('no-webgl'); a.mirror = new Reflection(cv); const draw = a.fin.draw.bind(a.fin); a.fin.draw = g => { draw(g); this.reflect(a); }; a.fin.onrestore = () => { a.view && this.show(a, a.view, a.K, 1); }; return a; }
   /* put a view or a changed build on a car that is already on the track. Everything it needs is loaded first, then it opens over what is there.
      fx: nothing = car and grounding dissolve together; { ring:'body' } = a soft circle from the middle of the car; { ring:[[u, v, ru, rv], …] } = circles at these places of the photograph. wait: ms before it starts */
   async show(a, v, K, ms = 260, fx){ const n = ++a.n, d = a.driver || (a.driver = await this.driverFor(a)); d.onrestore = () => a.view && this.show(a, a.view, a.K, 1); const t0 = performance.now(); const [, g] = await Promise.all([d.load(v, K), this.loadGround(a, v)]); if (n !== a.n || a.gone) return false; const tl = performance.now();
@@ -109,6 +114,6 @@ export class Stage {
   async snapshot(car, v, K, w, h, { ground = .86, size = .66 } = {}){ const look = this.look, d = await this.driverFor(car), pl = this.platePic(look, h > w * 1.1), [plate, , g] = await Promise.all([this.pics.get(pl.src), d.load(v, K), this.loadGround(car, v)]);
     const geo = { vw:w, vh:h, cx:w / 2, ground:h * ground, H:Math.min(h * size, w * .9 / (aspect(v) * v.height)), maxW:1e9 }, f = this.frame(v, geo), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; x.imageSmoothingQuality = 'high'; const p = Stage.fitPlate(pl, { ...geo, H:h * size }, w, h); x.drawImage(plate, p.x, p.y, p.w, p.h); if (look.dim){ x.fillStyle = `rgba(9,10,12,${look.dim})`; x.fillRect(0, 0, w, h); }
     const fr = [geo.cx + f.x, geo.ground + f.y, f.w, f.h], gi = await this.pics.get(g.src); x.globalAlpha = g.o; x.drawImage(gi, fr[0] - g.pad * f.w, fr[1] - g.pad * f.h, f.w * (1 + 2 * g.pad), f.h * (1 + 2 * g.pad)); x.globalAlpha = 1;
-    const oc = document.createElement('canvas'), fin = new Finisher(oc); fin.size(w, h); const pic = fin.make(d.paint(v, K), d.cut(v), K.tint); pic.rect = [fr[0] / w, fr[1] / h, fr[2] / w, fr[3] / h]; fin.push(pic); fin.settle(); fin.draw(this.gradeOf(look)); x.drawImage(oc, 0, 0); fin.release(); return { canvas:c, frame:fr }; }
+    const oc = document.createElement('canvas'), fin = new Finisher(oc); fin.size(w, h); const pic = fin.make(d.paint(v, K), d.cut(v), K.tint); pic.rect = [fr[0] / w, fr[1] / h, fr[2] / w, fr[3] / h]; fin.push(pic); fin.settle(); fin.draw(this.gradeOf(look)); Reflection.onto(x, oc, [0, 0, w, h], this.standing(v, f, geo.cx, geo.ground), f.car, this.gradeOf(look).mirror); x.drawImage(oc, 0, 0); fin.release(); return { canvas:c, frame:fr }; }
 }
 export { aspect };

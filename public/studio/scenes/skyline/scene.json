@@ -52,7 +52,11 @@
      "rolls-royce-cullinan"
     ]
    },
-   "contact": 1
+   "contact": 1,
+   "reflect": {
+    "k": 0.46,
+    "fall": 0.2
+   }
   }
  }
 }
