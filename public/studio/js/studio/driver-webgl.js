@@ -6,15 +6,15 @@ const UNITS = ['tG','tM','tMap','tW','tWM','tCr','tTM','tSt','tGl','tE','tEM','t
 const FS = `precision highp float;varying vec2 uv;uniform sampler2D ${UNITS.join(',')};uniform vec3 col,cal,la,lb;uniform vec4 wt,ex;uniform float own,met,fin,dmax,tn,glOn,trOn,stOn,pick;
 const vec3 LW=vec3(.2126,.7152,.0722);vec3 L(vec3 c){return pow(c,vec3(2.2));}
 vec3 tint(vec3 W,vec4 t){return mix(W*t.rgb,W,smoothstep(.3,.95,dot(W,LW))*t.a);}
-/* the caliper was photographed in red: exactly the red in a pixel is taken out and the same amount of the new colour put in, so no red edge can stay */
-vec3 caliper(vec3 W){if(cal.r<0.)return W;float e=max(0.,W.r-max(W.g,W.b)),s=own>.5?smoothstep(.5,.72,e/(W.r+.003)):smoothstep(.2,.45,e/(W.r+.003));return W-vec3(e*s,0.,0.)+(cal+.012)*min(1.2,pow(e*s/.13,.75));}
+/* the caliper was photographed in red: exactly the red in a pixel is taken out and the same amount of the new colour put in, so no red edge can stay. Its red glow on the rim beside it (k = 0) only goes neutral */
+vec3 caliper(vec3 W,float k){if(cal.r<0.)return W;float e=max(0.,W.r-max(W.g,W.b)),q=e/(W.r+.003),s=mix(smoothstep(.06,.3,q)*(1.-own),own>.5?smoothstep(.5,.72,q):smoothstep(.2,.45,q),k);return W-vec3(e*s,0.,0.)+(cal+.012)*min(1.2,pow(e*s/.13,.75))*k;}
 float grain(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 vec3 body(float D){if(met<.5)return col*D;float f0=texture2D(tFl,uv).r,f=mix(f0,.14,own*fin*.65)*mix(1.,.72,fin),l=dot(col,LW),n=grain(floor(uv*vec2(1920.,1080.))+7.)-.5;
  vec3 c=col*D*mix(.60,2.05,f)+mix(col,vec3(1.),.4)*D*f*f*(.03+.16*l);return c*(1.+n*(.03+.15*f));}
 vec3 roll(vec3 c){return mix(c,1.-.28*exp(-(c-.72)/.28),step(.72,c));}
 void main(){vec3 G=L(texture2D(tG,uv).rgb),M=L(texture2D(tM,uv).rgb),mp=texture2D(tMap,uv).rgb;float Dg=mp.r*mp.r*dmax,Dm=mp.b*mp.b*dmax,m=mp.g;
- vec4 wm=texture2D(tWM,uv);vec3 W=caliper(L(texture2D(tW,uv).rgb));float a=wm.r,cm=0.;
- if(wt.r>=0.){float rim=wm.b/max(a,.001),rf=clamp(1.-rim-wm.g/max(a,.001),0.,1.);vec3 Wt=tint(W,wt),Gr=own>.5?W*.1:G,Wr=Gr+(W-Gr)*clamp(wt.rgb*1.4,0.,1.);W=mix(W,Wt,rim);W=mix(W,Wr,rf);}
+ vec4 wm=texture2D(tWM,uv);vec3 W=caliper(L(texture2D(tW,uv).rgb),smoothstep(.15,.5,wm.g));float a=wm.r,cm=0.;
+ if(wt.r>=0.){float rim=min(1.,wm.b/max(a,.001)),rf=clamp(1.-rim-wm.g/max(a,.001),0.,1.);W=mix(W,tint(W,wt),rim);W*=mix(1.,.35+.65*min(1.,dot(wt.rgb,LW)*1.6),rf);}
  G=mix(G,W,a);M=mix(M,W,a*(1.-m));cm=wm.g*a;
  vec3 C=L(texture2D(tCr,uv).rgb),Cs=L(texture2D(tSt,uv).rgb),tm=texture2D(tTM,uv).rgb;float kt=tm.r*trOn,ks=tm.g*stOn;
  G=mix(G,C,kt);M=mix(M,C,kt);G=mix(G,Cs,ks);M=mix(M,Cs,ks);m*=1.-clamp(kt+ks,0.,1.);

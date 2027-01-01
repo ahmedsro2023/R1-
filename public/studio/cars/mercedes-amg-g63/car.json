@@ -8,7 +8,7 @@
   "cardFile": "r-one-g63-build.jpg",
   "deck": {"colour":"silver"},
   "assets": "/studio/real/g63/",
-  "version": "14",
+  "version": "15",
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
     {
@@ -764,6 +764,7 @@
     },
     {
       "title": "Interior",
+      "picture": "seats",
       "rows": [
         {"when":{"leather":"ivory"},"label":"Leather","value":"{leather.name} (factory)","note":"The leather the car has today.","hex":"{leather.hex}"},
         {"when":{"leather":{"not":"ivory"}},"label":"Leather","value":"{leather.name}","note":"Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept.","changed":true,"hex":"{leather.hex}"},

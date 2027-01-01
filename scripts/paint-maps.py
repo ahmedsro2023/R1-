@@ -59,6 +59,9 @@ def warp(src,dst):
 GV=dict(front=('black-on','matte-on','maps',1.0775090456008911),side=('side-on','side-matte','side-maps',1.0691637992858887),rear=('rear-on','rear-matte','rear-maps',1.0602368116378784),back=('back-on','back-matte','back-maps',1.021376609802246))
 CUT=dict(front='a_black-on',side='a_side-on',rear='a_rear-on',back='a_back-on')
 BADGE=dict(front=[(1195,525,1240,575)],side=[(1275,575,1350,650)],rear=[(735,500,805,535),(1465,530,1500,560)],back=[])
+# body colour that the first masks left out: a light on the bonnet corner, one over the rear door, the roof as it is in every other view; on the side the lettering that read wrong
+PAINT=dict(front=[[(1164,433),(1206,433),(1208,451),(1162,451)]],rear=[[(1120,202),(1164,202),(1164,234),(1120,234)],[(842,102),(900,110),(1000,127),(1100,153),(1200,175),(1300,206),(1326,215),(1380,238),(1396,246),(1300,221),(1200,195),(1100,173),(1000,150),(920,135),(896,129),(870,115)]],back=[[(824,318),(848,318),(848,350),(824,350)],[(1002,372),(1024,372),(1024,394),(1002,394)]],side=[[(1288,606),(1346,606),(1346,645),(1288,645)]])
+SHEEN=.0085      # matt black has one tone in every view
 PRE=dict(front='',side='side-',rear='r-',back='back-')
 def g63():
     out=D+'paint/'; os.makedirs(out,exist_ok=True); R={}
@@ -76,6 +79,13 @@ def g63():
             p=poly([(836,741),(1085,741),(1088,744),(1088,801),(1085,804),(836,804),(833,801),(833,744)],.7); glow=b*.5+.004; 
             for a in(b,M): a[:]=a*(1-p[...,None])+np.minimum(a,glow)*p[...,None]
             d*=1-p; m*=1-p
+        for p in PAINT.get(v,[]):
+            k=poly(p,1.2); far=(m>.9)&(k<.02)&(d>.3); w=far.astype(float)
+            if v in('side','back'):      # the metal of the letters goes, the panel around it stays
+                for a in(b,M): a[:]=a*(1-k[...,None])+np.stack([mean(a[...,i]*w,w,16) for i in range(3)],-1)*k[...,None]
+            d=d*(1-k)+np.maximum(d*(v not in('side','back')),np.minimum(mean(d*w,w,22),.9))*k; m=np.maximum(m,k)
+            near=g(k,1)[...,None]; M=M*(1-near)+np.minimum(M,np.stack([mean(a_*w,w,22) for a_ in np.moveaxis(M,-1,0)],-1)*1.3)*near
+        m0=np.maximum(m0,m)
         dm=d.copy()
         if v in COVER: cover(v,b,M,m,d,dm)
         lit=sm(.03,.16,g(d,.6)); m=np.minimum(m,np.maximum(lit,bad*lit)); edge=al>.5
@@ -86,6 +96,8 @@ def g63():
         if v=='rear':      # this view has no matte photograph of its own: its sheen is made from the shape the light shows, at the strength of the other views
             lo=mean(np.where(core,d,0),w,38); hp=np.clip(g(mean(np.where(core,d,0),w,2.2)/np.maximum(lo,.1)-1,1.5),-.5,.6); rf=mean(np.minimum(lb,.5)*w,w,10); rf/=np.percentile(rf[core],95)
             she=.55*(.014*(1+.5*hp)+.16*np.clip(hp,0,1)**1.3+.030*np.clip(g(rf,7),0,1.)**1.3+.030*sm(560,300,yy)); she=mean(np.where(core,she,0),w,2.5); M=M*(1-m[...,None])+(she[...,None]*np.array([.98,1.,1.03]))*m[...,None]
+        q=np.where(core,M@LW,0); wide=mean(np.where(core,cv2.morphologyEx(np.where(core,q,mean(q,w,12)).astype(np.float32),cv2.MORPH_OPEN,disk(14)),0),w,9); q=np.where(core,np.minimum(q,wide*1.35+.003),0)      # small hard lights do not belong on matt paint
+        q=mean(q,w,1.2)/np.median(q[core]); q=np.where(q>1,q**.72,q); M=M*(1-m[...,None])+(SHEEN*np.where(m>0,np.maximum(q,.2),0))[...,None]*np.array([.98,1.,1.03])*m[...,None]
         s=mean(np.where(core,M@LW,0),w,3.5); s=s/np.percentile(s[core],96.5); f=np.clip(s,0,1)**.55; f=np.clip((f-np.percentile(f[core],12))/(1-np.percentile(f[core],12)),0,1)
         f=even(f,core); f=f*(1-.42*sm(.2,.8,f)) if v=='rear' else f; d=level(d,m*edge); dm=level(dm,m*edge); f=np.where(m>.02,f,0); f=np.maximum(f,N.grey_dilation(f,5)*(m<.5)); med=[float(np.median(q[core])) for q in(d,f)]; print('g63',v,'light %.3f flop %.3f'%tuple(med)); write(out,v,b,m,d,dm,f,M)
 

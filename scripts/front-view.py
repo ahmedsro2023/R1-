@@ -75,13 +75,15 @@ def build():
     # the star: the old one out, one exact star in
     A,I=star(); cx,cy,ax,ay=STARC; rs=np.hypot((xx-cx)/ax,(yy-cy)/ay); hole=sm(1.075,1.045,rs); plate=(.0014+.0035*np.clip(1-np.hypot((xx-cx+22)/48,(yy-cy+26)/40),0,1)+.002*np.clip(1-np.hypot((xx-cx-26)/30,(yy-cy+6)/46),0,1))*(rs<1)+.0016*(rs>=1); grain=np.random.default_rng(4).normal(0,1,(H,W)); plate=plate*(1+.10*g(grain,.8)*1.6)
     b=b*(1-hole[...,None])+plate[...,None]*np.array([.98,1.,1.04])*hole[...,None]; b=b*(1-A[...,None])+I[...,None]*np.array([1.,.995,.985])*A[...,None]
+    # slats and star as bright as in the three-quarter view
+    dimmed=fill(GRILLE); b=b*(1-dimmed[...,None]*.40)
     # the grain and the softness of the photograph on it
     near=sm(1.12,1.06,rs)[...,None]; b=b*(1-near)+np.stack([g(b[...,i],.45) for i in range(3)],-1)*near
     lb=b@LW
     holes=[SCREEN,GRILLE,SLOT,MESH,MESHL,MESHR,BARL,BARR,LAMPL,LAMPR,TURNL,TURNR]
     m=np.maximum(fill(BODY),fill(ROOF)); 
     for h in holes: m=m*(1-fill(h))
-    m=np.maximum(m,np.maximum(fill(CAPL)*(1-fill(CAPLS)),fill(CAPR)*(1-fill(CAPRS)))); bd=np.hypot((xx-BADGE[0])/BADGE[2],(yy-BADGE[1])/BADGE[3]); m=m*(1-sm(1.08,.96,bd)); m=m*al
+    bd=np.hypot((xx-BADGE[0])/BADGE[2],(yy-BADGE[1])/BADGE[3]); m=m*(1-sm(1.08,.96,bd)); m=m*al
     # light: what white paint returns more than black. Thin reflections out, seams in
     d=np.clip(lw-lb,0,1)/.80; on=(m>.6).astype(float); deep=N.distance_transform_edt(on>0); lit=np.where(on>0,np.clip(lw,0,.9)/.80,0); up=N.grey_dilation(lit,footprint=pm.disk(4)); strip=np.minimum(mean(up*on,on,7)*.93,1.05); k=sm(3,10,deep); d=d*k+strip*(1-k)
     around=np.where(on>0,lit,mean(lit,on,5)); thin=cv2.morphologyEx(np.minimum(around,1.).astype(np.float32),cv2.MORPH_OPEN,pm.disk(9)).astype(float); thin=thin*k+strip*(1-k)
@@ -90,7 +92,7 @@ def build():
     core=m>.9
     # matte: the sheen of soft paint, from the matte car; strength as in the other views
     lo=mean(np.where(core,d,0),core.astype(float),38); hp=np.clip(g(mean(np.where(core,d,0),core.astype(float),2.2)/np.maximum(lo,.1)-1,1.5),-.5,.6); mt=np.where(core,np.minimum(lt,.5),0); mt=mean(mt,core.astype(float),5); mt/=np.percentile(mt[core],97)
-    she=.0042*(1+.5*hp)+.055*np.clip(hp,0,1)**1.3+.115*np.clip(mt,0,1.1)**2.6; she=mean(np.where(core,she,0),core.astype(float),2); M=b*(1-m[...,None])+she[...,None]*np.array([.98,1.,1.03])*m[...,None]
+    she=.0042*(1+.5*hp)+.055*np.clip(hp,0,1)**1.3+.115*np.clip(mt,0,1.1)**2.6; she=mean(np.where(core,she,0),core.astype(float),2); she*=pm.SHEEN/np.median(she[core]); M=b*(1-m[...,None])+she[...,None]*np.array([.98,1.,1.03])*m[...,None]
     s=mean(np.where(core,she,0),core.astype(float),3.5); s=s/np.percentile(s[core],96.5); f=np.clip(s,0,1)**.55; f=np.clip((f-np.percentile(f[core],12))/(1-np.percentile(f[core],12)),0,1); f=pm.even(f,core); f=np.where(m>.02,f,0); f=np.maximum(f,N.grey_dilation(f,5)*(m<.5)); d=pm.level(d,m); d=np.clip(d*.715/np.median(d[core]),0,1); print('light %.3f flop %.3f sheen %.4f'%(np.median(d[core]),np.median(f[core]),np.median(she[core])))
     pm.write(D+'paint/',P,b,m,d,d,f,M)
     # cut-out and see-through screen
@@ -105,7 +107,7 @@ def build():
     lie=np.clip((np.abs(xx-952)-215)/25,0,1)[...,None]; bev=(.80+.45*np.clip(mean(d*on,on,1.2)/np.maximum(mean(d*on,on,16),.1)-.55,0,1))[...,None]
     for n,r in dict(blackpack=(.10,.099,.103),chrome=(1.45,1.43,1.46),nickel=(1.22,1.13,1.0),gun=(.64,.645,.69)).items():
         r=np.array(r); T=turn(n); wide=soft(T,24); one=lambda s:np.where(cov(s)>.02,soft(T,s),wide); A_=one((3,26))*(1-lie)+one((20,4))*lie; A_=np.stack([g(A_[...,i],1.) for i in range(3)],-1)*bev; am=np.median((A_@LW)[fr*(1-op)>.9]); A_=A_*(np.clip((A_@LW)/am,.3,3)**.45)[...,None]
-        F=np.clip(A_+np.clip(lb-.02,0,1)[...,None]*np.minimum(r,1.)*.75,0,1); F*=(1-.45*sm(6,0,N.distance_transform_edt(fr>.5))*(yy>650))[...,None]; G=np.clip(b*r,0,1); out(S(F*(1-op[...,None])+G*op[...,None]),P+'-'+n+'~.webp')
+        F=np.clip(A_+np.clip(lb-.02,0,1)[...,None]*np.minimum(r,1.)*.75,0,1); F*=.48; F*=(1-.45*sm(6,0,N.distance_transform_edt(fr>.5))*(yy>650))[...,None]; G=np.clip(b*r,0,1); out(S(F*(1-op[...,None])+G*op[...,None]),P+'-'+n+'~.webp')
     return al,m
 if __name__=='__main__':
     al,m=build(); ys,xs=np.where(al>.5); print('box',[round(v,4) for v in(xs.min()/W,(xs.max()+1)/W,ys.min()/H,(ys.max()+1)/H)])

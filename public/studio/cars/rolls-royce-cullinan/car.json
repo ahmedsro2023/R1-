@@ -7,7 +7,7 @@
   "shareText": "My Cullinan build at R one",
   "cardFile": "r-one-cullinan-build.jpg",
   "assets": "/studio/cullinan/",
-  "version": "7",
+  "version": "8",
   "deck": {"c":"silver"},
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
@@ -20,7 +20,7 @@
       "cut": "/studio/cars/rolls-royce-cullinan/cut/front{m}.webp", "files": {"base":"/studio/cars/rolls-royce-cullinan/paint/base-front{m}.webp","maps":"/studio/cars/rolls-royce-cullinan/paint/maps-front{m}.webp","flop":"/studio/cars/rolls-royce-cullinan/paint/flop-front{m}.webp","cut":"/studio/cars/rolls-royce-cullinan/cut/front{m}.webp"}
     },
     {"k":"nose", "stand": [[0.424,0.701],[0.65,0.702]],"name":"Front","box":[0.401,0.6781,0.3009,0.7019],"height":0.97,"frame":8,"cut":"/studio/cars/rolls-royce-cullinan/cut/nose{m}.webp", "files": {"base":"/studio/cars/rolls-royce-cullinan/paint/base-nose{m}.webp","maps":"/studio/cars/rolls-royce-cullinan/paint/maps-nose{m}.webp","flop":"/studio/cars/rolls-royce-cullinan/paint/flop-nose{m}.webp","cut":"/studio/cars/rolls-royce-cullinan/cut/nose{m}.webp"}},
-    {"k":"side", "stand": [[0.31,0.662],[0.695,0.682]],"name":"Side","box":[0.2214,0.7937,0.2926,0.6815],"height":0.92,"frame":24,"cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp", "files": {"base":"/studio/cars/rolls-royce-cullinan/paint/base-side{m}.webp","maps":"/studio/cars/rolls-royce-cullinan/paint/maps-side{m}.webp","flop":"/studio/cars/rolls-royce-cullinan/paint/flop-side{m}.webp","cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp"}},
+    {"k":"side", "stand": [[0.31,0.662],[0.695,0.682]],"name":"Side","box":[0.2177,0.7937,0.2926,0.6815],"height":0.92,"frame":24,"cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp", "files": {"base":"/studio/cars/rolls-royce-cullinan/paint/base-side{m}.webp","maps":"/studio/cars/rolls-royce-cullinan/paint/maps-side{m}.webp","flop":"/studio/cars/rolls-royce-cullinan/paint/flop-side{m}.webp","cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp"}},
     {
       "k": "rear", "stand": [[0.318,0.672],[0.485,0.711],[0.66,0.633]],
       "name": "Rear three-quarter",

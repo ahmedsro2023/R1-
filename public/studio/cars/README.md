@@ -15,7 +15,8 @@ No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is 
 - `paint.driver`
   - `webgl`: both cars use it. A black car photographed gloss and matte, plus maps and part photographs (`files` per view). `base`, `maps`, `flop` and `matte` in the `paint` folders are made by `scripts/paint-maps.py`; do not edit them by hand. The G 63 from straight ahead (`nose`, files `head-*`) has its own two: `scripts/front-view.py`, then `scripts/front-ground.py` for its shadows.
   - `twin`: the old method of the Cullinan, kept under `paint.turn` for the free rotation (`?spin=1`) only. `scripts/twin.py` lays the six films on each other; `paint-maps.py` starts from them.
-  - `paint.look` says which option feeds which part of the drawing.
+    - Wheels and tips of the G 63: `scripts/wheel-masks.py` makes all their masks from the rims, calipers and pipes listed at its top; run `scripts/desert.py` after it.
+- `paint.look` says which option feeds which part of the drawing.
 - Colours: `hex` is both the swatch and the paint. `"metal": 1` (G 63) or `"flake": 1` (Cullinan, colour film) makes it metallic: deep on the flanks, bright where the body faces the light. Without it the colour is solid.
 - `lists`: every choice. `state`: the car as it came. `options`: what the row shows, with its groups. Leave an option out and it does not appear.
 - `lines`: what goes on the quote and for how much. A price is a number, or a path into `/studio/js/prices.js` (`"ppf.full"`). `prices` sets the multiplier, the rounding and VAT.

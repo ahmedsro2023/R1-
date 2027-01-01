@@ -45,7 +45,8 @@ front=dict(paint=[[(2100,330),(2190,352),(2190,345),(2100,322)]],
   [(2037,380),(2130,408),(2143,425),(2166,616),(2070,607)],[(2178,408),(2290,440),(2308,620),(2305,634),(2226,628),(2200,540)],[(586,1058),(610,1056),(930,1084),(950,1100),(952,1200),(940,1212),(600,1175),(586,1165)],[(606,1205),(655,1210),(655,1230),(606,1226)],[(612,768),(1005,772),(1046,780),(1048,950),(1030,957),(860,955),(700,938),(620,928),(606,915),(600,850)],[(1427,787),(1600,776),(1768,766),(1770,788),(1600,800),(1430,810)]]),
 back=dict(no=[RING]),nose=dict(no=[]))
 # the star on the spare wheel: middle and half axes. fill: the black plate beside it, painted over
-STAR=dict(rear=(737,722,30.5,44.5),back=(1311,761,43,43)); PLATE=dict(back=[[(1265,700),(1520,705),(1522,800),(1515,820),(1265,826)]],rear=[HINGE(1966,725,775),HINGE(1969,929,973),HINGE(2156,745,795),HINGE(2155,923,967)],front=[HINGE(2064,674,731),HINGE(1836,888,964),HINGE(2066,857,920)])      # the back plate of the star and the door hinges: body colour
+STAR=dict(rear=(737,722,30.5,44.5),back=(1311,761,43,43)); LETTERS=dict(side=[(1858,893),(1950,893),(1950,942),(1858,942)])      # the lettering on the wing read wrong: plain panel
+PLATE=dict(back=[[(1265,700),(1520,705),(1522,800),(1515,820),(1265,826)]],rear=[[(1396,189),(1500,206),(1640,246),(1800,296),(1900,326),(1960,346),(1990,361),(2004,374),(1996,378),(1900,349),(1800,317),(1700,288),(1600,257),(1500,231),(1450,216),(1422,199)],HINGE(1966,725,775),HINGE(1969,929,973),HINGE(2156,745,795),HINGE(2155,923,967)],front=[HINGE(2064,674,731),HINGE(1836,888,964),HINGE(2066,857,920)])      # the back plate of the star and the door hinges: body colour
 
 def paint_mask(s):
     """where there is paint: the studio's mask says which parts, the white car says where they end"""
@@ -67,9 +68,13 @@ def light(s,m,full,d):
     good=on*(1-sm(.3,.6,full)); deep=N.distance_transform_edt(on>0); rim=sm(5,1.5,deep); strip=mean(N.grey_dilation(lit,footprint=E(4)[::1])*good,good,8)*.95; wide=mean(lit*good,good,30); f=np.clip(full,0,1); lit=lit*(1-f)+wide*f; lit=np.maximum(lit,strip*rim)
     d=mean(lit,on,.8); d=np.where(m>0,d,0); core=(m>.9)&(s.car>.9); low=mean(np.where(core,d,0),core.astype(np.float32),75); k=np.where(low>.02,(.72/np.maximum(low,.08))**.66,1); d=np.clip(d*bl(np.clip(k,.55,2.2),12),0,1); return np.clip(d*FLANK/np.median(d[core]),0,1),core
 def build(v):
-    s=View(v); k=s.k; kl=k@LW; m,full,d0=paint_mask(s); d,core=light(s,m,full,d0); c=core.astype(np.float32)
+    s=View(v); k=s.k
+    if v in LETTERS:
+        q=poly(LETTERS[v],1.5); u=(1-sm(0,.02,q)); u=u*sm(0,1,bl(q,30)*6)
+        for a in(s.k,s.w): a[:]=a*(1-q[...,None])+np.stack([mean(a[...,i]*1.,u,18) for i in range(3)],-1)*q[...,None]
+    k=s.k; kl=k@LW; m,full,d0=paint_mask(s); d,core=light(s,m,full,d0); c=core.astype(np.float32)
     # soft paint: the sky and the sand as a wide, weak shine, a little more where the panel bulges
-    wideref=np.stack([mean(np.minimum(k[...,i],.35)*c,c,26) for i in range(3)],-1); lo=mean(d*c,c,55); hp=np.clip(bl(mean(d*c,c,3)/np.maximum(lo,.1)-1,2),-.5,.6); she=(.0045+.62*wideref)*(1+.5*hp[...,None])+.05*np.clip(hp,0,1)[...,None]**1.3; M=k*(1-m[...,None])+she*m[...,None]
+    wideref=np.stack([mean(np.minimum(k[...,i],.35)*c,c,26) for i in range(3)],-1); lo=mean(d*c,c,55); hp=np.clip(bl(mean(d*c,c,3)/np.maximum(lo,.1)-1,2),-.5,.6); she=(.0045+.62*wideref)*(1+.5*hp[...,None])+.05*np.clip(hp,0,1)[...,None]**1.3; q=(she@LW); q=q/np.median(q[core]); q=np.where(q>1,q**.72,np.maximum(q,.3)); hue=she/np.maximum(she@LW,1e-5)[...,None]; she=.0125*q[...,None]*(1+.55*(hue-1)); M=k*(1-m[...,None])+she*m[...,None]
     fl=mean(np.minimum(kl,.25)*c,c,7); fl=fl/np.percentile(fl[core],96.5); fl=np.clip(fl,0,1)**.55; fl=np.clip((fl-np.percentile(fl[core],12))/(1-np.percentile(fl[core],12)),0,1); fl=np.where(core,pm.even(fl,core),0); fl=mean(fl*c,c,2)*(m>.02); fl=np.maximum(fl,N.grey_dilation(fl,7)*(m<.5))
     print(v,'light %.3f flop %.3f sheen %.4f'%(np.median(d[core]),np.median(fl[core]),np.median((she@LW)[core])))
     # a black star plate: even under paint
