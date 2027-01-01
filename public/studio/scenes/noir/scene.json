@@ -1,0 +1,58 @@
+{
+ "slug": "noir",
+ "name": "Noir showroom",
+ "looks": {
+  "light": {
+   "plates": {
+    "desktop": {
+     "src": "/studio/scenes/noir/plate.webp",
+     "w": 2560,
+     "h": 1438,
+     "ground": 0.751,
+     "x": 0.5,
+     "car": 0.36
+    },
+    "phone": {
+     "src": "/studio/scenes/noir/plate-m.webp",
+     "w": 1000,
+     "h": 2897,
+     "ground": 0.3876,
+     "x": 0.5,
+     "car": 0.1858
+    }
+   },
+   "background": "#14110f",
+   "ink": "light",
+   "veil": 0,
+   "light": {
+    "from": "left",
+    "side": 0
+   },
+   "car": {
+    "mul": [
+     1.0,
+     0.975,
+     0.94
+    ],
+    "lift": 0.01,
+    "liftColour": [
+     0.3,
+     0.28,
+     0.26
+    ],
+    "cap": 238,
+    "glass": 0.5,
+    "choke": 1
+   },
+   "grounding": {
+    "src": "ground/{car}-{view}{m}.webp",
+    "pad": 0.15,
+    "cars": [
+     "mercedes-amg-g63",
+     "rolls-royce-cullinan"
+    ]
+   },
+   "contact": 1
+  }
+ }
+}

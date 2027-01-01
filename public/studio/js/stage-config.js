@@ -9,6 +9,8 @@
      car     grading of the garage-lit car into this room: mul = colour tint, lift = ambient lift of the blacks, cap = ceiling for the workshop light-strip highlights (0..255),
              choke = outline drawn in (px at 1920)
      glass   how far see-through glass is darkened so the old workshop does not show
+     layers  optional ready-made pictures used INSTEAD of the computed shadow / mirror image: { shadow:'/path/s_{key}{sfx}.webp', reflection:'/path/r_{key}{sfx}.webp' },
+             one per view ({key} = black-on, side-on, sp01 … sp35), drawn in the photo's own 16:9 frame exactly like the cut-outs
      phone   overrides for screens up to 820px
    THEMES: which room each theme shows. `?bg=<room>` in the address swaps the light room (e.g. ?bg=studio). */
 window.R1STAGE = {
