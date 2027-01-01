@@ -2,6 +2,7 @@
 // node scripts/colour-check/check.mjs [address] [car]      address: where the site is running, http://localhost:8822. Ends with an error when something is out of line.
 //   spill   a part that is not paint (star, grille, plate, wheels, lamps, glass, trim) must look the same under every colour
 //   drift   the same panel must have the same colour in every view (metallic may be lighter or deeper by a little more: it turns with the light)
+//   match   body colour shows between the arms of a badge: the same as the panel around it
 //   cast    white, grey, silver and black must stay neutral; every other colour keeps the hue of its swatch
 //   apart   no two colours of a car may be closer than "apart" (Delta E 2000 over all panels), and metallic must behave like metal: lighter where the body faces the light
 // Places and limits: panels.json. The numbers do not see everything: look at the sheets too (sheets.mjs).
@@ -25,6 +26,7 @@ for (const car of Object.keys(P).filter(k => P[k].paint && (!only || k.includes(
         if (!neutral && Math.hypot(H[1], H[2]) > 12 && Math.hypot(c[1], c[2]) > 5){ let h = Math.abs(Math.atan2(c[2], c[1]) - Math.atan2(H[2], H[1])) * 180 / Math.PI; h = Math.min(h, 360 - h); if (h > T.hue) fail('cast', j.id, `${v} ${n}`, `hue ${r1(h)} away from the swatch (${sayN(r[v].paint[n])})`); } } }
     const L0 = all.map(x => x[1][0]).sort((a, b) => a - b), mid = L0[L0.length >> 1]; if (mid - H[0] < T.light[0] || mid - H[0] > T.light[1]) fail('light', j.id, `middle ${r1(mid)}`, `swatch ${r1(H[0])}`);
     if (Q.metal && Math.hypot(...lab(hex(j.hex))) > 25 && j.group === 'gloss'){ const at = s => { const [v, n] = s.split(' '); return lab(r[v].paint[n])[0]; }, d = avg(Q.metal.light.map(s => [at(s)]))[0] - avg(Q.metal.deep.map(s => [at(s)]))[0]; if (j.metal ? d < T.metal[0] : d > T.metal[1]) fail('metal', j.id, `facing the light against the flank`, r1(d)); }
+    for (const [a, z] of Q.match || []){ const at = s => { const i = s.indexOf(' '); return lab(r[s.slice(0, i)].paint[s.slice(i + 1)]); }, e = dE(at(a), at(z)); if (e > T.match) fail('match', j.id, a, `${r1(e)} away from the ${z}`); }
     for (const n in Q.same){ const l = Q.same[n].map(v => [v, lab(r[v].paint[n])]); for (let i = 0; i < l.length; i++) for (let k = i + 1; k < l.length; k++){ const e = dE(l[i][1], l[k][1]), c = Math.hypot(l[i][1][1] - l[k][1][1], l[i][1][2] - l[k][1][2]) / (1 + .03 * Math.hypot(H[1], H[2])); if (e > (j.metal ? T.driftMetal : T.drift) || c > T.driftHue * (j.metal ? 1.4 : 1)) fail('drift', j.id, `${n} ${l[i][0]}/${l[k][0]}`, `${r1(e)}, colour only ${r1(c)}`); } } j.sig = all.map(x => x[1]); j.mid = mid; }
   let close = [];
   for (const g of ['gloss', 'satin', 'matte', 'film']){ const l = jobs.filter(j => j.group === g); for (let i = 0; i < l.length; i++) for (let k = i + 1; k < l.length; k++){ if (l[i].fin !== l[k].fin) continue; const e = l[i].sig.reduce((s, c, n) => s + dE(c, l[k].sig[n]), 0) / l[i].sig.length; close.push([e, l[i].id, l[k].id]); if (e < T.apart) fail('apart', l[i].id, l[k].id, r1(e)); } }

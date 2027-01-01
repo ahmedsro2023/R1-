@@ -7,8 +7,8 @@
    "front": { "door":[1290,590], "reardoor":[1440,575], "bonnet":[969,427], "bumper":[950,815], "pillar":[1370,300,3], "sill":[1260,690] },
    "nose": { "door":[1270,610], "reardoor":[1420,570], "bonnet":[956,428], "bumper":[950,815], "sill":[1240,690] },
    "side": { "door":[1000,735], "reardoor":[780,735], "quarter":[460,530], "wing":[1400,570], "bumper":[190,770], "sill":[1000,760,3], "fuelcap":[425,535] },
-   "rear": { "door":[1390,600], "reardoor":[1230,600], "quarter":[1000,460], "gate":[660,610], "cover":[440,570], "barrel":[570,480], "bumper":[860,760], "fuelcap":[1060,450] },
-   "back": { "gate":[1080,620], "cover":[880,610], "bumper":[1290,800], "pillar":[1240,500] }
+   "rear": { "door":[1390,600], "reardoor":[1230,600], "quarter":[1000,460], "gate":[660,610], "cover":[440,570], "between the star's arms":[409,460,1], "barrel":[570,480], "bumper":[860,760], "fuelcap":[1060,450] },
+   "back": { "gate":[1080,620], "cover":[880,610], "between the star's arms":[892,492,2], "bumper":[1290,800], "pillar":[1240,500] }
   },
   "still": {
    "front": { "grille":[500,590], "star":[556,565], "mesh":[520,760], "lamp":[830,565], "mirror":[1290,375], "tyre":[1020,830], "screen":[900,330], "sideglass":[1300,290], "rail":[1100,525,2], "step":[1330,745], "caliper":[1144,760,3] },
@@ -17,6 +17,7 @@
    "rear": { "star":[401,468,1], "plate":[520,725], "lamp":[770,630], "sideglass":[1000,330], "glass":[640,220], "tyre":[950,830], "ring":[529,467,0], "handle":[680,523,3], "step":[1350,745] },
    "back": { "star":[879,501,1], "plate":[960,775], "lamp":[600,682], "glass":[1120,360], "ring":[1076,496,1], "tyre":[590,900], "handle":[1160,558,3], "strap":[738,780] }
   },
+  "match": [["rear between the star's arms","rear cover"],["back between the star's arms","back cover"]],
   "same": { "door":["front","nose","side","rear"], "reardoor":["front","nose","side","rear"], "gate":["rear","back"], "cover":["rear","back"], "bumper":["rear","back"], "bonnet":["front","nose"] }
  },
  "rolls-royce-cullinan": {
@@ -38,5 +39,5 @@
   },
   "same": { "door":["front","side","rear"], "gate":["rear","back"], "bonnet":["front","nose"], "mirror":["front","nose","side"] }
  },
- "limits": { "spill":3, "drift":9.5, "driftMetal":15.5, "driftHue":3.5, "cast":3.2, "hue":16, "apart":4.5, "light":[-26,16], "metal":[9,12] }
+ "limits": { "spill":3, "drift":9.5, "driftMetal":15.5, "driftHue":3.5, "match":12, "cast":3.2, "hue":16, "apart":4.5, "light":[-26,16], "metal":[9,12] }
 }

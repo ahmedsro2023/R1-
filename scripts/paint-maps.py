@@ -84,7 +84,8 @@ def g63():
         lit=sm(.03,.16,g(d,.6)); m=np.minimum(m,np.maximum(lit,bad*lit)); edge=al>.5
         if v=='side': m*=1-poly([(1742.5,586),(1746,588),(1750,600),(1752.5,622),(1750.5,640),(1746,655),(1742.5,656)],.6)      # the lamp, seen from the side
         if v=='nose': m*=1-poly([(1234,395),(1232,380),(1238,366),(1250,359),(1275,357),(1305,361),(1325,369),(1336,385),(1340,400),(1339,416),(1330,422),(1290,424),(1256,423),(1253,450),(1232,452),(1222,430),(1218,410)],.8)
-        l,n=N.label(m>.05); z=N.sum(m>.05,l,range(1,n+1)); m=np.where(np.isin(l,[i+1 for i,q in enumerate(z) if q<1500]),0,m)      # crumbs of paint on lamps, mirrors and boards
+        star_=np.hypot((xx-COVER[v]['star'][0])/COVER[v]['star'][2],(yy-COVER[v]['star'][1])/COVER[v]['star'][3])<1.3 if v in COVER else np.zeros((H,W),bool)      # the body colour between the arms of the star is no crumb
+        l,n=N.label(m>.05); z=N.sum(m>.05,l,range(1,n+1)); m=np.where(np.isin(l,[i+1 for i,q in enumerate(z) if q<1500])&~star_,0,m)      # crumbs of paint on lamps, mirrors and boards
         core=(m>.5)&edge; w=core.astype(float)
         if v=='rear':      # this view has no matte photograph of its own: its sheen is made from the shape the light shows, at the strength of the other views
             lo=mean(np.where(core,d,0),w,38); hp=np.clip(g(mean(np.where(core,d,0),w,2.2)/np.maximum(lo,.1)-1,1.5),-.5,.6); rf=mean(np.minimum(lb,.5)*w,w,10); rf/=np.percentile(rf[core],95)
