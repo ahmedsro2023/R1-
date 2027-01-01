@@ -2,12 +2,12 @@
 
 1. Make a folder `/studio/cars/<slug>/` with `car.json`, `thumb.webp` (1280x720, the car in a dark studio) and `contact/` (one picture per view).
 2. Add one line to `/studio/cars/index.json`: `{"make":"…","model":"…","slug":"…","status":"live","thumb":"/studio/cars/<slug>/thumb.webp"}`. The order of the lines is the order on the stage; in the garage the cars of one make stand together.
-3. Run `node scripts/deck.mjs` with the site running on localhost:8822. It photographs every live car in the default scene for the garage (`deck.webp`, and the `deck` line in `index.json`). Run it again when a scene, a car picture or a finish changes: `node scripts/deck.mjs skyline` takes them in another scene.
+3. Run `node scripts/garage.mjs` with the site running on localhost:8822. It makes the garage picture of every car (`/studio/cars/garage/<slug>.webp` and the `pic` in `index.json`). Run it again when a car picture or a colour changes.
 
 No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is the short example, `mercedes-amg-g63` the full one.
 
 ## Coming soon
-`"status":"soon"`. Put `<slug>.webp` in a folder and run `node scripts/soon.mjs <folder>`; cars without a picture stay hidden.
+`"status":"soon"`. Put `<slug>.webp` in a folder and run `node scripts/soon.mjs <folder>`, then `node scripts/garage.mjs`; cars without a picture stay hidden. Any dark studio photograph will do: the script cuts the car out, gives it the common size, floor line and light, and darkens a white number plate. The outlines are kept in `scripts/garage-cut`; delete one to have it cut again.
 
 ## car.json
 - `assets`: where the photographs are. `{m}` in any file name becomes `-m` on phones (half-size files), `{view}`, `{nn}` and `{n}` fill in by themselves. Raise `version` when you replace a picture.
@@ -39,7 +39,7 @@ Conditions and text rules are described at the top of `/studio/js/studio/rules.j
 - `steps.at`: how many changed sections reach each name. `reveal`: changes needed before the reveal is offered. Lines may carry `cat` to count separately inside one section.
 
 ## The garage
-`/studio/js/studio/garage.js`. Opens from the car's name and from the tab on the right edge. Only about six cards exist at a time and pictures load when a card comes near, so a long list costs nothing. `soon` cars show "Coming soon" and do nothing.
+`/studio/js/studio/garage.js`. Opens from the car's name and from the tab on the right edge: a dial like a speedometer, its centre just off the right edge (under the bottom edge on an upright phone), with the cars along it and a needle on the car in front. One number (`p`, 0 to 1 in 0.92 s) is the start-up sweep; closing runs it backwards. `pos` is the place on the dial in cars; the list goes round when it has nine cars or more. Sizes are all in `size()`. Only the cards near the needle exist and pictures load when a card comes near, so a long list costs nothing. `soon` cars carry "Coming Soon" and do nothing.
 
 ## The glass
 One set of variables at the top of `/studio/css/studio.css`, one set per ink (`:root` = dark type on a light scene, `[data-ink=light]` = white type).
@@ -59,6 +59,6 @@ Folder `/studio/scenes/<slug>/scene.json` plus a line in `/studio/scenes/index.j
 
 View names: `front`, `nose`, `side`, `rear`, `back`.
 
-After adding or changing a scene run `node scripts/preview.mjs` (the soft first picture on a slow connection, written into the page) and `node scripts/deck.mjs` (garage pictures).
+After adding or changing a scene run `node scripts/preview.mjs` (the soft first picture on a slow connection, written into the page).
 
 The trim masks of a car (`trimMask`): red = grille, belt strip and handles, green = running boards, blue = glass (full = side and rear glass, half = windscreen, which is never tinted).

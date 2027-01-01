@@ -6,7 +6,7 @@
   "file": "R-one-G63-build",
   "shareText": "My G 63 build at R one",
   "cardFile": "r-one-g63-build.jpg",
-  "deck": {"colour":"polar"},
+  "deck": {"colour":"silver"},
   "assets": "/studio/real/g63/",
   "version": "11",
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},

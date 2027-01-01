@@ -8,6 +8,7 @@
   "cardFile": "r-one-cullinan-build.jpg",
   "assets": "/studio/cullinan/",
   "version": "7",
+  "deck": {"c":"silver"},
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
     {
