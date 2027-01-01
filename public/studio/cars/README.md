@@ -14,7 +14,7 @@ No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is 
 - `views`: the five views in turning order (front three-quarter, front, side, rear three-quarter, back). `box` is the car's outline in the photograph, 0 to 1: left, right, top, lowest tyre. `height` is how tall the car stands on screen: 1 is the standard, a lower car takes less.
 - `paint.driver`
   - `webgl`: a black car photographed gloss and matte, plus maps and part photographs (`files` per view).
-  - `twin`: the same car in white and in black, same light. Any colour follows from the pair. `film` marks colours that were photographed themselves. `views[].paintMask`: white where there is paint; only there a colour is applied, everything else stays neutral. An option may carry `depth` (below 1 = darker) so the car matches its swatch.
+  - `twin`: the same car in white and in black, same light. Any colour follows from the pair. `film` marks colours that were photographed themselves. `frames`: one picture per photographed colour and view, already laid on each other so that only the paint differs (`scripts/twin.py`). An option may carry `depth` (below 1 = darker) so the car matches its swatch.
   - `paint.look` says which option feeds which part of the drawing.
 - `lists`: every choice. `state`: the car as it came. `options`: what the row shows, with its groups. Leave an option out and it does not appear.
 - `lines`: what goes on the quote and for how much. A price is a number, or a path into `/studio/js/prices.js` (`"ppf.full"`). `prices` sets the multiplier, the rounding and VAT.

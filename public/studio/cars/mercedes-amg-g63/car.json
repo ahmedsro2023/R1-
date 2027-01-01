@@ -8,7 +8,7 @@
   "cardFile": "r-one-g63-build.jpg",
   "deck": {"colour":"polar"},
   "assets": "/studio/real/g63/",
-  "version": "9",
+  "version": "10",
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
     {

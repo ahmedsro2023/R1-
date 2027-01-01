@@ -7,7 +7,7 @@
   "shareText": "My Cullinan build at R one",
   "cardFile": "r-one-cullinan-build.jpg",
   "assets": "/studio/cullinan/",
-  "version": "5",
+  "version": "6",
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
     {
@@ -16,30 +16,31 @@
       "box": [0.2911,0.6984,0.3,0.712],
       "height": 1,
       "frame": 0,
-      "cut": "/studio/cars/rolls-royce-cullinan/cut/front{m}.webp","paintMask":"/studio/cars/rolls-royce-cullinan/paint/front{m}.webp"
+      "cut": "/studio/cars/rolls-royce-cullinan/cut/front{m}.webp"
     },
-    {"k":"nose","name":"Front","box":[0.401,0.6781,0.3009,0.7019],"height":0.97,"frame":8,"cut":"/studio/cars/rolls-royce-cullinan/cut/nose{m}.webp","paintMask":"/studio/cars/rolls-royce-cullinan/paint/nose{m}.webp"},
-    {"k":"side","name":"Side","box":[0.2214,0.7937,0.2926,0.6815],"height":0.92,"frame":24,"cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp","paintMask":"/studio/cars/rolls-royce-cullinan/paint/side{m}.webp"},
+    {"k":"nose","name":"Front","box":[0.401,0.6781,0.3009,0.7019],"height":0.97,"frame":8,"cut":"/studio/cars/rolls-royce-cullinan/cut/nose{m}.webp"},
+    {"k":"side","name":"Side","box":[0.2214,0.7937,0.2926,0.6815],"height":0.92,"frame":24,"cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp"},
     {
       "k": "rear",
       "name": "Rear three-quarter",
       "box": [0.2292,0.687,0.262,0.7102],
       "height": 1,
       "frame": 36,
-      "cut": "/studio/cars/rolls-royce-cullinan/cut/rear{m}.webp","paintMask":"/studio/cars/rolls-royce-cullinan/paint/rear{m}.webp"
+      "cut": "/studio/cars/rolls-royce-cullinan/cut/rear{m}.webp"
     },
-    {"k":"back","name":"Back","box":[0.3526,0.6245,0.2574,0.7157],"height":1,"frame":41,"cut":"/studio/cars/rolls-royce-cullinan/cut/back{m}.webp","paintMask":"/studio/cars/rolls-royce-cullinan/paint/back{m}.webp"}
+    {"k":"back","name":"Back","box":[0.3526,0.6245,0.2574,0.7157],"height":1,"frame":41,"cut":"/studio/cars/rolls-royce-cullinan/cut/back{m}.webp"}
   ],
   "spin": {"enabled":false,"count":72,"home":{"front":0,"nose":8,"side":24,"rear":36,"back":41},"meta":"carmeta.json"},
   "paint": {
     "driver": "twin",
-    "frames": "f/{film}_{nn}.webp",
+    "frames": "/studio/cars/rolls-royce-cullinan/film/{film}-{view}{m}.webp",
+    "spinFrames": "f/{film}_{nn}.webp",
     "cut": "carmask/{nn}.webp",
     "light": "white",
     "dark": "black",
     "lightLevel": 0.8,
     "whiteBalance": [1.035,0.983,0.986],
-    "look": {"colour":"{c.hex}","film":[{"when":{"c":"black"},"v":null},{"when":{"c.film":true},"v":"{c}"},{"v":null}],"neutral":[{"when":{"c":"black"},"v":1},{"v":0}],"depth":"{c.depth}"}
+    "look": {"colour":"{c.hex}","film":[{"when":{"c.film":true},"v":"{c}"},{"v":null}],"depth":"{c.depth}"}
   },
   "interior": null,
   "prices": {"source":"own","multiply":1,"roundTo":1,"vat":false},

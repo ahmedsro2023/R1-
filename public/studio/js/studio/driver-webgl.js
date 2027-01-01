@@ -5,14 +5,16 @@ const UNITS = ['tG','tM','tMap','tW','tWM','tCr','tTM','tSt','tGl','tE','tEM'], 
 const FS = `precision highp float;varying vec2 uv;uniform sampler2D ${UNITS.join(',')};uniform vec3 col,cal;uniform vec4 wt,ex;uniform float fin,dmax,tn,glOn,trOn,stOn,pick;
 const vec3 LW=vec3(.2126,.7152,.0722);vec3 L(vec3 c){return pow(c,vec3(2.2));}
 vec3 tint(vec3 W,vec4 t){return mix(W*t.rgb,W,smoothstep(.3,.95,dot(W,LW))*t.a);}
+/* the caliper was photographed in red: exactly the red in a pixel is taken out and the same amount of the new colour put in, so no red edge can stay */
+vec3 caliper(vec3 W){if(cal.r<0.)return W;float e=max(0.,W.r-max(W.g,W.b)),s=smoothstep(.2,.45,e/(W.r+.003));return W-vec3(e*s,0.,0.)+(cal+.012)*min(1.2,pow(e*s/.13,.75));}
 void main(){vec3 G=L(texture2D(tG,uv).rgb),M=L(texture2D(tM,uv).rgb),mp=texture2D(tMap,uv).rgb;float Dg=mp.r*mp.r*dmax,Dm=mp.b*mp.b*dmax,m=mp.g;
- vec4 wm=texture2D(tWM,uv);vec3 W=L(texture2D(tW,uv).rgb);float a=wm.r,cm=0.;
+ vec4 wm=texture2D(tWM,uv);vec3 W=caliper(L(texture2D(tW,uv).rgb));float a=wm.r,cm=0.;
  if(wt.r>=0.){float rim=wm.b/max(a,.001),rf=clamp(1.-rim-wm.g/max(a,.001),0.,1.);vec3 Wt=tint(W,wt),Wr=G+(W-G)*clamp(wt.rgb*1.4,0.,1.);W=mix(W,Wt,rim);W=mix(W,Wr,rf);}
  G=mix(G,W,a);M=mix(M,W,a*(1.-m));cm=wm.g*a;
  vec3 C=L(texture2D(tCr,uv).rgb),Cs=L(texture2D(tSt,uv).rgb),tm=texture2D(tTM,uv).rgb;float kt=tm.r*trOn,ks=tm.g*stOn;
  G=mix(G,C,kt);M=mix(M,C,kt);G=mix(G,Cs,ks);M=mix(M,Cs,ks);m*=1.-clamp(kt+ks,0.,1.);
  vec4 em=texture2D(tEM,uv);vec3 E=L(texture2D(tE,uv).rgb);E=mix(E,tint(E,ex),em.g*step(0.,ex.r));G=mix(G,E,em.r);M=mix(M,E,em.r*(1.-m));
- float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m),o=b+col*D*m;vec3 k=clamp(dot(o,LW)/.075*cal,0.,1.);o=mix(o,k,cm*step(0.,cal.r));
+ float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m),o=b+col*D*m;
  float wn=smoothstep(.08,.45,tm.b)*(1.-a),ws=1.-smoothstep(.6,.9,tm.b),t2=tn*(1.-ws);
  vec3 Cg=mix(o,L(texture2D(tGl,uv).rgb),glOn);float t3=min(1.,t2/.8);Cg=mix(Cg,min(Cg,o*1.15+.002),t3);float cl=dot(Cg,LW);vec3 gt=Cg*mix(1.,.07+.75*smoothstep(.3,.8,cl),t3);o=mix(o,gt,wn);
  if(pick>.5){float id=cm>.5?1.:a>.5?2.:em.r>.5?3.:(tm.r+tm.g)>.5?4.:wn>.5?5.:m>.4?6.:0.;gl_FragColor=vec4(id/255.,0.,0.,1.);return;}
