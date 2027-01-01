@@ -35,12 +35,13 @@ def mask(v,A,W):
     k=np.maximum(k,N.binary_dilation(core,disk(3))&lit)                       # the last pixels up to a lamp, a vent or the plate
     w8=S(W).astype(float); neutral=(w8.max(-1)-w8.min(-1))<34; sure=(dif>.16)&neutral&((W@Y)>.2)&cut; k=np.maximum(k,N.binary_dilation(N.binary_opening(sure,disk(2)),disk(1)))      # bright and grey on the white car, dark on the black one: that is paint, whatever the red and the blue one say
     band=cut&~N.binary_erosion(cut,disk(5)); k=np.maximum(k,band&lit&N.binary_dilation(core,disk(6)))
-    k=np.maximum(k,N.binary_closing(k>.5,disk(2))&(np.abs(dif)>.03)); k=np.where(cut,k,N.maximum_filter(k,9)); return cv2.GaussianBlur(k.astype(np.float32),(0,0),.6)[...,None]
+    k=np.maximum(k,N.binary_closing(k>.5,disk(2))&(np.abs(dif)>.03)); q,n=N.label(k>.05); z=N.sum(k>.05,q,range(1,n+1)); k=np.where(np.isin(q,[i+1 for i,x in enumerate(z) if x<400]),0,k); k=np.where(cut,k,N.maximum_filter(k,9)); return cv2.GaussianBlur(k.astype(np.float32),(0,0),.6)[...,None]
 def bake(v):
     w=load('white',v); W=L(w); A={n:align(load(n,v),w,v)[0].clip(0,255) for n in FILMS}; k=mask(v,A,W); save(Image.fromarray(w.astype('uint8')),O+'white-'+v,92)
+    ring=(N.binary_dilation(k[...,0]>.5,disk(3))&(k[...,0]<.99)&(cutof(v)>40))[...,None]      # the seam: a pixel that is half white paint, half black sill must not stay light on a dark car
     if v=='back':      # a stray reflection left of the plate in the blue photograph
         q=A['blue'].clip(0,255).astype('uint8'); z=np.zeros((1080,1920),np.uint8); z[480:512,810:850]=((q[480:512,810:850].max(-1).astype(int)-q[480:512,810:850].min(-1)<45)&(q[480:512,810:850].max(-1)>50)); A['blue']=cv2.inpaint(q,cv2.dilate(z,np.ones((7,7),np.uint8)),5,cv2.INPAINT_TELEA).astype(np.float32)
     for n in FILMS:
-        a=L(A[n]); a=(a@Y)[...,None]*np.array([.99,.995,1.02]) if n=='black' else a; save(Image.fromarray(S(W*(1-k)+a*k)),O+n+'-'+v,92)
+        a=L(A[n]); a=(a@Y)[...,None]*np.array([.99,.995,1.02]) if n=='black' else a; o=W*(1-k)+a*k; o=np.where(ring&((a@Y)<(o@Y))[...,None],a,o); save(Image.fromarray(S(o)),O+n+'-'+v,92)
 if __name__=='__main__':
     for v in V: bake(v); print(v)
