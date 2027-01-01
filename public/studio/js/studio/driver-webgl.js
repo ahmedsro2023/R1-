@@ -23,12 +23,12 @@ export function createDriver(cfg){
   const init = () => { const pr = program(gl, FS); [...UNITS, 'col','cal','wt','ex','fin','dmax','tn','glOn','trOn','stOn','pick'].forEach(n => U[n] = gl.getUniformLocation(pr, n)); UNITS.forEach((n, i) => gl.uniform1i(U[n], i)); blank = texture(gl, null); tex.clear(); }; init();
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; tex.clear(); }); cv.addEventListener('webglcontextrestored', () => { lost = false; init(); if (!dead) driver.onrestore && driver.onrestore(); });
   const sets = new Map();      // what each view needs for the last look it was loaded with
-  const list = (v, K) => { const f = v.files, o = { m:M, nn:v.nn }, n = {}; const put = (k, t, x) => { if (t) n[k] = tpl(t, { ...o, ...x }); };
+  const list = (v, K) => { const f = v.files, o = { m:v.hi ? '' : M, nn:v.nn }, n = {}; const put = (k, t, x) => { if (t) n[k] = tpl(t, { ...o, ...x }); };
     put('base', f.base); put('maps', f.maps); if (K.finish > 0) put('matte', f.matte); if (f.glass) put('glass', f.glass); put('trimMask', f.trimMask);
     if (K.wheel){ put('wheel', f.wheel, { n:K.wheel }); put('wheelMask', f.wheelMask, { n:K.wheel }); } else if (K.caliper) put('wheelMask', f.factoryMask);
     if (K.trim) put('trim', f.trim, { src:K.trim }); if (K.step) put('step', f.trim, { src:K.step }); if (K.tips && f.tips){ put('tips', f.tips, { n:K.tips }); put('tipsMask', f.tipsMask, { n:K.tips }); } else if (K.tipFinish && f.tipsFactoryMask) put('tipsMask', f.tipsFactoryMask); return n; };
   const driver = { kind:'webgl', canvas:cv,
-    async load(v, K){ const n = list(v, K), cut = { cut:tpl(v.files.cut, { m:M, nn:v.nn }), glass:v.files.cutGlass && tpl(v.files.cutGlass, { m:M, nn:v.nn }) }, imgs = {};
+    async load(v, K){ const n = list(v, K), cut = { cut:tpl(v.files.cut, { m:v.hi ? '' : M, nn:v.nn }), glass:v.files.cutGlass && tpl(v.files.cutGlass, { m:v.hi ? '' : M, nn:v.nn }) }, imgs = {};
       await Promise.all([...Object.entries(n).map(([k, f]) => pics.get(f).then(i => { imgs[k] = i; })), pics.get(cut.cut), cut.glass && pics.get(cut.glass)]); if (dead) return; const key = JSON.stringify([v.k, n]); sets.delete(key); sets.set(key, { n, imgs, cut }); if (sets.size > 14) sets.delete(sets.keys().next().value); },
     paint(v, K){ const s = sets.get(JSON.stringify([v.k, list(v, K)])); if (!s || lost) return null; const { n, imgs } = s, T = k => { if (!n[k]) return null; let t = tex.get(n[k]); if (!t){ gl.activeTexture(gl.TEXTURE0); t = texture(gl, imgs[k]); tex.set(n[k], t); } else { tex.delete(n[k]); tex.set(n[k], t); } return t; };
       const t = {}; Object.keys(n).forEach(k => t[k] = T(k)); const bind = (u, x) => { gl.activeTexture(gl.TEXTURE0 + UNITS.indexOf(u)); gl.bindTexture(gl.TEXTURE_2D, x || blank); };
@@ -37,7 +37,7 @@ export function createDriver(cfg){
       const metal = o => o && o.t ? [...o.t, o.g] : NONE; gl.uniform3fv(U.col, K.colour ? toLin(K.colour) : [0, 0, 0]); gl.uniform3fv(U.cal, K.caliper ? toLin(K.caliper) : [-1, -1, -1]); gl.uniform4fv(U.wt, metal(K.wheelFinish)); gl.uniform4fv(U.ex, metal(K.tipFinish));
       gl.uniform1f(U.fin, K.finish || 0); gl.uniform1f(U.dmax, v.dmax); gl.uniform1f(U.tn, v.nn ? (K.tint ? .6 + .4 * K.tint : 0) : K.tint || 0); gl.uniform1f(U.glOn, t.glass ? 1 : 0); gl.uniform1f(U.trOn, t.trim && t.trimMask ? 1 : 0); gl.uniform1f(U.stOn, t.step && t.trimMask ? 1 : 0); gl.uniform1f(U.pick, 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); while (tex.size > 18){ const [k, x] = tex.entries().next().value; gl.deleteTexture(x); tex.delete(k); } return cv; },
-    cut(v){ const im = f => f && (pics.m.get(pics.url(tpl(f, { m:M, nn:v.nn }))) || {}).im; return { alpha:im(v.files.cut), glass:im(v.files.cutGlass) }; },
+    cut(v){ const im = f => f && (pics.m.get(pics.url(tpl(f, { m:v.hi ? '' : M, nn:v.nn }))) || {}).im; return { alpha:im(v.files.cut), glass:im(v.files.cutGlass) }; },
     pick(v, K, x, y){ if (!driver.paint(v, K)) return 0; gl.uniform1f(U.pick, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); const px = new Uint8Array(4); gl.readPixels(Math.round(x * (cv.width - 1)), Math.round((1 - y) * (cv.height - 1)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[0]; },
     release(){ dead = true; pics.clear(); sets.clear(); tex.clear(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); cv.width = cv.height = 1; } };
   return driver; }
