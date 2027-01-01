@@ -81,7 +81,13 @@
       {"k":"Front","name":"PPF front","price":9500,"short":"Front"},
       {"k":"Full","name":"PPF full","price":32000,"short":"Full"}
     ],
-    "cer": [{"k":"No","name":"No ceramic","short":"None"},{"k":"Yes","name":"Ceramic coat","price":6500,"short":"Coat"}]
+    "cer": [{"k":"No","name":"No ceramic","short":"None"},{"k":"Yes","name":"Ceramic coat","price":6500,"short":"Coat"}],
+    "look": [
+      {"k":"guard","name":"Guard","hex":"#efefec","set":{"c":"white","m":"Wrap","ppf":"Full","cer":"Yes"}},
+      {"k":"royal","name":"Royal","hex":"#2a2c8c","set":{"c":"blue","m":"Wrap","ppf":"None","cer":"Yes"}},
+      {"k":"midnight","name":"Midnight","hex":"#0d0d10","set":{"c":"black","m":"Colour PPF","ppf":"None","cer":"Yes"}},
+      {"k":"estate","name":"Estate","hex":"#1d4a37","set":{"c":"emerald","m":"Respray","ppf":"Front","cer":"Yes"}}
+    ]
   },
   "title": "{c.name}",
   "options": [
@@ -92,7 +98,8 @@
       "line": "paint",
       "groups": [
         {"key":"c","label":"Photographed on the car","short":"On the car","type":"swatch","only":{"film":true}},
-        {"key":"c","label":"More colours","type":"swatch","only":{"film":false}}
+        {"key":"c","label":"More colours","type":"swatch","only":{"film":false}},
+        {"key":"look","label":"Looks","type":"look","play":true}
       ],
       "notes": [{"text":"Every colour is drawn on the real car. Wrap, colour film or respray, done at the workshop."}]
     },
@@ -124,12 +131,29 @@
     }
   ],
   "lines": [
-    {"opt":"paint","when":{"c":{"not":"white"}},"text":"{c.name}, gloss · {m|lower}","price":"{m.price}"},
-    {"opt":"protect","when":{"ppf":{"not":"None"}},"text":"Clear PPF, {ppf|lower}","price":"{ppf.price}"},
-    {"opt":"protect","when":{"cer":"Yes"},"text":"Ceramic coating","price":6500}
+    {"opt":"paint","when":{"c":{"not":"white"}},"text":"{c.name}, gloss · {m|lower}","price":"{m.price}","cat":"colour"},
+    {"opt":"protect","when":{"ppf":{"not":"None"}},"text":"Clear PPF, {ppf|lower}","price":"{ppf.price}","cat":"film"},
+    {"opt":"protect","when":{"cer":"Yes"},"text":"Ceramic coating","price":6500,"cat":"coat"}
   ],
   "message": {"style":"guide","hello":"Hi R one, I'd like a quote for the Rolls-Royce Cullinan:","none":"Factory car"},
   "buildNote": "Guide prices, confirmed after we see the car.",
   "sheetLead": "Your build at R one Performance, Dubai. Guide prices, confirmed after we see the car.",
-  "sheetFoot": "Paint method: {m}."
+  "sheetFoot": "Paint method: {m}.",
+  "play": {
+    "reveal": 3,
+    "steps": {"names":["Stock","Street","Signature","One of one"],"at":[1,2,3]},
+    "parts": [["c","m"],["ppf"],["cer"]],
+    "pairs": [
+      {"after":"c","when":{"c":{"not":"white"}},"add":{"cer":"Yes"},"label":"a ceramic coat"},
+      {"after":"m","when":{"c":{"not":"white"}},"add":{"ppf":"Front"},"label":"clear film on the front"},
+      {"after":"ppf","when":{"ppf":{"not":"None"}},"add":{"cer":"Yes"},"label":"a ceramic coat"},
+      {"after":"cer","when":{"cer":"Yes"},"add":{"ppf":"Front"},"label":"clear film on the front"}
+    ],
+    "surprise": [
+      {"name":"Burgundy Hall","set":{"c":"burgundy","m":"Wrap","ppf":"None","cer":"Yes"}},
+      {"name":"Sandstone","set":{"c":"sand","m":"Wrap","ppf":"Front","cer":"Yes"}},
+      {"name":"Navy Yard","set":{"c":"navy","m":"Colour PPF","ppf":"None","cer":"Yes"}},
+      {"name":"Bohemia","set":{"c":"red","m":"Respray","ppf":"Front","cer":"Yes"}}
+    ]
+  }
 }

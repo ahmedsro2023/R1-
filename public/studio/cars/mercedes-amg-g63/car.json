@@ -19,7 +19,7 @@
       "files": {
         "base": "black-on{m}.webp",
         "matte": "matte-on{m}.webp",
-        "maps": "maps{m}.png",
+        "maps": "maps{m}.webp",
         "glass": "glass{m}.webp",
         "cut": "bay/a_black-on{m}.webp",
         "cutGlass": "bay/g_black-on.webp",
@@ -43,7 +43,7 @@
       "files": {
         "base": "nose-on{m}.webp",
         "matte": "nose-matte{m}.webp",
-        "maps": "nose-maps{m}.png",
+        "maps": "nose-maps{m}.webp",
         "glass": "nose-glass{m}.webp",
         "cut": "bay/a_nose-on{m}.webp",
         "cutGlass": "bay/g_nose-on.webp",
@@ -66,7 +66,7 @@
       "files": {
         "base": "side-on{m}.webp",
         "matte": "side-matte{m}.webp",
-        "maps": "side-maps{m}.png",
+        "maps": "side-maps{m}.webp",
         "glass": "side-glass{m}.webp",
         "cut": "bay/a_side-on{m}.webp",
         "cutGlass": "bay/g_side-on.webp",
@@ -89,7 +89,7 @@
       "files": {
         "base": "rear-on{m}.webp",
         "matte": "rear-matte{m}.webp",
-        "maps": "rear-maps{m}.png",
+        "maps": "rear-maps{m}.webp",
         "glass": "r-glass{m}.webp",
         "cut": "bay/a_rear-on{m}.webp",
         "cutGlass": "bay/g_rear-on.webp",
@@ -112,7 +112,7 @@
       "files": {
         "base": "back-on{m}.webp",
         "matte": "back-matte{m}.webp",
-        "maps": "back-maps{m}.png",
+        "maps": "back-maps{m}.webp",
         "glass": "back-glass{m}.webp",
         "cut": "bay/a_back-on{m}.webp",
         "cutGlass": "bay/g_back-on.webp",
@@ -748,5 +748,79 @@
     }
   ],
   "fine": "Prices are estimates from R one and are confirmed after a technical check of your car. Items without a price are quoted on inspection. Colours are shown on a photograph of a G 63 and matched to the film or paint we use; the exact code is confirmed at the workshop.",
-  "closeups": [["Paint",0.427,0.352,0.219],["Wheels",0.591,0.741,0.188],["Grille and trim",0.292,0.444,0.198],["Exhaust",0.75,0.696,0.104]]
+  "closeups": [["Paint",0.427,0.352,0.219],["Wheels",0.591,0.741,0.188],["Grille and trim",0.292,0.444,0.198],["Exhaust",0.75,0.696,0.104]],
+  "play": {
+    "reveal": 3,
+    "steps": {"names":["Stock","Street","Signature","One of one"],"at":[1,3,5]},
+    "parts": [["colour","finish","ppf","pcol","method"],["wheel","wfin","wjob"],["trim","step"],["cal"],["tint"],["tips","tipfin","valve"],["stage","cer"]],
+    "pairs": [
+      {
+        "after": "colour",
+        "when": {"colour":["nardo","gunmetal","selenite","silver"]},
+        "add": {"wheel":"w5","wfin":"gun","wjob":"new"},
+        "label": "Twin five wheels in gunmetal"
+      },
+      {
+        "after": "colour",
+        "when": {"colour":["sand","olive","sage","bronze","champagne","chalk"]},
+        "add": {"wheel":"w3","wfin":"bronze","wjob":"new"},
+        "label": "Straight five wheels in satin bronze"
+      },
+      {"after":"colour","when":{"colour":"polar"},"add":{"wheel":"w7","wfin":"polish","wjob":"new"},"label":"Cross mesh wheels in polished silver"},
+      {
+        "after": "colour",
+        "when": {"colour":["navy","brilliant","miami","emerald","brg","amethyst"]},
+        "add": {"wheel":"w6","wfin":"black","wjob":"new"},
+        "label": "Ten spoke wheels in gloss black"
+      },
+      {
+        "after": "colour",
+        "when": {"colour":["carmine","burgundy","yellow","orange","pink","magenta"]},
+        "add": {"trim":"black","step":"black"},
+        "label": "Night Black trim"
+      },
+      {"after":"finish","when":{"finish":["matte","satin"]},"add":{"trim":"black","step":"black"},"label":"Night Black trim"},
+      {"after":"wheel","when":{"colour":"nardo"},"add":{"cal":"yellow"},"label":"yellow calipers"},
+      {"after":"wheel","when":{"colour":"polar"},"add":{"cal":"blue"},"label":"blue calipers"},
+      {"after":"wheel","when":{"wheel":{"not":"factory"}},"add":{"trim":"black","step":"black"},"label":"Night Black trim"},
+      {"after":"wfin","when":{"wfin":"bronze"},"add":{"cal":"bronze"},"label":"bronze calipers"},
+      {"after":"wfin","add":{"trim":"black","step":"black"},"label":"Night Black trim"},
+      {"after":"trim","when":{"trim":{"not":"factory"}},"add":{"tint":"x35"},"label":"XPEL XR Plus 35 tint"},
+      {"after":"cal","when":{"cal":{"not":"red"}},"add":{"trim":"black","step":"black"},"label":"Night Black trim"},
+      {"after":"tips","when":{"tips":{"not":"factory"}},"add":{"valve":"sport"},"label":"sport valves"},
+      {"after":"tipfin","add":{"valve":"sport"},"label":"sport valves"},
+      {"after":"valve","when":{"valve":{"not":"stock"}},"add":{"tips":"oval"},"label":"Oval 120 tips"},
+      {"after":"stage","when":{"stage":{"not":"s0"}},"add":{"valve":"sport"},"label":"sport valves"},
+      {"after":"tint","when":{"tint":{"not":"factory"}},"add":{"ppf":"front"},"label":"clear film on the front"},
+      {"after":"ppf","when":{"ppf":{"not":"none"}},"add":{"cer":"two"},"label":"a 2 year ceramic coat"},
+      {"after":"leather","when":{"leather":{"not":"ivory"}},"add":{"star":true},"label":"a starlight headliner"},
+      {"after":"star","when":{"star":true},"add":{"amb":"white"},"label":"white ambient light"}
+    ],
+    "surprise": [
+      {
+        "name": "Night Run",
+        "set": {"colour":"navy","finish":"gloss","wheel":"w6","wfin":"black","wjob":"new","trim":"black","step":"black","cal":"silver","tint":"x35"}
+      },
+      {
+        "name": "Dune",
+        "set": {"colour":"olive","finish":"satin","wheel":"w3","wfin":"bronze","wjob":"new","trim":"black","step":"black","cal":"bronze","tint":"x35"}
+      },
+      {
+        "name": "Racing Green",
+        "set": {"colour":"brg","finish":"gloss","wheel":"w8","wfin":"champ","wjob":"new","trim":"nickel","step":"nickel","cal":"black","tint":"x55"}
+      },
+      {
+        "name": "Ruby",
+        "set": {"colour":"burgundy","finish":"satin","wheel":"w5","wfin":"satblack","wjob":"new","trim":"black","step":"black","cal":"black","tint":"x20"}
+      },
+      {
+        "name": "Quartz",
+        "set": {"colour":"selenite","finish":"gloss","wheel":"w1","wfin":"twotone","wjob":"new","trim":"chrome","step":"chrome","cal":"silver","tint":"x70"}
+      },
+      {
+        "name": "Shadow",
+        "set": {"colour":"gunmetal","finish":"matte","wheel":"w8","wfin":"black","wjob":"new","trim":"black","step":"black","cal":"yellow","tint":"x20","valve":"sport"}
+      }
+    ]
+  }
 }

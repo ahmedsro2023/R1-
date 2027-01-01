@@ -25,7 +25,7 @@ export function rules(cfg){
 
   function quote(S){
     const svc = cfg.service && S.mode !== 'mods' ? cfg.service.filter(s => test(S, s.when)).map(s => fill(S, s.text)) : [];
-    const L = S.mode === 'service' ? [] : cfg.lines.flatMap(l => test(S, l.when) ? each(S, l).map(it => ({ text:fill(S, l.text, it), price:amount(S, l.price, it), opt:l.opt })) : []);
+    const L = S.mode === 'service' ? [] : cfg.lines.flatMap(l => test(S, l.when) ? each(S, l).map(it => ({ text:fill(S, l.text, it), price:amount(S, l.price, it), opt:l.opt, cat:l.cat || l.opt })) : []);
     const sub = L.reduce((a, l) => a + (l.price || 0), 0), vat = P.vat ? Math.round(sub * VAT) : 0;
     return { L, svc, sub, vat, total:sub + vat, tbc:L.filter(l => l.price == null).length + svc.length };
   }

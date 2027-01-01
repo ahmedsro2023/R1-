@@ -23,6 +23,12 @@ No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is 
 
 Conditions and text rules are described at the top of `/studio/js/studio/rules.js`.
 
+## The play layer (optional)
+`/studio/js/play.js` adds the matching suggestion, totals on the looks, "Surprise me", the progress line and the reveal. Switch it off for everyone with `"play": false` in `/studio/cars/index.json`; `?play=0` switches it off for one visit. A car without a `play` block simply has none of it.
+- `pairs`: `after` (the option just changed), `when`, `add` (real choices), `label`. The price is worked out from `lines`, never typed in. First match wins, and nothing the customer already chose is ever replaced.
+- `lists.look`: the named builds. `surprise`: curated builds only. `parts`: the order in which the car changes.
+- `steps.at`: how many changed sections reach each name. `reveal`: changes needed before the reveal is offered. Lines may carry `cat` to count separately inside one section.
+
 # Adding a scene
 
 Folder `/studio/scenes/<slug>/scene.json` plus a line in `/studio/scenes/index.json`.
