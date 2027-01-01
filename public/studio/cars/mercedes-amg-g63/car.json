@@ -311,10 +311,7 @@
       {"k":"champ","code":"F07","name":"Champagne","hex":"#c9b48c","t":[0.85,0.72,0.5],"g":0.2},
       {"k":"polish","code":"F08","name":"Polished Silver","hex":"#e6e8ea","t":[1.25,1.25,1.27],"g":0.6}
     ],
-    "wjob": [
-      {"k":"new","name":"New forged set","sub":"R one Forged, made to order"},
-      {"k":"refinish","name":"Refinish mine","sub":"Keep the factory design","set":{"wheel":"factory"}}
-    ],
+    "wjob": [{"k":"new","name":"New forged set"},{"k":"refinish","name":"Refinish mine","set":{"wheel":"factory"}}],
     "trim": [
       {"k":"factory","name":"Factory","hex":"#c9ccd0","factory":true,"set":{"step":"alu"}},
       {"k":"black","name":"Night Black","hex":"#121214","src":"blackpack","set":{"step":"black"}},

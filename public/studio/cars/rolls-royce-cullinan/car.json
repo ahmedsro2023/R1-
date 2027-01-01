@@ -33,7 +33,7 @@
   "spin": {"enabled":false,"count":72,"home":{"front":0,"nose":8,"side":24,"rear":36,"back":41},"meta":"carmeta.json"},
   "paint": {
     "driver": "twin",
-    "frames": "f{m}/{film}_{nn}.webp",
+    "frames": "f/{film}_{nn}.webp",
     "cut": "carmask/{nn}.webp",
     "light": "white",
     "dark": "black",
