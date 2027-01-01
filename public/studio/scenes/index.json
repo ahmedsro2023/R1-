@@ -1,0 +1,20 @@
+{
+ "default": "noir",
+ "scenes": [
+  {
+   "slug": "noir",
+   "name": "Noir showroom",
+   "thumb": "/studio/scenes/noir/thumb.webp"
+  },
+  {
+   "slug": "skyline",
+   "name": "Skyline showroom",
+   "thumb": "/studio/scenes/skyline/thumb.webp"
+  },
+  {
+   "slug": "travertine",
+   "name": "Travertine showroom",
+   "thumb": "/studio/scenes/travertine/thumb.webp"
+  }
+ ]
+}

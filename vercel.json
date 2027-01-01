@@ -58,6 +58,11 @@
   ],
   "redirects": [
     {
+      "source": "/studio/cullinan/",
+      "destination": "/studio/real/?car=rolls-royce-cullinan",
+      "permanent": false
+    },
+    {
       "source": "/home/",
       "destination": "/",
       "permanent": true
