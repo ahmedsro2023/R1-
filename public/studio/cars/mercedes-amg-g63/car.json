@@ -311,7 +311,7 @@
       {"k":"champ","code":"F07","name":"Champagne","hex":"#c9b48c","t":[0.85,0.72,0.5],"g":0.2},
       {"k":"polish","code":"F08","name":"Polished Silver","hex":"#e6e8ea","t":[1.25,1.25,1.27],"g":0.6}
     ],
-    "wjob": [{"k":"new","name":"New forged set"},{"k":"refinish","name":"Refinish mine","set":{"wheel":"factory"}}],
+    "wjob": [{"k":"new","name":"New forged set","short":"New set"},{"k":"refinish","name":"Refinish mine","set":{"wheel":"factory"},"short":"Refinish"}],
     "trim": [
       {"k":"factory","name":"Factory","hex":"#c9ccd0","factory":true,"set":{"step":"alu"}},
       {"k":"black","name":"Night Black","hex":"#121214","src":"blackpack","set":{"step":"black"}},
@@ -347,22 +347,22 @@
     ],
     "valve": [
       {"k":"stock","name":"Factory","sub":"AMG system"},
-      {"k":"sport","name":"Sport valves","sub":"Louder on demand","price":"exhaust.sport"},
-      {"k":"race","name":"Straight pipe","sub":"Track only","price":"exhaust.race"}
+      {"k":"sport","name":"Sport valves","sub":"Louder on demand","price":"exhaust.sport","short":"Sport"},
+      {"k":"race","name":"Straight pipe","sub":"Track only","price":"exhaust.race","short":"Straight"}
     ],
     "tint": [
-      {"k":"factory","name":"Factory","sub":"Clear glass","v":0},
-      {"k":"x70","name":"XPEL XR Plus 70","sub":"VLT 67%","v":0.25,"price":"tint.t70"},
-      {"k":"x55","name":"XPEL XR Plus 55","sub":"VLT 57%","v":0.4,"price":"tint.t70"},
-      {"k":"x35","name":"XPEL XR Plus 35","sub":"VLT 38%","v":0.6,"price":"tint.t70"},
-      {"k":"x20","name":"XPEL XR Plus 20","sub":"VLT 18%","v":0.8,"price":"tint.t70"}
+      {"k":"factory","name":"Factory","sub":"Clear glass","v":0,"short":"None"},
+      {"k":"x70","name":"XPEL XR Plus 70","sub":"VLT 67%","v":0.25,"price":"tint.t70","label":"XR 70","short":"70"},
+      {"k":"x55","name":"XPEL XR Plus 55","sub":"VLT 57%","v":0.4,"price":"tint.t70","label":"XR 55","short":"55"},
+      {"k":"x35","name":"XPEL XR Plus 35","sub":"VLT 38%","v":0.6,"price":"tint.t70","label":"XR 35","short":"35"},
+      {"k":"x20","name":"XPEL XR Plus 20","sub":"VLT 18%","v":0.8,"price":"tint.t70","label":"XR 20","short":"20"}
     ],
     "ppf": [
       {"k":"none","name":"None","sub":"Factory paint"},
-      {"k":"front","name":"Clear gloss, front","sub":"P01 · bonnet, bumper, wings, mirrors","price":"ppf.front"},
-      {"k":"full","name":"Clear gloss, full","sub":"P01 · every painted panel","price":"ppf.full"},
-      {"k":"satin","name":"Clear satin, full","sub":"P02 · softens the reflections","price":"ppf.matte"},
-      {"k":"colour","name":"Colour PPF, full","sub":"P03 · protection with its own colour","price":"ppf.colour"}
+      {"k":"front","name":"Clear gloss, front","sub":"P01 · bonnet, bumper, wings, mirrors","price":"ppf.front","label":"Gloss, front","short":"Front"},
+      {"k":"full","name":"Clear gloss, full","sub":"P01 · every painted panel","price":"ppf.full","label":"Gloss, full","short":"Full"},
+      {"k":"satin","name":"Clear satin, full","sub":"P02 · softens the reflections","price":"ppf.matte","label":"Satin, full","short":"Satin"},
+      {"k":"colour","name":"Colour PPF, full","sub":"P03 · protection with its own colour","price":"ppf.colour","label":"Colour, full","short":"Colour"}
     ],
     "pcol": [
       {"k":"p11","code":"P11","name":"Piano Black","film":"STEK DYNOblack-gloss","hex":"#0c0c0d","fin":0,"price":"ppf.colour"},
@@ -391,13 +391,13 @@
     ],
     "cer": [
       {"k":"none","name":"None","sub":""},
-      {"k":"two","name":"Ceramic 2 yr","sub":"Gloss and easy wash","price":"ceramic.two"},
-      {"k":"five","name":"Ceramic 5 yr","sub":"Top layer, longest","price":"ceramic.five"}
+      {"k":"two","name":"Ceramic 2 yr","sub":"Gloss and easy wash","price":"ceramic.two","label":"2 years","short":"2 yr"},
+      {"k":"five","name":"Ceramic 5 yr","sub":"Top layer, longest","price":"ceramic.five","label":"5 years","short":"5 yr"}
     ],
     "stage": [
       {"k":"s0","name":"Stock","sub":"585 hp · 850 Nm","hp":585,"nm":850,"p":0},
-      {"k":"s1","name":"Stage 1","sub":"Software only","hp":720,"nm":1000,"p":1,"price":"stage.1"},
-      {"k":"s2","name":"Stage 2","sub":"Software + downpipes","hp":800,"nm":1100,"p":2,"price":"stage.2"}
+      {"k":"s1","name":"Stage 1","sub":"Software only","hp":720,"nm":1000,"p":1,"price":"stage.1","hpUp":"+135","nmUp":"+150"},
+      {"k":"s2","name":"Stage 2","sub":"Software + downpipes","hp":800,"nm":1100,"p":2,"price":"stage.2","hpUp":"+215","nmUp":"+250"}
     ],
     "leather": [
       {"k":"ivory","name":"Ivory","hex":"#e8e2d4","factory":true},
@@ -409,7 +409,7 @@
       {"k":"burgundy","name":"Burgundy","hex":"#4e1620","price":"seat"},
       {"k":"titanium","name":"Titanium Grey","hex":"#6e6e6c","price":"seat"}
     ],
-    "iview": [{"k":"pano","name":"360°","sub":"Sit inside, look around"},{"k":"door","name":"Door view","sub":"Driver door open"}],
+    "iview": [{"k":"pano","name":"360°","sub":"Sit inside, look around"},{"k":"door","name":"Door view","sub":"Driver door open","short":"Door"}],
     "star": [{"k":false,"name":"Factory","sub":"Black lining"},{"k":true,"name":"Starlight","sub":"Fibre-optic stars","price":9500}],
     "amb": [
       {"k":"off","name":"Off","hex":"#2a2a2c"},
@@ -425,14 +425,18 @@
         "name": "Minor service",
         "sub": "Every 15,000 km or 1 year",
         "list": ["Engine oil","Oil filter","Air filter clean","Brake clean","Brake fluid top-up","Coolant top-up","AC system check","Health inspection","All lights check","Computer diagnostics","Car wash"],
-        "tbc": true
+        "tbc": true,
+        "label": "Minor",
+        "short": "Minor"
       },
       {
         "k": "major",
         "name": "Major service",
         "sub": "Every 45,000 km",
         "list": ["Engine oil","Oil filter","Air filter","AC filter","Spark plugs","ATF oil","Coolant","Differential oil","AC gas","AC system check","Health inspection","All lights check","Computer diagnostics","Tyre rotation","Car wash"],
-        "tbc": true
+        "tbc": true,
+        "label": "Major",
+        "short": "Major"
       },
       {
         "k": "silver",
@@ -440,11 +444,19 @@
         "sub": "3 years or 45,000 km",
         "desc": "2 minor and 1 major service, every 15,000 km or 1 year, whichever comes first.",
         "list": ["2 × minor service","1 × major service","Genuine parts","Expert technicians"],
-        "tbc": true
+        "tbc": true,
+        "label": "Silver",
+        "short": "Silver"
       }
     ],
-    "oil": [{"k":"oem","name":"Factory spec","sub":"MB 229.5 approved"},{"k":"perf","name":"Performance","sub":"Full synthetic, track rated","tbc":true}],
-    "air": [{"k":"std","name":"As in package","sub":"Clean or replace"},{"k":"perf","name":"Performance","sub":"Washable high-flow","tbc":true}],
+    "oil": [
+      {"k":"oem","name":"Factory spec","sub":"MB 229.5 approved","short":"Factory"},
+      {"k":"perf","name":"Performance","sub":"Full synthetic, track rated","tbc":true,"short":"Perform."}
+    ],
+    "air": [
+      {"k":"std","name":"As in package","sub":"Clean or replace","short":"Package"},
+      {"k":"perf","name":"Performance","sub":"Washable high-flow","tbc":true,"short":"Perform."}
+    ],
     "look": [
       {
         "k": "stealth",
@@ -482,6 +494,7 @@
     {
       "id": "service",
       "name": "Service package",
+      "base": "To confirm",
       "modes": ["service","both"],
       "now": "{pkg.name}",
       "groups": [{"key":"pkg","label":"Package","type":"chip","price":true}],
@@ -494,14 +507,34 @@
     {
       "id": "fluids",
       "name": "Oil & filter",
+      "base": "In package",
       "modes": ["service","both"],
       "now": "{oil.name} oil",
       "groups": [{"key":"oil","label":"Engine oil","type":"chip"},{"key":"air","label":"Air filter","type":"chip"}],
       "notes": [{"text":"Service prices are set per engine size and confirmed by R one when you book."}]
     },
     {
+      "id": "perf",
+      "name": "Performance",
+      "modes": ["mods","both"],
+      "now": "{stage.name} · {stage.hp} hp",
+      "line": "perf",
+      "base": "Stock",
+      "facts": [
+        ["Max. power","{stage.hp} hp","{stage.hpUp}"],
+        ["Torque","{stage.nm} Nm","{stage.nmUp}"],
+        ["What we do",[{"when":{"stage":"s0"},"v":"Factory map"},{"v":"{stage.sub}"}]]
+      ],
+      "groups": [{"key":"stage","label":"ECU tune","type":"chip"}],
+      "notes": [
+        {"when":{"stage":"s0"},"text":"Factory figures (Mercedes-AMG) for the 4.0 V8 biturbo.","links":[{"t":"Calculator","href":"/tuning-calculator/?car=g63&stage={stage}"},{"t":"Ask about tuning","ask":"Hello R one, I'd like to ask about tuning for my Mercedes-AMG G 63 4.0 V8 biturbo."}]},
+        {"when":{"stage":"s1"},"text":"{stage.hp} hp and {stage.nm} Nm. Estimate for a healthy car. R one confirms it with data logs before and after.","links":[{"t":"Calculator","href":"/tuning-calculator/?car=g63&stage={stage}"},{"t":"Ask about Stage 1","ask":"Hello R one, I'd like to ask about Stage 1 (software only) for my Mercedes-AMG G 63 4.0 V8 biturbo."}]},
+        {"when":{"stage":"s2"},"text":"{stage.hp} hp and {stage.nm} Nm. Estimate for a healthy car, confirmed with data logs. Includes a check of the downpipes fitted to your car.","links":[{"t":"Calculator","href":"/tuning-calculator/?car=g63&stage={stage}"},{"t":"Ask about Stage 2","ask":"Hello R one, I'd like to ask about Stage 2 (software + downpipes) for my Mercedes-AMG G 63 4.0 V8 biturbo."}]}
+      ]
+    },
+    {
       "id": "paint",
-      "name": "Colour",
+      "name": "Exterior colour",
       "modes": ["mods","both"],
       "now": [{"when":{"ppf":"colour"},"v":"{pcol.name} PPF"},{"when":{"finish":"gloss"},"v":"{colour.name}"},{"v":"{finish.name} {colour.name}"}],
       "groups": [
@@ -522,7 +555,11 @@
       "id": "wheels",
       "name": "Wheels",
       "modes": ["mods","both"],
-      "now": [{"when":{"wjob":"refinish"},"v":"Refinish, {wfin.name}"},{"when":{"wheel":"factory"},"v":"Factory AMG"},{"v":"{wheel.name}"}],
+      "now": [
+        {"when":{"wjob":"refinish"},"v":"Refinish, {wfin.name}"},
+        {"when":{"wheel":"factory"},"v":"Factory AMG 22\""},
+        {"v":"{wheel.name}, {wfin.name|lower}"}
+      ],
       "line": "wheels",
       "groups": [
         {"key":"wheel","label":"Design","type":"tile"},
@@ -541,10 +578,7 @@
       "modes": ["mods","both"],
       "now": "{trim.name}",
       "line": "trim",
-      "groups": [
-        {"key":"trim","label":"Grille, handles, strip, boards","type":"swatch"},
-        {"key":"cf","label":"Carbon","type":"multi","when":{"cf":{"some":true}},"picked":true}
-      ],
+      "groups": [{"key":"trim","label":"Trim finish","type":"dot"},{"key":"cf","label":"Carbon","type":"multi","when":{"cf":{"some":true}},"picked":true}],
       "notes": [
         {"when":{"cf":{"some":true}},"text":"The carbon parts from your saved build stay in the quote. They are not drawn on the car; tap one to remove it."},
         {"text":"Front grille, door handles, belt strip and running boards, finished as one set."}
@@ -552,7 +586,7 @@
     },
     {
       "id": "calipers",
-      "name": "Calipers",
+      "name": "Brake calipers",
       "modes": ["mods","both"],
       "now": "{cal.name}",
       "line": "calipers",
@@ -573,30 +607,17 @@
       "notes": [{"text":"New tips on the side pipes, and the sound to match. Every package is subject to a technical check of your car."}]
     },
     {
-      "id": "perf",
-      "name": "Performance",
-      "modes": ["mods","both"],
-      "now": "{stage.name}",
-      "line": "perf",
-      "groups": [{"key":"stage","label":"ECU tune","type":"chip"}],
-      "notes": [
-        {"when":{"stage":"s0"},"text":"Factory figures (Mercedes-AMG) for the 4.0 V8 biturbo.","links":[{"t":"Calculator","href":"/tuning-calculator/?car=g63&stage={stage}"},{"t":"Ask about tuning","ask":"Hello R one, I'd like to ask about tuning for my Mercedes-AMG G 63 4.0 V8 biturbo."}]},
-        {"when":{"stage":"s1"},"text":"{stage.hp} hp and {stage.nm} Nm. Estimate for a healthy car. R one confirms it with data logs before and after.","links":[{"t":"Calculator","href":"/tuning-calculator/?car=g63&stage={stage}"},{"t":"Ask about Stage 1","ask":"Hello R one, I'd like to ask about Stage 1 (software only) for my Mercedes-AMG G 63 4.0 V8 biturbo."}]},
-        {"when":{"stage":"s2"},"text":"{stage.hp} hp and {stage.nm} Nm. Estimate for a healthy car, confirmed with data logs. Includes a check of the downpipes fitted to your car.","links":[{"t":"Calculator","href":"/tuning-calculator/?car=g63&stage={stage}"},{"t":"Ask about Stage 2","ask":"Hello R one, I'd like to ask about Stage 2 (software + downpipes) for my Mercedes-AMG G 63 4.0 V8 biturbo."}]}
-      ]
-    },
-    {
       "id": "protect",
       "name": "Tint & PPF",
       "modes": ["mods","both"],
       "now": {
         "join": [{"when":{"tint":{"not":"factory"}},"v":"{tint.sub}"},{"when":{"ppf":{"not":"none"}},"v":"PPF"},{"when":{"cer":{"not":"none"}},"v":"{cer.name}"}],
-        "empty": "None"
+        "empty": "Factory glass and paint"
       },
       "line": "protect",
       "groups": [
         {"key":"tint","label":"Window tint","type":"chip"},
-        {"key":"ppf","label":"Protection film","type":"chip"},
+        {"key":"ppf","label":"Paint film","type":"chip"},
         {"key":"pcol","label":"Film colour","type":"swatch","when":{"ppf":"colour"}},
         {"key":"cer","label":"Ceramic","type":"chip"}
       ],
@@ -610,7 +631,7 @@
       "name": "Interior",
       "modes": ["mods","both"],
       "inside": true,
-      "now": "{leather.name}",
+      "now": "{leather.name} leather",
       "line": "interior",
       "groups": [
         {"key":"leather","label":"Leather","type":"swatch"},

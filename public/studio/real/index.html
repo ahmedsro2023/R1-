@@ -22,6 +22,7 @@
 <header>
   <a class="logo" href="/" aria-label="R one Performance, back to the website"><img class="onlight" src="/studio/assets/logo-ink.svg" alt="" width="60" height="30"><img class="ondark" src="/brand/logo.svg" alt="" width="60" height="30"></a>
   <button id="car" type="button" aria-haspopup="dialog" aria-label="Choose a car"><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+  <div id="kind" role="group" aria-label="Menu style"></div>
   <button id="menu" type="button" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500h18M3 15.500h18"/></svg></button>
 </header>
 
@@ -29,8 +30,7 @@
   <div id="name"><h1></h1><p aria-live="polite"></p></div>
   <button class="arrow" id="prev" type="button" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 5-7 7 7 7"/></svg></button>
   <button class="arrow" id="next" type="button" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 5 7 7-7 7"/></svg></button>
-  <nav id="row" aria-label="Options"></nav>
-  <section id="tray" aria-label="Choices" hidden></section>
+  <section id="cards" aria-label="Options"><div class="track"></div><button class="nav" id="navL" type="button" aria-label="Earlier cards" hidden></button><button class="nav" id="navR" type="button" aria-label="More cards" hidden></button></section>
   <section id="dial" aria-label="Options, half circle" hidden></section>
   <div id="bar"><button id="sum" type="button" aria-haspopup="dialog"><small></small><b></b></button><a id="send" href="#" target="_blank" rel="noopener">Send to R one</a></div>
 </main>
@@ -39,8 +39,9 @@
 <button id="done" type="button" hidden></button>
 <p id="toast" role="status"></p><p id="say" class="sr" aria-live="polite"></p>
 
-<dialog id="cars" aria-label="Choose a car"></dialog>
+<dialog id="garage" aria-label="Choose a car"></dialog>
 <dialog id="more" aria-label="Menu"></dialog>
+<dialog id="sheet" aria-label="All options"></dialog>
 <dialog id="build" aria-label="Your build"></dialog>
 <noscript><p style="position:fixed;inset:40% 0 auto;text-align:center">This studio needs JavaScript. <a href="https://wa.me/971569549997">Write to R one on WhatsApp</a></p></noscript>
 <script type="module" src="/studio/js/studio/main.js"></script>

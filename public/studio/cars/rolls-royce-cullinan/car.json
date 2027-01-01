@@ -71,34 +71,56 @@
       {"k":"magenta","name":"Magenta","hex":"#b02a6a"},
       {"k":"bronze","name":"Bronze","hex":"#86684a"}
     ],
-    "m": [{"k":"Wrap","name":"Wrap","price":38000},{"k":"Colour PPF","name":"Colour PPF","price":62000},{"k":"Respray","name":"Respray","price":85000}],
-    "ppf": [{"k":"None","name":"No PPF"},{"k":"Front","name":"PPF front","price":9500},{"k":"Full","name":"PPF full","price":32000}],
-    "cer": [{"k":"No","name":"No ceramic"},{"k":"Yes","name":"Ceramic coat","price":6500}]
+    "m": [
+      {"k":"Wrap","name":"Wrap","price":38000},
+      {"k":"Colour PPF","name":"Colour PPF","price":62000,"short":"PPF"},
+      {"k":"Respray","name":"Respray","price":85000}
+    ],
+    "ppf": [
+      {"k":"None","name":"No PPF","short":"None"},
+      {"k":"Front","name":"PPF front","price":9500,"short":"Front"},
+      {"k":"Full","name":"PPF full","price":32000,"short":"Full"}
+    ],
+    "cer": [{"k":"No","name":"No ceramic","short":"None"},{"k":"Yes","name":"Ceramic coat","price":6500,"short":"Coat"}]
   },
   "title": "{c.name}",
   "options": [
     {
       "id": "paint",
-      "name": "Colour",
+      "name": "Exterior colour",
       "now": "{c.name}",
       "line": "paint",
       "groups": [
-        {"key":"c","label":"On the car","type":"swatch","only":{"film":true}},
-        {"key":"c","label":"More colours","type":"swatch","only":{"film":false}},
-        {"key":"m","label":"Method","type":"chip","price":true}
+        {"key":"c","label":"Photographed on the car","short":"On the car","type":"swatch","only":{"film":true}},
+        {"key":"c","label":"More colours","type":"swatch","only":{"film":false}}
       ],
-      "notes": [
-        {"when":{"c":"white"},"text":"The method is priced once you pick a new colour."},
-        {"text":"Colour changes in premium cast film or a full respray, done at the workshop."}
-      ]
+      "notes": [{"text":"Every colour is drawn on the real car. Wrap, colour film or respray, done at the workshop."}]
+    },
+    {
+      "id": "method",
+      "name": "How we do it",
+      "now": "{m.name}",
+      "chip": "{m.price}",
+      "groups": [{"key":"m","label":"Method","type":"chip","price":true}],
+      "notes": [{"text":"Colour changes in premium cast film or a full respray, done at the workshop. The method is priced once you pick a new colour."}]
     },
     {
       "id": "protect",
       "name": "Protection",
-      "now": {"join":[{"when":{"ppf":{"not":"None"}},"v":"{ppf.name}"},{"when":{"cer":"Yes"},"v":"Ceramic"}],"empty":"None"},
+      "base": "None",
+      "now": {"join":[{"when":{"ppf":{"not":"None"}},"v":"{ppf.name}"},{"when":{"cer":"Yes"},"v":"Ceramic coat"}],"empty":"No film, no coating"},
       "line": "protect",
-      "groups": [{"key":"ppf","label":"Protection film","type":"chip","price":true},{"key":"cer","label":"Ceramic","type":"chip","price":true}],
+      "groups": [{"key":"ppf","label":"Paint film","type":"chip","price":true},{"key":"cer","label":"Ceramic","type":"chip","price":true}],
       "notes": [{"text":"Guide prices, confirmed after we see the car."}]
+    },
+    {
+      "id": "specs",
+      "name": "The car",
+      "last": true,
+      "base": "571 PS",
+      "now": "V12, all-wheel drive",
+      "groups": [],
+      "facts": [["Engine","6.75 L twin-turbo V12"],["Power","571 PS"],["Torque","850 Nm"],["0 to 100","5.2 s"],["Top speed","250 km/h"]]
     }
   ],
   "lines": [
