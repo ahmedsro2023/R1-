@@ -22,6 +22,8 @@ No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is 
 - `share`: what a link remembers. Never remove a key; add new ones at the end.
 - `deck`: how the car is dressed for its garage picture, for example `{ "colour": "polar" }`. Without it: as it came.
 - `views[].hubs`: the wheels in that photograph, `[x, y, half width, half height]` from 0 to 1, the front wheel first. Leave it out, together with `wheel`, `wheelMask` and `factoryMask`, where no wheel face can be seen (straight from behind). New wheels and calipers open as circles there.
+- `views[].shadow`: the name its shadow and contact pictures go by, where that is not the view's own (`{view}` in `grounding` and `contact`). Shadow pictures carry no version, so give a new one a new name.
+- `options[].direct`: how many groups stand in the half circle itself (2 without it); the rest are behind the three dots.
 - `camera`: the wheel camera. `keys` are the choices that bring it in, `options` the cards it stays for, `view` the view it uses (needs `hubs`). Leave it out and nothing moves.
 - `views[].spot.door`: where the way into the interior opens. Without it: the middle of the glass.
 - `interior`: `pano` (360 degrees), `door` and other stills. A still with `maps` needs one ivory photograph only (`scripts/seats.py` makes the maps); `each` names the list that gives it one picture per choice (`{seats}` in the file name). On an upright phone `low` is how far down the picture reaches and `focus` its middle; it can be dragged sideways.

@@ -21,5 +21,5 @@ def save(A,f,sizes):
     for s,w in sizes: z=w/FW; cv2.imwrite(R+f.replace('~',s),cv2.resize(q,(w,round(FH*z)),interpolation=cv2.INTER_AREA),[64,92])
 for s in('noir','skyline','travertine'):
     a=cv2.imread(R+f'scenes/{s}/ground/{C}-back.webp',-1)[...,3].astype(np.float32)/255; a=cv2.warpAffine(cv2.resize(a,(FW,FH),interpolation=cv2.INTER_CUBIC),M,(FW,FH),flags=cv2.INTER_LINEAR)
-    soft=bl(a,10); far=np.clip((cv2.distanceTransform(1-hull,cv2.DIST_L2,5)-6)/40,0,1); a=a*far+soft*(1-far); A=1-(1-np.clip(a,0,1))*(1-np.clip(under-a*.5,0,1))*(1-np.clip(contact-a*.5,0,1)); A=np.minimum(A,.95); save(A,f'scenes/{s}/ground/{C}-nose~.webp',(('',1900),('-m',1000)))
-wide=bl(hull,.05*h)*.55; A=1-(1-under)*(1-contact)*(1-wide); save(np.minimum(A,.95),f'cars/{C}/contact/nose~.webp',(('',1440),('-m',720)))
+    soft=bl(a,10); far=np.clip((cv2.distanceTransform(1-hull,cv2.DIST_L2,5)-6)/40,0,1); a=a*far+soft*(1-far); A=1-(1-np.clip(a,0,1))*(1-np.clip(under-a*.5,0,1))*(1-np.clip(contact-a*.5,0,1)); A=np.minimum(A,.95); save(A,f'scenes/{s}/ground/{C}-head~.webp',(('',1900),('-m',1000)))
+wide=bl(hull,.05*h)*.55; A=1-(1-under)*(1-contact)*(1-wide); save(np.minimum(A,.95),f'cars/{C}/contact/head~.webp',(('',1440),('-m',720)))

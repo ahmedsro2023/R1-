@@ -8,7 +8,7 @@
   "cardFile": "r-one-g63-build.jpg",
   "deck": {"colour":"silver"},
   "assets": "/studio/real/g63/",
-  "version": "13",
+  "version": "14",
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
     {
@@ -40,6 +40,7 @@
     },
     {
       "k": "nose",
+      "shadow": "head",
       "stand": [[0.29,0.895],[0.712,0.896]],
       "name": "Front",
       "box": [0.2385,0.7578,0.1213,0.8963],
@@ -650,6 +651,7 @@
     {
       "id": "interior",
       "name": "Interior",
+      "direct": 3,
       "modes": ["mods","both"],
       "inside": true,
       "now": [{"when":{"seats":{"not":"factory"}},"v":"{leather.name}, {seats.label}"},{"v":"{leather.name} leather"}],
