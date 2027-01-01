@@ -7,7 +7,7 @@
   "shareText": "My Cullinan build at R one",
   "cardFile": "r-one-cullinan-build.jpg",
   "assets": "/studio/cullinan/",
-  "version": "6",
+  "version": "7",
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
     {
@@ -16,31 +16,25 @@
       "box": [0.2911,0.6984,0.3,0.712],
       "height": 1,
       "frame": 0,
-      "cut": "/studio/cars/rolls-royce-cullinan/cut/front{m}.webp"
+      "cut": "/studio/cars/rolls-royce-cullinan/cut/front{m}.webp", "files": {"base":"/studio/cars/rolls-royce-cullinan/paint/base-front{m}.webp","maps":"/studio/cars/rolls-royce-cullinan/paint/maps-front{m}.webp","flop":"/studio/cars/rolls-royce-cullinan/paint/flop-front{m}.webp","cut":"/studio/cars/rolls-royce-cullinan/cut/front{m}.webp"}
     },
-    {"k":"nose","name":"Front","box":[0.401,0.6781,0.3009,0.7019],"height":0.97,"frame":8,"cut":"/studio/cars/rolls-royce-cullinan/cut/nose{m}.webp"},
-    {"k":"side","name":"Side","box":[0.2214,0.7937,0.2926,0.6815],"height":0.92,"frame":24,"cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp"},
+    {"k":"nose","name":"Front","box":[0.401,0.6781,0.3009,0.7019],"height":0.97,"frame":8,"cut":"/studio/cars/rolls-royce-cullinan/cut/nose{m}.webp", "files": {"base":"/studio/cars/rolls-royce-cullinan/paint/base-nose{m}.webp","maps":"/studio/cars/rolls-royce-cullinan/paint/maps-nose{m}.webp","flop":"/studio/cars/rolls-royce-cullinan/paint/flop-nose{m}.webp","cut":"/studio/cars/rolls-royce-cullinan/cut/nose{m}.webp"}},
+    {"k":"side","name":"Side","box":[0.2214,0.7937,0.2926,0.6815],"height":0.92,"frame":24,"cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp", "files": {"base":"/studio/cars/rolls-royce-cullinan/paint/base-side{m}.webp","maps":"/studio/cars/rolls-royce-cullinan/paint/maps-side{m}.webp","flop":"/studio/cars/rolls-royce-cullinan/paint/flop-side{m}.webp","cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp"}},
     {
       "k": "rear",
       "name": "Rear three-quarter",
       "box": [0.2292,0.687,0.262,0.7102],
       "height": 1,
       "frame": 36,
-      "cut": "/studio/cars/rolls-royce-cullinan/cut/rear{m}.webp"
+      "cut": "/studio/cars/rolls-royce-cullinan/cut/rear{m}.webp", "files": {"base":"/studio/cars/rolls-royce-cullinan/paint/base-rear{m}.webp","maps":"/studio/cars/rolls-royce-cullinan/paint/maps-rear{m}.webp","flop":"/studio/cars/rolls-royce-cullinan/paint/flop-rear{m}.webp","cut":"/studio/cars/rolls-royce-cullinan/cut/rear{m}.webp"}
     },
-    {"k":"back","name":"Back","box":[0.3526,0.6245,0.2574,0.7157],"height":1,"frame":41,"cut":"/studio/cars/rolls-royce-cullinan/cut/back{m}.webp"}
+    {"k":"back","name":"Back","box":[0.3526,0.6245,0.2574,0.7157],"height":1,"frame":41,"cut":"/studio/cars/rolls-royce-cullinan/cut/back{m}.webp", "files": {"base":"/studio/cars/rolls-royce-cullinan/paint/base-back{m}.webp","maps":"/studio/cars/rolls-royce-cullinan/paint/maps-back{m}.webp","flop":"/studio/cars/rolls-royce-cullinan/paint/flop-back{m}.webp","cut":"/studio/cars/rolls-royce-cullinan/cut/back{m}.webp"}}
   ],
   "spin": {"enabled":false,"count":72,"home":{"front":0,"nose":8,"side":24,"rear":36,"back":41},"meta":"carmeta.json"},
   "paint": {
-    "driver": "twin",
-    "frames": "/studio/cars/rolls-royce-cullinan/film/{film}-{view}{m}.webp",
-    "spinFrames": "f/{film}_{nn}.webp",
-    "cut": "carmask/{nn}.webp",
-    "light": "white",
-    "dark": "black",
-    "lightLevel": 0.8,
-    "whiteBalance": [1.035,0.983,0.986],
-    "look": {"colour":"{c.hex}","film":[{"when":{"c.film":true},"v":"{c}"},{"v":null}],"depth":"{c.depth}"}
+    "driver": "webgl",
+    "look": {"colour":"{c.hex}","metal":"{c.flake}"},
+    "turn": {"driver":"twin","frames":"/studio/cars/rolls-royce-cullinan/film/{film}-{view}{m}.webp","spinFrames":"f/{film}_{nn}.webp","cut":"carmask/{nn}.webp","light":"white","dark":"black","lightLevel":0.8,"whiteBalance":[1.035,0.983,0.986]}
   },
   "interior": null,
   "prices": {"source":"own","multiply":1,"roundTo":1,"vat":false},
@@ -50,27 +44,27 @@
     "c": [
       {"k":"white","name":"Arctic White","hex":"#efefec","film":true},
       {"k":"black","name":"Black Diamond","hex":"#0d0d10","film":true},
-      {"k":"silver","name":"Jubilee Silver","hex":"#b9bcbf","film":true},
-      {"k":"tungsten","name":"Smoked Bronze","hex":"#5a4c43","film":true},
-      {"k":"blue","name":"Royal Blue","hex":"#2a2c8c","film":true},
-      {"k":"red","name":"Bohemian Red","hex":"#86142a","film":true},
+      {"k":"silver","name":"Jubilee Silver","hex":"#a4a7ab","flake":1,"film":true},
+      {"k":"tungsten","name":"Smoked Bronze","hex":"#5a4c43","flake":1,"film":true},
+      {"k":"blue","name":"Royal Blue","hex":"#2a2c8c","flake":1,"film":true},
+      {"k":"red","name":"Bohemian Red","hex":"#86142a","flake":1,"film":true},
       {"k":"chalk","name":"Chalk","hex":"#d8d5cb"},
       {"k":"nardo","name":"Nardo Grey","hex":"#7f8180"},
-      {"k":"gunmetal","name":"Gunmetal","hex":"#46494c","depth":0.82},
+      {"k":"gunmetal","name":"Gunmetal","hex":"#41464a","flake":1},
       {"k":"sand","name":"Desert Sand","hex":"#c4b28f"},
-      {"k":"champagne","name":"Champagne","hex":"#b59c6b"},
-      {"k":"navy","name":"Midnight Blue","hex":"#1a2747","depth":0.62},
+      {"k":"champagne","name":"Champagne","hex":"#b59c6b","flake":1},
+      {"k":"navy","name":"Midnight Blue","hex":"#1a2747","flake":1},
       {"k":"miami","name":"Miami Blue","hex":"#1f9fd4"},
-      {"k":"emerald","name":"Emerald","hex":"#1d4a37","depth":0.8},
-      {"k":"brg","name":"Racing Green","hex":"#163a2c","depth":0.75},
+      {"k":"emerald","name":"Emerald","hex":"#0f523a","flake":1},
+      {"k":"brg","name":"Racing Green","hex":"#15352a"},
       {"k":"sage","name":"Sage","hex":"#8b977c"},
-      {"k":"burgundy","name":"Burgundy","hex":"#5c1422","depth":0.78},
+      {"k":"burgundy","name":"Burgundy","hex":"#5c1422","flake":1},
       {"k":"orange","name":"Lava Orange","hex":"#de5f17"},
       {"k":"yellow","name":"Sun Yellow","hex":"#f0bd22"},
-      {"k":"amethyst","name":"Amethyst","hex":"#4a2a6e","depth":0.85},
+      {"k":"amethyst","name":"Amethyst","hex":"#4a2a6e","flake":1},
       {"k":"pink","name":"Rose Pink","hex":"#e489ab"},
-      {"k":"magenta","name":"Magenta","hex":"#b02a6a"},
-      {"k":"bronze","name":"Bronze","hex":"#86684a"}
+      {"k":"magenta","name":"Magenta","hex":"#b02a6a","flake":1},
+      {"k":"bronze","name":"Bronze","hex":"#86684a","flake":1}
     ],
     "m": [
       {"k":"Wrap","name":"Wrap","price":38000},
@@ -87,7 +81,7 @@
       {"k":"guard","name":"Guard","hex":"#efefec","set":{"c":"white","m":"Wrap","ppf":"Full","cer":"Yes"}},
       {"k":"royal","name":"Royal","hex":"#2a2c8c","set":{"c":"blue","m":"Wrap","ppf":"None","cer":"Yes"}},
       {"k":"midnight","name":"Midnight","hex":"#0d0d10","set":{"c":"black","m":"Colour PPF","ppf":"None","cer":"Yes"}},
-      {"k":"estate","name":"Estate","hex":"#1d4a37","set":{"c":"emerald","m":"Respray","ppf":"Front","cer":"Yes"}}
+      {"k":"estate","name":"Estate","hex":"#0f523a","set":{"c":"emerald","m":"Respray","ppf":"Front","cer":"Yes"}}
     ]
   },
   "title": "{c.name}",

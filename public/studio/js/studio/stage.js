@@ -56,7 +56,7 @@ export class Stage {
     this.tween('ground' + a.id, ms, 'io', t => { n.o = n.max * t; n.im.style.opacity = n.o; old.forEach(([x, o]) => { x.o = o * (1 - t); x.im.style.opacity = x.o; }); }, () => { old.forEach(([x]) => x.im.remove()); a.grounds = [n]; }); }
 
   /* ---------- cars ---------- */
-  async driverFor(car){ let d = this.pool.get(car.slug); if (!d){ const mod = await DRIVERS[car.cfg.paint.driver](); d = this.pool.get(car.slug); if (!d){ d = mod.createDriver(car.cfg); if (!d) throw new Error('no-webgl'); this.pool.set(car.slug, d); } } return d; }
+  async driverFor(car){ let d = this.pool.get(car.slug); if (!d){ const cfg = car.turn && car.cfg.paint.turn ? { ...car.cfg, paint:{ ...car.cfg.paint.turn, look:car.cfg.paint.look } } : car.cfg, mod = await DRIVERS[cfg.paint.driver](); d = this.pool.get(car.slug); if (!d){ d = mod.createDriver(cfg); if (!d) throw new Error('no-webgl'); this.pool.set(car.slug, d); } } return d; }
   current(){ return this.actors.find(a => a.slot === this.camTo); }
   make(car){ const el = document.createElement('div'), cv = document.createElement('canvas'); el.className = 'actor'; cv.className = 'car'; el.appendChild(cv); const a = { id:++this.token + car.slug, slug:car.slug, cfg:car.cfg, el, cv, fin:new Finisher(cv), grounds:[], slot:0, n:0 }; if (!a.fin.ok) throw new Error('no-webgl'); a.fin.onrestore = () => { a.view && this.show(a, a.view, a.K, 1); }; return a; }
   /* put a view or a changed build on a car that is already on the track. Everything it needs is loaded first, then it opens over what is there.

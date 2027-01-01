@@ -1,0 +1,42 @@
+{
+ "note": "Places in the 1920 x 1080 photographs. paint: painted panels. still: parts no paint may ever reach. same: one panel seen in several views. Half size of a place: 5 pixels, or the third number.",
+ "mercedes-amg-g63": {
+  "list": "colour",
+  "metal": { "light": ["front bonnet","nose bonnet"], "deep": ["front bumper","nose bumper","side reardoor","back gate"] },
+  "paint": {
+   "front": { "door":[1290,590], "reardoor":[1440,575], "bonnet":[969,427], "bumper":[950,815], "pillar":[1370,300,3], "sill":[1260,690] },
+   "nose": { "door":[1270,610], "reardoor":[1420,570], "bonnet":[956,428], "bumper":[950,815], "sill":[1240,690] },
+   "side": { "door":[1000,735], "reardoor":[780,735], "quarter":[460,530], "wing":[1400,570], "bumper":[190,770], "sill":[1000,760,3], "fuelcap":[425,535] },
+   "rear": { "door":[1390,600], "reardoor":[1230,600], "quarter":[1000,460], "gate":[660,610], "cover":[440,570], "barrel":[570,480], "bumper":[860,760], "fuelcap":[1060,450] },
+   "back": { "gate":[1080,620], "cover":[880,610], "bumper":[1290,800], "pillar":[1240,500] }
+  },
+  "still": {
+   "front": { "grille":[500,590], "star":[556,565], "mesh":[520,760], "lamp":[830,565], "mirror":[1290,375], "tyre":[1020,830], "screen":[900,330], "sideglass":[1300,290], "rail":[1100,525,2], "step":[1330,745], "caliper":[1144,760,3] },
+   "nose": { "grille":[520,590], "mesh":[520,750], "lamp":[830,570], "mirror":[1280,385], "tyre":[1000,820], "screen":[900,330], "sideglass":[1290,300], "step":[1330,740] },
+   "side": { "sideglass":[700,400], "mirror":[1210,450], "tyre":[1420,780], "rail":[1100,590,2], "lamp":[1747,615,2], "step":[900,818] },
+   "rear": { "star":[401,468,1], "plate":[520,725], "lamp":[770,630], "sideglass":[1000,330], "glass":[640,220], "tyre":[950,830], "ring":[529,467,0], "handle":[680,523,3], "step":[1350,745] },
+   "back": { "star":[879,501,1], "plate":[960,775], "lamp":[600,682], "glass":[1120,360], "ring":[1076,496,1], "tyre":[590,900], "handle":[1160,558,3], "strap":[738,780] }
+  },
+  "same": { "door":["front","nose","side","rear"], "reardoor":["front","nose","side","rear"], "gate":["rear","back"], "cover":["rear","back"], "bumper":["rear","back"], "bonnet":["front","nose"] }
+ },
+ "rolls-royce-cullinan": {
+  "list": "c",
+  "metal": { "light": ["front wing","front bonnet","side wing"], "deep": ["front door","side reardoor","back gate"] },
+  "paint": {
+   "front": { "door":[1170,555], "wing":[960,500], "bonnet":[820,440], "mirror":[1178,427,4], "bumper":[930,612] },
+   "nose": { "bonnet":[860,470], "mirror":[819,425,4], "wing":[1260,560], "bumper":[900,620] },
+   "side": { "door":[1040,530], "reardoor":[790,530], "quarter":[560,480], "wing":[1230,480], "mirror":[1051,426,4] },
+   "rear": { "door":[1150,540], "reardoor":[1050,530], "quarter":[860,470], "gate":[620,565] },
+   "back": { "gate":[900,560], "bumper":[760,600], "quarter":[1160,570] }
+  },
+  "still": {
+   "front": { "grille":[680,560], "plate":[640,620], "lamp":[880,523], "tyre":[975,680], "wheel":[1043,668], "screen":[900,380], "strip":[1200,602,1] },
+   "nose": { "grille":[960,560], "plate":[1000,629], "lamp":[840,520], "screen":[960,380], "tyre":[800,740] },
+   "side": { "sideglass":[800,390], "wheel":[600,635], "tyre":[665,700], "strip":[1060,613,1], "sill":[1000,660], "handle":[870,473,1] },
+   "rear": { "plate":[530,485], "lamp":[737,490], "glass":[650,370], "wheel":[955,665], "tyre":[890,680], "sill":[1150,645] },
+   "back": { "plate":[860,484], "lamp":[700,490], "glass":[900,350], "tyre":[740,770], "bar":[900,670] }
+  },
+  "same": { "door":["front","side","rear"], "gate":["rear","back"], "bonnet":["front","nose"], "mirror":["front","nose","side"] }
+ },
+ "limits": { "spill":3, "drift":9.5, "driftMetal":15.5, "driftHue":3.5, "cast":3.2, "hue":16, "apart":4.5, "light":[-26,16], "metal":[9,12] }
+}

@@ -13,9 +13,10 @@ No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is 
 - `assets`: where the photographs are. `{m}` in any file name becomes `-m` on phones (half-size files), `{view}`, `{nn}` and `{n}` fill in by themselves. Raise `version` when you replace a picture.
 - `views`: the five views in turning order (front three-quarter, front, side, rear three-quarter, back). `box` is the car's outline in the photograph, 0 to 1: left, right, top, lowest tyre. `height` is how tall the car stands on screen: 1 is the standard, a lower car takes less.
 - `paint.driver`
-  - `webgl`: a black car photographed gloss and matte, plus maps and part photographs (`files` per view).
-  - `twin`: the same car in white and in black, same light. Any colour follows from the pair. `film` marks colours that were photographed themselves. `frames`: one picture per photographed colour and view, already laid on each other so that only the paint differs (`scripts/twin.py`). An option may carry `depth` (below 1 = darker) so the car matches its swatch.
+  - `webgl`: both cars use it. A black car photographed gloss and matte, plus maps and part photographs (`files` per view). `base`, `maps`, `flop` and `matte` in the `paint` folders are made by `scripts/paint-maps.py`; do not edit them by hand.
+  - `twin`: the old method of the Cullinan, kept under `paint.turn` for the free rotation (`?spin=1`) only. `scripts/twin.py` lays the six films on each other; `paint-maps.py` starts from them.
   - `paint.look` says which option feeds which part of the drawing.
+- Colours: `hex` is both the swatch and the paint. `"metal": 1` (G 63) or `"flake": 1` (Cullinan, colour film) makes it metallic: deep on the flanks, bright where the body faces the light. Without it the colour is solid.
 - `lists`: every choice. `state`: the car as it came. `options`: what the row shows, with its groups. Leave an option out and it does not appear.
 - `lines`: what goes on the quote and for how much. A price is a number, or a path into `/studio/js/prices.js` (`"ppf.full"`). `prices` sets the multiplier, the rounding and VAT.
 - `share`: what a link remembers. Never remove a key; add new ones at the end.
@@ -27,6 +28,9 @@ No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is 
 - `contact`: the plain contact layer, in the photograph's own frame grown by `pad` on each side.
 
 Conditions and text rules are described at the top of `/studio/js/studio/rules.js`.
+
+## After any change to a colour, a mask or a car picture
+`node scripts/colour-check/check.mjs` (site running on localhost:8822) paints every colour, finish and view and measures them: nothing on star, grille, plate, wheels, lamps, glass or trim, the same tone in every view, greys neutral, no two colours alike, metallic behaves like metal. It ends with an error and says which place is wrong. Places and limits: `scripts/colour-check/panels.json`; give a new car its places there. Then `node scripts/colour-check/sheets.mjs <folder>` and look at every cell: numbers alone prove nothing.
 
 ## The play layer (optional)
 `/studio/js/play.js` adds the matching suggestion, totals on the looks, "Surprise me", the progress line and the reveal. Switch it off for everyone with `"play": false` in `/studio/cars/index.json`; `?play=0` switches it off for one visit. A car without a `play` block simply has none of it.
