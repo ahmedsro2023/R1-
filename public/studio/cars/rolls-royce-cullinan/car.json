@@ -1,0 +1,113 @@
+{
+  "make": "Rolls-Royce",
+  "model": "Cullinan",
+  "pdfName": "Rolls-Royce Cullinan",
+  "ref": "CUL",
+  "file": "R-one-Cullinan",
+  "shareText": "My Cullinan build at R one",
+  "cardFile": "r-one-cullinan-build.jpg",
+  "assets": "/studio/cullinan/",
+  "version": "4",
+  "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
+  "views": [
+    {
+      "k": "front",
+      "name": "Front three-quarter",
+      "box": [0.2911,0.6984,0.3,0.712],
+      "height": 1,
+      "frame": 0,
+      "cut": "/studio/cars/rolls-royce-cullinan/cut/front{m}.webp"
+    },
+    {"k":"nose","name":"Front","box":[0.401,0.6781,0.3009,0.7019],"height":0.97,"frame":8,"cut":"/studio/cars/rolls-royce-cullinan/cut/nose{m}.webp"},
+    {"k":"side","name":"Side","box":[0.2214,0.7937,0.2926,0.6815],"height":0.92,"frame":24,"cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp"},
+    {
+      "k": "rear",
+      "name": "Rear three-quarter",
+      "box": [0.2292,0.687,0.262,0.7102],
+      "height": 1,
+      "frame": 36,
+      "cut": "/studio/cars/rolls-royce-cullinan/cut/rear{m}.webp"
+    },
+    {"k":"back","name":"Back","box":[0.3526,0.6245,0.2574,0.7157],"height":1,"frame":41,"cut":"/studio/cars/rolls-royce-cullinan/cut/back{m}.webp"}
+  ],
+  "spin": {"enabled":false,"count":72,"home":{"front":0,"nose":8,"side":24,"rear":36,"back":41},"meta":"carmeta.json"},
+  "paint": {
+    "driver": "twin",
+    "frames": "f{m}/{film}_{nn}.webp",
+    "cut": "carmask/{nn}.webp",
+    "light": "white",
+    "dark": "black",
+    "lightLevel": 0.8,
+    "whiteBalance": [1.035,0.983,0.986],
+    "look": {"colour":"{c.hex}","film":[{"when":{"c.film":true},"v":"{c}"},{"v":null}]}
+  },
+  "interior": null,
+  "prices": {"source":"own","multiply":1,"roundTo":1,"vat":false},
+  "state": {"mode":"mods","c":"white","m":"Wrap","ppf":"None","cer":"No"},
+  "share": ["c","m","ppf","cer"],
+  "lists": {
+    "c": [
+      {"k":"white","name":"Arctic White","hex":"#efefec","film":true},
+      {"k":"black","name":"Black Diamond","hex":"#0d0d10","film":true},
+      {"k":"silver","name":"Jubilee Silver","hex":"#b9bcbf","film":true},
+      {"k":"tungsten","name":"Smoked Bronze","hex":"#5a4c43","film":true},
+      {"k":"blue","name":"Royal Blue","hex":"#2a2c8c","film":true},
+      {"k":"red","name":"Bohemian Red","hex":"#86142a","film":true},
+      {"k":"chalk","name":"Chalk","hex":"#d8d5cb"},
+      {"k":"nardo","name":"Nardo Grey","hex":"#7f8180"},
+      {"k":"gunmetal","name":"Gunmetal","hex":"#46494c"},
+      {"k":"sand","name":"Desert Sand","hex":"#c4b28f"},
+      {"k":"champagne","name":"Champagne","hex":"#b59c6b"},
+      {"k":"navy","name":"Midnight Blue","hex":"#1a2747"},
+      {"k":"miami","name":"Miami Blue","hex":"#1f9fd4"},
+      {"k":"emerald","name":"Emerald","hex":"#1d4a37"},
+      {"k":"brg","name":"Racing Green","hex":"#163a2c"},
+      {"k":"sage","name":"Sage","hex":"#8b977c"},
+      {"k":"burgundy","name":"Burgundy","hex":"#5c1422"},
+      {"k":"orange","name":"Lava Orange","hex":"#de5f17"},
+      {"k":"yellow","name":"Sun Yellow","hex":"#f0bd22"},
+      {"k":"amethyst","name":"Amethyst","hex":"#4a2a6e"},
+      {"k":"pink","name":"Rose Pink","hex":"#e489ab"},
+      {"k":"magenta","name":"Magenta","hex":"#b02a6a"},
+      {"k":"bronze","name":"Bronze","hex":"#86684a"}
+    ],
+    "m": [{"k":"Wrap","name":"Wrap","price":38000},{"k":"Colour PPF","name":"Colour PPF","price":62000},{"k":"Respray","name":"Respray","price":85000}],
+    "ppf": [{"k":"None","name":"No PPF"},{"k":"Front","name":"PPF front","price":9500},{"k":"Full","name":"PPF full","price":32000}],
+    "cer": [{"k":"No","name":"No ceramic"},{"k":"Yes","name":"Ceramic coat","price":6500}]
+  },
+  "title": "{c.name}",
+  "options": [
+    {
+      "id": "paint",
+      "name": "Colour",
+      "now": "{c.name}",
+      "line": "paint",
+      "groups": [
+        {"key":"c","label":"On the car","type":"swatch","only":{"film":true}},
+        {"key":"c","label":"More colours","type":"swatch","only":{"film":false}},
+        {"key":"m","label":"Method","type":"chip","price":true}
+      ],
+      "notes": [
+        {"when":{"c":"white"},"text":"The method is priced once you pick a new colour."},
+        {"text":"Colour changes in premium cast film or a full respray, done at the workshop."}
+      ]
+    },
+    {
+      "id": "protect",
+      "name": "Protection",
+      "now": {"join":[{"when":{"ppf":{"not":"None"}},"v":"{ppf.name}"},{"when":{"cer":"Yes"},"v":"Ceramic"}],"empty":"None"},
+      "line": "protect",
+      "groups": [{"key":"ppf","label":"Protection film","type":"chip","price":true},{"key":"cer","label":"Ceramic","type":"chip","price":true}],
+      "notes": [{"text":"Guide prices, confirmed after we see the car."}]
+    }
+  ],
+  "lines": [
+    {"opt":"paint","when":{"c":{"not":"white"}},"text":"{c.name}, gloss · {m|lower}","price":"{m.price}"},
+    {"opt":"protect","when":{"ppf":{"not":"None"}},"text":"Clear PPF, {ppf|lower}","price":"{ppf.price}"},
+    {"opt":"protect","when":{"cer":"Yes"},"text":"Ceramic coating","price":6500}
+  ],
+  "message": {"style":"guide","hello":"Hi R one, I'd like a quote for the Rolls-Royce Cullinan:","none":"Factory car"},
+  "buildNote": "Guide prices, confirmed after we see the car.",
+  "sheetLead": "Your build at R one Performance, Dubai. Guide prices, confirmed after we see the car.",
+  "sheetFoot": "Paint method: {m}."
+}

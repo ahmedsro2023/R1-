@@ -1,0 +1,734 @@
+{
+  "make": "Mercedes-AMG",
+  "model": "G 63",
+  "pdfName": "Mercedes-AMG G 63",
+  "ref": "G63",
+  "file": "R-one-G63-build",
+  "shareText": "My G 63 build at R one",
+  "cardFile": "r-one-g63-build.jpg",
+  "assets": "/studio/real/g63/",
+  "version": "8",
+  "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
+  "views": [
+    {
+      "k": "front",
+      "name": "Front three-quarter",
+      "box": [0.1693,0.8349,0.163,0.9139],
+      "height": 1,
+      "dmax": 1.0775090456008911,
+      "files": {
+        "base": "black-on{m}.webp",
+        "matte": "matte-on{m}.webp",
+        "maps": "maps{m}.png",
+        "glass": "glass{m}.webp",
+        "cut": "bay/a_black-on{m}.webp",
+        "cutGlass": "bay/g_black-on.webp",
+        "factoryMask": "wheel0-mask{m}.png",
+        "wheel": "wheel{n}{m}.webp",
+        "wheelMask": "wheel{n}-mask{m}.png",
+        "trimMask": "trim-mask{m}.png",
+        "trim": "{src}{m}.webp",
+        "tipsFactoryMask": "exhaust0-mask{m}.png",
+        "tips": "exhaust{n}{m}.webp",
+        "tipsMask": "exhaust{n}-mask{m}.png"
+      },
+      "spot": {"wheels":[0.591,0.745],"calipers":[0.599,0.731],"trim":[0.417,0.556],"exhaust":[0.75,0.696]}
+    },
+    {
+      "k": "nose",
+      "name": "Front",
+      "box": [0.1786,0.8328,0.1704,0.9148],
+      "height": 1,
+      "dmax": 1.0447825193405151,
+      "files": {
+        "base": "nose-on{m}.webp",
+        "matte": "nose-matte{m}.webp",
+        "maps": "nose-maps{m}.png",
+        "glass": "nose-glass{m}.webp",
+        "cut": "bay/a_nose-on{m}.webp",
+        "cutGlass": "bay/g_nose-on.webp",
+        "factoryMask": "nose-wheel0-mask{m}.png",
+        "wheel": "nose-wheel{n}{m}.webp",
+        "wheelMask": "nose-wheel{n}-mask{m}.png",
+        "trimMask": "nose-trim-mask{m}.png",
+        "trim": "nose-{src}{m}.webp",
+        "tipsFactoryMask": "nose-exhaust0-mask{m}.png",
+        "tips": "nose-exhaust{n}{m}.webp",
+        "tipsMask": "nose-exhaust{n}-mask{m}.png"
+      }
+    },
+    {
+      "k": "side",
+      "name": "Side",
+      "box": [0.0536,0.9432,0.2148,0.8935],
+      "height": 1,
+      "dmax": 1.0691637992858887,
+      "files": {
+        "base": "side-on{m}.webp",
+        "matte": "side-matte{m}.webp",
+        "maps": "side-maps{m}.png",
+        "glass": "side-glass{m}.webp",
+        "cut": "bay/a_side-on{m}.webp",
+        "cutGlass": "bay/g_side-on.webp",
+        "factoryMask": "side-wheel0-mask{m}.png",
+        "wheel": "side-wheel{n}{m}.webp",
+        "wheelMask": "side-wheel{n}-mask{m}.png",
+        "trimMask": "side-trim-mask{m}.png",
+        "trim": "side-{src}{m}.webp",
+        "tipsFactoryMask": "side-exhaust0-mask{m}.png",
+        "tips": "side-exhaust{n}{m}.webp",
+        "tipsMask": "side-exhaust{n}-mask{m}.png"
+      }
+    },
+    {
+      "k": "rear",
+      "name": "Rear three-quarter",
+      "box": [0.1573,0.8521,0.0963,0.9046],
+      "height": 1,
+      "dmax": 1.0602368116378784,
+      "files": {
+        "base": "rear-on{m}.webp",
+        "matte": "rear-matte{m}.webp",
+        "maps": "rear-maps{m}.png",
+        "glass": "r-glass{m}.webp",
+        "cut": "bay/a_rear-on{m}.webp",
+        "cutGlass": "bay/g_rear-on.webp",
+        "factoryMask": "r-wheel0-mask{m}.png",
+        "wheel": "r-wheel{n}{m}.webp",
+        "wheelMask": "r-wheel{n}-mask{m}.png",
+        "trimMask": "r-trim-mask{m}.png",
+        "trim": "r-{src}{m}.webp",
+        "tipsFactoryMask": "r-exhaust0-mask{m}.png",
+        "tips": "r-exhaust{n}{m}.webp",
+        "tipsMask": "r-exhaust{n}-mask{m}.png"
+      }
+    },
+    {
+      "k": "back",
+      "name": "Back",
+      "box": [0.2687,0.7312,0.1157,0.9056],
+      "height": 1,
+      "dmax": 1.021376609802246,
+      "files": {
+        "base": "back-on{m}.webp",
+        "matte": "back-matte{m}.webp",
+        "maps": "back-maps{m}.png",
+        "glass": "back-glass{m}.webp",
+        "cut": "bay/a_back-on{m}.webp",
+        "cutGlass": "bay/g_back-on.webp",
+        "factoryMask": "back-wheel0-mask{m}.png",
+        "wheel": "back-wheel{n}{m}.webp",
+        "wheelMask": "back-wheel{n}-mask{m}.png",
+        "trimMask": "back-trim-mask{m}.png"
+      }
+    }
+  ],
+  "spin": {
+    "enabled": false,
+    "count": 36,
+    "home": {"front":0},
+    "meta": "bay/meta.json",
+    "key": "sp{nn}",
+    "dmaxFrom": "spin/spin.json",
+    "files": {
+      "base": "spin/b_{nn}.jpg",
+      "matte": "spin/m_{nn}.jpg",
+      "maps": "spin/map_{nn}.webp",
+      "cut": "bay/a_sp{nn}{m}.webp",
+      "cutGlass": "bay/g_sp{nn}.webp",
+      "factoryMask": "spin/w0m_{nn}.webp",
+      "wheel": "spin/w{n}_{nn}.jpg",
+      "wheelMask": "spin/w{n}m_{nn}.webp",
+      "trimMask": "spin/tm_{nn}.webp",
+      "trim": "spin/{src}_{nn}.jpg"
+    }
+  },
+  "paint": {
+    "driver": "webgl",
+    "look": {
+      "colour": [{"when":{"ppf":"colour"},"v":"{pcol.hex}"},{"when":{"colour":"obsidian"},"v":null},{"v":"{colour.hex}"}],
+      "finish": [{"when":{"ppf":"colour"},"v":"{pcol.fin}"},{"when":{"ppf":"satin","finish":{"not":"matte"}},"v":0.5},{"v":"{finish.v}"}],
+      "wheel": "{wheel.n}",
+      "wheelFinish": [{"when":{"wheel":"factory"},"v":null},{"v":"@wfin"}],
+      "caliper": [{"when":{"cal":"red"},"v":null},{"v":"{cal.hex}"}],
+      "trim": [{"when":{"trim":"factory"},"v":null},{"v":"{trim.src}"}],
+      "step": [{"when":{"step":"alu"},"v":null},{"v":"{step.src}"}],
+      "tips": "{tips.n}",
+      "tipFinish": [{"when":{"tipfin":"chrome"},"v":null},{"v":"@tipfin"}],
+      "tint": "{tint.v}"
+    },
+    "tap": {"1":"calipers","2":"wheels","3":"exhaust","4":"trim","5":"protect","6":"paint"}
+  },
+  "interior": {
+    "driver": "pano",
+    "option": "interior",
+    "view": "{iview}",
+    "look": {
+      "leather": "@leather",
+      "star": "{star}",
+      "ambient": "@amb",
+      "paint": [{"when":{"ppf":"colour"},"v":"{pcol.hex}"},{"when":{"colour":"obsidian"},"v":null},{"v":"{colour.hex}"}]
+    },
+    "pano": {
+      "black": "pano-black.webp",
+      "ivory": "pano-ivory.webp",
+      "shade": "pano-shade.jpg",
+      "star": "pano-star.jpg",
+      "ambient": "pano-amb.jpg",
+      "dmax": 0.6189880967140198,
+      "aspect": 2.332574,
+      "cover": 2.693617
+    },
+    "door": {"black":"int-black{m}.webp","ivory":"int-ivory{m}.webp","shade":"int-shade.jpg","paint":"int-paint.jpg","dmax":0.7475227117538452,"aspect":1.777778}
+  },
+  "prices": {"source":"workshop","multiply":1.2,"roundTo":50,"vat":true},
+  "state": {
+    "mode": "mods",
+    "colour": "obsidian",
+    "finish": "gloss",
+    "method": "wrap",
+    "cal": "red",
+    "wheel": "factory",
+    "wfin": "silver",
+    "wjob": "new",
+    "wsize": "d22",
+    "trim": "factory",
+    "step": "alu",
+    "tips": "factory",
+    "tipfin": "chrome",
+    "leather": "ivory",
+    "iview": "pano",
+    "star": false,
+    "amb": "off",
+    "pkg": "minor",
+    "oil": "oem",
+    "air": "std",
+    "tint": "factory",
+    "pcol": "p15",
+    "cfin": "gloss",
+    "tgrp": "all",
+    "ppf": "none",
+    "cer": "none",
+    "stage": "s0",
+    "valve": "stock",
+    "intake": "stock",
+    "dpipe": "stock",
+    "cf": []
+  },
+  "share": [
+    "cf",
+    "mode",
+    "colour",
+    "finish",
+    "method",
+    "cal",
+    "wheel",
+    "wfin",
+    "wjob",
+    "wsize",
+    "trim",
+    "step",
+    "tips",
+    "tipfin",
+    "leather",
+    "star",
+    "amb",
+    "tint",
+    "tgrp",
+    "cfin",
+    "pcol",
+    "ppf",
+    "cer",
+    "stage",
+    "valve",
+    "intake",
+    "dpipe",
+    "pkg",
+    "oil",
+    "air"
+  ],
+  "aliases": {"tint":{"t50":"x55","t35":"x35","t20":"x20","t5":"x20"}},
+  "visit": {"service":"Service","mods":"Modifications","both":"Service + modifications"},
+  "lists": {
+    "colour": [
+      {"k":"obsidian","name":"Obsidian Black","hex":"#0d0d0e","factory":true},
+      {"k":"polar","name":"Polar White","hex":"#f1f1ef"},
+      {"k":"silver","metal":1,"name":"Iridium Silver","hex":"#b6b8ba"},
+      {"k":"nardo","name":"Nardo Grey","hex":"#7f8180"},
+      {"k":"gunmetal","metal":1,"name":"Gunmetal","hex":"#4a4d50"},
+      {"k":"sand","metal":1,"name":"Desert Sand","hex":"#c6b593"},
+      {"k":"olive","name":"Olive Green","hex":"#4b5340"},
+      {"k":"navy","metal":1,"name":"Midnight Blue","hex":"#1b2a4e"},
+      {"k":"carmine","metal":1,"name":"Carmine Red","hex":"#8e0f16"},
+      {"k":"bronze","metal":1,"name":"Bronze","hex":"#86684a"},
+      {"k":"burgundy","metal":1,"name":"Burgundy","hex":"#5c1422"},
+      {"k":"selenite","metal":1,"name":"Selenite Grey","hex":"#5d6165"},
+      {"k":"chalk","name":"Chalk","hex":"#d6d3ca"},
+      {"k":"emerald","metal":1,"name":"Emerald Green","hex":"#1d4a37"},
+      {"k":"brg","name":"Racing Green","hex":"#163a2c"},
+      {"k":"sage","name":"Sage Green","hex":"#8b977c"},
+      {"k":"brilliant","metal":1,"name":"Brilliant Blue","hex":"#1f4fa6"},
+      {"k":"miami","name":"Miami Blue","hex":"#1f9fd4"},
+      {"k":"yellow","name":"Sun Yellow","hex":"#f0bd22"},
+      {"k":"orange","name":"Lava Orange","hex":"#de5f17"},
+      {"k":"amethyst","metal":1,"name":"Amethyst Purple","hex":"#4a2a6e"},
+      {"k":"pink","name":"Rose Pink","hex":"#e489ab"},
+      {"k":"magenta","metal":1,"name":"Magenta","hex":"#b02a6a"},
+      {"k":"champagne","metal":1,"name":"Champagne Gold","hex":"#b59c6b"}
+    ],
+    "finish": [
+      {"k":"gloss","name":"Gloss","sub":"Mirror clear coat","v":0},
+      {"k":"satin","name":"Satin","sub":"Soft sheen","v":0.5},
+      {"k":"matte","name":"Matte","sub":"Flat, no shine","v":1}
+    ],
+    "method": [{"k":"wrap","name":"Wrap","sub":"Film, removable"},{"k":"paint","name":"Paint","sub":"Full respray"}],
+    "cal": [
+      {"k":"red","name":"AMG Red","hex":"#c8141c","factory":true},
+      {"k":"yellow","name":"Yellow","hex":"#e3bd1c"},
+      {"k":"blue","name":"Blue","hex":"#1f56c8"},
+      {"k":"silver","name":"Silver","hex":"#c4c6c8"},
+      {"k":"black","name":"Black","hex":"#1a1a1b"},
+      {"k":"bronze","name":"Bronze","hex":"#9a6e3e"}
+    ],
+    "wheel": [
+      {"k":"factory","name":"Factory AMG","sub":"Gloss black 22\"","factory":true,"n":0,"img":"wheel-icon-0.webp"},
+      {"k":"w3","code":"W01","name":"Straight five","sub":"Five broad arms, brake on show","n":3,"img":"wheel-icon-3.webp","set":{"wjob":"new"}},
+      {"k":"w5","code":"W02","name":"Twin five","sub":"Five close pairs, hub to rim","n":5,"img":"wheel-icon-5.webp","set":{"wjob":"new"}},
+      {"k":"w1","code":"W03","name":"Split Y","sub":"Stems that fork towards the rim","n":1,"img":"wheel-icon-1.webp","set":{"wjob":"new"}},
+      {"k":"w6","code":"W04","name":"Ten spoke","sub":"Ten slender arms, open star","n":6,"img":"wheel-icon-6.webp","set":{"wjob":"new"}},
+      {"k":"w7","code":"W05","name":"Cross mesh","sub":"Diamond lattice, polished lip","n":7,"img":"wheel-icon-7.webp","set":{"wjob":"new"}},
+      {"k":"w8","code":"W06","name":"Turbine","sub":"Swept blades, directional","n":8,"img":"wheel-icon-8.webp","set":{"wjob":"new"}},
+      {"k":"w2","code":"W08","name":"Fine split","sub":"Twenty fine split spokes","n":2,"more":true,"img":"wheel-icon-2.webp","set":{"wjob":"new"}},
+      {"k":"w4","code":"W10","name":"Curve five","sub":"Five curved split arms","n":4,"more":true,"img":"wheel-icon-4.webp","set":{"wjob":"new"}}
+    ],
+    "wfin": [
+      {"k":"silver","code":"F04","name":"Brushed Silver","hex":"#c9cbcd","t":null},
+      {"k":"black","code":"F01","name":"Gloss Black","hex":"#151517","t":[0.03,0.03,0.032],"g":0.55},
+      {"k":"satblack","code":"F02","name":"Satin Black","hex":"#202022","t":[0.04,0.04,0.042],"g":0.1},
+      {"k":"gun","code":"F03","name":"Gunmetal","hex":"#4c5056","t":[0.12,0.125,0.14],"g":0.15},
+      {"k":"bronze","code":"F05","name":"Satin Bronze","hex":"#8a6238","t":[0.42,0.27,0.14],"g":0.3},
+      {"k":"twotone","code":"F06","name":"Machined Two-tone","hex":"#9a9c9f","t":[0.05,0.05,0.055],"g":1},
+      {"k":"champ","code":"F07","name":"Champagne","hex":"#c9b48c","t":[0.85,0.72,0.5],"g":0.2},
+      {"k":"polish","code":"F08","name":"Polished Silver","hex":"#e6e8ea","t":[1.25,1.25,1.27],"g":0.6}
+    ],
+    "wjob": [
+      {"k":"new","name":"New forged set","sub":"R one Forged, made to order"},
+      {"k":"refinish","name":"Refinish mine","sub":"Keep the factory design","set":{"wheel":"factory"}}
+    ],
+    "trim": [
+      {"k":"factory","name":"Factory","hex":"#c9ccd0","factory":true,"set":{"step":"alu"}},
+      {"k":"black","name":"Night Black","hex":"#121214","src":"blackpack","set":{"step":"black"}},
+      {"k":"chrome","name":"Chrome","hex":"#d9dcdf","src":"chrome","set":{"step":"chrome"}},
+      {"k":"nickel","name":"Satin Nickel","hex":"#a89a80","src":"nickel","set":{"step":"nickel"}},
+      {"k":"gun","name":"Gunmetal","hex":"#3f4348","src":"gun","set":{"step":"gun"}}
+    ],
+    "step": [
+      {"k":"alu","name":"Aluminium","hex":"#a9adb1","factory":true},
+      {"k":"chrome","name":"Chrome","hex":"#d9dcdf","src":"chrome"},
+      {"k":"nickel","name":"Satin Nickel","hex":"#a89a80","src":"nickel"},
+      {"k":"gun","name":"Gunmetal","hex":"#3f4348","src":"gun"},
+      {"k":"black","name":"Black","hex":"#151517","src":"blackpack"}
+    ],
+    "cf": [
+      {"k":"lip","code":"C04","name":"Front lip + intakes","sub":"C04","p":6500},
+      {"k":"arch","code":"C11","name":"Wheel-arch flares","sub":"C11","p":5800},
+      {"k":"spare","code":"C14","name":"Spare wheel cover","sub":"C14","p":3900},
+      {"k":"dash","code":"C17","name":"Dashboard strip","sub":"C17 · sample at the workshop","p":4200,"cabin":true},
+      {"k":"console","code":"C18","name":"Centre console","sub":"C18 · sample at the workshop","p":3600,"cabin":true}
+    ],
+    "cfin": [{"k":"gloss","name":"Gloss twill","sub":"Clear coat, deep shine"},{"k":"matte","name":"Matte twill","sub":"Satin, no glare"}],
+    "tips": [
+      {"k":"factory","name":"Factory twin","sub":"AMG side pipes","factory":true,"n":0,"img":"exhaust-icon-0.webp"},
+      {"k":"oval","name":"Oval 120","sub":"Larger oval, rolled edge","n":1,"img":"exhaust-icon-1.webp","price":"tips.oval"},
+      {"k":"slash","name":"Slash-cut","sub":"Angled, double wall","n":2,"img":"exhaust-icon-2.webp","price":"tips.quad"}
+    ],
+    "tipfin": [
+      {"k":"chrome","name":"Polished","hex":"#d0d3d6","factory":true},
+      {"k":"black","name":"Black Chrome","hex":"#1b1c1f","t":[0.06,0.06,0.065],"g":0.5,"price":"tipFinish.black"},
+      {"k":"titanium","name":"Burnt Titanium","hex":"#5d4f86","t":[0.42,0.33,0.62],"g":0.35,"price":"tipFinish.titanium"},
+      {"k":"carbon","name":"Carbon Black","hex":"#222224","t":[0.035,0.035,0.038],"g":0.2,"price":"tipFinish.carbon"}
+    ],
+    "valve": [
+      {"k":"stock","name":"Factory","sub":"AMG system"},
+      {"k":"sport","name":"Sport valves","sub":"Louder on demand","price":"exhaust.sport"},
+      {"k":"race","name":"Straight pipe","sub":"Track only","price":"exhaust.race"}
+    ],
+    "tint": [
+      {"k":"factory","name":"Factory","sub":"Clear glass","v":0},
+      {"k":"x70","name":"XPEL XR Plus 70","sub":"VLT 67%","v":0.25,"price":"tint.t70"},
+      {"k":"x55","name":"XPEL XR Plus 55","sub":"VLT 57%","v":0.4,"price":"tint.t70"},
+      {"k":"x35","name":"XPEL XR Plus 35","sub":"VLT 38%","v":0.6,"price":"tint.t70"},
+      {"k":"x20","name":"XPEL XR Plus 20","sub":"VLT 18%","v":0.8,"price":"tint.t70"}
+    ],
+    "ppf": [
+      {"k":"none","name":"None","sub":"Factory paint"},
+      {"k":"front","name":"Clear gloss, front","sub":"P01 · bonnet, bumper, wings, mirrors","price":"ppf.front"},
+      {"k":"full","name":"Clear gloss, full","sub":"P01 · every painted panel","price":"ppf.full"},
+      {"k":"satin","name":"Clear satin, full","sub":"P02 · softens the reflections","price":"ppf.matte"},
+      {"k":"colour","name":"Colour PPF, full","sub":"P03 · protection with its own colour","price":"ppf.colour"}
+    ],
+    "pcol": [
+      {"k":"p11","code":"P11","name":"Piano Black","film":"STEK DYNOblack-gloss","hex":"#0c0c0d","fin":0,"price":"ppf.colour"},
+      {"k":"p12","code":"P12","name":"Matte Black","film":"STEK DYNOblack-matte","hex":"#141415","fin":1,"price":"ppf.colour"},
+      {"k":"p13","code":"P13","name":"Chalk Grey","film":"STEK DYNOgray","hex":"#8e9192","fin":0,"price":"ppf.colour"},
+      {"k":"p14","code":"P14","name":"Metallic White","film":"STEK DYNOwhite","hex":"#eceeed","fin":0,"price":"ppf.colour"},
+      {"k":"p15","code":"P15","name":"Racing Green","film":"STEK DYNOgreen (BRG)","hex":"#173d2a","fin":0,"price":"ppf.colour"},
+      {"k":"p16","code":"P16","name":"Miami Blue","film":"STEK DYNOmiami-blue","hex":"#1f8fd2","fin":0,"price":"ppf.colour"},
+      {"k":"p17","code":"P17","name":"Desert Sand","film":"R one colour request","hex":"#c4b08c","fin":0.5,"price":null},
+      {"k":"p18","code":"P18","name":"Olive Grey","film":"R one colour request","hex":"#5e6253","fin":0.5,"price":null},
+      {"k":"p19","code":"P19","name":"Midnight Purple","film":"STEK DYNOpurple","hex":"#2c1a45","fin":0,"more":true,"price":"ppf.colour"},
+      {"k":"p20","code":"P20","name":"Sapphire Blue","film":"STEK DYNOtanzanite","hex":"#1d2f78","fin":0,"more":true,"price":"ppf.colour"},
+      {"k":"p21","code":"P21","name":"Bright Red","film":"STEK DYNOred","hex":"#b0141a","fin":0,"more":true,"price":"ppf.colour"},
+      {"k":"p22","code":"P22","name":"Metallic Orange","film":"STEK DYNOorange","hex":"#d4561a","fin":0,"more":true,"price":"ppf.colour"},
+      {"k":"p23","code":"P23","name":"Garnet","film":"Custom sample","hex":"#4a0f1c","fin":0,"more":true,"custom":true,"price":null},
+      {"k":"p24","code":"P24","name":"Copper Chestnut","film":"Custom sample","hex":"#6e3a22","fin":0,"more":true,"custom":true,"price":null},
+      {"k":"p25","code":"P25","name":"Champagne","film":"Custom sample","hex":"#cdb98f","fin":0,"more":true,"custom":true,"price":null},
+      {"k":"p26","code":"P26","name":"Rose Gold","film":"Custom sample","hex":"#c88f86","fin":0,"more":true,"custom":true,"price":null},
+      {"k":"p27","code":"P27","name":"Glacier","film":"Custom sample","hex":"#a9cfe2","fin":0,"more":true,"custom":true,"price":null},
+      {"k":"p28","code":"P28","name":"Deep Teal","film":"Custom sample","hex":"#0f5a5e","fin":0,"more":true,"custom":true,"price":null},
+      {"k":"p29","code":"P29","name":"Mint","film":"Custom sample","hex":"#a9dcc0","fin":0,"more":true,"custom":true,"price":null},
+      {"k":"p30","code":"P30","name":"Lime","film":"Custom sample","hex":"#8fd12a","fin":0,"more":true,"custom":true,"price":null},
+      {"k":"p31","code":"P31","name":"Solar Yellow","film":"Custom sample","hex":"#f2c219","fin":0,"more":true,"custom":true,"price":null},
+      {"k":"p32","code":"P32","name":"Lilac","film":"Custom sample","hex":"#b9a3d6","fin":0,"more":true,"custom":true,"price":null},
+      {"k":"p33","code":"P33","name":"Fuchsia","film":"Custom sample","hex":"#c4196e","fin":0,"more":true,"custom":true,"price":null}
+    ],
+    "cer": [
+      {"k":"none","name":"None","sub":""},
+      {"k":"two","name":"Ceramic 2 yr","sub":"Gloss and easy wash","price":"ceramic.two"},
+      {"k":"five","name":"Ceramic 5 yr","sub":"Top layer, longest","price":"ceramic.five"}
+    ],
+    "stage": [
+      {"k":"s0","name":"Stock","sub":"585 hp · 850 Nm","hp":585,"nm":850,"p":0},
+      {"k":"s1","name":"Stage 1","sub":"Software only","hp":720,"nm":1000,"p":1,"price":"stage.1"},
+      {"k":"s2","name":"Stage 2","sub":"Software + downpipes","hp":800,"nm":1100,"p":2,"price":"stage.2"}
+    ],
+    "leather": [
+      {"k":"ivory","name":"Ivory","hex":"#e8e2d4","factory":true},
+      {"k":"black","name":"Black","hex":"#151515","black":true,"price":"seat"},
+      {"k":"macchiato","name":"Macchiato Beige","hex":"#c9ad86","price":"seat"},
+      {"k":"saddle","name":"Saddle Brown","hex":"#7a4a2a","price":"seat"},
+      {"k":"espresso","name":"Espresso","hex":"#3e2a20","price":"seat"},
+      {"k":"red","name":"Classic Red","hex":"#8a1a1c","price":"seat"},
+      {"k":"burgundy","name":"Burgundy","hex":"#4e1620","price":"seat"},
+      {"k":"titanium","name":"Titanium Grey","hex":"#6e6e6c","price":"seat"}
+    ],
+    "iview": [{"k":"pano","name":"360°","sub":"Sit inside, look around"},{"k":"door","name":"Door view","sub":"Driver door open"}],
+    "star": [{"k":false,"name":"Factory","sub":"Black lining"},{"k":true,"name":"Starlight","sub":"Fibre-optic stars","price":9500}],
+    "amb": [
+      {"k":"off","name":"Off","hex":"#2a2a2c"},
+      {"k":"white","name":"White","hex":"#f2f4ff","c":[1,1,1],"price":3500},
+      {"k":"red","name":"Red","hex":"#e0262b","c":[1,0.08,0.06],"price":3500},
+      {"k":"blue","name":"Ice Blue","hex":"#3d8bff","c":[0.15,0.45,1],"price":3500},
+      {"k":"amber","name":"Amber","hex":"#ffa53a","c":[1,0.5,0.12],"price":3500},
+      {"k":"purple","name":"Purple","hex":"#9b4dff","c":[0.55,0.2,1],"price":3500}
+    ],
+    "pkg": [
+      {
+        "k": "minor",
+        "name": "Minor service",
+        "sub": "Every 15,000 km or 1 year",
+        "list": ["Engine oil","Oil filter","Air filter clean","Brake clean","Brake fluid top-up","Coolant top-up","AC system check","Health inspection","All lights check","Computer diagnostics","Car wash"],
+        "tbc": true
+      },
+      {
+        "k": "major",
+        "name": "Major service",
+        "sub": "Every 45,000 km",
+        "list": ["Engine oil","Oil filter","Air filter","AC filter","Spark plugs","ATF oil","Coolant","Differential oil","AC gas","AC system check","Health inspection","All lights check","Computer diagnostics","Tyre rotation","Car wash"],
+        "tbc": true
+      },
+      {
+        "k": "silver",
+        "name": "Silver package",
+        "sub": "3 years or 45,000 km",
+        "desc": "2 minor and 1 major service, every 15,000 km or 1 year, whichever comes first.",
+        "list": ["2 × minor service","1 × major service","Genuine parts","Expert technicians"],
+        "tbc": true
+      }
+    ],
+    "oil": [{"k":"oem","name":"Factory spec","sub":"MB 229.5 approved"},{"k":"perf","name":"Performance","sub":"Full synthetic, track rated","tbc":true}],
+    "air": [{"k":"std","name":"As in package","sub":"Clean or replace"},{"k":"perf","name":"Performance","sub":"Washable high-flow","tbc":true}],
+    "look": [
+      {
+        "k": "stealth",
+        "name": "Stealth",
+        "sub": "Matte black, satin black wheels, 20% tint",
+        "hex": "#141415",
+        "set": {"stage":"s0","colour":"obsidian","finish":"matte","ppf":"none","wheel":"w6","wjob":"new","wfin":"satblack","trim":"black","cal":"red","tint":"x20","step":"black"}
+      },
+      {
+        "k": "desert",
+        "name": "Desert",
+        "sub": "Desert Sand satin, bronze wheels",
+        "hex": "#c6b593",
+        "metal": 1,
+        "set": {"stage":"s0","colour":"sand","finish":"satin","ppf":"none","wheel":"w3","wjob":"new","wfin":"bronze","trim":"black","cal":"black","tint":"x35","step":"black"}
+      },
+      {
+        "k": "track",
+        "name": "Track",
+        "sub": "Nardo Grey, gunmetal wheels, Stage 1",
+        "hex": "#7f8180",
+        "set": {"stage":"s1","colour":"nardo","finish":"gloss","ppf":"none","wheel":"w5","wjob":"new","wfin":"gun","trim":"black","cal":"yellow","tint":"x55","step":"black"}
+      },
+      {
+        "k": "arctic",
+        "name": "Arctic",
+        "sub": "Polar White, polished wheels, blue calipers",
+        "hex": "#f1f1ef",
+        "set": {"stage":"s0","colour":"polar","finish":"gloss","ppf":"none","wheel":"w7","wjob":"new","wfin":"polish","trim":"black","cal":"blue","tint":"x35","step":"black"}
+      }
+    ]
+  },
+  "title": [{"when":{"ppf":"colour"},"v":"{pcol.name} PPF"},{"when":{"finish":"gloss"},"v":"{colour.name}"},{"v":"{finish.name} {colour.name}"}],
+  "options": [
+    {
+      "id": "service",
+      "name": "Service package",
+      "modes": ["service","both"],
+      "now": "{pkg.name}",
+      "groups": [{"key":"pkg","label":"Package","type":"chip","price":true}],
+      "notes": [
+        {"when":{"pkg":"minor"},"text":"Every 15,000 km or 1 year. Engine oil, Oil filter, Air filter clean, Brake clean, Brake fluid top-up, Coolant top-up, AC system check, Health inspection, All lights check, Computer diagnostics, Car wash."},
+        {"when":{"pkg":"major"},"text":"Every 45,000 km. Engine oil, Oil filter, Air filter, AC filter, Spark plugs, ATF oil, Coolant, Differential oil, AC gas, AC system check, Health inspection, All lights check, Computer diagnostics, Tyre rotation, Car wash."},
+        {"when":{"pkg":"silver"},"text":"2 minor and 1 major service, every 15,000 km or 1 year, whichever comes first. Genuine parts, done on the Mercedes schedule."}
+      ]
+    },
+    {
+      "id": "fluids",
+      "name": "Oil & filter",
+      "modes": ["service","both"],
+      "now": "{oil.name} oil",
+      "groups": [{"key":"oil","label":"Engine oil","type":"chip"},{"key":"air","label":"Air filter","type":"chip"}],
+      "notes": [{"text":"Service prices are set per engine size and confirmed by R one when you book."}]
+    },
+    {
+      "id": "paint",
+      "name": "Colour",
+      "modes": ["mods","both"],
+      "now": [{"when":{"ppf":"colour"},"v":"{pcol.name} PPF"},{"when":{"finish":"gloss"},"v":"{colour.name}"},{"v":"{finish.name} {colour.name}"}],
+      "groups": [
+        {"key":"colour","label":"Solid","type":"swatch","only":{"metal":false},"set":{"ppf":{"from":"colour","to":"none"}}},
+        {"key":"colour","label":"Metallic","type":"swatch","only":{"metal":true},"set":{"ppf":{"from":"colour","to":"none"}}},
+        {"key":"finish","label":"Finish","type":"chip"},
+        {"key":"method","label":"Method","type":"chip","when":{"any":[{"colour":{"not":"obsidian"}},{"finish":{"not":"gloss"}}]}},
+        {"key":"look","label":"Looks","type":"look"}
+      ],
+      "line": "paint",
+      "notes": [
+        {"when":{"method":"wrap","any":[{"colour":{"not":"obsidian"}},{"finish":{"not":"gloss"}}]},"text":"Premium cast film, fully removable. Protects the factory paint underneath."},
+        {"when":{"method":"paint","any":[{"colour":{"not":"obsidian"}},{"finish":{"not":"gloss"}}]},"text":"Panels prepared, painted and clear-coated in the booth."},
+        {"when":{"colour":"obsidian","finish":"gloss"},"text":"The colour the car has today."}
+      ]
+    },
+    {
+      "id": "wheels",
+      "name": "Wheels",
+      "modes": ["mods","both"],
+      "now": [{"when":{"wjob":"refinish"},"v":"Refinish, {wfin.name}"},{"when":{"wheel":"factory"},"v":"Factory AMG"},{"v":"{wheel.name}"}],
+      "line": "wheels",
+      "groups": [
+        {"key":"wheel","label":"Design","type":"tile"},
+        {"key":"wfin","label":"Finish","type":"swatch","when":{"any":[{"wheel":{"not":"factory"}},{"wjob":"refinish"}]}},
+        {"key":"wjob","label":"Job","type":"chip"}
+      ],
+      "notes": [
+        {"when":{"wjob":"refinish"},"text":"We refinish your factory wheels: same design, size and fitment. The preview keeps your factory wheels; we show a finish sample at the workshop."},
+        {"when":{"wheel":{"not":"factory"}},"text":"R one Forged, 22 inch, set of 4. Fitment checked to your hubs and brakes before we machine."},
+        {"text":"R one Forged, 22 inch, made to order and fitted to your hubs."}
+      ]
+    },
+    {
+      "id": "trim",
+      "name": "Trim",
+      "modes": ["mods","both"],
+      "now": "{trim.name}",
+      "line": "trim",
+      "groups": [
+        {"key":"trim","label":"Grille, handles, strip, boards","type":"swatch"},
+        {"key":"cf","label":"Carbon","type":"multi","when":{"cf":{"some":true}},"picked":true}
+      ],
+      "notes": [
+        {"when":{"cf":{"some":true}},"text":"The carbon parts from your saved build stay in the quote. They are not drawn on the car; tap one to remove it."},
+        {"text":"Front grille, door handles, belt strip and running boards, finished as one set."}
+      ]
+    },
+    {
+      "id": "calipers",
+      "name": "Calipers",
+      "modes": ["mods","both"],
+      "now": "{cal.name}",
+      "line": "calipers",
+      "groups": [{"key":"cal","label":"Caliper colour","type":"swatch"}],
+      "notes": [{"text":"High-temperature caliper paint, logo re-applied."}]
+    },
+    {
+      "id": "exhaust",
+      "name": "Exhaust",
+      "modes": ["mods","both"],
+      "now": "{tips.name}",
+      "line": "exhaust",
+      "groups": [
+        {"key":"tips","label":"Tips","type":"tile"},
+        {"key":"tipfin","label":"Tip finish","type":"swatch"},
+        {"key":"valve","label":"Sound","type":"chip","engine":true}
+      ],
+      "notes": [{"text":"New tips on the side pipes, and the sound to match. Every package is subject to a technical check of your car."}]
+    },
+    {
+      "id": "perf",
+      "name": "Performance",
+      "modes": ["mods","both"],
+      "now": "{stage.name}",
+      "line": "perf",
+      "groups": [{"key":"stage","label":"ECU tune","type":"chip"}],
+      "notes": [
+        {"when":{"stage":"s0"},"text":"Factory figures (Mercedes-AMG) for the 4.0 V8 biturbo.","links":[{"t":"Calculator","href":"/tuning-calculator/?car=g63&stage={stage}"},{"t":"Ask about tuning","ask":"Hello R one, I'd like to ask about tuning for my Mercedes-AMG G 63 4.0 V8 biturbo."}]},
+        {"when":{"stage":"s1"},"text":"{stage.hp} hp and {stage.nm} Nm. Estimate for a healthy car. R one confirms it with data logs before and after.","links":[{"t":"Calculator","href":"/tuning-calculator/?car=g63&stage={stage}"},{"t":"Ask about Stage 1","ask":"Hello R one, I'd like to ask about Stage 1 (software only) for my Mercedes-AMG G 63 4.0 V8 biturbo."}]},
+        {"when":{"stage":"s2"},"text":"{stage.hp} hp and {stage.nm} Nm. Estimate for a healthy car, confirmed with data logs. Includes a check of the downpipes fitted to your car.","links":[{"t":"Calculator","href":"/tuning-calculator/?car=g63&stage={stage}"},{"t":"Ask about Stage 2","ask":"Hello R one, I'd like to ask about Stage 2 (software + downpipes) for my Mercedes-AMG G 63 4.0 V8 biturbo."}]}
+      ]
+    },
+    {
+      "id": "protect",
+      "name": "Tint & PPF",
+      "modes": ["mods","both"],
+      "now": {
+        "join": [{"when":{"tint":{"not":"factory"}},"v":"{tint.sub}"},{"when":{"ppf":{"not":"none"}},"v":"PPF"},{"when":{"cer":{"not":"none"}},"v":"{cer.name}"}],
+        "empty": "None"
+      },
+      "line": "protect",
+      "groups": [
+        {"key":"tint","label":"Window tint","type":"chip"},
+        {"key":"ppf","label":"Protection film","type":"chip"},
+        {"key":"pcol","label":"Film colour","type":"swatch","when":{"ppf":"colour"}},
+        {"key":"cer","label":"Ceramic","type":"chip"}
+      ],
+      "notes": [
+        {"when":{"ppf":"colour"},"text":"{pcol.code} {pcol.film}. Screen colours are close, not exact: you see the real sample before we confirm."},
+        {"text":"The windscreen stays clear. We confirm the film shade against current UAE rules for your car before fitting."}
+      ]
+    },
+    {
+      "id": "interior",
+      "name": "Interior",
+      "modes": ["mods","both"],
+      "inside": true,
+      "now": "{leather.name}",
+      "line": "interior",
+      "groups": [
+        {"key":"leather","label":"Leather","type":"swatch"},
+        {"key":"star","label":"Headliner","type":"chip","when":{"iview":"pano"}},
+        {"key":"amb","label":"Ambient light","type":"swatch","when":{"iview":"pano"}},
+        {"key":"iview","label":"View","type":"chip"}
+      ],
+      "notes": [
+        {"text":"Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept. Samples are at the workshop to see and feel before we start."}
+      ]
+    }
+  ],
+  "service": [{"text":"{pkg.name}"},{"when":{"oil":"perf"},"text":"Performance oil"},{"when":{"air":"perf"},"text":"Performance air filter"}],
+  "lines": [
+    {
+      "opt": "paint",
+      "when": {"ppf":{"not":"colour"},"any":[{"colour":{"not":"obsidian"}},{"finish":{"not":"gloss"}}]},
+      "text": "{colour.name}, {finish} {method}",
+      "price": "{method}.{finish}"
+    },
+    {"opt":"wheels","when":{"wjob":"refinish"},"text":"Refinish factory wheels, {wfin.name}","price":"rim"},
+    {
+      "opt": "wheels",
+      "when": {"wjob":{"not":"refinish"},"wheel":{"not":"factory"}},
+      "text": "R one Forged {wheel.code} {wheel.name}, {wfin.code} {wfin.name}, 22 inch (fitment check)",
+      "price": "forged.base"
+    },
+    {"opt":"trim","when":{"trim":{"not":"factory"}},"text":"{trim.name} grille, handles and strip","price":"chromeDelete"},
+    {"opt":"trim","when":{"step":{"not":"alu"}},"text":"{step.name} running boards","price":"chromeDelete"},
+    {"opt":"exhaust","when":{"tips":{"not":"factory"}},"text":"{tips.name} exhaust tips","price":"{tips.price}"},
+    {"opt":"exhaust","when":{"tipfin":{"not":"chrome"}},"text":"{tipfin.name} tip finish","price":"{tipfin.price}"},
+    {"opt":"calipers","when":{"cal":{"not":"red"}},"text":"{cal.name} calipers","price":"caliper"},
+    {"opt":"protect","when":{"tint":{"not":"factory"}},"text":"{tint.name} tint, sides + rear","price":"tint.t70"},
+    {"opt":"protect","when":{"ppf":"colour"},"text":"{pcol.code} colour PPF {pcol.name}, full exterior ({pcol.film})","price":"{pcol.price}"},
+    {"opt":"protect","when":{"ppf":{"not":["none","colour"]}},"text":"PPF, {ppf.name|lower}","price":"{ppf.price}"},
+    {"opt":"protect","when":{"cer":{"not":"none"}},"text":"{cer.name} coating","price":"{cer.price}"},
+    {"opt":"perf","when":{"stage":{"not":"s0"}},"text":"{stage.name} ECU tune ({stage.sub|lower})","price":"{stage.price}"},
+    {"opt":"perf","when":{"stage":"s2","dpipe":"stock"},"text":"Downpipe check before Stage 2","price":null},
+    {"opt":"exhaust","when":{"valve":{"not":"stock"}},"text":"{valve.name} exhaust","price":"{valve.price}"},
+    {"opt":"trim","each":"cf","skip":"cabin","text":"{it.code} carbon {it.name|lower}, {cfin.name|lower}","price":"{it.p}"},
+    {"opt":"interior","when":{"star":true},"text":"Starlight headliner","price":9500},
+    {"opt":"interior","when":{"amb":{"not":"off"}},"text":"{amb.name} ambient lighting","price":3500},
+    {"opt":"interior","when":{"leather":{"not":"ivory"}},"text":"{leather.name} Nappa interior","price":"seat"}
+  ],
+  "message": {"style":"vat","hello":"Hello R one, I would like to book my Mercedes-AMG G 63."},
+  "buildNote": "Photographic preview of this G 63. Colours are matched to the film or paint we use; the exact code is confirmed at the workshop.",
+  "sheet": [
+    {
+      "title": "Paint",
+      "rows": [
+        {"when":{"ppf":"colour"},"label":"Colour","value":"{pcol.code} {pcol.name} colour PPF","note":"{pcol.film} over the whole body. Changes the colour and protects the factory paint; fully removable.","changed":true,"hex":"{pcol.hex}"},
+        {"when":{"ppf":{"not":"colour"},"colour":"obsidian"},"label":"Colour","value":"{colour.name} (factory)","note":"The colour the car has today.","hex":"{colour.hex}"},
+        {"when":{"ppf":{"not":"colour"},"colour":{"not":"obsidian"},"colour.metal":1},"label":"Colour","value":"{colour.name}","note":"Full colour change in {colour.name}, a metallic finish.","changed":true,"hex":"{colour.hex}"},
+        {"when":{"ppf":{"not":"colour"},"colour":{"not":"obsidian"},"colour.metal":{"not":1}},"label":"Colour","value":"{colour.name}","note":"Full colour change in {colour.name}.","changed":true,"hex":"{colour.hex}"},
+        {"when":{"ppf":{"not":"colour"}},"label":"Finish","value":"{finish.name}","note":"{finish.sub}.","changed":{"finish":{"not":"gloss"}}},
+        {"when":{"any":[{"ppf":{"not":"colour"},"colour":{"not":"obsidian"}},{"finish":{"not":"gloss"}}],"method":"wrap"},"label":"How it is done","value":"{method.name}","note":"Premium cast film, fully removable. The factory paint underneath stays protected.","changed":true},
+        {"when":{"any":[{"ppf":{"not":"colour"},"colour":{"not":"obsidian"}},{"finish":{"not":"gloss"}}],"method":"paint"},"label":"How it is done","value":"{method.name}","note":"Panels prepared, painted and clear-coated in the booth.","changed":true}
+      ]
+    },
+    {
+      "title": "Wheels and brakes",
+      "rows": [
+        {"when":{"wjob":"refinish"},"label":"Wheels","value":"Refinish factory wheels","note":"Your factory AMG wheels refinished: same design, size and fitment.","changed":true},
+        {"when":{"wjob":{"not":"refinish"},"wheel":"factory"},"label":"Wheels","value":"Factory AMG 22\"","note":"The wheels on the car today."},
+        {"when":{"wjob":{"not":"refinish"},"wheel":{"not":"factory"}},"label":"Wheels","value":"R one Forged {wheel.code} {wheel.name}","note":"{wheel.sub}. Forged to order, 22 inch, fitment checked against your hubs, brakes and arches.","changed":true,"icon":"{wheel.img}"},
+        {"when":{"any":[{"wjob":"refinish"},{"wheel":{"not":"factory"}}]},"label":"Wheel finish","value":"{wfin.code} {wfin.name}","note":"Finish applied to the whole wheel face.","changed":true,"hex":"{wfin.hex}"},
+        {"when":{"cal":"red"},"label":"Brake calipers","value":"{cal.name} (factory)","note":"Factory AMG caliper colour.","hex":"{cal.hex}"},
+        {"when":{"cal":{"not":"red"}},"label":"Brake calipers","value":"{cal.name}","note":"High-temperature caliper paint, logo re-applied.","changed":true,"hex":"{cal.hex}"}
+      ]
+    },
+    {
+      "title": "Exterior trim",
+      "rows": [
+        {"when":{"trim":"factory"},"label":"Grille, handles and belt strip","value":"{trim.name}","note":"As supplied by Mercedes-AMG."},
+        {"when":{"trim":{"not":"factory"}},"label":"Grille, handles and belt strip","value":"{trim.name}","note":"Front grille, door handles and belt strip finished in {trim.name} as one set.","changed":true,"hex":"{trim.hex}"},
+        {"when":{"step":"alu"},"label":"Running boards","value":"{step.name}","note":"As supplied by Mercedes-AMG."},
+        {"when":{"step":{"not":"alu"}},"label":"Running boards","value":"{step.name}","note":"Running boards finished in {step.name}.","changed":true,"hex":"{step.hex}"},
+        {"each":"cf","skip":"cabin","label":"Carbon fibre","value":"{it.code} {it.name}","note":"Real carbon fibre, {cfin.name|lower}.","changed":true}
+      ]
+    },
+    {
+      "title": "Exhaust and power",
+      "rows": [
+        {"when":{"stage":"s0"},"label":"ECU tune","value":"{stage.name}","note":"Factory 585 hp and 850 Nm."},
+        {"when":{"stage":"s1"},"label":"ECU tune","value":"{stage.name}","note":"{stage.sub}. About {stage.hp} hp and {stage.nm} Nm (factory 585 hp, 850 Nm). Estimate for a healthy car; confirmed with data logs before and after.","changed":true},
+        {"when":{"stage":"s2"},"label":"ECU tune","value":"{stage.name}","note":"{stage.sub}. About {stage.hp} hp and {stage.nm} Nm (factory 585 hp, 850 Nm). Estimate for a healthy car; confirmed with data logs before and after. Includes a check of the downpipes fitted.","changed":true},
+        {"when":{"tips":"factory"},"label":"Exhaust tips","value":"{tips.name}","note":"Factory AMG side pipes."},
+        {"when":{"tips":{"not":"factory"}},"label":"Exhaust tips","value":"{tips.name}","note":"{tips.sub}, welded to your side pipes.","changed":true},
+        {"when":{"tipfin":"chrome"},"label":"Tip finish","value":"{tipfin.name}","note":"Factory polished tips."},
+        {"when":{"tipfin":{"not":"chrome"}},"label":"Tip finish","value":"{tipfin.name}","note":"Tips finished in {tipfin.name}.","changed":true,"hex":"{tipfin.hex}"},
+        {"label":"Exhaust sound","value":"{valve.name}","note":"{valve.sub}.","changed":{"valve":{"not":"stock"}}}
+      ]
+    },
+    {
+      "title": "Glass and protection",
+      "rows": [
+        {"when":{"tint":"factory"},"label":"Window tint","value":"{tint.name}","note":"Factory clear glass."},
+        {"when":{"tint":{"not":"factory"}},"label":"Window tint","value":"{tint.name}","note":"{tint.sub} on the side and rear glass. The windscreen stays clear; shade checked against current UAE rules before fitting.","changed":true},
+        {"label":"Paint protection film","value":"{ppf.name}","note":"{ppf.sub}.","changed":{"ppf":{"not":"none"}}},
+        {"when":{"cer":"none"},"label":"Ceramic coating","value":"{cer.name}","note":"No coating."},
+        {"when":{"cer":{"not":"none"}},"label":"Ceramic coating","value":"{cer.name}","note":"{cer.sub}.","changed":true}
+      ]
+    },
+    {
+      "title": "Interior",
+      "rows": [
+        {"when":{"leather":"ivory"},"label":"Leather","value":"{leather.name} (factory)","note":"The leather the car has today.","hex":"{leather.hex}"},
+        {"when":{"leather":{"not":"ivory"}},"label":"Leather","value":"{leather.name}","note":"Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept.","changed":true,"hex":"{leather.hex}"},
+        {"when":{"star":false},"label":"Starlight headliner","value":"Factory","note":"Black factory lining."},
+        {"when":{"star":true},"label":"Starlight headliner","value":"Starlight","note":"Fibre-optic stars in the headliner.","changed":true},
+        {"when":{"amb":"off"},"label":"Ambient lighting","value":"{amb.name}","note":"Factory ambient lighting."},
+        {"when":{"amb":{"not":"off"}},"label":"Ambient lighting","value":"{amb.name}","note":"Ambient lighting set to {amb.name|lower}.","changed":true,"hex":"{amb.hex}"}
+      ]
+    }
+  ],
+  "fine": "Prices are estimates from R one and are confirmed after a technical check of your car. Items without a price are quoted on inspection. Colours are shown on a photograph of a G 63 and matched to the film or paint we use; the exact code is confirmed at the workshop.",
+  "closeups": [["Paint",0.427,0.352,0.219],["Wheels",0.591,0.741,0.188],["Grille and trim",0.292,0.444,0.198],["Exhaust",0.75,0.696,0.104]]
+}

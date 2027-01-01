@@ -1,0 +1,3 @@
+{ "default": "plain", "scenes": [
+  { "slug": "plain", "name": "Plain studio", "thumb": "/studio/scenes/plain/light-m.jpg" }
+] }

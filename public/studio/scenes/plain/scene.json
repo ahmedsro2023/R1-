@@ -1,0 +1,25 @@
+{
+  "slug": "plain", "name": "Plain studio",
+  "looks": {
+    "light": {
+      "plates": {
+        "desktop": { "src": "/studio/scenes/plain/light.jpg", "w": 2560, "h": 1440, "ground": 0.74, "x": 0.5, "car": 0.5 },
+        "phone": { "src": "/studio/scenes/plain/light-m.jpg", "w": 1170, "h": 1800, "ground": 0.44, "x": 0.5, "car": 0.27 }
+      },
+      "background": "#cfd1d4", "ink": "dark", "veil": 0,
+      "light": { "from": "left", "side": 0 },
+      "car": { "mul": [1, 1, 1], "lift": 0.02, "liftColour": [0.72, 0.73, 0.75], "cap": 236, "glass": 0.6, "choke": 1 },
+      "contact": 0.95
+    },
+    "dark": {
+      "plates": {
+        "desktop": { "src": "/studio/scenes/plain/dark.jpg", "w": 2560, "h": 1440, "ground": 0.74, "x": 0.5, "car": 0.5 },
+        "phone": { "src": "/studio/scenes/plain/dark-m.jpg", "w": 1170, "h": 1800, "ground": 0.44, "x": 0.5, "car": 0.27 }
+      },
+      "background": "#26282b", "ink": "light", "veil": 0,
+      "light": { "from": "left", "side": 0 },
+      "car": { "mul": [0.86, 0.87, 0.89], "lift": 0.02, "liftColour": [0.3, 0.32, 0.35], "cap": 232, "glass": 0.5, "choke": 1 },
+      "contact": 1
+    }
+  }
+}
