@@ -331,7 +331,7 @@ const bayImg = src => BAYI[src] || (BAYI[src] = (() => { const i = new Image(); 
 const bayOk = i => i.complete && i.naturalWidth > 0;
 // the stage is drawn at its own size (sharper than the photo when the car stands far off, sharper again while zoomed in)
 let FAST = false, fastT = 0;      // while the car is turning the stage is drawn at half size (it is in motion); the moment it rests it is drawn sharp
-const stageW = () => document.body.classList.contains('zoom') ? (MOB ? 2560 : 3840) : FAST ? (MOB ? 960 : 1280) : MOB ? 1920 : (devicePixelRatio >= 1.5 ? 3200 : 2560);
+const stageW = () => document.body.classList.contains('zoom') ? (MOB ? 2560 : 3840) : VIS.W ? Math.min(MOB ? 1920 : 3200, Math.max(1280, Math.ceil(VIS.W * Math.min(devicePixelRatio || 1, 2) / 160) * 160)) : MOB ? 1920 : 2560;      // as many pixels as the screen shows, no more
 const isLight = () => document.documentElement.dataset.theme !== 'dark';
 /* The room. Everything about it (plate, where it sits, shadow, mirror image, how the car is graded into it, glass) comes from /studio/js/stage-config.js,
    so a new backdrop is a change of that file only. The plate is drawn here with the car and, as plain images, on past the picture's edges (#plate). */
@@ -340,7 +340,7 @@ const room = () => window.r1stage(isLight() ? 'light' : 'dark');
 const CARZ = MOB ? 1.08 : 1.10, GX = .5, GY = .715;
 const zT = T => [T[0] * CARZ, GX + (T[1] - GX) * CARZ, GY + (T[2] - GY) * CARZ];
 const K0 = () => BAYM && BAYM['black-on'] ? zT(BAYM['black-on'].T) : [.4256 * CARZ, GX + (.2862 - GX) * CARZ, GY + (.3256 - GY) * CARZ];      // the car canvas (the front three-quarter photo's frame) inside the stage picture
-const GM = document.createElement('canvas'), gmx = GM.getContext('2d'), SOFT = {}, PLC = { k:'', c:document.createElement('canvas') }, VIS = { r:[0, 0, 1, 1], rs:1, k:'' };
+const GM = document.createElement('canvas'), gmx = GM.getContext('2d'), SOFT = {}, PLC = [], VIS = { r:[0, 0, 1, 1], rs:1, k:'', W:0 }, VISC = vis, VX = vx; let TG = null;
 function dressRoom(){      // the plates outside the picture, the page colour and the veil behind the top bar
   const R = document.documentElement.style, k0 = K0(), el = $('#plate'); if (!el) return;
   [['l', 'light'], ['d', 'dark']].forEach(([c, t]) => { const r = window.r1stage(t), im = el.querySelector('img.' + c); if (im.getAttribute('src') !== r.src) im.src = r.src; im.style.cssText = `left:${r.place.left}%;top:${r.place.top}%;width:${r.place.width}%`; });
@@ -350,13 +350,15 @@ function dressRoom(){      // the plates outside the picture, the page colour an
 }
 function compose(){ const t0 = performance.now(); try { compose_(); } finally { (window.__perf || (window.__perf = {})).compose = performance.now() - t0; } }
 function compose_(){ const PF = (window.__perf || (window.__perf = {})).m = { t0:performance.now() };
+  const vis = TG ? TG.c : VISC, vx = TG ? TG.x : VX;
   const W = canvas.width, H = canvas.height; if (!W || !H) return;
   const light = isLight(), R = room(), key = X.key || bayKey(), bg = bayImg(R.src), al = bayImg(`g63/bay/a_${key}${SFX}.webp${SV}`), sd = bayImg(`g63/bay/s_${key}${SFX}.webp${SV}`), gm = key === 'top-on' ? null : bayImg(`g63/bay/g_${key}.webp${SV}`), m = BAYM && BAYM[key];
   if (!m || !bayOk(bg) || !bayOk(al)) return;      // until this view's cut-out has arrived the last picture stays up
-  const VW = stageW(), VH = Math.round(VW * H / W); if (vis.width !== VW || vis.height !== VH){ vis.width = VW; vis.height = VH; }
+  const VW = TG ? TG.VW : stageW(), VH = Math.round(VW * H / W); if (vis.width !== VW || vis.height !== VH){ vis.width = VW; vis.height = VH; }
   // 1. the car alone: its see-through glass darkened, graded into the room, then cut out of its photo (the outline drawn in a hair so the workshop does not show round it)
-  const cs = FAST ? .5 : 1; CO.width = Math.round(W * cs); CO.height = Math.round(H * cs); co.setTransform(cs, 0, 0, cs, 0, 0); co.globalCompositeOperation = 'source-over'; co.globalAlpha = 1; co.drawImage(canvas, 0, 0, W, H);
-  if (gm && bayOk(gm) && R.glass){ GM.width = CO.width; GM.height = CO.height; gmx.setTransform(cs, 0, 0, cs, 0, 0); gmx.globalCompositeOperation = 'source-over'; gmx.drawImage(gm, 0, 0, W, H); gmx.globalCompositeOperation = 'source-in'; gmx.fillStyle = '#050506'; gmx.fillRect(0, 0, W, H);
+  const cs = TG ? TG.cs : 1, cow = Math.round(W * cs), coh = Math.round(H * cs); if (CO.width !== cow || CO.height !== coh){ CO.width = cow; CO.height = coh; }
+  co.setTransform(cs, 0, 0, cs, 0, 0); co.globalCompositeOperation = 'copy'; co.globalAlpha = 1; co.drawImage(canvas, 0, 0, W, H); co.globalCompositeOperation = 'source-over';
+  if (gm && bayOk(gm) && R.glass){ if (GM.width !== CO.width || GM.height !== CO.height){ GM.width = CO.width; GM.height = CO.height; } gmx.setTransform(cs, 0, 0, cs, 0, 0); gmx.globalCompositeOperation = 'copy'; gmx.drawImage(gm, 0, 0, W, H); gmx.globalCompositeOperation = 'source-in'; gmx.fillStyle = '#050506'; gmx.fillRect(0, 0, W, H);
     co.globalAlpha = R.glass; co.drawImage(GM, 0, 0, W, H); co.globalAlpha = 1; }
   const C = R.car;
   if (C.cap && C.cap < 255){ co.globalCompositeOperation = 'darken'; co.fillStyle = `rgb(${C.cap},${C.cap},${C.cap})`; co.fillRect(0, 0, W, H); }
@@ -367,15 +369,16 @@ function compose_(){ const PF = (window.__perf || (window.__perf = {})).m = { t0
   co.globalCompositeOperation = 'source-over';
   PF.car = performance.now();
   // 2. the room. Only the part of the picture that is on screen is painted (the stage picture is far larger than the window)
-  const zoomed = document.body.classList.contains('zoom'), vr = zoomed ? [0, 0, 1, 1] : VIS.r;
+  const zoomed = document.body.classList.contains('zoom'), vr = TG ? TG.clip : zoomed ? [0, 0, 1, 1] : VIS.r;
   vx.setTransform(1, 0, 0, 1, 0, 0); vx.globalAlpha = 1; vx.globalCompositeOperation = 'source-over'; vx.imageSmoothingQuality = 'high';
   vx.save(); vx.beginPath(); vx.rect(Math.floor(vr[0] * VW), Math.floor(vr[1] * VH), Math.ceil((vr[2] - vr[0]) * VW) + 1, Math.ceil((vr[3] - vr[1]) * VH) + 1); vx.clip();
-  const k0 = K0(), rs = VIS.rs, cw = k0[0] * VW * rs, chh = cw * 9 / 16, pw = R.place.width / 100 * cw, rx0 = GX * VW + (k0[1] - GX) * VW * rs, ry0 = GY * VH + (k0[2] - GY) * VH * rs;
+  const k0 = K0(), rs = TG ? TG.rs : VIS.rs, cw = k0[0] * VW * rs, chh = cw * 9 / 16, pw = R.place.width / 100 * cw, rx0 = GX * VW + (k0[1] - GX) * VW * rs, ry0 = GY * VH + (k0[2] - GY) * VH * rs;
   { // the plate is scaled once per room and size, then copied
-    const pk = [R.src, VW, VH, rs, k0.join()].join('|'); if (PLC.k !== pk){ PLC.c.width = VW; PLC.c.height = VH; const p = PLC.c.getContext('2d'); p.imageSmoothingQuality = 'high'; p.fillStyle = R.bg; p.fillRect(0, 0, VW, VH);
+    const pk = [R.src, VW, VH, rs, k0.join()].join('|'); let pc = PLC.find(p => p.k === pk);
+    if (!pc){ pc = PLC.length > 2 ? PLC.shift() : { c:document.createElement('canvas') }; pc.k = pk; PLC.push(pc); pc.c.width = VW; pc.c.height = VH; const p = pc.c.getContext('2d'); p.imageSmoothingQuality = 'high'; p.fillStyle = R.bg; p.fillRect(0, 0, VW, VH);
       const ppx = rx0 + R.place.left / 100 * cw, ppy = ry0 + R.place.top / 100 * chh; if (ppy > 0) p.drawImage(bg, 0, 0, bg.naturalWidth, 2, ppx, 0, pw, ppy + 1);      // a tall window: the ceiling carries on up
-      p.drawImage(bg, ppx, ppy, pw, pw / R.aspect); PLC.k = pk; }
-    vx.drawImage(PLC.c, 0, 0); }
+      p.drawImage(bg, ppx, ppy, pw, pw / R.aspect); }
+    vx.drawImage(pc.c, 0, 0); }
   PF.room = performance.now();
   // 3. the car's weight on the floor, in the photo's own frame: each view is scaled and moved so the car stands on the same spot at the same size
   const [ks, ox, oy] = zT(m.T), z = VW / W, SH = R.shadow, px = W / 1920;
@@ -383,14 +386,16 @@ function compose_(){ const PF = (window.__perf || (window.__perf = {})).m = { t0
   const [x0, x1] = m.box, HU = m.hull, n = HU.length, yb = Math.max.apply(null, HU), yt = Math.min.apply(null, HU), ym = HU.reduce((a, b) => a + b, 0) / n, cx = (x0 + x1) / 2 * W, gy = (ym * .6 + yb * .4) * H, hC = m.box[3] - m.box[2];
   // softness without canvas filters (slow, and Safari has none): a layer is drawn small and laid back large, which blurs it by its own scale. Only the band of the photo round the floor line is used
   const by0 = Math.max(0, yt - hC * .22) * H, bh = Math.min(H, (yb + hC * .2) * H) - by0;
-  const soft = (id, f, paint) => { const c = SOFT[id] || (SOFT[id] = document.createElement('canvas')), w = Math.max(2, Math.ceil(W / f)), h = Math.max(2, Math.ceil(bh / f)); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(w / W, h / bh); x.translate(0, -by0); paint(x); return c; };
+  const soft = (id, f, paint) => { const c = SOFT[id] || (SOFT[id] = document.createElement('canvas')), w = Math.max(2, Math.ceil(W / f)), h = Math.max(2, Math.ceil(bh / f)); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.scale(w / W, h / bh); x.translate(0, -by0); paint(x); return c; };
   // the car's footprint: everything between the underside and the floor, edge to edge (so the floor under sills and bumpers is never lit, and no gap shows under a far tyre)
   const foot = (x, a, lift) => { const e0 = x0 + (x1 - x0) * .01, e1 = x1 - (x1 - x0) * .01, ug = x.createLinearGradient(e0 * W, 0, e1 * W, 0); ug.addColorStop(0, `rgba(${SH.colour},0)`); ug.addColorStop(.07, `rgba(${SH.colour},${a})`); ug.addColorStop(.93, `rgba(${SH.colour},${a})`); ug.addColorStop(1, `rgba(${SH.colour},0)`);
     x.beginPath(); for (let i = 0; i < n; i++){ const X_ = (x0 + (x1 - x0) * i / (n - 1)) * W; i ? x.lineTo(X_, HU[i] * H + 3 * px) : x.moveTo(X_, HU[i] * H + 3 * px); }
     for (let i = n - 1; i >= 0; i--) x.lineTo((x0 + (x1 - x0) * i / (n - 1)) * W, (HU[i] - hC * lift) * H); x.closePath(); x.fillStyle = ug; x.fill();
     // …but only where the car really is over the floor: the baked ground shadow knows where the outer tyres stand, so nothing is laid under a far wheel that hangs above the floor line
-    if (bayOk(sd)){ const mk = SOFT.mk || (SOFT.mk = document.createElement('canvas')), mw = Math.ceil(W / 24), mh = Math.ceil(H / 24); mk.width = mw; mk.height = mh; const q = mk.getContext('2d'); for (let j = 0; j < 4; j++) q.drawImage(sd, 0, 0, mw, mh);
+    if (bayOk(sd)){ const mk = SOFT.mk || (SOFT.mk = document.createElement('canvas')), mw = Math.ceil(W / 24), mh = Math.ceil(H / 24); if (mk.width !== mw || mk.height !== mh){ mk.width = mw; mk.height = mh; } const q = mk.getContext('2d'); q.clearRect(0, 0, mw, mh); for (let j = 0; j < 4; j++) q.drawImage(sd, 0, 0, mw, mh);
       x.globalCompositeOperation = 'destination-in'; x.drawImage(mk, 0, 0, W, H); x.globalCompositeOperation = 'source-over'; } };
+  const LY = R.layers || {}, lyImg = t => t ? bayImg(t.replace('{key}', key).replace('{sfx}', SFX)) : null, lyS = lyImg(LY.shadow), lyR = lyImg(LY.reflection);
+  if (lyS){ if (bayOk(lyS)) vx.drawImage(lyS, 0, 0, W, H); } else {
   { // the wide spill round the car
     const rx = (x1 - x0) / 2 * W * 1.3, ry = Math.max(H * .05, (yb - yt) * H * 1.5); vx.save(); vx.translate(cx + SH.dir * W * .03, gy + ry * .25); vx.scale(rx, ry);
     const wg = vx.createRadialGradient(0, 0, 0, 0, 0, 1); wg.addColorStop(0, `rgba(${SH.colour},${SH.wide})`); wg.addColorStop(.5, `rgba(${SH.colour},${SH.wide * .5})`); wg.addColorStop(1, `rgba(${SH.colour},0)`);
@@ -403,10 +408,12 @@ function compose_(){ const PF = (window.__perf || (window.__perf = {})).m = { t0
     vx.drawImage(ao, 0, by0, W, bh);
     if (bayOk(sd)){ vx.globalAlpha = SH.ao; vx.drawImage(sd, 0, by0, W, bh, 0, by0, W, bh); vx.globalAlpha = 1; } }
   PF.shadow = performance.now();
+  }
+  if (lyR){ if (bayOk(lyR)) vx.drawImage(lyR, 0, 0, W, H); } else
   // 4. the satin image of the car in the floor: the lowest part of the car mirrored about the floor line under it (strip by strip along that line), softened, and laid INTO
   //    the floor (it darkens or lightens the stone, so the floor's own texture and joints run through it; it is not a mirror copy)
   { const RF = R.reflection, f = Math.max(3, RF.blur * px / 3), r0 = yt * H, rh = Math.min(H * 1.4, (yb + RF.length) * H) - r0, RW = Math.max(2, Math.ceil(W / f)), RH = Math.max(2, Math.ceil(rh / f)), sy0 = Math.max(0, (yt - RF.length * 1.15) * H);
-    RFC.width = RW; RFC.height = RH; rfx.imageSmoothingQuality = 'high';
+    if (RFC.width !== RW || RFC.height !== RH){ RFC.width = RW; RFC.height = RH; } rfx.setTransform(1, 0, 0, 1, 0, 0); rfx.globalCompositeOperation = 'source-over'; rfx.clearRect(0, 0, RW, RH); rfx.imageSmoothingQuality = 'high';
     for (let i = 0; i < n - 1; i++){ const Xa = (x0 + (x1 - x0) * i / (n - 1)) * W, Xb = (x0 + (x1 - x0) * (i + 1) / (n - 1)) * W, B = (HU[i + 1] - HU[i]) * H / (Xb - Xa), A = HU[i] * H - B * Xa;
       rfx.setTransform(1, 0, 0, 1, 0, 0); rfx.save(); rfx.beginPath(); rfx.rect(Math.floor(Xa / f), 0, Math.ceil((Xb - Xa) / f) + 1, RH); rfx.clip();
       rfx.setTransform(1 / f, 2 * B / f, 0, -1 / f, 0, (2 * A - r0) / f); rfx.drawImage(CO, (Xa - 1) * cs, sy0 * cs, (Xb - Xa + 2) * cs, (yb * H - sy0) * cs, Xa - 1, sy0, Xb - Xa + 2, yb * H - sy0); rfx.restore(); }
@@ -419,6 +426,39 @@ function compose_(){ const PF = (window.__perf || (window.__perf = {})).m = { t0
   vx.drawImage(CO, 0, 0, W, H);
   vx.restore(); vx.setTransform(1, 0, 0, 1, 0, 0);
 }
+/* ---------- the flipbook: turning the car must cost nothing. For the build on screen every photo of the turn is composed ONCE (car, shade, mirror image and the room behind them,
+   in the one rectangle of the stage that ever changes) and kept at display size; while the car turns, that picture is simply laid over the stage. Frames are prepared in idle time,
+   nearest first; a change of colour, part, studio or window empties the book and it fills again. At rest the stage is drawn sharp as before. ---------- */
+const FB = { sig:'', m:new Map(), c:document.createElement('canvas'), x:null, on:false, t:0, dirty:false, geo:null, n:0 };
+const FB_SKIP = new Set(['dept','angle','mode','pkg','oil','air','iview','leather','star','amb','stage','valve','intake','dpipe','look','cer']);
+function fbGeo(){ const k0 = K0(), mar = .2, r = [Math.max(0, k0[1] - mar * k0[0]), Math.max(0, k0[2] + .08 * k0[0]), Math.min(1, k0[1] + (1 + mar) * k0[0]), Math.min(1, k0[2] + 1.22 * k0[0])];
+  const G = V3.geom(1.02), FWc = G.sw / k0[0], px = Math.min(MOB ? 900 : 1500, (r[2] - r[0]) * FWc * Math.min(devicePixelRatio || 1, 2)), BW = Math.max(600, Math.round(px / (r[2] - r[0])));
+  return { r, BW, BH:Math.round(BW * 9 / 16), rs:roomScale(G.sw), cs:Math.min(1, Math.max(.4, zT(BAYM['black-on'].T)[0] * BW / 1920 * 1.15)) }; }
+function fbSig(){ const g = FB.geo = fbGeo(), o = {}; for (const k in S) if (!FB_SKIP.has(k)) o[k] = S[k]; return JSON.stringify([o, isLight(), room().key, g.rs.toFixed(3), g.BW, SV]); }
+function fbCheck(){ if (!BAYM || !window.V3) return false; const sig = fbSig(); if (sig !== FB.sig){ FB.m.forEach(e => { e.b && e.b.close && e.b.close(); if (e.c) e.c.width = 0; }); FB.m.clear(); FB.sig = sig; } return true; }
+const fbFree = () => scene === 'ext' && HL.v === 0 && !document.body.classList.contains('zoom') && !document.body.classList.contains('cmp') && S.angle === 'front' && !!SPIN.meta && window.__ready;
+function fbBake(f){      // compose photo f into the book, off screen. true when it is in
+  if (FB.m.has(f)) return true; const key = f > 0 ? 'sp' + String(f).padStart(2, '0') : 'black-on', R = room(), ok = i => i.complete && i.naturalWidth > 0, done = i => i.complete;
+  if (!BAYM[key] || !ok(bayImg(R.src)) || !ok(bayImg(`g63/bay/a_${key}${SFX}.webp${SV}`)) || !done(bayImg(`g63/bay/s_${key}${SFX}.webp${SV}`)) || !done(bayImg(`g63/bay/g_${key}.webp${SV}`))) return false;
+  if (f > 0 && SP_LAYERS().filter(l => SP_HAVE[l]).some(l => !ok(spImg(l, f)))) return false;
+  const g = FB.geo, kf = SPIN.f, kh = SPIN.hd, kk = X.key; SPIN.f = f; SPIN.hd = false; X.key = null;
+  try { X.raw(); if (X.key !== key) return false;
+    if (!FB.x) FB.x = FB.c.getContext('2d'); TG = { c:FB.c, x:FB.x, VW:g.BW, clip:g.r, rs:g.rs, cs:g.cs }; compose_(); TG = null;
+    const rx = Math.floor(g.r[0] * g.BW), ry = Math.floor(g.r[1] * g.BH), rw = Math.ceil((g.r[2] - g.r[0]) * g.BW), rh = Math.ceil((g.r[3] - g.r[1]) * g.BH), c = document.createElement('canvas'); c.width = rw; c.height = rh; c.getContext('2d').drawImage(FB.c, rx, ry, rw, rh, 0, 0, rw, rh);
+    const e = { c, b:null, r:[rx / g.BW, ry / g.BH, rw / g.BW, rh / g.BH] }; FB.m.set(f, e); FB.dirty = true;
+    if (window.createImageBitmap) createImageBitmap(c).then(b => { if (FB.m.get(f) === e){ e.b = b; e.c.width = 0; e.c = null; } else b.close(); }).catch(() => {});
+    return true; }
+  finally { TG = null; SPIN.f = kf; SPIN.hd = kh; X.key = kk; }
+}
+function fbShow(f){ const e = FB.m.get(f); if (!e || !VISC.width) return false; VX.setTransform(1, 0, 0, 1, 0, 0); VX.globalAlpha = 1; VX.globalCompositeOperation = 'source-over'; VX.imageSmoothingQuality = 'low';
+  VX.drawImage(e.b || e.c, e.r[0] * VISC.width, e.r[1] * VISC.height, e.r[2] * VISC.width, e.r[3] * VISC.height); VX.imageSmoothingQuality = 'high'; X.key = f > 0 ? 'sp' + String(f).padStart(2, '0') : 'black-on'; FB.n++; return true; }
+function fbGo(f){ if (!fbFree() || !fbCheck()) return false; if (!FB.m.has(f) && !fbBake(f)) return false; return fbShow(f); }      // turn to photo f through the book (composing it now if it is not in yet)
+function fbWarm(){ FB.t = 0; if (document.hidden || !fbFree() || !fbCheck() || document.body.classList.contains('turning')){ fbKick(500); return; }
+  let next = -1; for (let d = 0; d <= 18 && next < 0; d++) for (const f of [(SPIN.f + d) % 36, (SPIN.f - d + 36) % 36]) if (!FB.m.has(f) && SEQ.includes(f)){ next = f; break; }
+  if (next < 0){ if (FB.dirty){ FB.dirty = false; X.raw(); } return; }      // the book is full: the photo on screen goes back on the paint canvas (the PDF and the picture card read it)
+  const ok = fbBake(next); fbKick(ok ? 60 : 400); }      // a breath between two photos, so the page stays responsive while the book fills
+function fbKick(ms = 0){ if (FB.t) return; FB.t = ms || !window.requestIdleCallback ? setTimeout(fbWarm, ms || 30) : requestIdleCallback(fbWarm, { timeout:300 }); }
+window.__fb = () => ({ n:FB.m.size, shown:FB.n, geo:FB.geo });
 const bayKey = () => SPIN.f > 0 ? 'sp' + String(SPIN.f).padStart(2, '0') : (BAYK[S.angle] || 'black-on');
 // a point on the photo (0..1) to where it now shows on the canvas, and back
 const bayT = () => { const k = X.key || bayKey(); return BAYM && BAYM[k] && BAYM[k].T ? zT(BAYM[k].T) : [1, 0, 0]; };
@@ -471,7 +511,7 @@ if (gl){
   Promise.all([...files.map(load), fetch('g63/maps.json').then(r => r.json())]).then(([g, m, o, mp, w0, e0, meta]) => {
     X.meta = meta; T.g = makeTex(gl, g); T.m = makeTex(gl, m); T.o = makeTex(gl, o); T.map = makeTex(gl, mp);
     setTimeout(() => loadAngle('rear'), 600);
-    fetch('g63/spin/spin.json').then(r => r.json()).then(m => { SPIN.meta = m; setTimeout(spPreload, 1500); }).catch(() => {});
+    fetch('g63/spin/spin.json').then(r => r.json()).then(m => { SPIN.meta = m; setTimeout(spPreload, 250); }).catch(() => {});
     load(`g63/roof${SFX}.png`).then(im => { T.rf = makeTex(gl, im); X.draw(); }).catch(() => {});
     PARTS.wheel.factory = { c:T.g, m:makeTex(gl, w0) };   // factory wheels = the photo itself; the mask only carries the calipers
     PARTS.tips.factory = { c:T.g, m:makeTex(gl, e0) };
@@ -506,7 +546,7 @@ if (gl){
       const v = view; gl.uniform4fv(U.rf, v.rf); gl.uniform3fv(U.col, v.col); gl.uniform3fv(U.cal, v.cal); gl.uniform4fv(U.wt, v.wt); gl.uniform4fv(U.tr, v.tr); gl.uniform4fv(U.st, v.st); gl.uniform4fv(U.ex, v.ex);
       gl.uniform1f(U.fin, v.fin); gl.uniform1f(U.hl, HL.v); gl.uniform4fv(U.hs, HS[S.dept] || [0,0,0,0]); gl.uniform2fv(U.hs2, HS2[S.dept] || [0,0]); gl.uniform1f(U.tn, find(TINT, S.tint).v); gl.uniform1f(U.off, rear ? 0 : v.off); gl.uniform1f(U.dmax, rear ? (ak === 'rear' ? X.meta.rdmax : X.meta[ak + 'dmax']) : X.meta.dmax);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); drawLoupe(); };
-    { const raw = X.draw; X.draw = () => { raw(); compose(); }; }
+    { const raw = X.draw; X.raw = raw; X.draw = () => { raw(); compose(); FB.dirty = false; fbKick(); }; }
     // which part of the car is under a point: one off-screen pass that writes a part id instead of the photo
     X.pick = (nx, ny) => { gl.uniform1f(U.pick, 1); X.draw(); const px = new Uint8Array(4);
       gl.readPixels(Math.round(nx * (canvas.width - 1)), Math.round((1 - ny) * (canvas.height - 1)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -559,7 +599,7 @@ function spHd(layer, i){
   SPIN.img[key] = im; im.onload = () => { if (SPIN.f === i && SPIN.hd) X.draw(); }; return im;
 }
 const spPick = (l, i) => { if (SPIN.hd && SP_HD.test(l)) { const h = spHd(l, i); if (h.complete && h.naturalWidth) return h; } return spImg(l, i); };
-function spPreload(){ const L = SP_LAYERS().filter(l => SP_HAVE[l]); for (const i of SEQ){ if (!i) continue; L.forEach(l => spImg(l, i)); const k = 'sp' + String(i).padStart(2, '0'); bayImg(`g63/bay/a_${k}${SFX}.webp${SV}`); bayImg(`g63/bay/s_${k}${SFX}.webp${SV}`); } }
+function spPreload(){ const L = SP_LAYERS().filter(l => SP_HAVE[l]); for (const i of SEQ){ if (!i) continue; L.forEach(l => spImg(l, i)); const k = 'sp' + String(i).padStart(2, '0'); bayImg(`g63/bay/a_${k}${SFX}.webp${SV}`); bayImg(`g63/bay/s_${k}${SFX}.webp${SV}`); bayImg(`g63/bay/g_${k}.webp${SV}`); } fbKick(300); }
 function spBind(gl, bind, T){
   const i = SPIN.f, L = SP_LAYERS().filter(l => SP_HAVE[l]);
   for (const l of L){ const im = spImg(l, i); if (!im.complete || !im.naturalWidth) return false; }
@@ -1161,10 +1201,9 @@ function spinTo(f){      // by photo number (0..35): goes to the nearest photo t
   { const d = Math.abs(f - SPIN.f); if (Math.min(d, SPIN.n - d) > 2) spMelt(); }
   if (S.angle !== 'front') { S.angle = 'front'; document.body.classList.remove('rear'); }
   SPIN.f = f; document.body.classList.toggle('spun', f > 0);
-  if (!document.body.classList.contains('cmp')){ FAST = true; clearTimeout(fastT); fastT = setTimeout(() => { FAST = false; X.draw(); }, 200); }
   const dd = Math.min(f, SPIN.n - f); $('#frame').style.setProperty('--sp', Math.min(1, dd / 3).toFixed(3));
-  SPIN.hd = false; clearTimeout(SPIN.hdT); if (!MOB && f > 0) SPIN.hdT = setTimeout(() => { if (SPIN.f !== f) return; SPIN.hd = true; SP_LAYERS().filter(l => SP_HD.test(l) && SP_HAVE[l]).forEach(l => spHd(l, f)); X.draw(); }, 180); if (f > 0 && document.body.classList.contains('zoom')) { zoomOn = false; loupeState(); }
-  carbonOv(); X.draw(); angleUI();
+  SPIN.hd = false; clearTimeout(SPIN.hdT); const rest = () => { if (SPIN.f !== f) return; if (document.body.classList.contains('turning')){ SPIN.hdT = setTimeout(rest, 200); return; } if (!MOB && f > 0){ SPIN.hd = true; SP_LAYERS().filter(l => SP_HD.test(l) && SP_HAVE[l]).forEach(l => spHd(l, f)); } X.draw(); }; SPIN.hdT = setTimeout(rest, 200);      // at rest (and the finger up): drawn sharp if (f > 0 && document.body.classList.contains('zoom')) { zoomOn = false; loupeState(); }
+  carbonOv(); if (!fbGo(f)) X.draw(); angleUI();
 }
 { let x0 = null, f0 = 0, v = 0, lx = 0, lt = 0, raf = 0; const fr = $('#frame'), PX = 14;
   fr.addEventListener('pointerdown', e => { cancelAnimationFrame(autoRaf); if (scene !== 'ext' || e.target.closest('.cmpbar') || document.body.classList.contains('zoom') || document.body.classList.contains('cmp') || !spinOK()) return; cancelAnimationFrame(raf); x0 = e.clientX; f0 = seqPos(SPIN.f); lx = x0; lt = performance.now(); v = 0; document.body.classList.add('turning'); });
@@ -1216,7 +1255,7 @@ $('#shareBtn').onclick = async () => {
   if (navigator.share) { try { await navigator.share({ title:text, text, url }); return; } catch (e) {} }
   try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { prompt('Copy this link', url); }
 };
-$('#cardBtn').onclick = async () => {
+$('#cardBtn').onclick = async () => { X.draw();
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   x.fillStyle = '#0a0a0b'; x.fillRect(0, 0, W, H);
   const src = scene === 'int' ? pc : canvas, sw = src.width, sh = src.height, ch = sw * 760 / W;
@@ -1305,7 +1344,7 @@ function buildSpec(){
       ['Ambient lighting', am.name, S.amb === 'off' ? 'Factory ambient lighting.' : `Ambient lighting set to ${am.name.toLowerCase()}.`, S.amb !== 'off', S.amb === 'off' ? null : am.hex] ]]
   ].map(([t, rows]) => [t, rows.filter(Boolean)]);
 }
-async function makePdf(){
+async function makePdf(){ X.draw();
   toast('Preparing your PDF…');
   await loadScript('/studio/js/vendor/jspdf.umd.min.js');
   const { jsPDF } = window.jspdf, d = new jsPDF({ unit:'mm', format:'a4' }), W = 210, H = 297, M = 16;
@@ -1372,6 +1411,13 @@ $('#pdfBtn').onclick = () => makePdf().catch(e => { console.error(e); toast('Cou
 
 /* ---------------- layout: where the photo sits, so the car stands in the middle of the stage area above the cards ---------------- */
 /* the car is sized from the menu, not the other way round: V3.geom gives the car-canvas width and the tyre line for this window and menu */
+/* the room always covers the window: where the plate would end inside it (wide, low windows) the room is scaled up about the spot the car stands on.
+   On a phone the room keeps the size of the three-quarter view while each still is fitted to the width. */
+function roomScale(sw){ const G = V3.geom(1.02); if (G.phone) return Math.max(1, V3.geom(.67).sw / sw);
+  const k0 = K0(), ch = sw * 9 / 16, ax = G.cx, ay = G.ground, cl = ax - (GX - k0[1]) / k0[0] * sw, ct = ay - (GY - k0[2]) / k0[0] * ch; let need = 1;
+  ['light', 'dark'].forEach(t => { const r = window.r1stage(t), L = cl + r.place.left / 100 * sw, Wd = r.place.width / 100 * sw, Tp = ct + r.place.top / 100 * ch, Bt = Tp + Wd / r.aspect;
+    need = Math.max(need, ax / (ax - L), (innerWidth - ax) / (L + Wd - ax), ay / (ay - Tp), (innerHeight - ay) / (Bt - ay)); });
+  return need > 1 ? Math.min(2.5, need * 1.006) : 1; }
 function fit(){
   const R = document.documentElement.style, k0 = K0(), key = bayKey(), m = BAYM && BAYM[key];
   const frac = m ? (SPIN.f > 0 || document.body.classList.contains('turning') ? 1.02 : (m.box[1] - m.box[0]) * zT(m.T)[0] / k0[0]) : .67;      // phone: each still fills the width, the turn uses its own widest frame
@@ -1379,7 +1425,7 @@ function fit(){
   R.setProperty('--fw', W.toFixed(1) + 'px'); R.setProperty('--fx', fx.toFixed(1) + 'px'); R.setProperty('--fy', fy.toFixed(1) + 'px'); R.setProperty('--ft', (fy - H / 2).toFixed(1) + 'px'); R.setProperty('--fh', H.toFixed(1) + 'px');
   // which part of the stage picture is on screen; on a phone the room keeps one size (that of the three-quarter view) while each still is fitted to the width, so the room never jumps
   const l = fx - W / 2, t = fy - H / 2; VIS.r = [Math.max(0, -l / W), Math.max(0, -t / H), Math.min(1, (innerWidth - l) / W), Math.min(1, (innerHeight - t) / H)];
-  VIS.rs = G.phone ? Math.max(1, V3.geom(.67).sw / G.sw) : 1;
+  VIS.rs = roomScale(G.sw); VIS.W = W;
   const pl = $('#plate'); if (pl){ pl.style.transformOrigin = `${((GX - k0[1]) / k0[0] * 100).toFixed(2)}% ${((GY - k0[2]) / k0[0] * 100).toFixed(2)}%`; pl.style.transform = VIS.rs === 1 ? '' : `scale(${VIS.rs.toFixed(4)})`; }
   const vk = VIS.r.map(v => v.toFixed(3)).join() + VIS.rs.toFixed(3) + W.toFixed(0); if (vk !== VIS.k){ VIS.k = vk; if (window.__ready) requestAnimationFrame(() => X.draw()); }
   return { W, H, fx, fy };
