@@ -14,13 +14,13 @@ No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is 
 - `views`: the five views in turning order (front three-quarter, front, side, rear three-quarter, back). `box` is the car's outline in the photograph, 0 to 1: left, right, top, lowest tyre. `height` is how tall the car stands on screen: 1 is the standard, a lower car takes less.
 - `paint.driver`
   - `webgl`: a black car photographed gloss and matte, plus maps and part photographs (`files` per view).
-  - `twin`: the same car in white and in black, same light. Any colour follows from the pair. `film` marks colours that were photographed themselves.
+  - `twin`: the same car in white and in black, same light. Any colour follows from the pair. `film` marks colours that were photographed themselves. `views[].paintMask`: white where there is paint; only there a colour is applied, everything else stays neutral. An option may carry `depth` (below 1 = darker) so the car matches its swatch.
   - `paint.look` says which option feeds which part of the drawing.
 - `lists`: every choice. `state`: the car as it came. `options`: what the row shows, with its groups. Leave an option out and it does not appear.
 - `lines`: what goes on the quote and for how much. A price is a number, or a path into `/studio/js/prices.js` (`"ppf.full"`). `prices` sets the multiplier, the rounding and VAT.
 - `share`: what a link remembers. Never remove a key; add new ones at the end.
 - `deck`: how the car is dressed for its garage picture, for example `{ "colour": "polar" }`. Without it: as it came.
-- `views[].hubs`: the wheels in that photograph, `[x, y, half width, half height]` from 0 to 1, the front wheel first. New wheels and calipers open as circles there.
+- `views[].hubs`: the wheels in that photograph, `[x, y, half width, half height]` from 0 to 1, the front wheel first. Leave it out, together with `wheel`, `wheelMask` and `factoryMask`, where no wheel face can be seen (straight from behind). New wheels and calipers open as circles there.
 - `camera`: the wheel camera. `keys` are the choices that bring it in, `options` the cards it stays for, `view` the view it uses (needs `hubs`). Leave it out and nothing moves.
 - `views[].spot.door`: where the way into the interior opens. Without it: the middle of the glass.
 - `interior: null` or no `service` block: those menu items do not appear.
@@ -47,10 +47,14 @@ One set of variables at the top of `/studio/css/studio.css`, one set per ink (`:
 # Adding a scene
 
 Folder `/studio/scenes/<slug>/scene.json` plus a line in `/studio/scenes/index.json`.
-- `looks.light` / `looks.dark`. Without a dark look, dark mode dims scene and car together.
+- `looks.light`: how the scene looks. There is no dark mode: the showrooms are dark.
 - `plates.desktop` / `.phone`: `src`, `w`, `h`, `ground` (height of the tyre line, 0 to 1), `x` (where the car stands, 0 to 1), `car` (height of a standard car as a share of the plate, which sets how big the room is).
 - `ink`: `dark` or `light` text. `veil`: 0 to 1, soft band behind the title.
 - `light.from` and `light.side`: brighter side of the car and by how much. `car`: `mul` tint, `lift` + `liftColour` shadows, `cap` brightest highlight, `glass` darkening, `choke` edge.
 - `grounding`: `{ "src":"ground/{car}-{view}{m}.webp", "pad":0.15, "cars":["…"] }`, transparent pictures in the car photograph's own 16:9 frame grown by `pad` on each side. A car not listed stands on its contact layer.
 
 View names: `front`, `nose`, `side`, `rear`, `back`.
+
+After adding or changing a scene run `node scripts/preview.mjs` (the soft first picture on a slow connection, written into the page) and `node scripts/deck.mjs` (garage pictures).
+
+The trim masks of a car (`trimMask`): red = grille, belt strip and handles, green = running boards, blue = glass (full = side and rear glass, half = windscreen, which is never tinted).

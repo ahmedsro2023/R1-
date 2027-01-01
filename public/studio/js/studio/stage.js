@@ -62,7 +62,7 @@ export class Stage {
   /* put a view or a changed build on a car that is already on the track. Everything it needs is loaded first, then it opens over what is there.
      fx: nothing = car and grounding dissolve together; { ring:'body' } = a soft circle from the middle of the car; { ring:[[u, v, ru, rv], …] } = circles at these places of the photograph. wait: ms before it starts */
   async show(a, v, K, ms = 260, fx){ const n = ++a.n, d = a.driver || (a.driver = await this.driverFor(a)); d.onrestore = () => a.view && this.show(a, a.view, a.K, 1); const t0 = performance.now(); const [, g] = await Promise.all([d.load(v, K), this.loadGround(a, v)]); if (n !== a.n || a.gone) return false; const tl = performance.now();
-    const ph = d.paint(v, K); if (!ph) return false; const pic = a.fin.make(ph, d.cut(v)); pic.view = v; const first = !a.fin.top; a.view = v; a.K = K; this.placeActor(a); this.rect(a, pic);
+    const ph = d.paint(v, K); if (!ph) return false; const pic = a.fin.make(ph, d.cut(v), K.tint); pic.view = v; const first = !a.fin.top; a.view = v; a.K = K; this.placeActor(a); this.rect(a, pic);
     if (a.cmp){ this.still(a); a.fin.stack.forEach(x => a.fin.free(x)); a.fin.stack = [pic]; this.paint(a); return true; }
     const ring = fx && fx.ring && !REDUCE && !first && ms > 1, key = 'look' + a.id + '/' + n; a.fin.push(pic, ring ? this.circles(a, v, fx.ring) : null, this.grade); this.times.show = { load:tl - t0, paint:performance.now() - tl }; const gl = this.look; this.swapGround(a, v, g, first ? 1 : Math.min(ms, 420));
     if (gl !== this.look) this.loadGround(a, v).then(g2 => this.swapGround(a, v, g2, 200)); if (first || ms <= 1){ this.still(a); a.fin.settle(); a.fin.draw(this.grade); return true; }
@@ -85,7 +85,7 @@ export class Stage {
 
   /* ---------- before / after ---------- */
   async compare(on, K0, x){ const a = this.current(); if (!a) return; if (!on){ if (!a.cmp) return; a.cmp = false; a.fin.split = -1; a.fin.free(a.fin.ref); a.fin.ref = null; this.paint(a); return; }
-    if (a.cmp) return this.split(x); const d = a.driver, v = a.view, n = a.n; await d.load(v, K0); if (a.n !== n) return; this.still(a); a.fin.settle(); const p = a.fin.make(d.paint(v, K0), d.cut(v)); p.view = v; this.rect(a, p); a.fin.ref = p; a.cmp = true; this.split(x); }
+    if (a.cmp) return this.split(x); const d = a.driver, v = a.view, n = a.n; await d.load(v, K0); if (a.n !== n) return; this.still(a); a.fin.settle(); const p = a.fin.make(d.paint(v, K0), d.cut(v), K0.tint); p.view = v; this.rect(a, p); a.fin.ref = p; a.cmp = true; this.split(x); }
   split(x){ const a = this.current(), g = this.geo; if (!a || !a.cmp) return; a.fin.split = Math.max(0, Math.min(1, (x - g.cx + a.box.W / 2) / a.box.W)); this.paint(a); }
 
   /* ---------- zoom: the camera comes closer, scene and car together ---------- */
@@ -109,6 +109,6 @@ export class Stage {
   async snapshot(car, v, K, w, h, { ground = .86, size = .66 } = {}){ const look = this.look, d = await this.driverFor(car), pl = this.platePic(look, h > w * 1.1), [plate, , g] = await Promise.all([this.pics.get(pl.src), d.load(v, K), this.loadGround(car, v)]);
     const geo = { vw:w, vh:h, cx:w / 2, ground:h * ground, H:Math.min(h * size, w * .9 / (aspect(v) * v.height)), maxW:1e9 }, f = this.frame(v, geo), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; x.imageSmoothingQuality = 'high'; const p = Stage.fitPlate(pl, { ...geo, H:h * size }, w, h); x.drawImage(plate, p.x, p.y, p.w, p.h); if (look.dim){ x.fillStyle = `rgba(9,10,12,${look.dim})`; x.fillRect(0, 0, w, h); }
     const fr = [geo.cx + f.x, geo.ground + f.y, f.w, f.h], gi = await this.pics.get(g.src); x.globalAlpha = g.o; x.drawImage(gi, fr[0] - g.pad * f.w, fr[1] - g.pad * f.h, f.w * (1 + 2 * g.pad), f.h * (1 + 2 * g.pad)); x.globalAlpha = 1;
-    const oc = document.createElement('canvas'), fin = new Finisher(oc); fin.size(w, h); const pic = fin.make(d.paint(v, K), d.cut(v)); pic.rect = [fr[0] / w, fr[1] / h, fr[2] / w, fr[3] / h]; fin.push(pic); fin.settle(); fin.draw(this.gradeOf(look)); x.drawImage(oc, 0, 0); fin.release(); return { canvas:c, frame:fr }; }
+    const oc = document.createElement('canvas'), fin = new Finisher(oc); fin.size(w, h); const pic = fin.make(d.paint(v, K), d.cut(v), K.tint); pic.rect = [fr[0] / w, fr[1] / h, fr[2] / w, fr[3] / h]; fin.push(pic); fin.settle(); fin.draw(this.gradeOf(look)); x.drawImage(oc, 0, 0); fin.release(); return { canvas:c, frame:fr }; }
 }
 export { aspect };

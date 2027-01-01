@@ -7,7 +7,7 @@
   "shareText": "My Cullinan build at R one",
   "cardFile": "r-one-cullinan-build.jpg",
   "assets": "/studio/cullinan/",
-  "version": "4",
+  "version": "5",
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
     {
@@ -16,19 +16,19 @@
       "box": [0.2911,0.6984,0.3,0.712],
       "height": 1,
       "frame": 0,
-      "cut": "/studio/cars/rolls-royce-cullinan/cut/front{m}.webp"
+      "cut": "/studio/cars/rolls-royce-cullinan/cut/front{m}.webp","paintMask":"/studio/cars/rolls-royce-cullinan/paint/front{m}.webp"
     },
-    {"k":"nose","name":"Front","box":[0.401,0.6781,0.3009,0.7019],"height":0.97,"frame":8,"cut":"/studio/cars/rolls-royce-cullinan/cut/nose{m}.webp"},
-    {"k":"side","name":"Side","box":[0.2214,0.7937,0.2926,0.6815],"height":0.92,"frame":24,"cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp"},
+    {"k":"nose","name":"Front","box":[0.401,0.6781,0.3009,0.7019],"height":0.97,"frame":8,"cut":"/studio/cars/rolls-royce-cullinan/cut/nose{m}.webp","paintMask":"/studio/cars/rolls-royce-cullinan/paint/nose{m}.webp"},
+    {"k":"side","name":"Side","box":[0.2214,0.7937,0.2926,0.6815],"height":0.92,"frame":24,"cut":"/studio/cars/rolls-royce-cullinan/cut/side{m}.webp","paintMask":"/studio/cars/rolls-royce-cullinan/paint/side{m}.webp"},
     {
       "k": "rear",
       "name": "Rear three-quarter",
       "box": [0.2292,0.687,0.262,0.7102],
       "height": 1,
       "frame": 36,
-      "cut": "/studio/cars/rolls-royce-cullinan/cut/rear{m}.webp"
+      "cut": "/studio/cars/rolls-royce-cullinan/cut/rear{m}.webp","paintMask":"/studio/cars/rolls-royce-cullinan/paint/rear{m}.webp"
     },
-    {"k":"back","name":"Back","box":[0.3526,0.6245,0.2574,0.7157],"height":1,"frame":41,"cut":"/studio/cars/rolls-royce-cullinan/cut/back{m}.webp"}
+    {"k":"back","name":"Back","box":[0.3526,0.6245,0.2574,0.7157],"height":1,"frame":41,"cut":"/studio/cars/rolls-royce-cullinan/cut/back{m}.webp","paintMask":"/studio/cars/rolls-royce-cullinan/paint/back{m}.webp"}
   ],
   "spin": {"enabled":false,"count":72,"home":{"front":0,"nose":8,"side":24,"rear":36,"back":41},"meta":"carmeta.json"},
   "paint": {
@@ -39,7 +39,7 @@
     "dark": "black",
     "lightLevel": 0.8,
     "whiteBalance": [1.035,0.983,0.986],
-    "look": {"colour":"{c.hex}","film":[{"when":{"c.film":true},"v":"{c}"},{"v":null}]}
+    "look": {"colour":"{c.hex}","film":[{"when":{"c":"black"},"v":null},{"when":{"c.film":true},"v":"{c}"},{"v":null}],"neutral":[{"when":{"c":"black"},"v":1},{"v":0}],"depth":"{c.depth}"}
   },
   "interior": null,
   "prices": {"source":"own","multiply":1,"roundTo":1,"vat":false},
@@ -55,18 +55,18 @@
       {"k":"red","name":"Bohemian Red","hex":"#86142a","film":true},
       {"k":"chalk","name":"Chalk","hex":"#d8d5cb"},
       {"k":"nardo","name":"Nardo Grey","hex":"#7f8180"},
-      {"k":"gunmetal","name":"Gunmetal","hex":"#46494c"},
+      {"k":"gunmetal","name":"Gunmetal","hex":"#46494c","depth":0.82},
       {"k":"sand","name":"Desert Sand","hex":"#c4b28f"},
       {"k":"champagne","name":"Champagne","hex":"#b59c6b"},
-      {"k":"navy","name":"Midnight Blue","hex":"#1a2747"},
+      {"k":"navy","name":"Midnight Blue","hex":"#1a2747","depth":0.62},
       {"k":"miami","name":"Miami Blue","hex":"#1f9fd4"},
-      {"k":"emerald","name":"Emerald","hex":"#1d4a37"},
-      {"k":"brg","name":"Racing Green","hex":"#163a2c"},
+      {"k":"emerald","name":"Emerald","hex":"#1d4a37","depth":0.8},
+      {"k":"brg","name":"Racing Green","hex":"#163a2c","depth":0.75},
       {"k":"sage","name":"Sage","hex":"#8b977c"},
-      {"k":"burgundy","name":"Burgundy","hex":"#5c1422"},
+      {"k":"burgundy","name":"Burgundy","hex":"#5c1422","depth":0.78},
       {"k":"orange","name":"Lava Orange","hex":"#de5f17"},
       {"k":"yellow","name":"Sun Yellow","hex":"#f0bd22"},
-      {"k":"amethyst","name":"Amethyst","hex":"#4a2a6e"},
+      {"k":"amethyst","name":"Amethyst","hex":"#4a2a6e","depth":0.85},
       {"k":"pink","name":"Rose Pink","hex":"#e489ab"},
       {"k":"magenta","name":"Magenta","hex":"#b02a6a"},
       {"k":"bronze","name":"Bronze","hex":"#86684a"}

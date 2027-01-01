@@ -10,11 +10,11 @@ void main(){vec3 G=L(texture2D(tG,uv).rgb),M=L(texture2D(tM,uv).rgb),mp=texture2
  if(wt.r>=0.){float rim=wm.b/max(a,.001),rf=clamp(1.-rim-wm.g/max(a,.001),0.,1.);vec3 Wt=tint(W,wt),Wr=G+(W-G)*clamp(wt.rgb*1.4,0.,1.);W=mix(W,Wt,rim);W=mix(W,Wr,rf);}
  G=mix(G,W,a);M=mix(M,W,a*(1.-m));cm=wm.g*a;
  vec3 C=L(texture2D(tCr,uv).rgb),Cs=L(texture2D(tSt,uv).rgb),tm=texture2D(tTM,uv).rgb;float kt=tm.r*trOn,ks=tm.g*stOn;
- G=mix(G,C,kt);M=mix(M,C,kt);G=mix(G,Cs,ks);M=mix(M,Cs,ks);
+ G=mix(G,C,kt);M=mix(M,C,kt);G=mix(G,Cs,ks);M=mix(M,Cs,ks);m*=1.-clamp(kt+ks,0.,1.);
  vec4 em=texture2D(tEM,uv);vec3 E=L(texture2D(tE,uv).rgb);E=mix(E,tint(E,ex),em.g*step(0.,ex.r));G=mix(G,E,em.r);M=mix(M,E,em.r*(1.-m));
  float D=mix(Dg,Dm,fin);vec3 b=mix(G,M,fin*m),o=b+col*D*m;vec3 k=clamp(dot(o,LW)/.075*cal,0.,1.);o=mix(o,k,cm*step(0.,cal.r));
  float wn=smoothstep(.08,.45,tm.b)*(1.-a),ws=1.-smoothstep(.6,.9,tm.b),t2=tn*(1.-ws);
- vec3 Cg=mix(o,L(texture2D(tGl,uv).rgb),glOn);float ol=dot(o,LW);vec3 dk=o*(.12+.88*smoothstep(.04,.4,ol))*.8;vec3 gt=t2<.6?mix(Cg,o,t2/.6):mix(o,dk,(t2-.6)/.4);o=mix(o,gt,wn);
+ vec3 Cg=mix(o,L(texture2D(tGl,uv).rgb),glOn);float t3=min(1.,t2/.8);Cg=mix(Cg,min(Cg,o*1.15+.002),t3);float cl=dot(Cg,LW);vec3 gt=Cg*mix(1.,.07+.75*smoothstep(.3,.8,cl),t3);o=mix(o,gt,wn);
  if(pick>.5){float id=cm>.5?1.:a>.5?2.:em.r>.5?3.:(tm.r+tm.g)>.5?4.:wn>.5?5.:m>.4?6.:0.;gl_FragColor=vec4(id/255.,0.,0.,1.);return;}
  gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(1./2.2)),1.);}`;
 export function createDriver(cfg){

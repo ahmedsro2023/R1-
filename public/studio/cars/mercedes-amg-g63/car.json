@@ -8,7 +8,7 @@
   "cardFile": "r-one-g63-build.jpg",
   "deck": {"colour":"polar"},
   "assets": "/studio/real/g63/",
-  "version": "8",
+  "version": "9",
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
     {
@@ -117,7 +117,6 @@
       "box": [0.2687,0.7312,0.1157,0.9056],
       "height": 1,
       "dmax": 1.021376609802246,
-      "hubs": [[0.303,0.814,0.038,0.085],[0.702,0.816,0.038,0.085]],
       "files": {
         "base": "back-on{m}.webp",
         "matte": "back-matte{m}.webp",
@@ -125,10 +124,9 @@
         "glass": "back-glass{m}.webp",
         "cut": "bay/a_back-on{m}.webp",
         "cutGlass": "bay/g_back-on.webp",
-        "factoryMask": "back-wheel0-mask{m}.png",
-        "wheel": "back-wheel{n}{m}.webp",
-        "wheelMask": "back-wheel{n}-mask{m}.png",
-        "trimMask": "back-trim-mask{m}.png"
+        "trimMask": "back-trim-mask{m}.png",
+        "trim": "back-{src}{m}.webp",
+        "tipsFactoryMask": "back-exhaust0-mask{m}.png"
       }
     }
   ],
@@ -614,7 +612,7 @@
         {"key":"tipfin","label":"Tip finish","type":"swatch"},
         {"key":"valve","label":"Sound","type":"chip","engine":true}
       ],
-      "notes": [{"text":"New tips on the side pipes, and the sound to match. Every package is subject to a technical check of your car."}]
+      "notes": [{"when":{"tips":{"not":"factory"}},"text":"The new tips are drawn in the side and three-quarter views. From behind you see the finish only."},{"text":"New tips on the side pipes, and the sound to match. Every package is subject to a technical check of your car."}]
     },
     {
       "id": "protect",
@@ -649,7 +647,7 @@
         {"key":"amb","label":"Ambient light","type":"swatch","when":{"iview":"pano"}},
         {"key":"iview","label":"View","type":"chip"}
       ],
-      "notes": [
+      "notes": [{"when":{"star":true},"text":"Starlight headliner: shown at the workshop."},
         {"text":"Nappa re-trim of the seats, doors, dashboard and steering wheel, quilting kept. Samples are at the workshop to see and feel before we start."}
       ]
     }
