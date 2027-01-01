@@ -61,6 +61,14 @@ Folder `/studio/scenes/<slug>/scene.json` plus a line in `/studio/scenes/index.j
 - `light.from` and `light.side`: brighter side of the car and by how much. `car`: `mul` tint, `lift` + `liftColour` shadows, `cap` brightest highlight, `glass` darkening, `choke` edge.
 - `grounding`: `{ "src":"ground/{car}-{view}{m}.webp", "pad":0.15, "cars":["…"] }`, transparent pictures in the car photograph's own 16:9 frame grown by `pad` on each side. A car not listed stands on its contact layer.
 
+## A photographed scene (Desert)
+The car is part of the picture, one photograph for each view: paint and glass mirror the real place and the tyres stand in the sand. No cut-out, no shadow layer, no floor reflection.
+- `scene.json`: `"photo": { "<car>": "<file>.json" }`. In `/studio/scenes/index.json` the line also carries `"cars": ["<car>"]`; every other car shows "Soon" on that scene, and choosing such a car there moves to the default showroom. `looks.light.plates` only feed the soft first picture. `headshade`: strength of the shade behind the logo.
+- `<car>.json`: `assets`, `version` (raise it when a picture changes), `views` (same keys as in `car.json`, in the desert photograph's own frame), `light` per view = tint of the paint at the top and at the bottom of the photograph, `round` = the wide (`desktop`) and tall (`phone`) surroundings with the place of their edges counted in photographs, `shade` = where the ground starts to darken, where it ends, how much.
+- A part that is left out of `files` is not drawn in that view.
+- Pictures: `scripts/desert.py` (paint, wheels, calipers, trim, tips), then `scripts/desert-plates.py` (surroundings). Sources and how the studio's pictures lie on the photographs: `scripts/desert/`. For a new car or place, copy the two scripts and draw the outlines at their top again.
+- Views turn as a dissolve of whole photographs with a slow push (`TURN` in `stage.js`).
+
 View names: `front`, `nose`, `side`, `rear`, `back`.
 
 After adding or changing a scene run `node scripts/preview.mjs` (the soft first picture on a slow connection, written into the page).

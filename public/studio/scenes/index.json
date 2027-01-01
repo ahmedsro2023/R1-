@@ -15,6 +15,12 @@
    "slug": "travertine",
    "name": "Travertine showroom",
    "thumb": "/studio/scenes/travertine/thumb.webp"
+  },
+  {
+   "slug": "desert",
+   "name": "Desert",
+   "thumb": "/studio/scenes/desert/thumb.webp",
+   "cars": ["mercedes-amg-g63"]
   }
  ]
 }
