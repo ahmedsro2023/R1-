@@ -1,0 +1,58 @@
+{
+ "slug": "travertine",
+ "name": "Travertine showroom",
+ "looks": {
+  "light": {
+   "plates": {
+    "desktop": {
+     "src": "/studio/scenes/travertine/plate.webp",
+     "w": 2560,
+     "h": 1438,
+     "ground": 0.764,
+     "x": 0.5,
+     "car": 0.34
+    },
+    "phone": {
+     "src": "/studio/scenes/travertine/plate-m.webp",
+     "w": 1000,
+     "h": 3066,
+     "ground": 0.3943,
+     "x": 0.5,
+     "car": 0.1755
+    }
+   },
+   "background": "#2a221b",
+   "ink": "light",
+   "veil": 0,
+   "light": {
+    "from": "left",
+    "side": 0
+   },
+   "car": {
+    "mul": [
+     1.0,
+     0.97,
+     0.92
+    ],
+    "lift": 0.01,
+    "liftColour": [
+     0.3,
+     0.28,
+     0.26
+    ],
+    "cap": 238,
+    "glass": 0.5,
+    "choke": 1
+   },
+   "grounding": {
+    "src": "ground/{car}-{view}{m}.webp",
+    "pad": 0.15,
+    "cars": [
+     "mercedes-amg-g63",
+     "rolls-royce-cullinan"
+    ]
+   },
+   "contact": 1
+  }
+ }
+}

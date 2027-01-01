@@ -1,0 +1,58 @@
+{
+ "slug": "skyline",
+ "name": "Skyline showroom",
+ "looks": {
+  "light": {
+   "plates": {
+    "desktop": {
+     "src": "/studio/scenes/skyline/plate.webp",
+     "w": 2560,
+     "h": 1438,
+     "ground": 0.771,
+     "x": 0.5,
+     "car": 0.33
+    },
+    "phone": {
+     "src": "/studio/scenes/skyline/plate-m.webp",
+     "w": 1000,
+     "h": 3160,
+     "ground": 0.3979,
+     "x": 0.5,
+     "car": 0.1703
+    }
+   },
+   "background": "#131417",
+   "ink": "light",
+   "veil": 0,
+   "light": {
+    "from": "left",
+    "side": 0
+   },
+   "car": {
+    "mul": [
+     1,
+     1,
+     1
+    ],
+    "lift": 0.01,
+    "liftColour": [
+     0.3,
+     0.28,
+     0.26
+    ],
+    "cap": 238,
+    "glass": 0.5,
+    "choke": 1
+   },
+   "grounding": {
+    "src": "ground/{car}-{view}{m}.webp",
+    "pad": 0.15,
+    "cars": [
+     "mercedes-amg-g63",
+     "rolls-royce-cullinan"
+    ]
+   },
+   "contact": 1
+  }
+ }
+}
