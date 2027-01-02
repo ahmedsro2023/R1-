@@ -1,81 +1,86 @@
-"""The three front seats of the G 63 (interior view "seats"): one cabin, three pairs of seats.
+"""The front seats of the G 63 (interior view "seats"): one cabin with closed doors, three pairs of seats.
    python3 scripts/seats.py      needs numpy, scipy, pillow, opencv. Raise "version" in car.json afterwards.
-   Starts from scripts/seats/*.webp (same camera, ivory leather). Cleans them, lays sport and bucket into the cabin of the factory picture so that nothing but the seats changes, and writes for each
-     seat-<k>.webp        the picture in ivory
-     seat-<k>-maps.jpg    R = light on the leather (square root), G = where there is leather, B = the sheen of the leather
-   Outlines are in half pixels of the 2848 x 1600 picture."""
-import os, numpy as np, cv2; from PIL import Image
-HERE=os.path.dirname(os.path.abspath(__file__)); D=HERE+'/../public/studio/real/g63/'; W,H=2848,1600
-rd=lambda n:cv2.imread(f'{HERE}/seats/{n}.webp').astype(np.float32); g=lambda a,s:cv2.GaussianBlur(a.astype(np.float32),(0,0),s)
-def poly(p,f=1.,k=2.,o=(0,0)):
-    m=np.zeros((H,W),np.float32); q=np.int32(np.round((np.float32(p)*k+np.float32(o))*16)); cv2.fillPoly(m,[q],1,cv2.LINE_AA,4); return np.clip(g(m,f),0,1) if f else m
+   Starts from scripts/seats/*.webp: factory, sport and bucket from one camera in ivory leather, pano = the same cabin further out. The cabin is factory inside pano; sport and bucket are laid into it, so nothing but the seats changes. Writes
+     seat-<k>.webp, seat-<k>-maps.jpg    R = light on the leather (square root), G = where there is leather, B = its sheen
+     seat-icon-<k>.webp                  the small pictures for the menus
+   All places are pixels of the factory picture (2848 x 1600); the finished picture reaches from X0 to X1 and Y0 to Y1 and is drawn out a little towards its left and right end, as a wide lens does."""
+import os, numpy as np, cv2; from PIL import Image; from scipy.interpolate import PchipInterpolator, RBFInterpolator
+HERE=os.path.dirname(os.path.abspath(__file__)); D=HERE+'/../public/studio/real/g63/'; W,H=2848,1600; X0,X1,Y0,Y1=-690,3470,-30,1670; CW,CH=X1-X0,Y1-Y0; SEATS=(440,270,2410,1535)      # left, top, right, bottom of both seats
+rd=lambda n:cv2.imread(f'{HERE}/seats/{n}.webp').astype(np.float32); bl=lambda a,s:cv2.GaussianBlur(a.astype(np.float32),(0,0),s); ramp=lambda x,a,b:np.clip((x-a)/(b-a),0,1)
+Y,X=np.mgrid[Y0:Y1,X0:X1].astype(np.float32)
+def poly(p,f=1.):
+    m=np.zeros((CH,CW),np.float32); cv2.fillPoly(m,[np.int32(np.round((np.float32(p)-np.float32([X0,Y0]))*16))],1,cv2.LINE_AA,4); return np.clip(bl(m,f),0,1) if f else m
+L=lambda p:[(x+400,y+220) for x,y in p]; R=lambda p:[(x+640,y+220) for x,y in p]
+# the outlines of the seats
+SPORT=[L([(497,75),(515,54),(560,50),(640,48),(693,49),(714,60),(738,110),(768,185),(803,270),(828,330),(841,400),(848,460),(861,520),(871,600),(877,680),(871,780),(853,842),(818,882),(788,905),(808,924),(828,960),(838,1000),(828,1060),(803,1130),(763,1195),(703,1260),(665,1312),(600,1345),(480,1360),(200,1350),(20,1318),(5,1270),(5,1235),(20,1193),(50,1136),(100,1080),(150,1046),(200,1012),(250,976),(330,941),(400,925),(430,922),(383,907),(347,872),(322,812),(312,740),(322,668),(347,598),(377,528),(402,478),(407,420),(412,350),(437,298),(462,250),(477,190),(487,120)]),
+ R([(1057,75),(1078,54),(1130,50),(1240,50),(1271,60),(1288,90),(1309,170),(1328,250),(1355,310),(1378,360),(1388,420),(1391,465),(1413,520),(1438,570),(1463,640),(1481,720),(1483,790),(1468,852),(1438,892),(1400,917),(1420,922),(1500,942),(1562,972),(1622,1017),(1683,1078),(1743,1148),(1783,1220),(1793,1280),(1775,1318),(1600,1350),(1400,1360),(1200,1348),(1137,1314),(1078,1272),(1017,1202),(982,1120),(962,1050),(955,990),(967,938),(1000,905),(988,882),(943,852),(917,802),(905,740),(905,650),(912,560),(922,480),(937,440),(947,380),(952,320),(982,260),(1007,200),(1032,130)])]
+FACT=[L([(545,300),(740,288),(805,293),(832,320),(844,360),(854,450),(866,560),(876,650),(876,725),(844,785),(804,820),(800,823),(830,850),(842,890),(830,980),(770,1090),(690,1150),(655,1165),(560,1198),(400,1190),(250,1170),(62,1140),(46,1090),(56,1040),(96,968),(146,922),(218,876),(300,846),(380,838),(430,840),(398,828),(366,793),(346,732),(336,670),(344,610),(366,538),(406,468),(446,398),(471,348),(492,310),(540,255),(543,150),(560,65),(740,65),(778,240),(740,265)]),
+ R([(1060,293),(1220,288),(1280,300),(1320,345),(1352,400),(1392,470),(1430,540),(1452,610),(1458,670),(1450,735),(1428,795),(1395,830),(1420,838),(1500,846),(1580,876),(1652,922),(1706,968),(1746,1040),(1762,1090),(1750,1145),(1500,1195),(1290,1190),(1200,1172),(1150,1165),(1080,1120),(1000,1010),(950,890),(960,840),(992,805),(950,780),(912,715),(905,650),(920,520),(930,380),(945,320),(985,294),(1050,290),(1005,240),(1040,70),(1230,62),(1242,240),(1230,290)])]
+BUCK=[L([(540,60),(560,45),(680,35),(715,50),(790,160),(800,265),(850,300),(868,370),(862,480),(872,640),(860,800),(800,830),(835,850),(842,900),(820,985),(760,1085),(700,1150),(650,1180),(655,1252),(560,1262),(400,1256),(200,1235),(95,1205),(50,1130),(45,1080),(60,1010),(110,940),(180,893),(270,858),(390,846),(420,845),(370,790),(335,700),(325,640),(345,570),(400,470),(425,400),(395,350),(415,310),(490,270),(520,160)]),
+ R([(1060,50),(1100,35),(1220,42),(1245,70),(1280,260),(1365,310),(1392,360),(1380,410),(1400,480),(1440,580),(1462,680),(1450,750),(1420,800),(1385,830),(1480,832),(1580,862),(1660,920),(1720,990),(1755,1060),(1765,1115),(1740,1190),(1600,1240),(1400,1262),(1180,1262),(1150,1250),(1170,1175),(1100,1130),(1030,1040),(975,950),(952,880),(965,840),(1005,815),(930,770),(905,660),(912,480),(915,380),(925,310),(995,265),(1000,160),(1030,90)])]
+# the front edge of the cushion, its lower line: in the factory and in the sport picture
+EDGE_F=[[(470,1362),(550,1385),(650,1408),(750,1420),(850,1425),(930,1422),(1010,1405),(1055,1383),(1100,1362),(1160,1310),(1200,1240),(1230,1160),(1240,1100)],[(1580,1100),(1590,1160),(1620,1240),(1660,1310),(1710,1362),(1752,1385),(1800,1405),(1880,1420),(1960,1424),(2060,1420),(2160,1410),(2270,1390),(2375,1366)]]
+EDGE_S=[[(422,1533),(500,1553),(600,1568),(700,1573),(800,1573),(900,1573),(1000,1555),(1060,1535),(1100,1505),(1150,1450),(1200,1355),(1225,1280),(1238,1215)],[(1595,1215),(1605,1280),(1625,1345),(1670,1430),(1720,1495),(1752,1527),(1810,1555),(1900,1570),(2000,1572),(2100,1570),(2200,1562),(2300,1545),(2402,1530)]]
+MID=[(845,820,.955),(1992,2015,.975)]      # middle of a cushion here, in the sport picture, and how much narrower it becomes
 
-def sport():      # a plain plate instead of the lettering on the badge
-    B=rd('sport'); q=np.float32([(1021.5,647),(1132.5,630.5),(1136,649.5),(1026,667.5)]); c=q.mean(0); Y,X=np.mgrid[0:H,0:W].astype(np.float32); u=(X-1022)/112; v=(Y-(650-u*17))/19
-    plate=(132+70*np.exp(-((v-.25)/.35)**2)+26*np.exp(-((u-.3)/.18)**2)+10*np.sin(u*5))[...,None]*np.float32([1.02,1.0,.985]); a=poly(c+(q-c)*np.float32([.97,.80]),.7,1)[...,None]; return B*(1-a)+plate*a
-def bucket():      # the far seat gets the same one-piece carbon head as the near one
-    K=rd('bucket'); O=(780,0); near=np.float32([(115,445),(425,455),(130,685),(475,640),(592,565),(240,762),(500,745),(160,73),(365,132),(62,300)]); far=np.float32([(811,450),(946,460),(846,592),(975,586),(1036,530),(880,652),(1003,645),(872,228),(950,262),(786,330)])
-    M,_=cv2.findHomography(near+np.float32(O),far+np.float32(O),0); rng=np.random.default_rng(1)
-    old=poly([(762,420),(762,380),(775,300),(795,255),(840,222),(885,215),(960,240),(978,290),(976,400),(960,455),(940,470),(820,455)],4,1,O)[...,None]; w=K[300:420,1760:1775].mean((0,1)); out=K*(1-old)+(np.minimum(w,6)+rng.normal(0,.8,(H,W,1)).astype(np.float32))*old
-    m=poly([(98,110),(112,90),(135,76),(160,71),(190,76),(300,105),(345,125),(362,145),(376,180),(395,270),(415,360),(440,430),(458,465),(520,500),(570,530),(596,560),(602,600),(600,700),(560,735),(545,760),(520,770),(505,750),(470,733),(420,729),(370,731),(300,742),(250,755),(215,778),(200,800),(140,800),(90,700),(40,560),(20,500),(40,450),(28,395),(40,340),(60,240),(80,160)],1.2,1,O)
-    N=K.copy(); hole=poly([(330,574),(362,574),(364,632),(336,628)],3,1,O)[...,None]; N=N*(1-hole)+4*hole      # what shows through its openings on the far side is dark
-    Wp=g(cv2.warpPerspective(N,M,(W,H),flags=cv2.INTER_AREA),.9)*.86+1; m=cv2.warpPerspective(m,M,(W,H),flags=cv2.INTER_AREA)*np.clip((668-np.arange(H,dtype=np.float32)[:,None])/36,0,1); return out*(1-m[...,None])+Wp*m[...,None]
+def feat(i): g=np.log(cv2.cvtColor(i.clip(0,255).astype(np.uint8),cv2.COLOR_BGR2GRAY).astype(np.float32)+14); g=bl(g,1.4); return cv2.GaussianBlur(np.minimum(np.hypot(cv2.Sobel(g,5,1,0),cv2.Sobel(g,5,0,1)),.7),(0,0),1.8)
+def move(I,F,away):      # one picture onto the cabin: only what is not a seat is compared
+    u=lambda a:a.clip(0,255).astype(np.uint8); sf=cv2.SIFT_create(14000,contrastThreshold=.01); a,da=sf.detectAndCompute(u(I),None); b,db=sf.detectAndCompute(u(F),away); m=[x for x,y in cv2.BFMatcher().knnMatch(da,db,k=2) if x.distance<.72*y.distance]; M,i=cv2.findHomography(np.float32([a[x.queryIdx].pt for x in m]),np.float32([b[x.trainIdx].pt for x in m]),cv2.RANSAC,4); print('  laid on',int(i.sum()),'points'); return M
+def cabin(F):
+    """factory in the middle, pano around it"""
+    P=rd('pano'); M=np.linalg.inv(move(P,F,None)); w=M[2,0]*X+M[2,1]*Y+M[2,2]; px,py=((M[0,0]*X+M[0,1]*Y+M[0,2])/w).astype(np.float32),((M[1,0]*X+M[1,1]*Y+M[1,2])/w).astype(np.float32); big=np.zeros((CH,CW,3),np.float32); big[-Y0:-Y0+H,-X0:-X0+W]=F; fb=feat(big); dx=np.zeros((CH,CW),np.float32); dy=dx.copy(); at=lambda:cv2.remap(P,px+dx/M_,py+dy/M_,cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT); M_=1.36
+    for RR,Q,st in((34,70,56),(14,48,44),(7,34,34)):
+        fw=feat(at()); pts=[];dv=[]
+        for y in range(Q+RR+5,H-Q-RR-5,st):
+            for x in range(Q+RR+5,W-Q-RR-5,st):
+                cy,cx=y-Y0,x-X0; t=fb[cy-Q:cy+Q,cx-Q:cx+Q]
+                if t.std()<.03: continue
+                r=cv2.matchTemplate(fw[cy-Q-RR:cy+Q+RR,cx-Q-RR:cx+Q+RR],t,cv2.TM_CCOEFF_NORMED); _,v,_,l=cv2.minMaxLoc(r)
+                if v>.5 and 0<l[0]<2*RR and 0<l[1]<2*RR: pts.append((x,y)); dv.append((l[0]-RR,l[1]-RR))
+        pts=np.array(pts,float); dv=np.array(dv,float)
+        for _ in range(3): d=np.hypot(*(pts[:,None]-pts[None]).transpose(2,0,1)); med=np.array([np.median(dv[d[i]<st*3],0) for i in range(len(pts))]); ok=np.hypot(*(dv-med).T)<max(2,RR*.25); pts,dv=pts[ok],dv[ok]
+        q=RBFInterpolator(pts,dv,smoothing=120,kernel='thin_plate_spline',neighbors=70); lo,hi=pts.min(0),pts.max(0); gy,gx=np.mgrid[Y0:Y1+32:32,X0:X1+32:32]; f=q(np.c_[np.clip(gx.ravel(),*(lo[0],hi[0])),np.clip(gy.ravel(),*(lo[1],hi[1]))].astype(float)).reshape(*gx.shape,2).astype(np.float32); f=cv2.warpAffine(f,np.float32([[32,0,0],[0,32,0]]),(CW,CH),flags=1,borderMode=1); dx+=f[...,0]; dy+=f[...,1]; print('   cabin moved',np.abs(dv).mean(0).round(1))
+    b=at(); k=ramp(X,90,330)*ramp(X,W-90,W-330)*ramp(Y,H-40,H-150)*ramp(Y,0,40); k=k*k*(3-2*k)
+    return b*(1-k[...,None])+big*k[...,None]
+def cutout(I,ps):      # a hand-drawn outline, settled on the real edge
+    m=sum(poly(p,0) for p in ps)>.5; E=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)); q=np.full((CH,CW),2,np.uint8); m8=m.astype(np.uint8); q[m]=3; q[cv2.erode(m8,E(11))>0]=1; q[cv2.dilate(m8,E(3))==0]=0; g=(255*(I.clip(0,255)/255)**.6).astype(np.uint8); cv2.grabCut(g,q,None,np.zeros((1,65)),np.zeros((1,65)),4,cv2.GC_INIT_WITH_MASK); c=np.isin(q,(1,3)).astype(np.uint8); c=cv2.morphologyEx(cv2.morphologyEx(c,cv2.MORPH_OPEN,E(3)),cv2.MORPH_CLOSE,E(4)); return np.clip((bl(c,1.3)-.25)/.6,0,1)
+def whole(I,M): return cv2.warpPerspective(I,np.float64([[1,0,-X0],[0,1,-Y0],[0,0,1]])@M,(CW,CH),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+def sport(C,F,away,B):
+    S=whole(rd('sport'),move(rd('sport'),F,away)); out=C.copy(); seat=cutout(S,SPORT); allm=np.zeros((CH,CW),np.float32)
+    for (c,s,k),ef,es in zip(MID,EDGE_F,EDGE_S):      # the sport cushion reaches below its picture: it takes the length and the front of the factory one
+        ef,es=np.float32(ef),np.float32(es); on=(X>c-560)&(X<c+560)&((X<1410) if c<1400 else (X>1410)); kx=1-(1-k)*ramp(Y,950,1250); sx=s+(X-c)/kx; yf=np.interp(X,ef[:,0],ef[:,1]).astype(np.float32); ys=np.interp(sx,es[:,0],es[:,1]).astype(np.float32); n=yf-16; top,join,sj=272.,1070.,1150.; t=np.clip((Y-top)/(join-top),0,1); u=np.clip((Y-join)/(n-join),0,1.2); sl=(sj-top)/(join-top); a=ys-16-sj; b=n-join
+        sy=np.where(Y<top,Y,np.where(Y<join,top+(sj-top)*t,sj+sl*b*u+(a-sl*b)*u*u)); w=cv2.remap(S,(sx-X0).astype(np.float32),(sy-Y0).astype(np.float32),cv2.INTER_CUBIC,borderMode=1); m=cv2.remap(seat,(sx-X0).astype(np.float32),(sy-Y0).astype(np.float32),1)*ramp(n+2,Y-2,Y+2)*on
+        allm=np.maximum(allm,m); out=out*(1-m[...,None])+w*m[...,None]
+    left=(sum(poly(p,0) for p in FACT)>.5)&(allm<.6)&(Y<1330); ef=[np.float32(e) for e in EDGE_F]; yf=np.where(X<1410,np.interp(X,ef[0][:,0],ef[0][:,1]),np.interp(X,ef[1][:,0],ef[1][:,1])); left&=Y<yf-22; left=cv2.dilate(left.astype(np.uint8),np.ones((21,21),np.uint8))*(Y<yf-16); z=slice(200,1420); q=out[z].clip(0,255).astype(np.uint8); hole=((left[z]>0)&(allm[z]<.02)).astype(np.uint8); src=q.copy(); away_=sum(poly(p,0) for p in BUCK)[z]>.5; src=np.where((hole>0)[...,None]&~away_[...,None],B[z].clip(0,255).astype(np.uint8),src); src[allm[z]>.02]=8; rest=((hole>0)&away_).astype(np.uint8); r=np.where(((Y[z]>1165)&(hole>0))[...,None],5,np.where(away_[...,None]&(hole>0)[...,None],cv2.inpaint(src,np.maximum(rest,(allm[z]>.02).astype(np.uint8)),4,cv2.INPAINT_TELEA),src)); a=np.clip(bl(hole,3.)*1.6,0,1)[...,None]*(1-allm[z][...,None]); out[z]=out[z]*(1-a)+r*a; return out      # what is left of the factory seat beside it
+def bucket(C,B):
+    m=np.clip(sum(poly(p,5) for p in BUCK),0,1); under=np.clip(sum(poly(p,1) for p in FACT),0,1); m=np.maximum(m,bl(cv2.dilate(under,np.ones((9,9),np.uint8)),2))
+    for p in([(420,1330),(1250,1280),(1180,1540),(1060,1552),(470,1500)],[(1600,1280),(2420,1330),(2390,1500),(1830,1552),(1690,1540)]): m=np.maximum(m,poly(p,4))
+    return C*(1-m[...,None])+B*m[...,None]
 
-NEAR=[(385,10),(380,150),(350,260),(350,440),(405,530),(425,640),(440,720),(474,760),(500,800),(1164,800),(1162,684),(1100,633),(1030,601),(900,601),(850,617),(812,633),(829,600),(832,540),(822,480),(800,447),(705,345),(703,280),(645,180),(640,10)]
-FAR=[(750,108),(897,104),(905,200),(925,290),(1000,400),(1003,452),(1060,449),(1130,450),(1190,468),(1217,494),(1217,511),(1112,511),(1108,491),(1060,480),(1020,486),(985,478),(950,471),(795,450),(765,400),(740,260),(745,130)]
-def lay(I,F):      # the cabin of the factory picture, the seats of this one
-    ex=(poly(NEAR,0)+poly(FAR,0)<.5).astype(np.uint8)*255; sf=cv2.SIFT_create(12000,contrastThreshold=.012); u=lambda a:a.clip(0,255).astype(np.uint8); a,da=sf.detectAndCompute(u(F),ex); b,db=sf.detectAndCompute(u(I),None); m=[x for x,y in cv2.BFMatcher().knnMatch(db,da,k=2) if x.distance<.72*y.distance]
-    M,i=cv2.findHomography(np.float32([b[x.queryIdx].pt for x in m]),np.float32([a[x.trainIdx].pt for x in m]),cv2.RANSAC,3.5); print('  laid on',int(i.sum()),'points'); w=cv2.warpPerspective(I,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); k=np.clip(np.maximum(poly(NEAR,2.5),poly(FAR,2.)),0,1)[...,None]; return F*(1-k)+w*k
-
-# never leather
-NOT=[[(185,0),(360,0),(345,260),(350,440),(425,560),(430,800),(212,800),(200,700),(185,420),(158,362),(130,340)],[(0,0),(152,0),(140,355),(0,362)],[(40,345),(64,345),(64,371),(76,374),(74,386),(28,386),(27,376),(42,371)],[(0,660),(128,612),(156,612),(163,640),(163,712),(150,728),(0,784)],[(134,577),(149,582),(158,612),(142,614)],[(833,627),(844,587),(897,598),(893,609),(856,606),(840,628)],[(930,80),(1060,78),(1190,80),(1268,285),(930,286)],[(1000,0),(1424,0),(1424,420),(1300,300),(1260,250),(1100,70),(1000,60)],[(1245,292),(1290,280),(1424,385),(1424,520),(1310,440),(1290,490),(1264,562),(1235,545),(1225,470)],[(950,470),(1060,478),(1112,490),(1118,512),(1216,512),(1260,565),(1424,614),(1424,628),(1200,578),(968,538)],[(985,377),(1220,384),(1228,408),(985,402)],[(930,270),(1100,270),(1100,290.5),(930,290.5)],[(1070,385),(1160,388),(1160,420),(1070,418)],[(1073,372),(1079,330),(1100,326),(1103,334),(1092,374)],[(380,205),(480,190),(480,215),(380,222)],[(640,210),(750,210),(750,286),(640,286)]]
-WHEEL=[(1176,206),(1196,204),(1206,212),(1208,232),(1198,280),(1182,330),(1160,378),(1142,394),(1120,398),(1104,388),(1100,372),(1108,350),(1128,300),(1146,258),(1160,222)]
-# always leather, also where the light makes it almost white
-YES=[[(0,366),(128,368),(150,385),(160,440),(0,440)],[(0,440),(160,440),(172,800),(160,800),(150,600),(130,600),(0,650)],[(930,293),(1120,297),(1115,320),(930,318)],[(795,452),(950,473),(965,495),(968,535),(820,515)],[(1140,210),(1204,206),(1200,290),(1150,300)]]
-# the leather of the seats themselves: loosely round it (dark is dark in every colour), then what lies on it and is not leather. bucket: only its pads, never the carbon
-Q=1424/1900; z=lambda p:[(x*Q,y*Q) for x,y in p]
-SHELL=[z([(474,395),(495,300),(534,110),(565,58),(640,44),(765,70),(815,150),(830,290),(945,480),(1075,600),(1114,700),(1095,800),(1060,870),(1150,812),(1260,802),(1420,830),(1500,870),(1545,950),(1545,1067),(640,1067),(615,960),(545,665),(500,560)]),z([(980,360),(1012,200),(1060,146),(1130,152),(1185,200),(1188,290),(1250,430),(1325,540),(1325,600),(1305,636),(1060,606),(1040,560),(1000,420)]),z([(1310,640),(1400,606),(1520,612),(1600,636),(1625,682),(1490,682),(1470,652),(1400,640),(1370,650)])]
-PADS=[z([(643,575),(651,530),(700,503),(760,495),(825,494),(858,508),(885,550),(915,620),(960,740),(1005,870),(1010,895),(985,920),(900,990),(840,1048),(815,1067),(812,960),(781,860),(727,740),(674,650)]),z([(815,1067),(920,985),(1015,915),(1440,876),(1480,870),(1520,892),(1548,950),(1548,1067)]),z([(1098,450),(1115,436),(1150,430),(1182,437),(1200,465),(1235,560),(1266,625),(1262,634),(1206,612),(1160,530)]),z([(1470,652),(1540,636),(1600,640),(1622,682),(1480,682)]),z([(748,388),(768,388),(768,428),(748,428)])]
-SEAT=dict(factory=(SHELL,[z(p) for p in([(735,464),(794,455),(798,474),(740,484)],[(1126,398),(1152,396),(1152,410),(1128,412)],[(585,290),(612,290),(612,343),(594,343)],[(722,310),(744,310),(744,342),(720,342)],[(1048,290),(1064,290),(1064,324),(1050,324)],[(1095,305),(1134,305),(1134,324),(1096,324)])]),
- sport=(SHELL,[z(p) for p in([(632,318),(700,312),(765,314),(768,330),(760,380),(745,387),(640,390),(632,380)],[(682,431),(760,422),(763,440),(686,450)],[(1084,303),(1136,302),(1136,346),(1084,348)],[(1100,370),(1134,369),(1134,378),(1102,381)])]),
- bucket=(PADS,[]))
-DEEP=[z([(1325,556),(1650,562),(1640,650),(1600,632),(1500,604),(1400,602),(1335,628)]),z([(868,384),(1012,384),(1045,600),(1030,606),(945,500),(915,470)])]      # door leather in deep shade
-CARBON=[z([(490,300),(560,60),(780,60),(840,310),(915,360),(918,470),(1085,640),(1085,760),(1020,880),(640,1067),(520,700)]),z([(1015,300),(1050,150),(1160,180),(1212,360),(1225,440),(1310,540),(1300,620),(1050,600)]),z([(1030,905),(1100,862),(1180,832),(1340,832),(1450,864),(1440,876)]),z([(1340,632),(1420,610),(1560,622),(1480,650),(1460,640)])]
-# the last edge between leather and metal, drawn close: (where it is leather, the metal in it, how bright it must be). Full pixels
-BUCKLE=[(1660,1242),(1676,1212),(1686,1188),(1695,1176),(1704,1172),(1718,1170),(1766,1194),(1778,1195),(1786,1202),(1791,1216),(1740,1228),(1690,1242)]
-EDGE=dict(all=[([(2355,577),(2413,584),(2379,613),(2352,601)],[],90),([(2436,587),(2503,587),(2500,604),(2494,622),(2478,609),(2458,605),(2446,606)],[],90),([(2436,628),(2441,614),(2452,610),(2462,616),(2463,630),(2455,640),(2443,640)],[[(2436,628),(2441,614),(2452,610),(2462,616),(2463,630),(2455,640),(2443,640)]],34),([(2572,1000),(2598,910),(2610,884),(2632,889),(2700,930),(2760,962),(2848,1012),(2848,1100),(2550,1100)],[],45),
-  ([(0,728),(268,731),(280,739),(289,757),(291,790),(0,790)],[[(91,698),(131,698),(125,746),(140,749),(151,755),(150,762),(128,768),(82,773),(62,767),(46,756),(56,750),(75,746),(97,742)]],34),
-  ([(1850,585),(2266,583),(2262,594),(2248,614),(2240,640),(1850,640)],[],90),([(1335,580),(1505,581),(1507,604),(1335,604)],[],95),
-  ([(2146,652),(2180,654),(2165,683),(2146,722),(2139,738),(2125,742),(2130,690)],[],60),([(2207,668),(2206,700),(2194,746),(2178,752),(2142,750),(2140,741),(2176,743),(2190,725),(2200,692)],[],60),([(1830,930),(1893,945),(1913,950),(1897,962),(1897,980),(1908,1001),(1924,1016),(1929,1020),(1930,1062),(1870,1062),(1830,1000)],[],40),
-  ([(255,1150),(330,1150),(330,1225),(317,1225),(290,1219),(268,1210),(258,1180)],[[(261,1164),(275,1155),(284,1157),(301,1177),(312,1203),(318,1224),(312,1240),(290,1223),(284,1200),(276,1180)]],34),([(1660,1160),(1810,1160),(1810,1198),(1795,1216),(1655,1245),(1655,1200)],[BUCKLE],60)],
- factory=[([(1678,584),(1736,584),(1736,626),(1680,626)],[[(1690,602),(1725,595),(1728,608),(1694,617)]],34),([(1095,665),(1200,665),(1205,722),(1100,735)],[[(1103,698),(1188,683),(1194,706),(1112,726)]],34)],
- sport=[([(938,460),(1152,460),(1152,594),(938,594)],[[(950,492),(957,478),(974,469),(1040,467),(1110,472),(1131,480),(1143,498),(1145,520),(1142,546),(1134,567),(1122,578),(1095,577),(1020,581),(980,584),(964,581),(951,571),(946,545),(946,515)]],34),([(1012,636),(1142,622),(1156,668),(1022,688)],[[(1025,652),(1136,636),(1140,656),(1032,674)]],34),
-  ([(1612,446),(1714,446),(1714,530),(1612,530)],[[(1620,478),(1626,460),(1642,453),(1684,454),(1697,462),(1702,476),(1701,498),(1697,514),(1690,520),(1660,520),(1624,523),(1619,510)]],34),([(1638,546),(1712,546),(1712,582),(1640,582)],[[(1652,562),(1697,555),(1700,564),(1655,571)]],34)],bucket=[])
-CUT=1546      # the lowest rows are missing in one of the pictures
+# never leather: the windows with their lights, the metal pins on the door, the wood
+NOT=[[(-700,-40),(760,-40),(760,600),(690,640),(300,676),(-600,770),(-700,770)],[(2060,-40),(3480,-40),(3480,770),(2800,690),(2120,640),(2060,600)],[(2490,1010),(2650,1065),(2650,1185),(2490,1130)]]
+LAMP={'factory':945,'sport':884,'bucket':915}      # light strips behind the left headrest, up to here
+# the leather pads of the bucket seats; round them only what is clearly warm is leather, the rest is light on carbon
+PADS=[L([(503,505),(513,458),(550,438),(600,434),(700,434),(747,446),(772,480),(774,540),(767,700),(759,874),(488,874),(495,700)]),L([(75,1130),(110,1060),(200,985),(330,940),(470,885),(490,873),(762,870),(722,960),(692,1030),(674,1060),(662,1130),(654,1148),(640,1162),(614,1174),(657,1270),(400,1264),(200,1248),(92,1212),(44,1145),(56,1100)]),R([(1013,505),(1018,470),(1050,443),(1100,435),(1200,435),(1242,443),(1272,480),(1283,600),(1305,872),(1028,872),(1020,700)]),R([(1038,873),(1302,870),(1390,920),(1560,980),(1680,1030),(1730,1130),(1768,1110),(1758,1172),(1712,1218),(1600,1254),(1400,1278),(1158,1278),(1188,1180),(1148,1152),(1126,1060),(1093,980)])]
+IVORY=np.float32([1.,.885,.775])      # the ivory of the 360 degree picture: every leather part gets it, so doors and seats agree
 def maps(n,I):
-    G=g(I,1.); L=G.max(-1); rb=(G[...,2]+2)/(G[...,0]+2); ramp=lambda x,a,b:np.clip((x-a)/(b-a),0,1); lit=ramp(L,34,62); m=ramp(rb,1.05,1.10)*lit; seat=np.clip(poly(NEAR,2)+poly(FAR,2),0,1)
-    if n=='bucket': m=m*(1-seat)+seat*ramp(cv2.GaussianBlur(rb,(0,0),2),1.07,1.12)*ramp(L,52,78)*(1-np.clip(sum(poly(p,2) for p in CARBON),0,1))
-    for p in DEEP: m=np.maximum(m,poly(p,1.5)*ramp(g(rb,1.5),1.08,1.16)*ramp(L,14,30))
-    for p in YES: m=np.maximum(m,lit*poly(p,1.5)*((1-seat) if n=='bucket' else 1))
-    for p in NOT: m=m*(1-poly(p,.8))
-    wh=poly(WHEEL,1.); m=m*(1-wh)+lit*wh*ramp(L,60,90)
-    yes,no=SEAT[n]; s=np.zeros((H,W),np.float32)
-    for p in yes: s=np.maximum(s,poly(p,1.2))
-    s=s*lit
-    for p in no: k=poly(p,1.2)*(1-ramp(rb,1.13,1.19)); s=s*(1-k); m=m*(1-k)
-    m=np.maximum(m,s); m=np.clip(g(m,.6),0,1)
-    for a,hole,low in EDGE['all']+EDGE[n]:
-        k=poly(a,.5,1)*ramp(L,low,low+26); h=np.clip(sum((poly(p,.5,1) for p in hole),np.zeros((H,W),np.float32)),0,1); h=cv2.erode(h,np.ones((5,5),np.uint8)) if hole else h
-        if n=='bucket' and hole and hole[0] is BUCKLE: k=k*ramp(cv2.GaussianBlur(rb,(0,0),2),1.03,1.07)
-        m=np.maximum(m,k)*(1-h)
-    lin=np.power(np.clip(I,0,255)/255.,2.2); ivory=np.float32([.66,.76,.84])*.82; d=(lin/ivory).mean(-1); d=np.clip(d,0,1.15)/1.15      # light on the leather, 1 = fully lit
-    wide=g(d*m,14)/(g(m,14)+1e-3); gloss=np.clip(d-wide*1.02,0,1); sheen=np.clip(.20*d**1.5+1.3*gloss,0,1)
-    return m,d,sheen
+    G=bl(I,1.); Lm=G.max(-1); rb=(G[...,2]+2)/(G[...,0]+2); rg=(G[...,2]+2)/(G[...,1]+2); body=np.clip(sum(poly(p,6) for p in (PADS if n=='bucket' else SPORT if n=='sport' else FACT)),0,1); lo=1.11-.085*ramp(Lm,110,200)-.06*body*ramp(Lm,150,215); lo=lo+(.09*ramp(Lm,70,130)*np.clip(sum(poly(p,3) for p in BUCK),0,1)*(1-body) if n=='bucket' else 0); m=ramp(rb-lo,-.015,.035)*ramp(Lm,26,50)*(1-ramp(rg,1.55,1.8)); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
+    for p in NOT+[[(850,330),(LAMP[n],330),(LAMP[n],470),(850,470)]]: m=m*(1-poly(p,1.))
+    k,l,st,_=cv2.connectedComponentsWithStats((m>.4).astype(np.uint8)); m=m*np.isin(cv2.dilate(l.astype(np.int16).astype(np.float32),np.ones((3,3),np.uint8)).astype(int),[i for i in range(1,k) if st[i,4]>500])
+    m=np.clip(bl(m,.6),0,1); lin=(I.clip(0,255)/255)**2.2; y=lin[...,::-1]@np.float32([.2126,.7152,.0722]); own=lin[...,::-1]/np.maximum(y,1e-4)[...,None]; ivory=IVORY/(IVORY@np.float32([.2126,.7152,.0722])); tone=y[...,None]*(own*.12+ivory*.88); lin=lin*(1-m[...,None])+tone[...,::-1]*m[...,None]; J=255*lin.clip(0,1)**(1/2.2)
+    d=np.clip(y/(IVORY@np.float32([.2126,.7152,.0722])*.86),0,1.15)/1.15; wide=bl(d*m,16)/(bl(m,16)+1e-3); sheen=np.clip(.20*d**1.5+1.3*np.clip(d-wide*1.02,0,1),0,1); return J,m,d,sheen
+def reach():      # out: position in the finished picture -> in the cabin. The seats are never drawn out
+    a,b=SEATS[0]-120,SEATS[2]+120; out=420; f=lambda o,have:np.where(o<=0,o,(lambda k:(np.sqrt(1+4*k*np.maximum(o,0))-1)/(2*k))((out)/have**2)); x=np.arange(X0-out,X1+out,dtype=np.float32); ha,hb=a-X0,X1-b; return np.where(x<a,a-f(a-x,ha),np.where(x>b,b+f(x-b,hb),x))-X0
+def icon(n,J,m):
+    o={'factory':FACT,'sport':FACT,'bucket':BUCK}[n][0] if n!='sport' else SPORT[0]; low=[(452,1330),(700,1330),(1100,1300),(1245,1120),(1235,1250),(1150,1455),(1060,1522),(900,1522),(560,1478),(480,1420)] if n!='bucket' else [(452,1330),(700,1330),(1100,1380),(1130,1480),(1045,1485),(820,1490),(560,1460),(480,1410)]
+    a=poly(o,0) if n!='sport' else poly([(x+18,272+(y-272)*.909 if y<1150 else 1070+(y-1150)*.838) for x,y in o],0); u=np.maximum(a,poly(low,0))>.5; E=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)); q=np.full((CH,CW),2,np.uint8); u8=u.astype(np.uint8); q[u]=3; q[cv2.erode(u8,E(22))>0]=1; q[cv2.dilate(u8,E(4))==0]=0; g=(255*(J.clip(0,255)/255)**.5).astype(np.uint8); z=(slice(200,1620),slice(1000,2060)); qq=q[z].copy(); cv2.grabCut(g[z].copy(),qq,None,np.zeros((1,65)),np.zeros((1,65)),5,cv2.GC_INIT_WITH_MASK); q[z]=qq; b=(np.isin(q,(1,3)) if n=='bucket' else u&((cv2.erode(u8,E(14))>0)|(J.max(-1)>34))).astype(np.uint8); b=cv2.morphologyEx(cv2.morphologyEx(b,cv2.MORPH_OPEN,E(7)),cv2.MORPH_CLOSE,E(7)); k,l,st,_=cv2.connectedComponentsWithStats(b); b=np.isin(l,[i for i in range(1,k) if st[i,4]>20000]); s=np.clip((bl(b,2)-.35)/.5,0,1)
+    cx,cy,r=845,900,690; x0,y0=cx-r-X0,cy-r-Y0; J=J[max(0,y0):y0+2*r,x0:x0+2*r]; s=s[max(0,y0):y0+2*r,x0:x0+2*r]; h,w=s.shape; yy,xx=np.mgrid[0:h,0:w]; back=(26+34*np.exp(-(((xx-w*.5)/(w*.42))**2+((yy-h*.42)/(h*.5))**2)))[...,None]*np.float32([1.04,1.,.98]); floor=np.exp(-(((xx-w*.45)/(w*.42))**2+((yy-h*.93)/(h*.05))**2))[...,None]; back=back*(1-.8*floor); o=back*(1-s[...,None])+J*s[...,None]; cv2.imwrite(D+f'seat-icon-{n}.webp',cv2.resize(o.clip(0,255).astype(np.uint8),(240,240),interpolation=cv2.INTER_AREA),[64,90])
 def out(n,I):
-    m,d,sh=maps(n,I); z=(np.stack([np.sqrt(d),m,np.sqrt(sh)],-1)*255).round().clip(0,255).astype(np.uint8); I=I.clip(0,255).astype(np.uint8)
-    for s,w in(('',W),('-m',1424)):
-        h=round(CUT*w/W); f=lambda a:cv2.resize(a[:CUT],(w,h),interpolation=cv2.INTER_AREA) if w!=W else a[:CUT]; cv2.imwrite(D+f'seat-{n}{s}.webp',f(I),[64,88]); Image.fromarray(f(z)).save(D+f'seat-{n}-maps{s}.jpg',quality=88,subsampling=0,optimize=True)
-    return m
+    J,m,d,sh=maps(n,I); z=np.stack([np.sqrt(d),m,np.sqrt(sh)],-1)*255; xs=reach(); mx,my=np.repeat(xs[None].astype(np.float32),CH,0),np.repeat(np.arange(CH,dtype=np.float32)[:,None],len(xs),1); f=lambda a:cv2.remap(a.astype(np.float32),mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).clip(0,255).round().astype(np.uint8); P,Z=f(J),f(z); ih,iw=P.shape[:2]
+    for s,w in(('',3840),('-m',1920)): q=(w,round(ih*w/iw)); cv2.imwrite(D+f'seat-{n}{s}.webp',cv2.resize(P,q,interpolation=cv2.INTER_AREA),[64,86]); Image.fromarray(cv2.resize(Z,q,interpolation=cv2.INTER_AREA)).save(D+f'seat-{n}-maps{s}.jpg',quality=86,subsampling=0,optimize=True)
+    icon(n,J,m); x0=X0-420; print(n,'aspect %.5f'%(iw/ih),'seats',[round(v,4) for v in((SEATS[0]-x0)/iw,(SEATS[1]-Y0)/ih,(SEATS[2]-x0)/iw,(SEATS[3]-Y0)/ih)],[os.path.getsize(D+f'seat-{n}{x}')//1024 for x in('.webp','-maps.jpg','-m.webp','-maps-m.jpg')],'KB')
 if __name__=='__main__':
-    F=rd('factory'); 
-    for n,I in(('factory',F),('sport',lay(sport(),F)),('bucket',lay(bucket(),F))): out(n,I); print(n,[os.path.getsize(D+f'seat-{n}{x}')//1024 for x in('.webp','-maps.jpg','-m.webp','-maps-m.jpg')],'KB')
+    F=rd('factory'); away=np.full((H,W),255,np.uint8)
+    for p in FACT+SPORT+BUCK: cv2.fillPoly(away,[cv2.convexHull(np.int32(p))],0)
+    C=cabin(F); B=whole(rd('bucket'),move(rd('bucket'),F,away))
+    for n,I in(('factory',C),('sport',sport(C,F,away,B)),('bucket',bucket(C,B))): out(n,I)
