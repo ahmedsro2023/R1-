@@ -23,19 +23,18 @@ if (hv) {
 
 /* ---------- opening (first visit of the session only): the mark lights up, then we go through it into the film. A tap or a key skips it ---------- */
 const ignite = $('#ignite');
-let seen = false; try { seen = sessionStorage.getItem('r1lights') === '1'; } catch (e) {}
-if (ignite && !reduce && !seen) {
-  html.classList.add('run-lights');
-  try { sessionStorage.setItem('r1lights', '1'); } catch (e) {}
+if (ignite && html.classList.contains('run-lights')) {
+  window.__igOn = true;
   window.__lenis && window.__lenis.stop();
   let gone = false;
-  const go = () => {
+  const go = e => {
+    if (e && e.type === 'keydown' && (e.code === 'Space' || e.key.startsWith('Page') || e.key.startsWith('Arrow'))) e.preventDefault();
     if (gone) return; gone = true; clearTimeout(timer); removeEventListener('keydown', go);
     startHero(); ignite.classList.add('go'); html.classList.add('run-open');
     setTimeout(() => { revealHero(); window.__lenis && window.__lenis.start(); }, 430);
     setTimeout(() => { html.classList.remove('run-lights', 'run-open'); ignite.remove(); }, 1000);
   };
-  const timer = setTimeout(go, 2250);
+  const timer = setTimeout(go, Math.max(0, 2250 - (performance.now() - (window.__ig || 0))));
   ignite.addEventListener('pointerdown', go); addEventListener('keydown', go);
 } else {
   ignite && ignite.remove();

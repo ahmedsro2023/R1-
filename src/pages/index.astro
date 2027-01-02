@@ -45,6 +45,12 @@ const [markD, wordD] = [...logoRaw.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
   description="R one Performance: ECU tuning, service, wrap and PPF, forged wheels and interiors in Umm Ramool, Dubai. Race-team precision for your road car. Book online or on WhatsApp.">
 
   <!-- opening: the R one mark lights up like a lamp signature, then the camera goes through it into the film -->
+  <script is:inline>
+    /* decided before the first paint, so the page never shows ahead of the opening */
+    (function(){try{if(sessionStorage.getItem('r1lights')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;sessionStorage.setItem('r1lights','1')}catch(e){return}
+    var h=document.documentElement;h.classList.add('run-lights');window.__ig=performance.now();
+    setTimeout(function(){if(!window.__igOn){h.classList.remove('run-lights');var i=document.getElementById('ignite');i&&i.remove();var t=document.querySelector('.hero-t');t&&t.classList.add('in')}},9000)})()
+  </script>
   <div class="ignite" id="ignite" aria-hidden="true">
     <svg class="ig-door" viewBox="128 0 529 266"><path fill="#050506" fill-rule="evenodd" d={`M-9000 -9000H10000V9000H-9000Z${markD}`}></path></svg>
     <svg class="ig-logo" viewBox="128 0 529 266">
@@ -322,6 +328,7 @@ const [markD, wordD] = [...logoRaw.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
   .ignite{--lw:min(46vw,640px);position:fixed;inset:0;z-index:120;display:none;overflow:hidden;background:#050506;cursor:pointer}
   :global(html.run-lights) .ignite{display:block}
   :global(html.run-lights:not(.run-open) body::before),:global(html.run-lights:not(.run-open) body::after){opacity:0}
+  :global(html.run-lights .curtain){display:none}
   :global(html.run-lights body > header){opacity:0}:global(html.run-lights.run-open body > header){opacity:1;transition:opacity .5s .35s}
   .ignite svg{position:absolute;left:50%;top:46%;width:var(--lw);aspect-ratio:529/266;margin:calc(var(--lw)*-.2514) 0 0 calc(var(--lw)*-.5);overflow:visible}
   .ig-door{opacity:0;transform-origin:67.5% 22.5%}
@@ -358,7 +365,7 @@ const [markD, wordD] = [...logoRaw.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
   .hero-film::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,9,10,.92) 0%,rgba(9,9,10,.35) 38%,rgba(9,9,10,0) 60%),linear-gradient(90deg,rgba(9,9,10,.55),rgba(9,9,10,0) 55%)}
   .grain{position:absolute;inset:-50%;z-index:1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
   .hero-in{position:relative;z-index:2;color:#fff;padding-bottom:clamp(20px,3vh,36px)}
-  .hero-t{margin:14px 0 20px;font-size:clamp(76px,13vw,240px)}
+  .hero-t{margin:14px 0 20px;font-size:clamp(76px,min(13vw,26svh),240px)}
   .hero-h1{font-size:clamp(16px,1.2vw,19px);font-weight:400;line-height:1.55;color:#D5D7DB;max-width:52ch;margin:0}
   .hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
   /* timing tower along the bottom */
@@ -505,6 +512,14 @@ const [markD, wordD] = [...logoRaw.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
   .lap-bar b{position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;transform:scaleY(var(--p,0));transform-origin:top}
   .lap-bar span{position:absolute;right:10px;top:calc(var(--i) * 25%);transform:translateY(-50%);font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#fff}
 
+  /* a phone on its side: the headline on one line, everything inside the screen */
+  @media (max-height:520px) and (orientation:landscape){
+    .hero-t{font-size:clamp(44px,21svh,92px);margin:8px 0 10px}
+    .hero-t .hl{display:inline-block;margin-right:.2em}
+    .hero-h1{font-size:14px;line-height:1.4;max-width:64ch}
+    .hero-acts{margin-top:14px}
+    .timing{padding-bottom:10px}.timing a{padding-top:9px}
+  }
   @media (max-width: 1000px){
     .pit-top,.studio-head,.proof-in,.finish-in{grid-template-columns:1fr}
     .cards{grid-template-columns:1fr}
