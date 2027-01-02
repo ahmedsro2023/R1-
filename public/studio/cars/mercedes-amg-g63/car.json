@@ -8,7 +8,7 @@
   "cardFile": "r-one-g63-build.jpg",
   "deck": {"colour":"silver"},
   "assets": "/studio/real/g63/",
-  "version": "16",
+  "version": "18",
   "contact": {"src":"contact/{view}{m}.webp","pad":0.15},
   "views": [
     {
@@ -194,7 +194,7 @@
       "cover": 2.693617
     },
     "door": {"black":"int-black{m}.webp","ivory":"int-ivory{m}.webp","shade":"int-shade.jpg","paint":"int-paint.jpg","dmax":0.7475227117538452,"aspect":1.777778},
-    "seats": {"each":"seats","ivory":"seat-{seats}{m}.webp","maps":"seat-{seats}-maps{m}.jpg","dmax":1.15,"aspect":1.842173,"focus":0.42,"low":0.62}
+    "seats": {"each":"seats","ivory":"seat-{seats}{m}.webp","maps":"seat-{seats}-maps{m}.jpg","dmax":1.15,"aspect":2.94118,"fit":[0.31,0.1765,0.704,0.9206]}
   },
   "prices": {"source":"workshop","multiply":1.2,"roundTo":50,"vat":true},
   "state": {
@@ -426,11 +426,11 @@
       {"k":"burgundy","name":"Burgundy","hex":"#4e1620","price":"seat"},
       {"k":"titanium","name":"Titanium Grey","hex":"#6e6e6c","price":"seat"}
     ],
-    "iview": [{"k":"pano","name":"360°","sub":"Sit inside, look around"},{"k":"door","name":"Door view","sub":"Driver door open","short":"Door"},{"k":"seats","name":"Seats","sub":"Front seats, from the passenger door"}],
+    "iview": [{"k":"pano","name":"360°","sub":"Sit inside, look around"},{"k":"door","name":"Door view","sub":"Driver door open","short":"Door"},{"k":"seats","name":"Seats","sub":"Both front seats"}],
     "seats": [
-      {"k":"factory","name":"Factory","sub":"The seats the car has today","factory":true,"ask":"Included"},
-      {"k":"sport","name":"AMG-style sport seat","sub":"One-piece back, high bolsters","ask":"On request","label":"AMG-style sport","short":"Sport"},
-      {"k":"bucket","name":"Carbon bucket (race)","sub":"Carbon shell, leather pads","ask":"On request","label":"Carbon bucket","short":"Bucket"}
+      {"k":"factory","name":"Factory","sub":"The seats the car has today","factory":true,"ask":"Included","img":"seat-icon-factory.webp"},
+      {"k":"sport","name":"AMG-style sport seat","sub":"One-piece back, high bolsters","ask":"On request","label":"Sport","short":"Sport","img":"seat-icon-sport.webp"},
+      {"k":"bucket","name":"Carbon bucket (race)","sub":"Carbon shell, leather pads","ask":"On request","label":"Carbon","short":"Bucket","img":"seat-icon-bucket.webp"}
     ],
     "star": [{"k":false,"name":"Factory","sub":"Black lining"},{"k":true,"name":"Starlight","sub":"Fibre-optic stars","price":9500}],
     "amb": [
@@ -658,7 +658,7 @@
       "line": "interior",
       "groups": [
         {"key":"leather","label":"Leather","type":"swatch"},
-        {"key":"seats","label":"Seats","type":"chip","price":true,"show":{"iview":"seats"}},
+        {"key":"seats","label":"Seats","type":"tile","wide":true,"show":{"iview":"seats"}},
         {"key":"star","label":"Headliner","type":"chip","when":{"iview":{"not":"door"}},"show":{"iview":"pano"}},
         {"key":"amb","label":"Ambient light","type":"swatch","when":{"iview":{"not":"door"}},"show":{"iview":"pano"}},
         {"key":"iview","label":"View","type":"chip"}
