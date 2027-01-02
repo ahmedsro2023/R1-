@@ -1,4 +1,4 @@
-// Home v3 — start lights, hero slit, scroll-scrubbed power film, wing-cut reveals, studio colour teaser, lap bar.
+// Home v3 — logo opening, hero slit, scroll-scrubbed power film, wing-cut reveals, studio colour teaser, lap bar.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
@@ -21,26 +21,23 @@ if (hv) {
   if (!reduce) { hv.src = small ? hv.dataset.srcM : hv.dataset.srcD; hv.load(); }
 }
 
-/* ---------- start lights (first visit of the session only) ---------- */
-const lights = $('#lights');
-let seen = false; try { seen = sessionStorage.getItem('r1lights') === '1'; } catch (e) {}
-if (lights && !reduce && !seen) {
-  html.classList.add('run-lights');
-  try { sessionStorage.setItem('r1lights', '1'); } catch (e) {}
-  const cols = $$('.lights-row span', lights);
+/* ---------- opening (first visit of the session only): the mark lights up, then we go through it into the film. A tap or a key skips it ---------- */
+const ignite = $('#ignite');
+if (ignite && html.classList.contains('run-lights')) {
+  window.__igOn = true;
   window.__lenis && window.__lenis.stop();
-  cols.forEach((c, i) => setTimeout(() => c.classList.add('on'), 250 + i * 260));
-  const outAt = 250 + cols.length * 260 + 420 + Math.random() * 250;   // a real start has a random hold
-  setTimeout(() => {
-    cols.forEach(c => c.classList.remove('on'));
-    startHero();
-    lights.classList.add('out');
-    revealHero();
-    window.__lenis && window.__lenis.start();
-    setTimeout(() => { html.classList.remove('run-lights'); lights.remove(); }, 700);
-  }, outAt);
+  let gone = false;
+  const go = e => {
+    if (e && e.type === 'keydown' && (e.code === 'Space' || e.key.startsWith('Page') || e.key.startsWith('Arrow'))) e.preventDefault();
+    if (gone) return; gone = true; clearTimeout(timer); removeEventListener('keydown', go);
+    startHero(); ignite.classList.add('go'); html.classList.add('run-open');
+    setTimeout(() => { revealHero(); window.__lenis && window.__lenis.start(); }, 430);
+    setTimeout(() => { html.classList.remove('run-lights', 'run-open'); ignite.remove(); }, 1000);
+  };
+  const timer = setTimeout(go, Math.max(0, 2250 - (performance.now() - (window.__ig || 0))));
+  ignite.addEventListener('pointerdown', go); addEventListener('keydown', go);
 } else {
-  lights && lights.remove();
+  ignite && ignite.remove();
   startHero(); requestAnimationFrame(revealHero);
 }
 function revealHero() { $('.hero-t')?.classList.add('in'); }

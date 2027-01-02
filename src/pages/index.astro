@@ -1,4 +1,5 @@
 ---
+import logoRaw from '../../public/brand/logo.svg?raw';
 // Home v3 — "Lights out." One lap, from the start lights to the flag.
 // Films: Higgsfield Seedance 2.6 (see docs/creative-plan.md and HANDOFF.md). Transitions use the logo's slant (the wing cut).
 import Base from '../layouts/Base.astro';
@@ -37,15 +38,28 @@ const trust = [
   ['Upfront pricing', 'A clear quote before work starts, so there are no surprises when you collect your keys.'],
 ];
 const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R one, I would like to book a visit.')}`;
+const [markD, wordD] = [...logoRaw.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
 ---
 <Base
   title="Car Tuning & Repair in Umm Ramool, Dubai | R one Performance"
   description="R one Performance: ECU tuning, service, wrap and PPF, forged wheels and interiors in Umm Ramool, Dubai. Race-team precision for your road car. Book online or on WhatsApp.">
 
-  <!-- start lights: five reds come on, then go out together and the film starts -->
-  <div class="lights" id="lights" aria-hidden="true">
-    <div class="lights-row">{[0,1,2,3,4].map(i => <span style={`--i:${i}`}><i></i><i></i></span>)}</div>
-    <p class="mono lights-t">R one Performance · Dubai</p>
+  <!-- opening: the R one mark lights up like a lamp signature, then the camera goes through it into the film -->
+  <div class="ignite" id="ignite" aria-hidden="true">
+    <svg class="ig-door" viewBox="128 0 529 266"><path fill="#050506" fill-rule="evenodd" d={`M-9000 -9000H10000V9000H-9000Z${markD}`}></path></svg>
+    <svg class="ig-logo" viewBox="128 0 529 266">
+      <defs>
+        <linearGradient id="igRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a43"></stop><stop offset=".55" stop-color="#DC3A26"></stop><stop offset="1" stop-color="#a92313"></stop></linearGradient>
+        <clipPath id="igWord"><rect class="ig-wipe" x="128" y="228" width="529" height="40"></rect></clipPath>
+      </defs>
+      <path class="ig-halo" d={markD}></path>
+      <path class="ig-fill" d={markD} fill="url(#igRed)"></path>
+      <path class="ig-edge" d={markD} pathLength="100"></path>
+      <path class="ig-run ig-tail" d={markD} pathLength="100"></path>
+      <path class="ig-run ig-head" d={markD} pathLength="100"></path>
+      <g clip-path="url(#igWord)"><path class="ig-word" d={wordD} fill="#fff" fill-rule="evenodd"></path></g>
+    </svg>
+    <svg class="ig-floor" viewBox="128 0 529 266"><path d={markD} fill="#DC3A26"></path></svg>
   </div>
 
   <div class="lap">
@@ -304,15 +318,37 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
   .light .btn.solid{color:#fff;border-color:var(--red)}
   .btn.glass{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 
-  /* ---------------------------------------------------------------- start lights */
-  .lights{position:fixed;inset:0;z-index:120;background:#060607;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .5s .1s,visibility .5s .1s}
-  :global(html.run-lights) .lights{display:flex}
-  .lights.out{opacity:0;visibility:hidden}
-  .lights-row{display:flex;gap:clamp(10px,2vw,22px);padding:18px clamp(14px,2.4vw,26px);background:#111214;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-  .lights-row span{display:grid;gap:clamp(8px,1.4vw,14px)}
-  .lights-row i{width:clamp(34px,6vw,64px);aspect-ratio:1;border-radius:50%;background:#1d0b09;box-shadow:inset 0 2px 6px rgba(0,0,0,.8);transition:background .08s,box-shadow .08s}
-  .lights-row span.on i{background:radial-gradient(circle at 40% 35%,#ff8a74,#f0482f 35%,#a81d0f 75%);box-shadow:0 0 30px 6px rgba(240,72,47,.55),inset 0 -3px 6px rgba(0,0,0,.35)}
-  .lights-t{color:#6E727A;font-size:10px}
+  /* ---------------------------------------------------------------- opening: the mark lights up */
+  .ignite{--lw:min(46vw,640px);position:fixed;inset:0;z-index:120;display:none;overflow:hidden;background:#050506;cursor:pointer}
+  :global(html.run-lights) .ignite{display:block}
+  :global(html.run-lights:not(.run-open) body::before),:global(html.run-lights:not(.run-open) body::after){opacity:0}
+  :global(html.run-lights .curtain){display:none}
+  :global(html.run-lights body > header){opacity:0}:global(html.run-lights.run-open body > header){opacity:1;transition:opacity .5s .35s}
+  .ignite svg{position:absolute;left:50%;top:46%;width:var(--lw);aspect-ratio:529/266;margin:calc(var(--lw)*-.2514) 0 0 calc(var(--lw)*-.5);overflow:visible}
+  .ig-door{opacity:0;transform-origin:67.5% 22.5%}
+  .ig-halo{fill:#f0482f;opacity:0;filter:blur(22px);animation:igHalo 1.5s .95s linear both}
+  .ig-fill{opacity:0;animation:igLamp .62s .95s linear both}
+  .ig-edge{fill:none;stroke:#DC3A26;stroke-width:1.2;opacity:.9;stroke-dasharray:100 100;stroke-dashoffset:100px;animation:igDraw 1s .12s cubic-bezier(.6,.05,.25,1) both}
+  .ig-run{fill:none;stroke-linecap:round;animation:igRun 1s .12s cubic-bezier(.6,.05,.25,1) both}
+  .ig-tail{stroke:#ff3b22;stroke-width:5;stroke-dasharray:9 200;filter:drop-shadow(0 0 7px #ff3b22);--d:9px}
+  .ig-head{stroke:#fff3ef;stroke-width:3;stroke-dasharray:1.6 200;filter:drop-shadow(0 0 9px #ff7a63);--d:1.6px}
+  .ig-wipe{transform-origin:128px 0;transform:scaleX(0);animation:igWipe .6s 1.28s cubic-bezier(.3,.7,.2,1) both}
+  .ig-word{opacity:.95}
+  .ignite .ig-floor{top:calc(46% + var(--lw)*.5);transform:scaleY(-.72);filter:blur(7px);opacity:0;-webkit-mask-image:linear-gradient(transparent 30%,#000);mask-image:linear-gradient(transparent 30%,#000);animation:igFloor .62s .95s linear both}
+  /* through the mark */
+  .ignite.go{background:transparent;pointer-events:none}
+  .ignite.go .ig-door{opacity:1;animation:igThrough .95s cubic-bezier(.7,0,.25,1) both}
+  .ignite.go .ig-logo{animation:igLeave .95s cubic-bezier(.7,0,.25,1) both;transform-origin:67.5% 22.5%}
+  .ignite.go .ig-floor{animation:none;opacity:0;transition:opacity .15s}
+  @keyframes igDraw{to{stroke-dashoffset:0px}}
+  @keyframes igRun{0%{stroke-dashoffset:var(--d);opacity:0}6%{opacity:1}90%{opacity:1}100%{stroke-dashoffset:calc(var(--d) - 100px);opacity:0}}
+  @keyframes igLamp{0%{opacity:0}12%{opacity:.85}20%{opacity:.12}34%{opacity:.95}44%{opacity:.4}62%,100%{opacity:1}}
+  @keyframes igHalo{0%{opacity:0}5%{opacity:.55}8%{opacity:.05}14%{opacity:.7}18%{opacity:.2}26%{opacity:.75}100%{opacity:.34}}
+  @keyframes igFloor{0%{opacity:0}12%{opacity:.16}20%{opacity:.02}34%{opacity:.2}44%{opacity:.07}62%,100%{opacity:.2}}
+  @keyframes igWipe{to{transform:scaleX(1)}}
+  @keyframes igThrough{from{transform:scale(1)}to{transform:scale(58)}}
+  @keyframes igLeave{0%{transform:scale(1);opacity:1}28%{opacity:.9}52%{opacity:0}100%{transform:scale(58);opacity:0}}
+  @media (max-width:760px){.ignite{--lw:72vw}}
 
   /* ---------------------------------------------------------------- hero */
   .hero{height:190svh;background:#09090A}
@@ -323,7 +359,7 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
   .hero-film::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,9,10,.92) 0%,rgba(9,9,10,.35) 38%,rgba(9,9,10,0) 60%),linear-gradient(90deg,rgba(9,9,10,.55),rgba(9,9,10,0) 55%)}
   .grain{position:absolute;inset:-50%;z-index:1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
   .hero-in{position:relative;z-index:2;color:#fff;padding-bottom:clamp(20px,3vh,36px)}
-  .hero-t{margin:14px 0 20px;font-size:clamp(76px,13vw,240px)}
+  .hero-t{margin:14px 0 20px;font-size:clamp(76px,min(13vw,26svh),240px)}
   .hero-h1{font-size:clamp(16px,1.2vw,19px);font-weight:400;line-height:1.55;color:#D5D7DB;max-width:52ch;margin:0}
   .hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
   /* timing tower along the bottom */
@@ -470,6 +506,14 @@ const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hello R on
   .lap-bar b{position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;transform:scaleY(var(--p,0));transform-origin:top}
   .lap-bar span{position:absolute;right:10px;top:calc(var(--i) * 25%);transform:translateY(-50%);font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#fff}
 
+  /* a phone on its side: the headline on one line, everything inside the screen */
+  @media (max-height:520px) and (orientation:landscape){
+    .hero-t{font-size:clamp(44px,21svh,92px);margin:8px 0 10px}
+    .hero-t .hl{display:inline-block;margin-right:.2em}
+    .hero-h1{font-size:14px;line-height:1.4;max-width:64ch}
+    .hero-acts{margin-top:14px}
+    .timing{padding-bottom:10px}.timing a{padding-top:9px}
+  }
   @media (max-width: 1000px){
     .pit-top,.studio-head,.proof-in,.finish-in{grid-template-columns:1fr}
     .cards{grid-template-columns:1fr}

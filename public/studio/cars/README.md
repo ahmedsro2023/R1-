@@ -27,7 +27,7 @@ No code changes. Copy the folder closest to your car: `rolls-royce-cullinan` is 
 - `options[].direct`: how many groups stand in the half circle itself (2 without it); the rest are behind the three dots.
 - `camera`: the wheel camera. `keys` are the choices that bring it in, `options` the cards it stays for, `view` the view it uses (needs `hubs`). Leave it out and nothing moves.
 - `views[].spot.door`: where the way into the interior opens. Without it: the middle of the glass.
-- `interior`: `pano` (360 degrees), `door` and other stills. A still with `maps` needs one ivory photograph only (`scripts/seats.py` makes the maps); `each` names the list that gives it one picture per choice (`{seats}` in the file name). On an upright phone `low` is how far down the picture reaches and `focus` its middle; it can be dragged sideways.
+- `interior`: `pano` (360 degrees), `door` and other stills. A still with `maps` needs one ivory photograph only (`scripts/seats.py` makes the seats' pictures, maps and menu thumbnails); `each` names the list that gives it one picture per choice (`{seats}` in the file name). `fit` = what must always be seen whole (left, top, right, bottom, 0 to 1): it is placed in the space the menu leaves free, the rest falls into the dark, and the still opens with a slow pull back. `wide` on a `tile` group gives its labels more room.
 - `groups[].show`: the picture a group brings with it, for example `{"iview":"seats"}`. `notes[].group`: a note for one group only. `ask` on a choice or a line: the words instead of a price ("On request").
 - `interior: null` or no `service` block: those menu items do not appear.
 - `contact`: the plain contact layer, in the photograph's own frame grown by `pad` on each side.

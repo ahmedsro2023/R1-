@@ -41,6 +41,11 @@ const business = {
   sameAs: Object.values(SITE.social),
   hasMap: SITE.mapsUrl,
 };
+// home only: the logo opening is decided before the first paint (see src/pages/index.astro)
+const opening = `/* decided before the first paint, so the page never shows ahead of the opening */
+    (function(){try{if(sessionStorage.getItem('r1lights')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;sessionStorage.setItem('r1lights','1')}catch(e){return}
+    var h=document.documentElement;h.classList.add('run-lights');window.__ig=performance.now();
+    setTimeout(function(){if(!window.__igOn){h.classList.remove('run-lights');var i=document.getElementById('ignite');i&&i.remove();var t=document.querySelector('.hero-t');t&&t.classList.add('in')}},9000)})()`;
 const graph = [business, ...schema];
 ---
 <!doctype html>
@@ -49,6 +54,7 @@ const graph = [business, ...schema];
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{fullTitle}</title>
+  {Astro.url.pathname === '/' && <script is:inline set:html={opening}></script>}
   <meta name="description" content={description}>
   <link rel="canonical" href={canonical}>
   {noindex && <meta name="robots" content="noindex, follow">}
