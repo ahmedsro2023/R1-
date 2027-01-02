@@ -1,0 +1,33 @@
+{
+ "slug": "white",
+ "name": "White studio",
+ "photo": {
+  "mercedes-amg-g63": "/studio/scenes/white/mercedes-amg-g63.json"
+ },
+ "looks": {
+  "light": {
+   "plates": {
+    "desktop": {
+     "src": "/studio/scenes/white/mercedes-amg-g63/room.webp",
+     "w": 2400,
+     "h": 1350,
+     "ground": 0.7,
+     "x": 0.5,
+     "car": 0.45
+    },
+    "phone": {
+     "src": "/studio/scenes/white/mercedes-amg-g63/room.webp",
+     "w": 1300,
+     "h": 2848,
+     "ground": 0.48,
+     "x": 0.5,
+     "car": 0.2
+    }
+   },
+   "background": "#dfe1e3",
+   "ink": "dark",
+   "veil": 0,
+   "headshade": 0
+  }
+ }
+}

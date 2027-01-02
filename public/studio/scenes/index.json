@@ -21,6 +21,12 @@
    "name": "Desert",
    "thumb": "/studio/scenes/desert/thumb.webp",
    "cars": ["mercedes-amg-g63"]
+  },
+  {
+   "slug": "white",
+   "name": "White studio",
+   "thumb": "/studio/scenes/white/thumb.webp",
+   "cars": ["mercedes-amg-g63"]
   }
  ]
 }
