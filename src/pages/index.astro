@@ -45,12 +45,6 @@ const [markD, wordD] = [...logoRaw.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
   description="R one Performance: ECU tuning, service, wrap and PPF, forged wheels and interiors in Umm Ramool, Dubai. Race-team precision for your road car. Book online or on WhatsApp.">
 
   <!-- opening: the R one mark lights up like a lamp signature, then the camera goes through it into the film -->
-  <script is:inline>
-    /* decided before the first paint, so the page never shows ahead of the opening */
-    (function(){try{if(sessionStorage.getItem('r1lights')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;sessionStorage.setItem('r1lights','1')}catch(e){return}
-    var h=document.documentElement;h.classList.add('run-lights');window.__ig=performance.now();
-    setTimeout(function(){if(!window.__igOn){h.classList.remove('run-lights');var i=document.getElementById('ignite');i&&i.remove();var t=document.querySelector('.hero-t');t&&t.classList.add('in')}},9000)})()
-  </script>
   <div class="ignite" id="ignite" aria-hidden="true">
     <svg class="ig-door" viewBox="128 0 529 266"><path fill="#050506" fill-rule="evenodd" d={`M-9000 -9000H10000V9000H-9000Z${markD}`}></path></svg>
     <svg class="ig-logo" viewBox="128 0 529 266">
