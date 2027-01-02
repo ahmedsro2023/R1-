@@ -54,7 +54,7 @@ CAPS=dict(front=[((1117.5,797.5,7.5,15.5),(1651,1191,12,25))],side=[((429,820,13
 ROOF=[(990,368),(1002,350),(1048,331),(1150,325),(1420,318),(1650,322),(1782,332),(1832,350),(1846,368),(1838,377),(1812,364),(1780,359),(1600,350),(1420,346.5),(1200,349),(1060,357),(1020,364),(1000,379)]      # head on: the front of the roof, black on the white car
 PLATE=dict(nose=[ROOF,[(1100,358.5),(1330,356.5),(1500,357),(1670,359.5),(1760,362),(1760,367.5),(1670,365),(1500,362.5),(1330,362),(1100,364.5)]],back=[[(1265,700),(1520,705),(1522,800),(1515,820),(1265,826)]],rear=[[(1396,189),(1500,206),(1640,246),(1800,296),(1900,326),(1960,346),(1990,361),(2004,374),(1996,378),(1900,349),(1800,317),(1700,288),(1600,257),(1500,231),(1450,216),(1422,199)],HINGE(1966,725,775),HINGE(1969,929,973),HINGE(2156,745,795),HINGE(2155,923,967)],front=[HINGE(2064,674,731),HINGE(1836,888,964),HINGE(2066,857,920)])      # the back plate of the star and the door hinges: body colour
 
-MORE={}      # more body colour for a view, for white.py
+MORE={}; SHAPE=None; THIN={}      # for white.py: more body colour in a view; the light over the body; places where the white car tells best what is paint
 def paint_mask(s):
     """where there is paint: the studio's mask says which parts, the white car says where they end"""
     v,fx=s.v,FIX.get(s.v,{}); g=s.studio('maps')[...,1].astype(np.float32)/255; kl,wl=s.k@LW,s.w@LW; d=wl-kl; sat=(s.w.max(-1)-s.w.min(-1))/(s.w.max(-1)+.02)
@@ -62,7 +62,8 @@ def paint_mask(s):
     other=cv2.morphologyEx((white&~near).astype(np.uint8),cv2.MORPH_OPEN,E(3))>0; far=cv2.distanceTransform(1-other.astype(np.uint8),cv2.DIST_L2,5)      # white here, but never paint in the studio: bumper guards, sill, lip
     m=core|(white&((g5>0)|(near&(far>20)))); m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,E(2)); n,l,z,_=cv2.connectedComponentsWithStats(m); m=np.isin(l,[i for i in range(1,n) if z[i,4]>2500]); n,l,z,_=cv2.connectedComponentsWithStats((~m).astype(np.uint8)); m|=np.isin(l,[i for i in range(1,n) if z[i,4]<160]); m=m.astype(np.float32)
     for p in fx.get('paint',[]): m=np.maximum(m,poly(p,.3))
-    for p in fx.get('no',[]): m=np.minimum(m,1-poly(p,.3))
+    for p in fx.get('no',[]): m=np.minimum(m,1-poly(p,.3)*((1-sm(.25,.5,wl)) if v in THIN else 1))
+    for p in THIN.get(v,[]): m=np.minimum(m,1-poly(p,.6))
     full=np.zeros((H,W),np.float32)      # paint the white car shows dark: its light is taken from around it
     for p in PLATE.get(v,[]): full=np.maximum(full,poly(p,.5))
     if v in MORE: full=np.maximum(full,MORE[v](v))
@@ -83,7 +84,7 @@ def build(v):
     if v in NUMBER: q=poly(NUMBER[v],1.)[...,None]; s.k[:]=s.k*(1-q)+np.minimum(s.k*.03+.0035,.02)*q
     for (a,b,c,d),(x,y,p,q) in CAPS.get(v,[]):
         st=L(cv2.imread(G+f'paint/base-{v}.webp')); u=cv2.remap(st,(a+(X-x)*c/p).astype(np.float32),(b+(Y-y)*d/q).astype(np.float32),cv2.INTER_CUBIC); r=np.hypot((X-x)/p,(Y-y)/q); z=sm(1.24,1.12,r)[...,None]; s.k[:]=s.k*(1-z)+np.clip(u,0,1)*np.float32(TONE['cap'])*z
-    k=s.k; kl=k@LW; m,full,d0=paint_mask(s); d,core=light(s,m,full,d0); c=core.astype(np.float32)
+    k=s.k; kl=k@LW; m,full,d0=paint_mask(s); d,core=light(s,m,full,d0); d=d if SHAPE is None else np.clip(d*SHAPE(v),0,1); c=core.astype(np.float32)
     # soft paint: the sky and the sand as a wide, weak shine, a little more where the panel bulges
     wideref=np.stack([mean(np.minimum(k[...,i],.35)*c,c,26) for i in range(3)],-1); lo=mean(d*c,c,55); hp=np.clip(bl(mean(d*c,c,3)/np.maximum(lo,.1)-1,2),-.5,.6); she=(.0045+.62*wideref)*(1+.5*hp[...,None])+.05*np.clip(hp,0,1)[...,None]**1.3; q=(she@LW); q=q/np.median(q[core]); q=np.where(q>1,q**.72,np.maximum(q,.3)); hue=she/np.maximum(she@LW,1e-5)[...,None]; she=.0085*q[...,None]*(1+.2*(hue-1)); M=k*(1-m[...,None])+she*m[...,None]
     fl=mean(np.minimum(kl,.25)*c,c,7); fl=fl/np.percentile(fl[core],96.5); fl=np.clip(fl,0,1)**.55; fl=np.clip((fl-np.percentile(fl[core],12))/(1-np.percentile(fl[core],12)),0,1); fl=np.where(core,pm.even(fl,core),0); fl=mean(fl*c,c,2)*(m>.02); fl=fl*(1-.38*sm(.25,.9,fl)); fl=np.maximum(fl,N.grey_dilation(fl,7)*(m<.5))
