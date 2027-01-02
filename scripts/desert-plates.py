@@ -7,7 +7,7 @@ import json, os, sys, numpy as np, cv2; from scipy.interpolate import RBFInterpo
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC=HERE+'/desert/'; OUT=HERE+'/../public/studio/scenes/desert/mercedes-amg-g63/'; W,H=2848,1600; V='front nose side rear back'.split()
 SLUG='mercedes-amg-g63'; BOX={q['k']:q['box'] for q in json.load(open(HERE+'/../public/studio/scenes/desert/'+SLUG+'.json'))['views']}
 # how far each picture reaches, in photographs: enough for a screen of 2.4 : 1 with the car at its height; the car's own zone (+- .055) is never drawn out
-def reach(v): b=BOX[v]; c,n=(b[0]+b[2-1])/2,2.44*(b[3]-b[2])/2+.02; return (round(c-n,4),-.10,round(c+n,4),1.75)
+def reach(v): b=BOX[v]; c,n=(b[0]+b[2-1])/2,(2.53 if v=='nose' else 2.44)*(b[3]-b[2])/2+.02; return (round(c-n,4),-.10,round(c+n,4),1.75)
 TALL=(0,-.95,1,2.95); L0,R0,T0,B0=-460,3330,-20,1590      # the part of the wide photograph that is used, in pixels of the first one
 # a photograph without a wider one of its own: both sides come from another wide photograph of the same place. Which one, its scale, and a point of it (x, y) that lies on a point of the photograph; they meet it within JOIN, clear of both cars
 SIDES=dict(nose=dict(left=('front',1.3,(724,604),(10,600)),right=('front',1.21,(2876,604),(2530,600)))); JOIN=(300,2400); FAR=(345,2365)

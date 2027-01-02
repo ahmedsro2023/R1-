@@ -54,7 +54,8 @@ CAPS=dict(front=[((1117.5,797.5,7.5,15.5),(1651,1191,12,25))],side=[((429,820,13
 ROOF=[(990,368),(1002,350),(1048,331),(1150,325),(1420,318),(1650,322),(1782,332),(1832,350),(1846,368),(1838,377),(1812,364),(1780,359),(1600,350),(1420,346.5),(1200,349),(1060,357),(1020,364),(1000,379)]      # head on: the front of the roof, black on the white car
 PLATE=dict(nose=[ROOF,[(1100,358.5),(1330,356.5),(1500,357),(1670,359.5),(1760,362),(1760,367.5),(1670,365),(1500,362.5),(1330,362),(1100,364.5)]],back=[[(1265,700),(1520,705),(1522,800),(1515,820),(1265,826)]],rear=[[(1396,189),(1500,206),(1640,246),(1800,296),(1900,326),(1960,346),(1990,361),(2004,374),(1996,378),(1900,349),(1800,317),(1700,288),(1600,257),(1500,231),(1450,216),(1422,199)],HINGE(1966,725,775),HINGE(1969,929,973),HINGE(2156,745,795),HINGE(2155,923,967)],front=[HINGE(2064,674,731),HINGE(1836,888,964),HINGE(2066,857,920)])      # the back plate of the star and the door hinges: body colour
 
-MORE={}; SHAPE=None; THIN={}      # for white.py: more body colour in a view; the light over the body; places where the white car tells best what is paint
+star_edge=lambda metal:np.clip(bl(cv2.dilate(metal.astype(np.float32),E(2)),.7)-bl(metal,.7),0,1)      # a thin dark line round the star, so that it stands out on a white car
+MORE={}; SHAPE=STARS=None; THIN={}      # for white.py: more body colour in a view; the light over the body; places where the white car tells best what is paint
 def paint_mask(s):
     """where there is paint: the studio's mask says which parts, the white car says where they end"""
     v,fx=s.v,FIX.get(s.v,{}); g=s.studio('maps')[...,1].astype(np.float32)/255; kl,wl=s.k@LW,s.w@LW; d=wl-kl; sat=(s.w.max(-1)-s.w.min(-1))/(s.w.max(-1)+.02)
@@ -69,7 +70,7 @@ def paint_mask(s):
     if v in MORE: full=np.maximum(full,MORE[v](v))
     m=np.maximum(m,full); m=np.clip(bl(m,1.2),0,1)
     if v in STAR:      # body colour between the arms, metal stays metal
-        cx,cy,a,b=STAR[v]; r=np.hypot((X-cx)/a,(Y-cy)/b); ins=sm(1.10,1.04,r); metal=sm(.10,.30,kl-bl(kl,9)*.35)*sm(1.12,1.06,r); m=np.maximum(m,ins)*(1-np.clip(bl(metal,.6)*1.1,0,1)); full=np.maximum(full,ins)
+        cx,cy,a,b=STAR[v]; r=np.hypot((X-cx)/a,(Y-cy)/b); ins=sm(1.10,1.04,r); metal=sm(.10,.30,kl-bl(kl,9)*.35)*sm(1.12,1.06,r); metal=metal if STARS is None else STARS(v)[0]; ins=ins if STARS is None else np.maximum(ins,sm(1.2,1.12,r)); m=np.maximum(m,ins)*(1-np.clip(bl(metal,.6)*1.1,0,1)); m=m if SHAPE is None else m*(1-.9*star_edge(metal)); full=np.maximum(full,ins)
     return m*s.car,full,d
 def light(s,m,full,d):
     """how much light the paint returns, 0 to 1. Dark seams stay, reflections are filled in, and a flank is as bright as in the showrooms"""
@@ -118,7 +119,7 @@ def parts(s,m):
             I=L(s.studio('wheel',n=n)); wm=s.studio('wheelMask',n=n)[...,::-1]; wm=wm.astype(np.float32)/255; wm[...,0]=1; wm=u8(wm*rim[...,None]); a=rim; tone=np.float32(TONE['wheel'])
             near=bl((cv2.dilate((a>.02).astype(np.uint8),E(14))>0).astype(np.float32),4)[...,None]; save(S(I*tone*near),f'{v}-wheel{n}',88); save(wm,f'{v}-wheel{n}-mask',93)
     if 'tipsFactoryMask' in s.f:
-        o=np.clip(sum(sm(1.08,.96,np.hypot((X-cx)/a,(Y-cy)/b)) for cx,cy,a,b in OLD[v]),0,1); save(u8(np.stack([o,o,o*0],-1)),f'{v}-tips0-mask',93)
+        o=np.clip(sum(sm(1.08,.96,np.hypot((X-cx)/a,(Y-cy)/b)) for cx,cy,a,b in OLD[v]),0,1); o=o if SHAPE is None else o*s.car; save(u8(np.stack([o,o,o*0],-1)),f'{v}-tips0-mask',93)
     if 'tips' in s.f:
         out,mv=TIPS[v] or (None,None); M=np.float32([[mv[2],0,mv[0]*(1-mv[2])+mv[3]],[0,mv[2],mv[1]*(1-mv[2])+mv[4]]]) if mv else np.float32([[1,0,0],[0,1,0]]); put=lambda a:cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_LINEAR); only=np.clip(sum(poly(q,1.2) for q in out),0,1)[...,None] if out else 1
         for n in(1,2):
@@ -134,7 +135,7 @@ def write(R):
         s,box=R[v]; n=lambda a:f'{v}-{a}{{m}}.webp'; q=dict(k=v,box=box,dmax=1,light=TONE['light'],files=dict(base=n('base'),matte=n('matte'),maps=n('maps'),flop=n('flop'),trimMask=n('trim-mask'),trim=n('{src}')))
         if v in RIM: q['hubs']=[[round((cx-2)/(W-4),4),round(cy/H,4),round(a*1.05/(W-4),4),round(b*1.05/H,4)] for cx,cy,a,b in (RIM[v] if v!='side' else RIM[v][::-1])]; q['files'].update(factoryMask=n('wheel0-mask'),wheel=n('wheel{n}'),wheelMask=n('wheel{n}-mask'),tips=n('tips{n}'),tipsMask=n('tips{n}-mask'))
         if 'tipsFactoryMask' in s.f: q['files']['tipsFactoryMask']=n('tips0-mask')
-        q['at']=dict(desktop=REACH(v)); q['spot']={k:place(s,*p) for k,p in CV[v].get('spot',{}).items()}; out.append(q)
+        q['at']=dict(desktop=REACH(v)); q['at'].update(dict(phone=REACH(v)) if SCENE=='white' else {}); q['spot']={k:place(s,*p) for k,p in CV[v].get('spot',{}).items()}; out.append(q)
         if v=='front': old['closeups']=[[a,*place(s,x,y),k] for a,x,y,k in CFG['closeups']]
     j=dict(assets=f'/studio/scenes/{SCENE}/{SLUG}/',version=old.get('version','1'),round=ROUND,shade=SHADE,closeups=old['closeups'],views=out)
     t=json.dumps(j); t=t.replace('"views": [{','"views": [\n{').replace('}, {"k"','},\n{"k"').replace('}]}','}\n]}'); open(f,'w').write(t+'\n')
