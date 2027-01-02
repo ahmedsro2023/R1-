@@ -72,7 +72,9 @@ def photo(v):
     k8,w8=cv2.imread(SRC+f'black-{v}.webp'),cv2.imread(SRC+f'white-{v}.webp')
     if v in DOTS: k8,w8=specks(k8,v,False),specks(w8,v,True)
     k,w=L(k8),L(w8)
-    if v=='rear': z=poly(PATCH,1.5)[...,None]; w=w*(1-z)+.94*z; face=poly(FACE,5)[...,None]; k=k*(1-face)+(.006+.014*sm(900,500,Y))[...,None]*face; z=z*(1-face); k=k*(1-z)+.012*z
+    if v=='rear': z=poly(PATCH,1.5)[...,None]; w=w*(1-z)+.94*z; face=poly(FACE,5)[...,None]; k=k*(1-face)+(.006+.014*sm(900,500,Y))[...,None]*face; z=z*(1-face); k=k*(1-z)+.012*z; z=poly([(597,938),(601,912),(609,902),(641,901),(656,921),(678,942),(655,941),(618,936)],1.2)[...,None]; k=k*(1-z)+.010*z      # and the wall mirrored above the left lamp
+    if v=='back':      # the black plate beside the star: filled from the paint above and below it
+        z=poly([(1318,704),(1524,708),(1526,824),(1318,824)],2)[...,None]; x_=np.clip(np.arange(W),0,1496); a_,b_=[cv2.GaussianBlur(k[y-4:y+4].mean(0)[x_][None],(0,0),14) for y in(694,838)]; u_=sm(700,828,Y)[...,None]; k=k*(1-z)+(a_*(1-u_)+b_*u_)*z; w=w*(1-z)+.94*z
     car=cv2.resize(cv2.imread(D.LAY+f'car-{v}.png',0),(W,H),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255; car=np.clip(car,0,1); lum=k@LW; BG=backdrop(v)
     if v=='side': z=sm(412,404,X)*sm(590,596,Y)*sm(1214,1206,Y); car=car*(1-z)+poly(BACK,.7)*z
     zone=np.clip(sum([poly(q,2) for q in TYRE.get(v,[])]+[sm(1.04,1.0,np.hypot((X-cx)/a,(Y-cy)/b)) for cx,cy,a,b in WHEEL.get(v,[])]),0,1)
@@ -97,7 +99,7 @@ def photo(v):
     k=k*(1-only*red*.8)[...,None]; lum=k@LW; red=bl(red*(1-only) if v!='nose' else red*0,1)[...,None];      # no second caliper mirrored in the rim
     k=lum[...,None]*(1-red)+k*red
     if v=='rear':      # the lit tail lamps, red as in the showrooms
-        z=np.maximum(poly([(590,925),(680,930),(680,1008),(590,1008)],2),poly([(1196,938),(1378,930),(1382,1022),(1196,1026)],2))*sm(.18,.5,lum); k=k*(1-z[...,None])+lum[...,None]*np.float32([1,.20,.14])*z[...,None]
+        z=np.maximum(poly([(590,936),(680,943),(680,1008),(590,1008)],2),poly([(1196,938),(1378,930),(1382,1022),(1196,1026)],2))*sm(.18,.5,lum); k=k*(1-z[...,None])+lum[...,None]*np.float32([1,.20,.14])*z[...,None]
     def white(a): g=a@LW; r=sm(.42,.68,(a[...,0]-np.maximum(a[...,1],a[...,2]))/(a[...,0]+.01))[...,None]; return g[...,None]*(1-r)+a*r
     w=white(w)
     # the hard white lines
