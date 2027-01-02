@@ -1,0 +1,33 @@
+{
+ "slug": "desert",
+ "name": "Desert",
+ "photo": {
+  "mercedes-amg-g63": "/studio/scenes/desert/mercedes-amg-g63.json"
+ },
+ "looks": {
+  "light": {
+   "plates": {
+    "desktop": {
+     "src": "/studio/scenes/desert/mercedes-amg-g63/front-wide.webp",
+     "w": 3600,
+     "h": 1957,
+     "ground": 0.553,
+     "x": 0.5,
+     "car": 0.41
+    },
+    "phone": {
+     "src": "/studio/scenes/desert/mercedes-amg-g63/front-tall.webp",
+     "w": 1300,
+     "h": 2848,
+     "ground": 0.48,
+     "x": 0.5,
+     "car": 0.2
+    }
+   },
+   "background": "#4a3f45",
+   "ink": "light",
+   "veil": 0,
+   "headshade": 0.55
+  }
+ }
+}
