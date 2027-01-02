@@ -9,6 +9,8 @@ SLUG='mercedes-amg-g63'; BOX={q['k']:q['box'] for q in json.load(open(HERE+'/../
 # how far each picture reaches, in photographs: enough for a screen of 2.4 : 1 with the car at its height; the car's own zone (+- .055) is never drawn out
 def reach(v): b=BOX[v]; c,n=(b[0]+b[2-1])/2,2.44*(b[3]-b[2])/2+.02; return (round(c-n,4),-.10,round(c+n,4),1.75)
 TALL=(0,-.95,1,2.95); L0,R0,T0,B0=-460,3330,-20,1590      # the part of the wide photograph that is used, in pixels of the first one
+# a photograph without a wider one of its own: both sides come from another wide photograph of the same place. Which one, its scale, and a point of it (x, y) that lies on a point of the photograph; they meet it within JOIN, clear of both cars
+SIDES=dict(nose=dict(left=('front',1.3,(724,604),(10,600)),right=('front',1.21,(2876,604),(2530,600)))); JOIN=(300,2400); FAR=(345,2365)
 rd=lambda n:cv2.imread(SRC+n+'.webp'); bl=lambda a,s:cv2.GaussianBlur(a.astype(np.float32),(0,0),s); sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def far(a,s):      # a very wide blur, done small
     z=max(1,int(s/8)); h,w=a.shape[:2]; q=cv2.resize(a.astype(np.float32),(max(2,w//z),max(2,h//z)),interpolation=cv2.INTER_AREA); return cv2.resize(cv2.GaussianBlur(q,(0,0),s/z,borderType=cv2.BORDER_REPLICATE),(w,h),interpolation=cv2.INTER_CUBIC)
@@ -30,23 +32,37 @@ def lay(v,k,w,car):
         for _ in range(3): D=np.hypot(*(pts[:,None]-pts[None]).transpose(2,0,1)); med=np.array([np.median(dv[D[i]<st*3.5],0) for i in range(len(pts))]); ok=np.hypot(*(dv-med).T)<max(3,R*.25); pts,dv=pts[ok],dv[ok]
         q=RBFInterpolator(pts,dv,smoothing=400,kernel='thin_plate_spline',neighbors=60); lo,hi=pts.min(0),pts.max(0); gy,gx=np.mgrid[Y0:Y1+32:32,X0:X1+32:32]; f=q(np.c_[np.clip(gx.ravel(),lo[0],hi[0]),np.clip(gy.ravel(),lo[1],hi[1])].astype(float)).reshape(*gx.shape,2).astype(np.float32); f=cv2.warpAffine(f,np.float32([[32,0,0],[0,32,0]]),(m_,n),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); f=bl(f,20); dx+=f[...,0]; dy+=f[...,1]; print('  ',v,'laid on',int(i.sum()),len(pts),'points, moved',np.abs(dv).mean(0).round(1))
     return cv2.remap(w,px+I[0,0]*dx+I[0,1]*dy,py+I[1,0]*dx+I[1,1]*dy,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+def sides(v,k):
+    yy,xx=np.mgrid[T0:B0,L0:R0].astype(np.float32); u=np.zeros(xx.shape+(3,),np.float32)
+    for a,m in(('left',xx<FAR[0]),('right',xx>=FAR[1])): n,z,(px,py),(qx,qy)=SIDES[v][a]; w=cv2.remap(cv2.GaussianBlur(rd('wide-'+n),(0,0),.3),(xx-qx+px)/z,(yy-qy+py)/z,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); u[m]=w[m]
+    m=(xx>=FAR[0])&(xx<FAR[1]); u[m]=k[np.clip(yy[m].astype(int),0,H-1),xx[m].astype(int)]; return u.clip(0,255)
+def seams(diff,ox,a,b,oy):      # on each side the easiest way from top to bottom, through the meeting of the dunes
+    n,m=diff.shape; keep=np.ones((n,m),np.float32); D=bl(diff,4)
+    for lo,hi,x,left in((ox+36,ox+JOIN[0]-20,a,1),(ox+JOIN[1]+20,ox+W-36,b,0)):
+        C=(D[:,lo:hi]+4).astype(np.float64); d=np.abs(np.arange(lo,hi)-x); C[oy+560:oy+800]+=np.minimum(d,90)[None]*.5; w=C.shape[1]; A=C.copy(); P=np.zeros((n,w),int); J=range(-3,4)
+        for y in range(1,n): q=np.stack([np.pad(A[y-1],3,constant_values=1e12)[3+j:3+j+w]+abs(j)*1.5 for j in J]); i=q.argmin(0); P[y]=i-3; A[y]+=q.min(0)
+        s=np.zeros(n,int); s[-1]=A[-1].argmin()
+        for y in range(n-1,0,-1): s[y-1]=s[y]+P[y,s[y]]
+        xs=np.arange(m)[None]; c=(s+lo)[:,None]; keep*=(xs>=c) if left else (xs<=c)
+    return keep
 def build(v,src):
-    k=rd('black-'+v); w=rd('wide-'+v); car=cv2.resize(cv2.imread(SRC+f'car-{v}.png',0),(W,H)).astype(np.float32)/255; u=lay(v,k,w,car); ox,oy=-L0,-T0; n,m=u.shape[:2]; B=np.minimum(H,B0); K=u.copy(); K[oy:oy+B,ox:ox+W]=k[:B]
+    k=rd('black-'+v); own=v not in SIDES; car=cv2.resize(cv2.imread(SRC+f'car-{v}.png',0),(W,H)).astype(np.float32)/255; u=lay(v,k,rd('wide-'+v),car) if own else sides(v,k); ox,oy=-L0,-T0; n,m=u.shape[:2]; B=np.minimum(H,B0); K=u.copy(); K[oy:oy+B,ox:ox+W]=k[:B]
     rng=np.random.default_rng(7); noise=far(rng.normal(0,1,(n,m)).astype(np.float32),70); noise/=noise.std(); fine=far(rng.normal(0,1,(n,m)).astype(np.float32),22); fine/=fine.std()
     C=np.zeros((n,m),np.float32); C[oy:oy+B,ox:ox+W]=car[:B]; d=cv2.distanceTransform((C<.05).astype(np.uint8),cv2.DIST_L2,5); Y=np.arange(n)[:,None]-oy; inside=np.zeros((n,m),np.float32); inside[oy:oy+B,ox:ox+W]=1; edge=cv2.distanceTransform(cv2.copyMakeBorder(inside,1,1,1,1,cv2.BORDER_CONSTANT).astype(np.uint8),cv2.DIST_L2,5)[1:-1,1:-1]; edge=np.where(Y>B-400,np.minimum(ox+W-np.arange(m)[None],np.arange(m)[None]-ox),edge).clip(0)
     # the line of the dunes: on each side the place where both pictures agree best, and how much higher or lower the wide one lies there
     sy=slice(oy+500,oy+860); cols=np.where(C[sy].max(0)>.05)[0]; lo,hi=cols.min(),cols.max(); gk,gu=[bl(cv2.cvtColor(q.clip(0,255).astype(np.uint8),cv2.COLOR_BGR2GRAY),2.5) for q in(K,u)]; cross=[]
-    for rng_ in(range(ox+130,max(ox+131,lo-110),12),range(min(hi+110,ox+W-131),ox+W-130,12)):
+    for rng_ in((range(ox+130,max(ox+131,lo-110),12),range(min(hi+110,ox+W-131),ox+W-130,12)) if own else (range(ox+80,ox+JOIN[0]-76,8),range(ox+JOIN[1]+76,ox+W-80,8))):
         best=(-9,)
         for x in rng_:
             s_=cv2.matchTemplate(gu[sy.start-60:sy.stop+60,x-70:x+70],gk[sy,x-70:x+70],cv2.TM_CCOEFF_NORMED)[:,0]; j=int(s_.argmax()); best=max(best,(float(s_[j]),x,j-60))
         cross.append(best)
     a,b=cross[0][1],cross[1][1]; yy,xx=np.mgrid[0:n,0:m].astype(np.float32); side=sm(a+150,a+40,xx)*cross[0][2]+sm(b-150,b-40,xx)*cross[1][2]; side*=sm(oy+250,oy+480,yy)*sm(oy+1120,oy+880,yy); u=cv2.remap(u,xx,yy+side,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); print('  ',v,'dunes meet at',[(round(q[0],2),q[1]-ox,q[2]) for q in cross]); dark=cv2.dilate(cv2.morphologyEx((u.max(-1)<45).astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9),np.uint8)),np.ones((61,61),np.uint8))>0
     # tone of the wide photograph: made the same as the first one where both lie, carried on outside
-    ok=inside*(d>50)*(~dark); g=np.log(K+6)-np.log(u.clip(0,255)+6); s=110; gain=np.stack([far(g[...,i]*ok,s)/(far(ok,s)+1e-3) for i in range(3)],-1); wide=np.stack([far(g[...,i]*ok,420)/(far(ok,420)+1e-4) for i in range(3)],-1); t=np.clip(far(ok,s)*3,0,1)[...,None]; u=(np.exp(np.log(u.clip(0,255)+6)+gain*t+wide*(1-t))-6).clip(0,255)
+    ok=inside*(d>50)*(~dark)*(1 if own else (np.arange(m)<ox+JOIN[0])|(np.arange(m)>ox+JOIN[1])); g=np.log(K+6)-np.log(u.clip(0,255)+6); s=110; gain=np.stack([far(g[...,i]*ok,s)/(far(ok,s)+1e-3) for i in range(3)],-1); wide=np.stack([far(g[...,i]*ok,420)/(far(ok,420)+1e-4) for i in range(3)],-1); t=np.clip(far(ok,s)*3,0,1)[...,None]; u=(np.exp(np.log(u.clip(0,255)+6)+gain*t+wide*(1-t))-6).clip(0,255)
     diff=bl(np.abs(bl(K,2)-bl(u,2)).sum(-1),5); cost=(255-np.clip(diff*1.6+6*np.abs(noise),0,250)).astype(np.uint8); seed=np.zeros((n,m),np.int16); seed[((d<70)|(dark&(d<260)))&(edge>0)]=1; seed[(d>400)|(edge<26)]=2; roof=np.where(C.max(1)>.05)[0].min(); seed[oy+70:roof,lo-40:hi+40]=1; 
-    seed[sy]=0; seed[sy][:,:a-16]=2; seed[sy][:,b+16:]=2; seed[sy][:,a+16:b-16]=1; z=4; keep=ndimage.watershed_ift(cost[::z,::z],seed[::z,::z]); keep=cv2.resize((keep==1).astype(np.float32),(m,n),interpolation=cv2.INTER_LINEAR)      # the seam runs where both pictures agree
-    wide_,thin=sm(.1,.9,bl(keep,16))[...,None],sm(.2,.8,bl(keep,7))[...,None]; wide_=np.where((d<40)[...,None],1,wide_); thin=np.where((d<40)[...,None],1,thin); lk,lu=far(K,26),far(u,26); c=lk*wide_+lu*(1-wide_)+(K-lk)*thin+(u-lu)*(1-thin)
+    seed[:,ox+JOIN[0]-20:ox+JOIN[1]+20]=seed[:,ox+JOIN[0]-20:ox+JOIN[1]+20] if own else 1; seed[sy]=0; seed[sy][:,:a-16]=2; seed[sy][:,b+16:]=2; seed[sy][:,a+16:b-16]=1; z=4; keep=ndimage.watershed_ift(cost[::z,::z],seed[::z,::z]); keep=cv2.resize((keep==1).astype(np.float32),(m,n),interpolation=cv2.INTER_LINEAR)      # the seam runs where both pictures agree
+    if not own: keep=seams(diff,ox,a,b,oy)
+    wide_,thin=sm(.1,.9,bl(keep,16 if own else 34))[...,None],sm(.2,.8,bl(keep,7 if own else 13))[...,None]; wide_=np.where((d<40)[...,None],1,wide_); thin=np.where((d<40)[...,None],1,thin); lk,lu=far(K,26),far(u,26); c=lk*wide_+lu*(1-wide_)+(K-lk)*thin+(u-lu)*(1-thin)
     photo=k.astype(np.float32); photo[:B]=c[oy:oy+B,ox:ox+W]; low=sm(B-60,B-4,np.arange(H)[:,None])[...,None]; photo=photo*(1-low)+k*low if B>=H else photo; cv2.imwrite(SRC+f'photo-{v}.webp',photo.clip(0,255).astype(np.uint8),[64,93])
     return c
 def sand(row,need,seed,src):      # more ground towards the viewer: pieces of the same sand, never turned over, larger as they come closer
@@ -66,7 +82,7 @@ def sand(row,need,seed,src):      # more ground towards the viewer: pieces of th
                 if best is None or e<best[0]: best=(e,q)
             q=best[1][:,:ww]; old=out[yy:yy+n,x:x+ww]; M=np.ones((n,ww),np.float32); M[:ov]=sm(0,ov,np.arange(ov))[:,None]
             if x and ww>=ov: t=way(bl(((old[:,:ov]-q[:,:ov])**2).sum(-1),3)); M[:,:ov]=np.minimum(M[:,:ov],np.clip((np.arange(ov)[None]-t[:,None])/34+.5,0,1))
-            out[yy:yy+n,x:x+ww]=old*(1-M[...,None])+q*M[...,None]; x+=n-ov if wd-x-n>ov or wd-x<=n else max(1,wd-n-x)
+            out[yy:yy+n,x:x+ww]=old*(1-M[...,None])+q*M[...,None]; x+=n-ov if wd-x-n>ov else max(1,wd-n-x) if wd-x>n else n
         yy+=n-ov
     return out[:y+need]
 def sky(c,need):      # the fall of colour goes on upwards, slower and slower

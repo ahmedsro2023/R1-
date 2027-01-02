@@ -43,13 +43,14 @@ rear=dict(paint=[[(738,312),(742,480),(715,505),(655,525),(683,460),(705,390),(7
 front=dict(paint=[[(2100,330),(2190,352),(2190,345),(2100,322)]],
  no=[[(1150,325),(1185,327),(1223,316),(1332,303),(1457,283),(1569,267),(1600,262),(1600,200),(1150,200)],[(1806,258),(1870,262),(1874,280),(1855,284),(1846,300),(1838,330),(1834,400),(1818,520),(1801,640),(1785,645),(1783,600),(1800,480),(1812,400),(1820,330),(1818,300),(1803,276)],[(1870,270),(1990,312),(2120,345),(2270,388),(2288,385),(2290,398),(2270,402),(2120,362),(1990,330),(1870,290)],
   [(2037,380),(2130,408),(2143,425),(2166,616),(2070,607)],[(2178,408),(2290,440),(2308,620),(2305,634),(2226,628),(2200,540)],[(586,1058),(610,1056),(930,1084),(950,1100),(952,1200),(940,1212),(600,1175),(586,1165)],[(606,1205),(655,1210),(655,1230),(606,1226)],[(612,768),(1005,772),(1046,780),(1048,950),(1030,957),(860,955),(700,938),(620,928),(606,915),(600,850)],[(1427,787),(1600,776),(1768,766),(1770,788),(1600,800),(1430,810)]]),
-back=dict(no=[RING]),nose=dict(no=[]))
+back=dict(no=[RING]),nose=dict(no=[[(1118,1004),(1300,1008),(1450,1009.5),(1600,1006),(1725,1005.5),(1737,1020),(1740,1022),(1600,1024.5),(1450,1026.5),(1300,1028),(1180,1025),(1106,1022)]]))
 # the star on the spare wheel: middle and half axes. fill: the black plate beside it, painted over
 STAR=dict(rear=(737,722,30.5,44.5),back=(1311,761,43,43)); LETTERS=dict(side=[(1858,893),(1950,893),(1950,942),(1858,942)],front=[(1783,806),(1833,806),(1833,858),(1781,858)],rear=[(2159,838),(2188,838),(2188,870),(2159,870)])      # the lettering on the wing read wrong: plain panel
 NUMBER=dict(rear=[(786,1060),(1002,1079),(1001,1161),(785,1143)])      # the number plate: plain black, as in every scene
 # the caps of the factory wheels come from the studio's picture, which shows the star right: there, here (middle, half axes)
 CAPS=dict(front=[((1117.5,797.5,7.5,15.5),(1651,1191,12,25))],side=[((429,820,13,13.5),(673,1199,20.5,21)),((1537,820,13,13.5),(2202,1198,21.5,22))],rear=[((1078,796,9,15.5),(1668,1235,13,25))])
-PLATE=dict(back=[[(1265,700),(1520,705),(1522,800),(1515,820),(1265,826)]],rear=[[(1396,189),(1500,206),(1640,246),(1800,296),(1900,326),(1960,346),(1990,361),(2004,374),(1996,378),(1900,349),(1800,317),(1700,288),(1600,257),(1500,231),(1450,216),(1422,199)],HINGE(1966,725,775),HINGE(1969,929,973),HINGE(2156,745,795),HINGE(2155,923,967)],front=[HINGE(2064,674,731),HINGE(1836,888,964),HINGE(2066,857,920)])      # the back plate of the star and the door hinges: body colour
+ROOF=[(990,368),(1002,350),(1048,331),(1150,325),(1420,318),(1650,322),(1782,332),(1832,350),(1846,368),(1838,377),(1812,364),(1780,359),(1600,350),(1420,346.5),(1200,349),(1060,357),(1020,364),(1000,379)]      # head on: the front of the roof, black on the white car
+PLATE=dict(nose=[ROOF,[(1100,358.5),(1330,356.5),(1500,357),(1670,359.5),(1760,362),(1760,367.5),(1670,365),(1500,362.5),(1330,362),(1100,364.5)]],back=[[(1265,700),(1520,705),(1522,800),(1515,820),(1265,826)]],rear=[[(1396,189),(1500,206),(1640,246),(1800,296),(1900,326),(1960,346),(1990,361),(2004,374),(1996,378),(1900,349),(1800,317),(1700,288),(1600,257),(1500,231),(1450,216),(1422,199)],HINGE(1966,725,775),HINGE(1969,929,973),HINGE(2156,745,795),HINGE(2155,923,967)],front=[HINGE(2064,674,731),HINGE(1836,888,964),HINGE(2066,857,920)])      # the back plate of the star and the door hinges: body colour
 
 def paint_mask(s):
     """where there is paint: the studio's mask says which parts, the white car says where they end"""
@@ -68,7 +69,7 @@ def paint_mask(s):
 def light(s,m,full,d):
     """how much light the paint returns, 0 to 1. Dark seams stay, reflections are filled in, and a flank is as bright as in the showrooms"""
     kl,wl=s.k@LW,s.w@LW; on=(m>.6).astype(np.float32); lit=np.clip((wl-.6*kl)/.88,0,1.05)*on; up=cv2.morphologyEx(lit,cv2.MORPH_CLOSE,E(8)); lit=np.maximum(lit,up*sm(.03,.12,kl))
-    good=on*(1-sm(.3,.6,full)); deep=N.distance_transform_edt(on>0); rim=sm(5,1.5,deep); strip=mean(N.grey_dilation(lit,footprint=E(4)[::1])*good,good,8)*.95; wide=mean(lit*good,good,30); f=np.clip(full,0,1); lit=lit*(1-f)+wide*f; lit=np.maximum(lit,strip*rim)
+    good=on*(1-sm(.3,.6,full)); deep=N.distance_transform_edt(on>0); rim=sm(5,1.5,deep); strip=mean(N.grey_dilation(lit,footprint=E(4)[::1])*good,good,8)*.95; far_=lambda z:bl(z,30)+.04*bl(z,130); wide=far_(lit*good)/(far_(good)+1e-4); f=np.clip(full,0,1); lit=lit*(1-f)+wide*f; lit=np.maximum(lit,strip*rim)
     d=mean(lit,on,.8); d=np.where(m>0,d,0); core=(m>.9)&(s.car>.9); low=mean(np.where(core,d,0),core.astype(np.float32),75); k=np.where(low>.02,(.72/np.maximum(low,.08))**.66,1); d=np.clip(d*bl(np.clip(k,.55,2.2),12),0,1); return np.clip(d*FLANK/np.median(d[core]),0,1),core
 def build(v):
     s=View(v); k=s.k
@@ -92,8 +93,16 @@ def build(v):
 
 def gain(s,a,b,w):      # what the light of the desert does to a part: colour and strength, from the part as it is in both pictures
     q=[(a[...,i]*w).sum()/max((b[...,i]*w).sum(),1e-6) for i in range(3)]; return np.float32(q)
+# the surround of the grille head on: its four corners in the studio's picture and here. The surround comes over as one flat piece; the bars and the star are the photograph's own, in the tone of the trim
+GRILLE=dict(nose=([(1046.5,700),(1780,686.5),(1805.5,970),(1017,971)],[(1096,757),(1729,757),(1750,996),(1078,996)]))
 def parts(s,m):
     v=s.v; k=s.k
+    if v in GRILLE:
+        a,b=GRILLE[v]; M=cv2.getPerspectiveTransform(np.float32(b),np.float32(a)); rd_=lambda key,**o:cv2.resize(cv2.imread(G+(lambda n:[n:=n.replace('{'+x+'}',str(y)) for x,y in o.items()][-1] if o else n)(s.f[key].replace('{m}',''))),(W,H),interpolation=cv2.INTER_CUBIC); q=poly(b,.8); save(u8(np.stack([q,q*0,q*0],-1)),f'{v}-trim-mask',93)
+        inn=rd_('maps')[...,1]>200; zone=np.zeros((H,W),np.uint8); cv2.fillPoly(zone,[np.int32(a)],1); fr=(cv2.erode((inn&(zone>0)).astype(np.uint8),E(4))>0); idx=N.distance_transform_edt(~fr,return_distances=False,return_indices=True); hole=(zone>0)&~(cv2.dilate(inn.astype(np.uint8),E(2))>0); base=L(rd_('base')); near=bl(cv2.dilate((q>0).astype(np.uint8),E(20)).astype(np.float32),4)[...,None]; mm=np.clip(m,0,1)[...,None]
+        for n in('blackpack','chrome','nickel','gun'):
+            T=L(rd_('trim',src=n)); lit=hole&(base@LW>.12); g=np.median(T[lit]/np.maximum(base[lit],.02),0); F=T[idx[0],idx[1]]; F=np.where(fr[...,None],F,bl(F,11)); F=cv2.warpPerspective(F,M,(W,H),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP); F=F*np.float32([1.04,.985,.95]); print('   trim',n,np.round(g,2)); save(S((k*np.clip(g,0,1.25)*(1-mm)+F*mm)*near),f'{v}-{n}',88)
+        return
     tm=s.studio('trimMask')[...,::-1].astype(np.float32)/255; no=np.stack([tm[...,0],tm[...,1],tm[...,2]],-1); no[...,:2]*=s.car[...,None]; save(u8(no),f'{v}-trim-mask',93)
     base=L(s.studio('base'))
     for n in('blackpack','chrome','nickel','gun'):
