@@ -430,7 +430,7 @@
     "seats": [
       {"k":"factory","name":"Factory","sub":"The seats the car has today","factory":true,"ask":"Included","img":"seat-icon-factory.webp"},
       {"k":"sport","name":"AMG-style sport seat","sub":"One-piece back, high bolsters","ask":"On request","label":"Sport","short":"Sport","img":"seat-icon-sport.webp"},
-      {"k":"bucket","name":"Carbon bucket (race)","sub":"Carbon shell, leather pads","ask":"On request","label":"Carbon bucket","short":"Bucket","img":"seat-icon-bucket.webp"}
+      {"k":"bucket","name":"Carbon bucket (race)","sub":"Carbon shell, leather pads","ask":"On request","label":"Carbon","short":"Bucket","img":"seat-icon-bucket.webp"}
     ],
     "star": [{"k":false,"name":"Factory","sub":"Black lining"},{"k":true,"name":"Starlight","sub":"Fibre-optic stars","price":9500}],
     "amb": [

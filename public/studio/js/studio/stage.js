@@ -30,7 +30,10 @@ export class Stage {
   gradeFor(a){ return a.photo ? ASIS : this.grade; }
 
   /* ---------- where things stand ---------- */
-  setGeometry(g){ this.geo = g; this.plates.forEach(p => this.placePlate(p)); this.all.forEach(a => this.placeActor(a)); this.applyCam(); this.applyZoom(); }
+  /* the menu changes its size: the photograph is simply drawn in its new place, a cut-out car and its room are moved as layers and set out anew when the menu rests */
+  follow(g){ const s = this.shot, o = this.geo; this.next_ = g; if (!o) return; if (s && !s.off){ this.geo = g; this.placeShot(s); this.stale = true; if (this.actors.length) this.live = null; return; }
+    const a = this.current(), v = a && a.view; if (!v) return; const k = this.heightOf(v, g) / this.heightOf(v, o); this.plates.forEach(p => { const q = this.platePic(p.look), f0 = Stage.fitPlate(q, o, o.vw, o.vh), f1 = Stage.fitPlate(q, g, g.vw, g.vh); p.im.style.transform = `translate3d(${(f1.x - f0.x).toFixed(2)}px,${(f1.y - f0.y).toFixed(2)}px,0) scale(${(f1.w / f0.w).toFixed(5)})`; }); this.live = { s:k, x:g.cx - o.cx * k, y:g.ground - o.ground * k }; this.applyEye(); }
+  setGeometry(g){ this.next_ = null; if (this.live){ this.live = null; this.plates.forEach(p => { p.im.style.transform = ''; }); this.applyEye(); } this.geo = g; this.plates.forEach(p => this.placePlate(p)); this.all.forEach(a => this.placeActor(a)); this.applyCam(); this.applyZoom(); }
   /* how tall this view stands on screen, css px. The standard height is the same for every car; a view too wide for its room is stepped back from */
   heightOf(v, g = this.geo){ const w = aspect(v) * v.height; let h = Math.min(g.H, g.maxW / w); if (g.title && v.tr && g.cx - h * w / 2 < v.tr){ const beside = (g.cx - v.tr) * 2 / w, under = g.ground - g.title.bottom; h = Math.min(h, Math.max(beside, Math.min(under, under / v.height))); } return h * v.height; }
   frame(v, g = this.geo){ const h = this.heightOf(v, g), ph = h / (v.box[3] - v.box[2]), pw = ph * 16 / 9; return { x:-(v.box[0] + v.box[1]) / 2 * pw, y:-v.box[3] * ph, w:pw, h:ph, car:h }; }      // the photo's frame, from the spot the car stands on
@@ -130,7 +133,7 @@ export class Stage {
   /* draw the car with more pixels while the eye is close to it */
   get phone(){ return MOB; }
   setBoost(k){ if (this.boost === k) return; this.boost = k; this.all.forEach(a => this.placeActor(a)); }
-  applyEye(){ const e = this.eye, m = (s, x, y) => s === 1 && !x && !y ? '' : `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})`; this.road.style.transform = m(e.s, e.x, e.y); this.el.style.transform = m(e.S, e.X, e.Y); const s = this.shot; if (s && s.box){ s.fin.pics.forEach(p => p.view && this.rect(s, p)); this.paint(s); } }
+  applyEye(){ const l = this.live, e0 = this.eye, e = l ? { s:e0.s * l.s, x:e0.x + e0.s * l.x, y:e0.y + e0.s * l.y, S:e0.S, X:e0.X, Y:e0.Y } : e0, m = (s, x, y) => s === 1 && !x && !y ? '' : `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})`; this.road.style.transform = m(e.s, e.x, e.y); this.el.style.transform = m(e.S, e.X, e.Y); const s = this.shot; if (s && s.box){ s.fin.pics.forEach(p => p.view && this.rect(s, p)); this.paint(s); } }
 
   /* ---------- a still of scene + car, for the picture card and the PDF: the same pictures, the same light ---------- */
   async snapshotShot(car, v, K, w, h, ground, size){ const d = await this.driverFor(car, v), q = v.round[h > w * 1.1 ? 'phone' : 'desktop'], [im] = await Promise.all([this.pics.get(q.src), d.load(v, K)]), geo = { vw:w, vh:h, cx:w / 2, ground:h * ground, H:Math.min(h * size, w * .9 / (aspect(v) * v.height)), maxW:1e9 }, f = this.frame(v, geo), fr = [geo.cx + f.x, geo.ground + f.y, f.w, f.h], oc = document.createElement('canvas'), fin = new Finisher(oc), c = document.createElement('canvas'), [l, t, r, b] = q.at; fin.size(w, h);
